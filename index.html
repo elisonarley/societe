@@ -30,6 +30,8 @@
     <!-- HLS.js (TV ao Vivo) & Gun.js (Chat P2P) -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+    <!-- Google Identity Services (Login com 1 clique) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 
     <style>
         :root {
@@ -68,13 +70,20 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Pulso suave para indicadores de status online */
         @keyframes statusPulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.5; transform: scale(1.15); }
         }
         .status-dot-pulse {
             animation: statusPulse 2.2s infinite ease-in-out;
+        }
+
+        @keyframes authHighlight {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
+            50% { box-shadow: 0 0 0 4px var(--accent-soft); }
+        }
+        .auth-highlight {
+            animation: authHighlight 0.8s ease-in-out 2;
         }
     </style>
 </head>
@@ -180,7 +189,7 @@
                 <input
                     id="global-search-input"
                     type="text"
-                    placeholder="Filtrar conteúdos ou serviços..."
+                    placeholder="Filtrar notícias, temas ou serviços..."
                     class="w-full pl-9 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
                 >
                 <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
@@ -188,10 +197,10 @@
                 </button>
             </div>
 
-            <!-- Navegação Desktop (Reorganizada conforme solicitado) -->
+            <!-- Navegação Desktop -->
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
                 <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-layer-group"></i><span>Feed (Início · Notícias · Vídeos)</span>
+                    <i class="fas fa-layer-group"></i><span>Feed (Notícias · Temas · Vídeos)</span>
                 </button>
                 <button data-tab="media" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-broadcast-tower"></i><span>Rádio · Arte · TV</span>
@@ -199,10 +208,10 @@
                 <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-heartbeat"></i><span>Monitor de Serviços</span>
                 </button>
-                <button data-tab="archive" class="nav-pill px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button data-tab="archive" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-landmark"></i><span>Acervo</span>
                 </button>
-                <button data-tab="chat" class="nav-pill px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-comments"></i><span>Chat</span>
                 </button>
             </nav>
@@ -216,7 +225,7 @@
                     <i id="theme-icon" class="fas fa-moon text-sm"></i>
                 </button>
                 <div class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
-                    <img id="nav-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Avatar" class="w-7 h-7 rounded-full object-cover">
+                    <img id="nav-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Avatar" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full object-cover">
                     <span id="nav-username" class="text-xs font-semibold max-w-[90px] truncate">Visitante</span>
                 </div>
             </div>
@@ -229,25 +238,37 @@
         <!-- SIDEBAR ESQUERDA -->
         <aside id="left-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-22 space-y-5">
-                <!-- Card de Perfil -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <!-- Card de Perfil & Login Google -->
+                <div id="profile-auth-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition">
                     <div class="flex items-center gap-3.5">
-                        <img id="sidebar-avatar" src="https://placehold.co/96x96/007AFF/FFFFFF?text=V" alt="Perfil" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
+                        <img id="sidebar-avatar" src="https://placehold.co/96x96/007AFF/FFFFFF?text=V" alt="Perfil" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
                         <div class="min-w-0 flex-1">
                             <h3 id="sidebar-username" class="font-bold text-base truncate">Visitante</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Sessão Ativa
+                            <p id="sidebar-user-sub" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
+                                <span id="sidebar-auth-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
+                                <span id="sidebar-user-email" class="truncate">Visitante (entre para comentar)</span>
                             </p>
                         </div>
                     </div>
 
-                    <!-- Alterar nome inline -->
-                    <form id="inline-name-form" class="mt-4 flex gap-1.5">
+                    <!-- Login com Google -->
+                    <div id="google-auth-box" class="mt-4">
+                        <div id="google-signin-btn" class="flex justify-center min-h-[40px]"></div>
+                        <p id="google-config-hint" class="hidden text-[11px] text-slate-400 text-center bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2">
+                            Configure <code class="font-mono text-[10px]">GOOGLE_CLIENT_ID</code> na Vercel para ativar o Login Google.
+                        </p>
+                        <button id="google-logout-btn" type="button" class="hidden w-full mt-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center gap-2 transition">
+                            <i class="fas fa-sign-out-alt"></i><span>Sair da conta Google</span>
+                        </button>
+                    </div>
+
+                    <!-- Alterar nome inline (modo Visitante) -->
+                    <form id="inline-name-form" class="mt-3 flex gap-1.5">
                         <input
                             id="inline-name-input"
                             type="text"
                             maxlength="28"
-                            placeholder="Alterar seu nome..."
+                            placeholder="Apelido de visitante..."
                             class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring"
                         >
                         <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white accent-bg shrink-0 hover:brightness-110 transition">
@@ -270,15 +291,26 @@
                             <div class="text-[11px] text-slate-400">Salvos</div>
                         </div>
                     </div>
+
+                    <!-- Status de Sincronização Vercel Blob -->
+                    <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                            <span id="cloud-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Conectando nuvem...</span>
+                        </div>
+                        <button id="cloud-sync-btn" type="button" title="Sincronizar com Vercel Blob" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 transition">
+                            <i id="cloud-sync-icon" class="fas fa-cloud-upload-alt"></i><span>Sync</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Menu Lateral Reorganizado -->
+                <!-- Menu Lateral -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-3 shadow-sm space-y-1">
                     <button data-tab="home" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-layer-group w-5 text-center accent-text"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Feed Principal</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Início, Notícias & Vídeos</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Notícias, Tech, Futebol, Moda & Finanças</div>
                         </div>
                     </button>
                     <button data-tab="media" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
@@ -323,37 +355,62 @@
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
 
-            <!-- ==================== SEÇÃO DE FEED (HOME AGRUPADO, MEDIA AGRUPADO, ARCHIVE, SAVED) ==================== -->
+            <!-- Banner compacto de Login Google no Mobile (para telas onde a sidebar esquerda fica oculta) -->
+            <div id="mobile-auth-banner" class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <i class="fab fa-google text-sm accent-text"></i>
+                    <span id="mobile-auth-text" class="text-xs font-semibold truncate">Entre com o Google para comentar</span>
+                </div>
+                <div id="mobile-google-signin-btn" class="shrink-0"></div>
+                <button id="mobile-google-logout-btn" type="button" class="hidden px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-rose-500 shrink-0">Sair</button>
+            </div>
+
+            <!-- ==================== SEÇÃO DE FEED ==================== -->
             <section id="feed-view" class="space-y-5">
                 <!-- Cabeçalho contextual da aba -->
                 <div id="feed-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h1 id="feed-title" class="text-lg font-extrabold tracking-tight">Feed Principal</h1>
-                            <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Início, Notícias e Vídeos reunidos em um único fluxo.</p>
+                            <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças e Vídeos em um só lugar.</p>
                         </div>
                         <button id="refresh-feed-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
                             <i class="fas fa-sync-alt"></i><span>Atualizar</span>
                         </button>
                     </div>
 
-                    <!-- Sub-filtros do Feed Principal (Início + Notícias + Vídeos) -->
-                    <div id="home-subfilters" class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
-                        <button data-home-filter="all" class="home-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
-                            <i class="fas fa-stream text-[11px]"></i><span>Tudo</span>
+                    <!-- Sub-filtros expandidos do Feed Principal -->
+                    <div id="home-subfilters" class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
+                        <button data-home-filter="all" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
+                            <i class="fas fa-stream text-[10px]"></i><span>Tudo</span>
                         </button>
-                        <button data-home-filter="community" class="home-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                            <i class="fas fa-home text-[11px]"></i><span>Início / Comunidade</span>
+                        <button data-home-filter="news" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-newspaper text-[10px]"></i><span>Notícias</span>
                         </button>
-                        <button data-home-filter="news" class="home-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                            <i class="fas fa-newspaper text-[11px]"></i><span>Notícias</span>
+                        <button data-home-filter="tech" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-microchip text-[10px]"></i><span>Tecnologia</span>
                         </button>
-                        <button data-home-filter="videos" class="home-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                            <i class="fas fa-play-circle text-[11px]"></i><span>Vídeos</span>
+                        <button data-home-filter="entertainment" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-film text-[10px]"></i><span>Entretenimento</span>
+                        </button>
+                        <button data-home-filter="football" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-futbol text-[10px]"></i><span>Futebol</span>
+                        </button>
+                        <button data-home-filter="fashion" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-shirt text-[10px]"></i><span>Moda</span>
+                        </button>
+                        <button data-home-filter="finance" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-chart-line text-[10px]"></i><span>Finanças</span>
+                        </button>
+                        <button data-home-filter="videos" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-play-circle text-[10px]"></i><span>Vídeos</span>
+                        </button>
+                        <button data-home-filter="community" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-users text-[10px]"></i><span>Comunidade</span>
                         </button>
                     </div>
 
-                    <!-- Sub-filtros da Central Mídia & Arte (Rádio & Música + Arte + TV ao Vivo) -->
+                    <!-- Sub-filtros da Central Mídia & Arte -->
                     <div id="media-subfilters" class="hidden mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
                         <button data-media-filter="all" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
                             <i class="fas fa-th-large text-[11px]"></i><span>Tudo (TV + Rádio + Arte)</span>
@@ -369,15 +426,15 @@
                         </button>
                     </div>
 
-                    <!-- Caixa rápida de publicação (aparece no Feed Principal) -->
+                    <!-- Caixa rápida de publicação -->
                     <div id="quick-composer-box" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
-                        <img id="composer-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Você" class="w-10 h-10 rounded-full object-cover shrink-0">
+                        <img id="composer-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Você" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover shrink-0">
                         <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition">
                             No que você está pensando hoje?
                         </button>
                     </div>
 
-                    <!-- Controles exclusivos do Internet Archive (Busca ao vivo + Categorias) -->
+                    <!-- Controles exclusivos do Internet Archive -->
                     <div id="archive-controls" class="hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
                         <form id="archive-search-form" class="flex gap-2">
                             <input
@@ -400,7 +457,7 @@
                     </div>
                 </div>
 
-                <!-- BLOCO INTEGRADO DE TV AO VIVO (Aparece na aba Rádio · Arte · TV) -->
+                <!-- BLOCO INTEGRADO DE TV AO VIVO -->
                 <div id="tv-embedded-block" class="hidden space-y-4">
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
                         <div class="relative bg-black aspect-video w-full">
@@ -458,9 +515,8 @@
                 </div>
             </section>
 
-            <!-- ==================== NOVA SEÇÃO: MONITOR DE APLICATIVOS, SERVIÇOS & SITES ==================== -->
+            <!-- ==================== SEÇÃO: MONITOR DE APLICATIVOS, SERVIÇOS & SITES ==================== -->
             <section id="services-view" class="hidden space-y-5">
-                <!-- Cabeçalho & Resumo de Saúde -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -482,7 +538,6 @@
                         </div>
                     </div>
 
-                    <!-- Cards de Métricas Rápidas -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                         <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
                             <div class="text-[11px] font-semibold text-slate-400">Monitorados</div>
@@ -502,7 +557,6 @@
                         </div>
                     </div>
 
-                    <!-- Filtros de Categoria + Última Checagem -->
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <div class="flex flex-wrap gap-1.5" id="service-category-pills">
                             <button data-srv-cat="all" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition">Todos (25)</button>
@@ -515,14 +569,13 @@
                     </div>
                 </div>
 
-                <!-- Grid de 5 cards na horizontal (5 colunas x 5 linhas padrão = 25 serviços) -->
+                <!-- Grid de 5 cards na horizontal -->
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5"></div>
             </section>
 
             <!-- ==================== SEÇÃO CHAT GLOBAL ==================== -->
             <section id="chat-view" class="hidden">
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden flex flex-col h-[72vh] min-h-[480px]">
-                    <!-- Header do Chat + Salas -->
                     <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -531,27 +584,25 @@
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="chat-rooms">
                             <button data-room="geral" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold accent-bg text-white">#geral</button>
                             <button data-room="noticias" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#noticias</button>
+                            <button data-room="futebol" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#futebol</button>
+                            <button data-room="financas" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#financas</button>
                             <button data-room="varejo" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#varejo</button>
-                            <button data-room="musica" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#musica</button>
                         </div>
                     </div>
 
-                    <!-- Mensagens -->
                     <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
 
-                    <!-- Barra de Emojis -->
                     <div id="chat-emoji-bar" class="hidden px-4 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 text-lg">
                         <button type="button" class="emoji-pick hover:scale-125 transition">😀</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">😂</button>
+                        <button type="button" class="emoji-pick hover:scale-125 transition">⚽</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">🔥</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">❤️</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🎵</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🎬</button>
+                        <button type="button" class="emoji-pick hover:scale-125 transition">📈</button>
+                        <button type="button" class="emoji-pick hover:scale-125 transition">👗</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">🚀</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">👏</button>
                     </div>
 
-                    <!-- Input de Mensagem -->
                     <form id="chat-form" class="p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
                         <button id="chat-emoji-toggle" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             <i class="far fa-smile text-lg"></i>
@@ -565,9 +616,23 @@
             </section>
         </main>
 
-        <!-- SIDEBAR DIREITA (Oculta automaticamente na aba de Serviços para dar espaço ao grid de 5 colunas) -->
+        <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-22 space-y-5">
+                <!-- Cotações Rápidas (Finanças em tempo real) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Cotações</h4>
+                        <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline" data-jump-filter="finance">Finanças</button>
+                    </div>
+                    <div id="sidebar-market-ticker" class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between py-1 text-slate-400">
+                            <span>Carregando cotações...</span>
+                            <i class="fas fa-circle-notch fa-spin"></i>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Atalho Rápido de Status -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
@@ -590,20 +655,39 @@
                     </div>
                 </div>
 
-                <!-- Fontes Conectadas -->
+                <!-- Fontes Integradas (Expandidas e Clicáveis) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">IBGE Notícias</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-300">TabNews BR</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">Spaceflight</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400">Dailymotion</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">NASA Media</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400">Rádios BR</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">iTunes</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Art Institute</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">Internet Archive</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400">IPTV-org HLS</span>
+                        <!-- Notícias -->
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition">IBGE Notícias</button>
+                        <!-- Tecnologia -->
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">TabNews BR</button>
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:brightness-95 transition">Tecnoblog</button>
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:brightness-95 transition">Hacker News</button>
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:brightness-95 transition">Spaceflight</button>
+                        <!-- Entretenimento -->
+                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:brightness-95 transition">Pop & Arte</button>
+                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:brightness-95 transition">Cinema & TV</button>
+                        <!-- Futebol -->
+                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:brightness-95 transition">ge Futebol</button>
+                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-700 dark:text-lime-400 hover:brightness-95 transition">ESPN Futebol</button>
+                        <!-- Moda -->
+                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Vogue / Moda BR</button>
+                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">Steal The Look</button>
+                        <!-- Finanças -->
+                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:brightness-95 transition">InfoMoney</button>
+                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">G1 Economia</button>
+                        <!-- Vídeos & Mídia -->
+                        <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
+                        <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rádios BR</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
+                        <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">IPTV-org HLS</button>
                     </div>
                 </div>
 
@@ -621,16 +705,6 @@
                             <input id="custom-color-picker" type="color" value="#007AFF" class="sr-only">
                         </label>
                     </div>
-                </div>
-
-                <!-- Dica Rápida -->
-                <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-900 text-white rounded-3xl p-5 shadow-sm">
-                    <div class="flex items-center gap-2 text-xs font-bold text-amber-400 mb-1.5">
-                        <i class="fas fa-bolt"></i><span>Mini-Player Global</span>
-                    </div>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Ouça rádios brasileiras ao vivo ou músicas na aba Rádio · Arte · TV e continue acompanhando notícias e o monitor de serviços sem pausar o áudio.
-                    </p>
                 </div>
             </div>
         </aside>
@@ -673,10 +747,12 @@
 
     <script>
         /* =====================================================================
-           SOCIETE UNIVERSAL 2.0 - ARQUITETURA PRINCIPAL REORGANIZADA
-           - Feed Principal: Início + Notícias + Vídeos
-           - Central Mídia & Arte: Rádio & Música + Arte + TV ao Vivo
-           - Monitor de Serviços: Grid de 5 cards por linha (Sefaz, Receita, Bancos, Varejo e Outros)
+           SOCIETE UNIVERSAL 2.0 - ARQUITETURA PRINCIPAL
+           - Feed Principal expandido: Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças & Vídeos
+           - Comentários exclusivos para usuários logados com Google
+           - Central Rádio · Arte · TV ao Vivo
+           - Monitor de Serviços (Grid 5 colunas x 5 linhas)
+           - Sincronização em Nuvem com Vercel Blob (/api/sync)
         ===================================================================== */
 
         // ---------- CATÁLOGO INICIAL DE 25 SERVIÇOS (5 COLUNAS x 5 LINHAS) ----------
@@ -690,42 +766,43 @@
 
             // Linha 2: Bancos & PIX
             { id: 'pix_bcb', name: 'PIX · Banco Central', desc: 'Sistema de Pagamentos', category: 'bancos', url: 'https://www.bcb.gov.br/', icon: 'fa-bolt', color: '#0EA5E9' },
-            { id: 'itau', name: 'Itaú', desc: 'Internet Banking & PJ', category: 'bancos', url: 'https://www.itau.com.br/', icon: 'fa-building', color: '#EA580C' },
-            { id: 'bradesco', name: 'Bradesco', desc: 'Banco & Net Empresa', category: 'bancos', url: 'https://banco.bradesco/', icon: 'fa-building', color: '#DC2626' },
-            { id: 'bb', name: 'Banco do Brasil', desc: 'App BB & Gerenciador', category: 'bancos', url: 'https://www.bb.com.br/', icon: 'fa-coins', color: '#CA8A04' },
-            { id: 'caixa', name: 'Caixa Econômica', desc: 'Internet Banking Caixa', category: 'bancos', url: 'https://www.caixa.gov.br/', icon: 'fa-piggy-bank', color: '#1E40AF' },
+            { id: 'itau', name: 'Itaú', desc: 'Internet Banking & Empresas', category: 'bancos', url: 'https://www.itau.com.br/', icon: 'fa-university', color: '#EA580C' },
+            { id: 'bradesco', name: 'Bradesco', desc: 'Net Empresa & Conta', category: 'bancos', url: 'https://banco.bradesco/', icon: 'fa-university', color: '#DC2626' },
+            { id: 'bb', name: 'Banco do Brasil', desc: 'Portal BB & Cobrança', category: 'bancos', url: 'https://www.bb.com.br/', icon: 'fa-university', color: '#CA8A04' },
+            { id: 'caixa', name: 'Caixa Econômica', desc: 'Portal Caixa & FGTS', category: 'bancos', url: 'https://www.caixa.gov.br/', icon: 'fa-university', color: '#1E40AF' },
 
-            // Linha 3: Mais Bancos & Adquirência (Varejo)
-            { id: 'nubank', name: 'Nubank', desc: 'Conta PF, PJ & Cartões', category: 'bancos', url: 'https://nubank.com.br/', icon: 'fa-credit-card', color: '#7C3AED' },
-            { id: 'santander', name: 'Santander', desc: 'Internet Banking & Way', category: 'bancos', url: 'https://www.santander.com.br/', icon: 'fa-university', color: '#B91C1C' },
-            { id: 'stone', name: 'Stone', desc: 'Maquininha & Conta PJ', category: 'varejo', url: 'https://www.stone.com.br/', icon: 'fa-cash-register', color: '#16A34A' },
-            { id: 'cielo', name: 'Cielo', desc: 'Pagamentos & TEF', category: 'varejo', url: 'https://www.cielo.com.br/', icon: 'fa-credit-card', color: '#0284C7' },
-            { id: 'pagbank', name: 'PagBank', desc: 'PagSeguro & Maquininha', category: 'varejo', url: 'https://pagbank.com.br/', icon: 'fa-wallet', color: '#15803D' },
+            // Linha 3: Bancos Digitais & Maquininhas
+            { id: 'nubank', name: 'Nubank', desc: 'Conta PJ & PF', category: 'bancos', url: 'https://nubank.com.br/', icon: 'fa-credit-card', color: '#7C3AED' },
+            { id: 'santander', name: 'Santander', desc: 'Empresas & Pagamentos', category: 'bancos', url: 'https://www.santander.com.br/', icon: 'fa-university', color: '#B91C1C' },
+            { id: 'stone', name: 'Stone', desc: 'Adquirência & PDV', category: 'varejo', url: 'https://www.stone.com.br/', icon: 'fa-cash-register', color: '#16A34A' },
+            { id: 'cielo', name: 'Cielo', desc: 'Maquininhas & E-commerce', category: 'varejo', url: 'https://www.cielo.com.br/', icon: 'fa-cash-register', color: '#0284C7' },
+            { id: 'pagbank', name: 'PagBank / PagSeguro', desc: 'Vendas & Conta Digital', category: 'varejo', url: 'https://pagbank.com.br/', icon: 'fa-wallet', color: '#15803D' },
 
-            // Linha 4: Varejo, Delivery, Marketplaces & ERP
-            { id: 'ifood', name: 'iFood Parceiros', desc: 'Gestor de Pedidos', category: 'varejo', url: 'https://portal.ifood.com.br/', icon: 'fa-utensils', color: '#E11D48' },
-            { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Marketplace & Pago', category: 'varejo', url: 'https://www.mercadolivre.com.br/', icon: 'fa-shopping-bag', color: '#EAB308' },
-            { id: 'shopee', name: 'Shopee Seller', desc: 'Central do Vendedor', category: 'varejo', url: 'https://shopee.com.br/', icon: 'fa-store', color: '#F97316' },
-            { id: 'bling', name: 'Bling ERP', desc: 'Gestão, Estoque & NF', category: 'varejo', url: 'https://www.bling.com.br/', icon: 'fa-boxes-stacked', color: '#10B981' },
-            { id: 'correios', name: 'Correios', desc: 'Rastreio & Logística', category: 'varejo', url: 'https://www.correios.com.br/', icon: 'fa-truck-fast', color: '#0369A1' },
+            // Linha 4: Varejo, Marketplaces & ERP
+            { id: 'ifood', name: 'iFood Parceiros', desc: 'Delivery & Gestão', category: 'varejo', url: 'https://portal.ifood.com.br/', icon: 'fa-utensils', color: '#E11D48' },
+            { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Marketplace & Envios', category: 'varejo', url: 'https://www.mercadolivre.com.br/', icon: 'fa-shopping-bag', color: '#D97706' },
+            { id: 'shopee', name: 'Shopee Brasil', desc: 'Central do Vendedor', category: 'varejo', url: 'https://shopee.com.br/', icon: 'fa-store', color: '#EA580C' },
+            { id: 'bling', name: 'Bling ERP', desc: 'Estoque, Fiscal & PDV', category: 'varejo', url: 'https://www.bling.com.br/', icon: 'fa-boxes-stacked', color: '#059669' },
+            { id: 'correios', name: 'Correios', desc: 'Rastreamento & Frete', category: 'varejo', url: 'https://www.correios.com.br/', icon: 'fa-truck-fast', color: '#EAB308' },
 
-            // Linha 5: Outros Essenciais (Comunicação & Nuvem)
-            { id: 'whatsapp', name: 'WhatsApp Web', desc: 'Atendimento & Vendas', category: 'outros', url: 'https://web.whatsapp.com/', icon: 'fa-comments', color: '#22C55E' },
-            { id: 'google_ws', name: 'Google Workspace', desc: 'Gmail, Drive & Agenda', category: 'outros', url: 'https://www.google.com/', icon: 'fa-cloud', color: '#3B82F6' },
-            { id: 'cloudflare', name: 'Cloudflare', desc: 'DNS, CDN & Segurança', category: 'outros', url: 'https://www.cloudflare.com/', icon: 'fa-shield-virus', color: '#F59E0B' },
-            { id: 'aws', name: 'AWS Cloud', desc: 'Servidores & Nuvem', category: 'outros', url: 'https://aws.amazon.com/', icon: 'fa-server', color: '#475569' },
-            { id: 'github', name: 'GitHub', desc: 'Código & Integrações', category: 'outros', url: 'https://github.com/', icon: 'fa-code-branch', color: '#334155' }
+            // Linha 5: Comunicação, Nuvem & Infraestrutura
+            { id: 'whatsapp', name: 'WhatsApp Web', desc: 'Atendimento & Vendas', category: 'outros', url: 'https://web.whatsapp.com/', icon: 'fa-comment-dots', color: '#16A34A' },
+            { id: 'google', name: 'Google Workspace', desc: 'Gmail, Drive & Docs', category: 'outros', url: 'https://www.google.com/', icon: 'fa-cloud', color: '#2563EB' },
+            { id: 'cloudflare', name: 'Cloudflare', desc: 'DNS, CDN & Segurança', category: 'outros', url: 'https://www.cloudflare.com/', icon: 'fa-shield', color: '#F97316' },
+            { id: 'aws', name: 'Amazon AWS', desc: 'Infraestrutura Cloud', category: 'outros', url: 'https://aws.amazon.com/', icon: 'fa-server', color: '#334155' },
+            { id: 'github', name: 'GitHub', desc: 'Código & Deploys', category: 'outros', url: 'https://github.com/', icon: 'fa-code-branch', color: '#0F172A' }
         ];
 
         // ---------- ESTADO GLOBAL ----------
         const AppState = {
             username: localStorage.getItem('societe_username') || 'Visitante',
+            userAvatar: '',
             theme: localStorage.getItem('societe_theme') || 'light',
             accent: localStorage.getItem('societe_accent') || '#007AFF',
             activeTab: 'home',
-            homeSubFilter: 'all',   // all | community | news | videos
-            mediaSubFilter: 'all',  // all | tv | music | art
-            serviceCategory: 'all', // all | fiscal | bancos | varejo | outros
+            homeSubFilter: 'all',
+            mediaSubFilter: 'all',
+            loadedHomeTopics: new Set(),
             searchQuery: '',
             archiveCategory: 'movies',
             archiveQuery: '',
@@ -737,7 +814,8 @@
             savedMap: new Map(JSON.parse(localStorage.getItem('societe_saved') || '[]')),
             commentsMap: JSON.parse(localStorage.getItem('societe_comments') || '{}'),
             customServices: JSON.parse(localStorage.getItem('societe_custom_services') || '[]'),
-            serviceStatusMap: {}, // { [id]: { status: 'online'|'slow'|'offline'|'checking', latency: number|null, checkedAt: Date } }
+            serviceCategory: 'all',
+            serviceStatusMap: {},
             servicesInitialized: false,
             hls: null,
             currentChannel: null,
@@ -756,6 +834,11 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function stripHtml(html) {
+            if (!html) return '';
+            return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
         }
 
         function buildAvatarUrl(name, bg = '007AFF') {
@@ -804,7 +887,7 @@
                 el.style.opacity = '0';
                 el.style.transition = 'opacity 0.25s';
                 setTimeout(() => el.remove(), 250);
-            }, 3000);
+            }, 3200);
         }
 
         function copyTextToClipboard(text) {
@@ -823,14 +906,127 @@
             document.body.removeChild(ta);
         }
 
-        function persistState() {
+        function persistState(syncCloud = false) {
             localStorage.setItem('societe_user_posts', JSON.stringify(AppState.userPosts));
             localStorage.setItem('societe_likes', JSON.stringify([...AppState.likedIds]));
             localStorage.setItem('societe_saved', JSON.stringify([...AppState.savedMap.entries()]));
             localStorage.setItem('societe_comments', JSON.stringify(AppState.commentsMap));
             localStorage.setItem('societe_custom_services', JSON.stringify(AppState.customServices));
             updateProfileStats();
+            if (syncCloud) {
+                CloudSync.push(false);
+            }
         }
+
+        // =====================================================================
+        // SINCRONIZAÇÃO COM VERCEL BLOB PRIVADO (/api/sync)
+        // =====================================================================
+        const CloudSync = {
+            enabled: false,
+            syncing: false,
+
+            setIndicator(state, text) {
+                const dot = document.getElementById('cloud-status-dot');
+                const label = document.getElementById('cloud-status-text');
+                const icon = document.getElementById('cloud-sync-icon');
+                if (!dot || !label) return;
+
+                const colors = {
+                    online: 'bg-emerald-500',
+                    syncing: 'bg-sky-500 animate-ping',
+                    local: 'bg-amber-400',
+                    error: 'bg-rose-500'
+                };
+                dot.className = `w-2 h-2 rounded-full shrink-0 ${colors[state] || 'bg-slate-400'}`;
+                label.textContent = text;
+                if (icon) icon.classList.toggle('fa-spin', state === 'syncing');
+            },
+
+            async pull(showNotification = false) {
+                if (this.syncing) return;
+                this.syncing = true;
+                this.setIndicator('syncing', 'Sincronizando...');
+                try {
+                    const res = await fetch('/api/sync', { method: 'GET', cache: 'no-store' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    if (!json.ok || !json.data) throw new Error('Resposta inválida');
+
+                    this.enabled = true;
+                    const { userPosts = [], commentsMap = {}, customServices = [] } = json.data;
+
+                    // Merge de posts da comunidade
+                    const postMap = new Map();
+                    [...userPosts, ...AppState.userPosts].forEach(p => {
+                        if (p && p.id && !postMap.has(p.id)) postMap.set(p.id, p);
+                    });
+                    AppState.userPosts = [...postMap.values()];
+
+                    // Merge de comentários
+                    Object.entries(commentsMap).forEach(([postId, list]) => {
+                        if (!Array.isArray(list)) return;
+                        const existing = AppState.commentsMap[postId] || [];
+                        const seen = new Set();
+                        const merged = [];
+                        [...existing, ...list].forEach(c => {
+                            const key = `${c.author}|${c.time}|${c.text}`;
+                            if (!seen.has(key)) { seen.add(key); merged.push(c); }
+                        });
+                        AppState.commentsMap[postId] = merged;
+                    });
+
+                    // Merge de serviços personalizados
+                    const srvMap = new Map();
+                    [...customServices, ...AppState.customServices].forEach(s => {
+                        if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
+                    });
+                    AppState.customServices = [...srvMap.values()];
+
+                    persistState(false);
+                    renderFeed();
+                    updateServiceStats();
+                    if (AppState.activeTab === 'services') renderServicesGrid();
+
+                    this.setIndicator('online', 'Vercel Blob: Online');
+                    if (showNotification) showToast('Dados sincronizados com a nuvem!', 'success');
+                } catch (_) {
+                    this.enabled = false;
+                    this.setIndicator('local', 'Modo Local (sem API)');
+                } finally {
+                    this.syncing = false;
+                }
+            },
+
+            async push(showNotification = false) {
+                if (this.syncing) return;
+                this.syncing = true;
+                this.setIndicator('syncing', 'Salvando na nuvem...');
+                try {
+                    const payload = {
+                        userPosts: AppState.userPosts,
+                        commentsMap: AppState.commentsMap,
+                        customServices: AppState.customServices
+                    };
+                    const res = await fetch('/api/sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    if (!json.ok) throw new Error(json.error || 'Erro ao salvar');
+
+                    this.enabled = true;
+                    this.setIndicator('online', 'Vercel Blob: Salvo');
+                    if (showNotification) showToast('Alterações salvas no Vercel Blob!', 'success');
+                } catch (_) {
+                    this.setIndicator('local', 'Salvo localmente');
+                    if (showNotification) showToast('API /api/sync indisponível. Dados mantidos localmente.', 'info');
+                } finally {
+                    this.syncing = false;
+                }
+            }
+        };
 
         // ---------- TEMA, COR E PERFIL ----------
         function applyTheme(theme) {
@@ -838,6 +1034,9 @@
             localStorage.setItem('societe_theme', theme);
             document.documentElement.classList.toggle('dark', theme === 'dark');
             document.getElementById('theme-icon').className = theme === 'dark' ? 'fas fa-sun text-sm text-amber-400' : 'fas fa-moon text-sm';
+            if (GoogleAuth.clientId && !GoogleAuth.isLoggedIn()) {
+                GoogleAuth.renderButton();
+            }
         }
 
         function applyAccent(hex) {
@@ -848,11 +1047,11 @@
             document.getElementById('custom-color-picker').value = hex;
         }
 
-        function updateUserUI(name) {
+        function updateUserUI(name, photoUrl = '') {
             AppState.username = name;
             localStorage.setItem('societe_username', name);
             const hexNoHash = AppState.accent.replace('#', '');
-            const avatar = buildAvatarUrl(name, hexNoHash);
+            const avatar = photoUrl || AppState.userAvatar || buildAvatarUrl(name, hexNoHash);
             document.getElementById('nav-username').textContent = name;
             document.getElementById('sidebar-username').textContent = name;
             document.getElementById('nav-avatar').src = avatar;
@@ -869,14 +1068,255 @@
         }
 
         // =====================================================================
-        // PROVEDORES DE CONTEÚDO (APIS REAIS & CORS-FRIENDLY)
-        // Cada item carrega `category` ('news', 'videos', 'music', 'art', 'archive', 'community')
+        // LOGIN DIRETO COM GOOGLE (OBRIGATÓRIO PARA COMENTAR)
+        // =====================================================================
+        const GoogleAuth = {
+            fallbackClientId: '',
+            clientId: '',
+            user: null,
+
+            isLoggedIn() {
+                return Boolean(this.user && this.user.sub);
+            },
+
+            decodeJwtPayload(token) {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(
+                    atob(base64)
+                        .split('')
+                        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                        .join('')
+                );
+                return JSON.parse(jsonPayload);
+            },
+
+            loadSavedSession() {
+                try {
+                    const raw = localStorage.getItem('societe_google_user');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.sub && parsed.name) {
+                            this.user = parsed;
+                            AppState.userAvatar = parsed.picture || '';
+                            this.applyLoggedInUI(parsed);
+                            return true;
+                        }
+                    }
+                } catch (_) {}
+                return false;
+            },
+
+            applyLoggedInUI(profile) {
+                updateUserUI(profile.name, profile.picture || '');
+                const emailEl = document.getElementById('sidebar-user-email');
+                const dotEl = document.getElementById('sidebar-auth-dot');
+                if (emailEl) emailEl.textContent = profile.email || 'Conta Google Verificada';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
+
+                document.getElementById('google-signin-btn')?.classList.add('hidden');
+                document.getElementById('google-config-hint')?.classList.add('hidden');
+                document.getElementById('google-logout-btn')?.classList.remove('hidden');
+                document.getElementById('inline-name-form')?.classList.add('hidden');
+
+                // Mobile banner
+                const mobText = document.getElementById('mobile-auth-text');
+                if (mobText) mobText.textContent = `Logado como ${profile.name}`;
+                document.getElementById('mobile-google-signin-btn')?.classList.add('hidden');
+                document.getElementById('mobile-google-logout-btn')?.classList.remove('hidden');
+
+                // Desbloqueia caixas de comentário imediatamente
+                renderFeed();
+            },
+
+            applyLoggedOutUI() {
+                AppState.userAvatar = '';
+                const emailEl = document.getElementById('sidebar-user-email');
+                const dotEl = document.getElementById('sidebar-auth-dot');
+                if (emailEl) emailEl.textContent = 'Visitante (entre para comentar)';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0';
+
+                document.getElementById('google-logout-btn')?.classList.add('hidden');
+                document.getElementById('inline-name-form')?.classList.remove('hidden');
+                if (this.clientId) {
+                    document.getElementById('google-signin-btn')?.classList.remove('hidden');
+                    document.getElementById('mobile-google-signin-btn')?.classList.remove('hidden');
+                }
+
+                const mobText = document.getElementById('mobile-auth-text');
+                if (mobText) mobText.textContent = 'Entre com o Google para comentar';
+                document.getElementById('mobile-google-logout-btn')?.classList.add('hidden');
+
+                updateUserUI(localStorage.getItem('societe_username') || 'Visitante', '');
+                // Bloqueia caixas de comentário novamente
+                renderFeed();
+            },
+
+            handleCredentialResponse(response) {
+                try {
+                    const payload = this.decodeJwtPayload(response.credential);
+                    const profile = {
+                        sub: payload.sub,
+                        name: payload.name || payload.given_name || 'Usuário Google',
+                        email: payload.email || '',
+                        picture: payload.picture || ''
+                    };
+                    this.user = profile;
+                    AppState.userAvatar = profile.picture;
+                    localStorage.setItem('societe_google_user', JSON.stringify(profile));
+                    this.applyLoggedInUI(profile);
+                    showToast(`Bem-vindo(a), ${profile.name}! Comentários liberados.`, 'success');
+                } catch (_) {
+                    showToast('Não foi possível validar o login do Google.', 'error');
+                }
+            },
+
+            logout() {
+                if (window.google?.accounts?.id) {
+                    google.accounts.id.disableAutoSelect();
+                }
+                this.user = null;
+                localStorage.removeItem('societe_google_user');
+                localStorage.setItem('societe_username', 'Visitante');
+                this.applyLoggedOutUI();
+                this.renderButton();
+                showToast('Você saiu da conta Google.');
+            },
+
+            promptLogin() {
+                if (window.google?.accounts?.id && this.clientId) {
+                    try { google.accounts.id.prompt(); } catch (_) {}
+                }
+                const card = document.getElementById('profile-auth-card');
+                const mobileBanner = document.getElementById('mobile-auth-banner');
+                const target = window.innerWidth >= 1024 ? card : mobileBanner;
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    target.classList.remove('auth-highlight');
+                    void target.offsetWidth;
+                    target.classList.add('auth-highlight');
+                }
+                showToast('Faça login com sua conta Google para comentar.', 'info');
+            },
+
+            renderButton() {
+                if (!this.clientId || !window.google?.accounts?.id) return;
+                const theme = AppState.theme === 'dark' ? 'filled_black' : 'outline';
+
+                const desktopContainer = document.getElementById('google-signin-btn');
+                if (desktopContainer) {
+                    desktopContainer.innerHTML = '';
+                    google.accounts.id.renderButton(desktopContainer, {
+                        theme,
+                        size: 'medium',
+                        shape: 'pill',
+                        text: 'signin_with',
+                        locale: 'pt-BR',
+                        width: 220
+                    });
+                }
+
+                const mobileContainer = document.getElementById('mobile-google-signin-btn');
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = '';
+                    google.accounts.id.renderButton(mobileContainer, {
+                        theme,
+                        size: 'small',
+                        shape: 'pill',
+                        text: 'signin',
+                        locale: 'pt-BR'
+                    });
+                }
+            },
+
+            async resolveClientId() {
+                if (this.fallbackClientId) return this.fallbackClientId;
+                try {
+                    const res = await fetch('/api/auth-config', { cache: 'no-store' });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json.googleClientId) return json.googleClientId;
+                    }
+                } catch (_) {}
+                return '';
+            },
+
+            async init() {
+                const isLogged = this.loadSavedSession();
+                this.clientId = await this.resolveClientId();
+
+                if (!this.clientId) {
+                    if (!isLogged) {
+                        document.getElementById('google-config-hint')?.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                let attempts = 0;
+                const waitGsi = setInterval(() => {
+                    attempts++;
+                    if (window.google?.accounts?.id) {
+                        clearInterval(waitGsi);
+                        google.accounts.id.initialize({
+                            client_id: this.clientId,
+                            callback: (res) => this.handleCredentialResponse(res)
+                        });
+                        if (!this.user) {
+                            this.renderButton();
+                        }
+                    } else if (attempts > 45) {
+                        clearInterval(waitGsi);
+                    }
+                }, 150);
+            }
+        };
+
+        // =====================================================================
+        // PROVEDORES DE CONTEÚDO EXPANDIDOS
+        // Categorias: news, tech, entertainment, football, fashion, finance, videos, music, art, archive
         // =====================================================================
         const ContentProviders = {
 
-            // 1. IBGE Notícias (Oficial Brasil - PT-BR)
+            /**
+             * Helper universal para feeds RSS brasileiros via rss2json (CORS-friendly)
+             */
+            async fetchRssFeed({ rssUrl, idPrefix, category, source, badgeClass, authorFallback, avatarCode, avatarBg, limit = 5 }) {
+                const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+                const data = await fetchJsonWithTimeout(apiUrl, 9500);
+                if (data.status !== 'ok' || !Array.isArray(data.items)) return [];
+
+                return data.items.slice(0, limit).map((item, idx) => {
+                    let img = item.thumbnail || item.enclosure?.link || '';
+                    if (!img && item.description) {
+                        const match = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
+                        if (match && match[1]) img = match[1];
+                    }
+                    if (img && img.startsWith('http://')) img = img.replace('http://', 'https://');
+
+                    const cleanBody = stripHtml(item.description || item.content || '').slice(0, 200);
+                    const hashId = (item.guid || item.link || `${idx}`).replace(/[^a-zA-Z0-9]/g, '').slice(-16);
+
+                    return {
+                        id: `${idPrefix}_${hashId}`,
+                        category,
+                        source,
+                        badgeClass,
+                        author: item.author || authorFallback || source,
+                        avatar: buildAvatarUrl(avatarCode, avatarBg),
+                        time: formatRelativeTime(item.pubDate),
+                        title: item.title,
+                        body: cleanBody,
+                        mediaType: img ? 'image' : 'none',
+                        mediaUrl: img,
+                        link: item.link || '#',
+                        likes: 28 + ((idx * 17) % 95)
+                    };
+                });
+            },
+
+            // ---------- 1. NOTÍCIAS ----------
             async fetchIbgeNews(page = 1) {
-                const data = await fetchJsonWithTimeout(`https://servicodados.ibge.gov.br/api/v3/noticias/?qtd=5&page=${page}`, 9000);
+                const data = await fetchJsonWithTimeout(`https://servicodados.ibge.gov.br/api/v3/noticias/?qtd=4&page=${page}`, 9000);
                 return (data.items || []).map(item => {
                     let imgUrl = '';
                     try {
@@ -901,12 +1341,40 @@
                 });
             },
 
-            // 2. TabNews Brasil (Tecnologia & Comunidade PT-BR)
+            async fetchG1News() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://g1.globo.com/rss/g1/',
+                    idPrefix: 'g1',
+                    category: 'news',
+                    source: 'G1 Brasil',
+                    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-400',
+                    authorFallback: 'G1 Redação',
+                    avatarCode: 'G1',
+                    avatarBg: 'DC2626',
+                    limit: 5
+                });
+            },
+
+            async fetchBbcBrasil() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://feeds.bbci.co.uk/portuguese/rss.xml',
+                    idPrefix: 'bbc',
+                    category: 'news',
+                    source: 'BBC Brasil',
+                    badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-400',
+                    authorFallback: 'BBC News Brasil',
+                    avatarCode: 'BB',
+                    avatarBg: '9F1239',
+                    limit: 5
+                });
+            },
+
+            // ---------- 2. TECNOLOGIA ----------
             async fetchTabNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://www.tabnews.com.br/api/v1/contents?page=${page}&per_page=5&strategy=relevant`, 9000);
                 return (Array.isArray(data) ? data : []).map(item => ({
                     id: `tab_${item.id}`,
-                    category: 'news',
+                    category: 'tech',
                     source: 'TabNews BR',
                     badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
                     author: item.owner_username || 'Comunidade',
@@ -920,13 +1388,26 @@
                 }));
             },
 
-            // 3. Spaceflight News API v4 (Ciência & Espaço)
+            async fetchTecnoblog() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://tecnoblog.net/feed/',
+                    idPrefix: 'tb',
+                    category: 'tech',
+                    source: 'Tecnoblog',
+                    badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                    authorFallback: 'Tecnoblog BR',
+                    avatarCode: 'TB',
+                    avatarBg: '0284C7',
+                    limit: 5
+                });
+            },
+
             async fetchSpaceNews(page = 1) {
-                const offset = (page - 1) * 5;
-                const data = await fetchJsonWithTimeout(`https://api.spaceflightnewsapi.net/v4/articles/?limit=5&offset=${offset}`, 9000);
+                const offset = (page - 1) * 4;
+                const data = await fetchJsonWithTimeout(`https://api.spaceflightnewsapi.net/v4/articles/?limit=4&offset=${offset}`, 9000);
                 return (data.results || []).map(a => ({
                     id: `space_${a.id}`,
-                    category: 'news',
+                    category: 'tech',
                     source: 'Spaceflight News',
                     badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
                     author: a.news_site || 'Spaceflight',
@@ -941,12 +1422,11 @@
                 }));
             },
 
-            // 4. Hacker News (Algolia)
             async fetchHackerNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=4&page=${page - 1}`, 9000);
                 return (data.hits || []).map(h => ({
                     id: `hn_${h.objectID}`,
-                    category: 'news',
+                    category: 'tech',
                     source: 'Hacker News',
                     badgeClass: 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
                     author: h.author || 'HN',
@@ -960,7 +1440,163 @@
                 }));
             },
 
-            // 5. Dailymotion Brasil (Vídeos em Português com Facade Player)
+            // ---------- 3. ENTRETENIMENTO ----------
+            async fetchPopArte() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://g1.globo.com/rss/g1/pop-arte/',
+                    idPrefix: 'pop',
+                    category: 'entertainment',
+                    source: 'G1 Pop & Arte',
+                    badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400',
+                    authorFallback: 'Pop & Arte',
+                    avatarCode: 'PA',
+                    avatarBg: '9333EA',
+                    limit: 5
+                });
+            },
+
+            async fetchCinemaTv() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://news.google.com/rss/search?q=cinema+series+entretenimento+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
+                    idPrefix: 'ent',
+                    category: 'entertainment',
+                    source: 'Cinema & TV',
+                    badgeClass: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400',
+                    authorFallback: 'Radar Cultura',
+                    avatarCode: 'CT',
+                    avatarBg: 'C026D3',
+                    limit: 5
+                });
+            },
+
+            // ---------- 4. FUTEBOL ----------
+            async fetchGeFutebol() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://ge.globo.com/rss/ge/futebol/',
+                    idPrefix: 'ge',
+                    category: 'football',
+                    source: 'ge Futebol',
+                    badgeClass: 'bg-green-500/15 text-green-600 dark:text-green-400',
+                    authorFallback: 'ge.globo',
+                    avatarCode: 'GE',
+                    avatarBg: '16A34A',
+                    limit: 6
+                });
+            },
+
+            async fetchEspnFutebol() {
+                const data = await fetchJsonWithTimeout('https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/news?limit=6', 9000);
+                return (data.articles || []).map((a, idx) => {
+                    const img = a.images?.[0]?.url || '';
+                    return {
+                        id: `espn_${a.dataSourceIdentifier || idx}`,
+                        category: 'football',
+                        source: 'ESPN Futebol',
+                        badgeClass: 'bg-lime-500/20 text-lime-700 dark:text-lime-400',
+                        author: a.byline || 'ESPN Brasil',
+                        avatar: buildAvatarUrl('ES', '65A30D'),
+                        time: formatRelativeTime(a.published),
+                        title: a.headline,
+                        body: a.description || 'Cobertura do futebol brasileiro e internacional.',
+                        mediaType: img ? 'image' : 'none',
+                        mediaUrl: img,
+                        link: a.links?.web?.href || 'https://www.espn.com.br/futebol/',
+                        likes: 52 + (idx * 13)
+                    };
+                });
+            },
+
+            // ---------- 5. MODA ----------
+            async fetchModaVogue() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://news.google.com/rss/search?q=moda+tendencias+estilo+vogue+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
+                    idPrefix: 'moda',
+                    category: 'fashion',
+                    source: 'Moda & Estilo BR',
+                    badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400',
+                    authorFallback: 'Editorial Moda',
+                    avatarCode: 'MD',
+                    avatarBg: 'DB2777',
+                    limit: 5
+                });
+            },
+
+            async fetchStealTheLook() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://stealthelook.com.br/feed/',
+                    idPrefix: 'stl',
+                    category: 'fashion',
+                    source: 'Steal The Look',
+                    badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                    authorFallback: 'Steal The Look',
+                    avatarCode: 'SL',
+                    avatarBg: 'E11D48',
+                    limit: 5
+                });
+            },
+
+            // ---------- 6. FINANÇAS ----------
+            async fetchInfoMoney() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.infomoney.com.br/feed/',
+                    idPrefix: 'im',
+                    category: 'finance',
+                    source: 'InfoMoney',
+                    badgeClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
+                    authorFallback: 'InfoMoney',
+                    avatarCode: 'IM',
+                    avatarBg: '0D9488',
+                    limit: 5
+                });
+            },
+
+            async fetchG1Economia() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://g1.globo.com/rss/g1/economia/',
+                    idPrefix: 'eco',
+                    category: 'finance',
+                    source: 'G1 Economia',
+                    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                    authorFallback: 'Economia & Mercado',
+                    avatarCode: 'EC',
+                    avatarBg: 'D97706',
+                    limit: 5
+                });
+            },
+
+            // Cotações ao vivo (AwesomeAPI) para a Sidebar Direita
+            async fetchMarketTicker() {
+                const tickerEl = document.getElementById('sidebar-market-ticker');
+                if (!tickerEl) return;
+                try {
+                    const data = await fetchJsonWithTimeout('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', 8000);
+                    const rows = [
+                        { label: 'Dólar (USD)', item: data.USDBRL, fmt: v => `R$ ${Number(v).toFixed(2).replace('.', ',')}` },
+                        { label: 'Euro (EUR)', item: data.EURBRL, fmt: v => `R$ ${Number(v).toFixed(2).replace('.', ',')}` },
+                        { label: 'Bitcoin (BTC)', item: data.BTCBRL, fmt: v => `R$ ${Math.round(Number(v)).toLocaleString('pt-BR')}` }
+                    ];
+                    tickerEl.innerHTML = rows.map(r => {
+                        if (!r.item) return '';
+                        const pct = Number(r.item.pctChange || 0);
+                        const up = pct >= 0;
+                        return `
+                            <div class="flex items-center justify-between py-1 gap-2">
+                                <span class="font-medium text-slate-600 dark:text-slate-300">${r.label}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold">${r.fmt(r.item.bid)}</span>
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${up ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                        ${up ? '+' : ''}${pct.toFixed(2)}%
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (_) {
+                    tickerEl.innerHTML = `<div class="text-[11px] text-slate-400">Cotações temporariamente indisponíveis.</div>`;
+                }
+            },
+
+            // ---------- 7. VÍDEOS ----------
             async fetchDailymotion(page = 1) {
                 const fields = 'id,title,description,thumbnail_720_url,embed_url,created_time,owner.screenname,views_total';
                 const url = `https://api.dailymotion.com/videos?fields=${fields}&languages=pt&sort=trending&limit=5&page=${page}`;
@@ -974,7 +1610,7 @@
                     avatar: buildAvatarUrl(v['owner.screenname'] || 'DM', '7C3AED'),
                     time: v.created_time ? formatRelativeTime(v.created_time * 1000) : 'Em alta',
                     title: v.title,
-                    body: (v.description || 'Vídeo em destaque em português.').replace(/<[^>]*>/g, '').slice(0, 180),
+                    body: stripHtml(v.description || 'Vídeo em destaque em português.').slice(0, 180),
                     mediaType: 'embed',
                     posterUrl: v.thumbnail_720_url || '',
                     embedUrl: v.embed_url ? `${v.embed_url}?autoplay=1` : `https://www.dailymotion.com/embed/video/${v.id}?autoplay=1`,
@@ -983,7 +1619,6 @@
                 }));
             },
 
-            // 6. NASA Vídeos (MP4 Oficiais)
             async fetchNasaVideos(page = 1) {
                 const topics = ['earth', 'apollo', 'mars', 'iss', 'jupiter'];
                 const q = topics[(page - 1) % topics.length];
@@ -1022,7 +1657,7 @@
                 return resolved.filter(Boolean);
             },
 
-            // 7. Internet Archive
+            // ---------- 8. INTERNET ARCHIVE ----------
             async fetchInternetArchive(category = 'movies', page = 1, customQuery = '') {
                 const queries = {
                     movies: 'collection:(feature_films OR classic_tv) AND mediatype:movies',
@@ -1053,7 +1688,7 @@
                 return docs.map(doc => {
                     const id = doc.identifier;
                     const desc = Array.isArray(doc.description) ? doc.description[0] : (doc.description || '');
-                    const cleanDesc = String(desc).replace(/<[^>]*>/g, '').slice(0, 180);
+                    const cleanDesc = stripHtml(desc).slice(0, 180);
                     const creator = Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Acervo Público');
                     const thumb = `https://archive.org/services/img/${encodeURIComponent(id)}`;
                     const isMagazine = category === 'magazines';
@@ -1081,7 +1716,7 @@
                 });
             },
 
-            // 8. Radio Browser API (Rádios Brasileiras ao Vivo em HTTPS)
+            // ---------- 9. RÁDIOS BR & MÚSICA ----------
             async fetchBrazilRadios(page = 1) {
                 const offset = (page - 1) * 6;
                 const url = `https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=6&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`;
@@ -1106,7 +1741,6 @@
                     }));
             },
 
-            // 9. iTunes Search API (Prévias Musicais Oficiais)
             async fetchItunesMusic(page = 1) {
                 const terms = ['mpb brasil', 'bossa nova', 'rock brasileiro', 'samba classico', 'lo-fi chill'];
                 const term = terms[(page - 1) % terms.length];
@@ -1129,7 +1763,7 @@
                 }));
             },
 
-            // 10. Art Institute of Chicago (Obras de Arte em Alta Definição)
+            // ---------- 10. ARTE & ESPAÇO ----------
             async fetchArtInstitute(page = 1) {
                 const url = `https://api.artic.edu/api/v1/artworks?page=${page}&limit=5&fields=id,title,artist_display,date_display,image_id,medium_display`;
                 const data = await fetchJsonWithTimeout(url, 10000);
@@ -1150,7 +1784,6 @@
                 }));
             },
 
-            // 11. NASA Imagens do Espaço
             async fetchNasaImages(page = 1) {
                 const queries = ['nebula', 'galaxy', 'earth from space', 'moon'];
                 const q = queries[(page - 1) % queries.length];
@@ -1183,7 +1816,7 @@
         const TAB_META = {
             home: {
                 title: 'Feed Principal',
-                subtitle: 'Início, Notícias (IBGE, TabNews, Spaceflight, HN) e Vídeos (Dailymotion, NASA) no mesmo feed.'
+                subtitle: 'Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças e Vídeos em tempo real.'
             },
             media: {
                 title: 'Rádio, Arte & TV ao Vivo',
@@ -1198,6 +1831,90 @@
                 subtitle: 'Conteúdos que você guardou para ver ou ouvir depois.'
             }
         };
+
+        function getTopicPromises(topic, page = 1) {
+            switch (topic) {
+                case 'news':
+                    return [
+                        ContentProviders.fetchG1News(),
+                        ContentProviders.fetchBbcBrasil(),
+                        ContentProviders.fetchIbgeNews(page)
+                    ];
+                case 'tech':
+                    return [
+                        ContentProviders.fetchTabNews(page),
+                        ContentProviders.fetchTecnoblog(),
+                        ContentProviders.fetchHackerNews(page),
+                        ContentProviders.fetchSpaceNews(page)
+                    ];
+                case 'entertainment':
+                    return [
+                        ContentProviders.fetchPopArte(),
+                        ContentProviders.fetchCinemaTv()
+                    ];
+                case 'football':
+                    return [
+                        ContentProviders.fetchGeFutebol(),
+                        ContentProviders.fetchEspnFutebol()
+                    ];
+                case 'fashion':
+                    return [
+                        ContentProviders.fetchModaVogue(),
+                        ContentProviders.fetchStealTheLook()
+                    ];
+                case 'finance':
+                    return [
+                        ContentProviders.fetchInfoMoney(),
+                        ContentProviders.fetchG1Economia()
+                    ];
+                case 'videos':
+                    return [
+                        ContentProviders.fetchDailymotion(page),
+                        ContentProviders.fetchNasaVideos(page)
+                    ];
+                default:
+                    // Mix inicial balanceado cobrindo todas as verticais
+                    return [
+                        ContentProviders.fetchG1News(),
+                        ContentProviders.fetchIbgeNews(page),
+                        ContentProviders.fetchTabNews(page),
+                        ContentProviders.fetchTecnoblog(),
+                        ContentProviders.fetchPopArte(),
+                        ContentProviders.fetchEspnFutebol(),
+                        ContentProviders.fetchModaVogue(),
+                        ContentProviders.fetchInfoMoney(),
+                        ContentProviders.fetchDailymotion(page)
+                    ];
+            }
+        }
+
+        async function loadHomeTopic(topic) {
+            if (topic === 'all' || topic === 'community' || AppState.loadedHomeTopics.has(topic)) {
+                renderFeed();
+                return;
+            }
+            if (AppState.loading) return;
+            AppState.loading = true;
+            document.getElementById('feed-loader').classList.remove('hidden');
+
+            const results = await Promise.allSettled(getTopicPromises(topic, 1));
+            const existingIds = new Set(AppState.feeds.home.map(p => p.id));
+            results.forEach(r => {
+                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                    r.value.forEach(item => {
+                        if (!existingIds.has(item.id)) {
+                            AppState.feeds.home.push(item);
+                            existingIds.add(item.id);
+                        }
+                    });
+                }
+            });
+
+            AppState.loadedHomeTopics.add(topic);
+            AppState.loading = false;
+            document.getElementById('feed-loader').classList.add('hidden');
+            renderFeed();
+        }
 
         async function loadFeed(tab, append = false) {
             if (tab === 'services' || tab === 'chat') return;
@@ -1215,23 +1932,15 @@
             if (!append) {
                 AppState.feeds[tab] = [];
                 AppState.pages[tab] = 1;
+                if (tab === 'home') AppState.loadedHomeTopics.clear();
             } else {
                 AppState.pages[tab] = page;
             }
 
             let promises = [];
             if (tab === 'home') {
-                // Feed unificado: Início + Notícias + Vídeos
-                promises = [
-                    ContentProviders.fetchIbgeNews(page),
-                    ContentProviders.fetchTabNews(page),
-                    ContentProviders.fetchSpaceNews(page),
-                    ContentProviders.fetchHackerNews(page),
-                    ContentProviders.fetchDailymotion(page),
-                    ContentProviders.fetchNasaVideos(page)
-                ];
+                promises = getTopicPromises(AppState.homeSubFilter, page);
             } else if (tab === 'media') {
-                // Feed unificado: Rádio & Música + Arte (junto com o bloco de TV ao Vivo)
                 promises = [
                     ContentProviders.fetchBrazilRadios(page),
                     ContentProviders.fetchItunesMusic(page),
@@ -1264,6 +1973,10 @@
                 }
             });
 
+            if (tab === 'home' && AppState.homeSubFilter !== 'all') {
+                AppState.loadedHomeTopics.add(AppState.homeSubFilter);
+            }
+
             AppState.loading = false;
             document.getElementById('feed-loader').classList.add('hidden');
             renderFeed();
@@ -1283,7 +1996,7 @@
                 }
             } else if (AppState.activeTab === 'media') {
                 if (AppState.mediaSubFilter === 'tv') {
-                    items = []; // Exibe apenas o bloco de TV ao Vivo
+                    items = [];
                 } else if (AppState.mediaSubFilter === 'all') {
                     items = [...AppState.feeds.media];
                 } else {
@@ -1309,7 +2022,6 @@
             const listEl = document.getElementById('feed-list');
             const tvBlock = document.getElementById('tv-embedded-block');
 
-            // Controla visibilidade do player de TV na aba Mídia & Arte
             const showTv = AppState.activeTab === 'media' && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'tv');
             tvBlock.classList.toggle('hidden', !showTv);
 
@@ -1326,7 +2038,7 @@
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-10 text-center">
                         <i class="fas fa-inbox text-3xl text-slate-300 dark:text-slate-700 mb-3"></i>
                         <p class="text-sm font-semibold text-slate-500">Nenhum conteúdo encontrado neste filtro.</p>
-                        <p class="text-xs text-slate-400 mt-1">Tente atualizar o feed, trocar o filtro ou limpar a busca.</p>
+                        <p class="text-xs text-slate-400 mt-1">Tente atualizar o feed, trocar o tema ou limpar a busca.</p>
                     </div>
                 `;
                 document.getElementById('load-more-wrap').classList.add('hidden');
@@ -1344,6 +2056,7 @@
             const isSaved = AppState.savedMap.has(post.id);
             const comments = AppState.commentsMap[post.id] || [];
             const likeCount = (post.likes || 0) + (isLiked ? 1 : 0);
+            const canComment = GoogleAuth.isLoggedIn();
 
             let mediaHtml = '';
             if (post.mediaType === 'image' && post.mediaUrl) {
@@ -1409,11 +2122,31 @@
                 </div>
             `).join('');
 
+            // Comentário permitido APENAS se estiver logado com Google
+            const commentInputArea = canComment
+                ? `
+                    <form class="comment-form flex gap-2" data-id="${escapeHtml(post.id)}">
+                        <input type="text" required maxlength="240" placeholder="Escreva um comentário como ${escapeHtml(AppState.username)}..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
+                        <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-semibold">Enviar</button>
+                    </form>
+                `
+                : `
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                        <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                            <i class="fas fa-lock text-amber-500"></i>
+                            <span>Faça login com sua conta Google para comentar.</span>
+                        </span>
+                        <button type="button" class="require-login-btn px-3 py-1 rounded-lg accent-bg text-white text-[11px] font-semibold hover:brightness-110 transition">
+                            Entrar com Google
+                        </button>
+                    </div>
+                `;
+
             return `
                 <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm fade-in" data-post-id="${escapeHtml(post.id)}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="${escapeHtml(post.avatar || buildAvatarUrl(post.author))}" alt="${escapeHtml(post.author)}"
+                            <img src="${escapeHtml(post.avatar || buildAvatarUrl(post.author))}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
                                  class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">
                             <div class="min-w-0">
@@ -1459,10 +2192,7 @@
 
                     <div class="comments-box hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5" id="comments-${escapeHtml(post.id)}">
                         <div class="space-y-1.5 comments-list">${commentsHtml}</div>
-                        <form class="comment-form flex gap-2" data-id="${escapeHtml(post.id)}">
-                            <input type="text" required maxlength="240" placeholder="Escreva um comentário..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
-                            <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-semibold">Enviar</button>
-                        </form>
+                        ${commentInputArea}
                     </div>
                 </article>
             `;
@@ -1482,10 +2212,6 @@
             return [...DEFAULT_SERVICES, ...AppState.customServices];
         }
 
-        /**
-         * Testa a acessibilidade de uma URL diretamente do navegador usando mode: 'no-cors'
-         * e mede a latência de resposta em milissegundos.
-         */
         async function checkSingleService(service) {
             AppState.serviceStatusMap[service.id] = { status: 'checking', latency: null, checkedAt: new Date() };
             renderServicesGrid();
@@ -1495,7 +2221,6 @@
             const timeout = setTimeout(() => controller.abort(), 7500);
 
             try {
-                // mode: 'no-cors' permite detectar se o host responde sem bloqueio de leitura CORS
                 await fetch(service.url, {
                     method: 'GET',
                     mode: 'no-cors',
@@ -1520,13 +2245,11 @@
             icon.classList.add('fa-spin');
             const list = getAllServices();
 
-            // Marca todos como verificando
             list.forEach(s => {
                 AppState.serviceStatusMap[s.id] = { status: 'checking', latency: null, checkedAt: new Date() };
             });
             renderServicesGrid();
 
-            // Executa em lotes de 5 para não sobrecarregar o navegador
             for (let i = 0; i < list.length; i += 5) {
                 const batch = list.slice(i, i + 5);
                 await Promise.allSettled(batch.map(s => checkSingleService(s)));
@@ -1719,7 +2442,7 @@
         });
 
         // =====================================================================
-        // TV AO VIVO (HLS.JS + IPTV-ORG) - INTEGRADA NA ABA RÁDIO · ARTE · TV
+        // TV AO VIVO (HLS.JS + IPTV-ORG)
         // =====================================================================
         const FEATURED_CHANNELS = [
             { name: 'NASA TV Public', category: 'Ciência & Espaço', url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-TV-Public/master.m3u8' },
@@ -1838,7 +2561,7 @@
         }
 
         // =====================================================================
-        // CHAT GLOBAL (GUN.JS P2P + LOCAL ECHO)
+        // CHAT GLOBAL (GUN.JS P2P)
         // =====================================================================
         function initChatRoom(roomName) {
             AppState.chatRoom = roomName;
@@ -1878,12 +2601,20 @@
         }
 
         // =====================================================================
-        // NAVEGAÇÃO ENTRE ABAS (COM EXPANSÃO AUTOMÁTICA PARA O GRID DE 5 COLUNAS)
+        // NAVEGAÇÃO ENTRE ABAS E SUB-FILTROS
         // =====================================================================
+        function setHomeSubFilter(filterKey) {
+            AppState.homeSubFilter = filterKey;
+            document.querySelectorAll('.home-filter-btn').forEach(b => {
+                const active = b.dataset.homeFilter === filterKey;
+                b.className = `home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+            });
+            loadHomeTopic(filterKey);
+        }
+
         function switchTab(tab) {
             AppState.activeTab = tab;
 
-            // Atualiza classes ativas em todas as barras de navegação
             document.querySelectorAll('[data-tab]').forEach(btn => {
                 const isActive = btn.dataset.tab === tab;
                 if (btn.classList.contains('nav-pill')) {
@@ -1898,14 +2629,11 @@
                 }
             });
 
-            // Para HLS se sair da aba Mídia & Arte
             if (tab !== 'media' && AppState.hls) {
                 AppState.hls.stopLoad();
                 document.getElementById('hls-video').pause();
             }
 
-            // Expande a coluna central para 9 colunas na aba Serviços (oculta sidebar direita)
-            // para comportar com folga os 5 cards na horizontal
             const mainCol = document.getElementById('main-column');
             const rightSidebar = document.getElementById('right-sidebar');
             if (tab === 'services') {
@@ -1941,7 +2669,6 @@
                 return;
             }
 
-            // Atualiza cabeçalho e sub-controles do Feed
             const meta = TAB_META[tab] || TAB_META.home;
             document.getElementById('feed-title').textContent = meta.title;
             document.getElementById('feed-subtitle').textContent = meta.subtitle;
@@ -1973,19 +2700,22 @@
             });
             document.getElementById('logo-btn').addEventListener('click', () => switchTab('home'));
 
-            // Sub-filtros do Feed Principal (Início · Notícias · Vídeos)
-            document.querySelectorAll('.home-filter-btn').forEach(btn => {
+            // Atalhos das Fontes Integradas na Sidebar Direita
+            document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    AppState.homeSubFilter = btn.dataset.homeFilter;
-                    document.querySelectorAll('.home-filter-btn').forEach(b => {
-                        const active = b === btn;
-                        b.className = `home-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
-                    });
-                    renderFeed();
+                    const targetFilter = btn.dataset.jumpFilter;
+                    switchTab('home');
+                    if (targetFilter) setHomeSubFilter(targetFilter);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 });
             });
 
-            // Sub-filtros de Mídia & Arte (TV · Rádio & Música · Arte)
+            // Sub-filtros do Feed Principal
+            document.querySelectorAll('.home-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => setHomeSubFilter(btn.dataset.homeFilter));
+            });
+
+            // Sub-filtros de Mídia & Arte
             document.querySelectorAll('.media-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.mediaSubFilter = btn.dataset.mediaFilter;
@@ -1997,7 +2727,7 @@
                 });
             });
 
-            // Monitor de Serviços: filtros, checagem, modal de novo site
+            // Monitor de Serviços
             document.querySelectorAll('.srv-cat-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.serviceCategory = btn.dataset.srvCat;
@@ -2023,7 +2753,7 @@
                     const id = removeBtn.dataset.srvId;
                     AppState.customServices = AppState.customServices.filter(s => s.id !== id);
                     delete AppState.serviceStatusMap[id];
-                    persistState();
+                    persistState(true);
                     updateServiceStats();
                     renderServicesGrid();
                     showToast('Serviço removido do monitor.');
@@ -2057,13 +2787,18 @@
                     color: AppState.accent
                 };
                 AppState.customServices.push(newService);
-                persistState();
+                persistState(true);
                 e.target.reset();
                 closeSrvModal();
                 updateServiceStats();
                 checkSingleService(newService);
                 showToast(`${name} adicionado ao monitor!`, 'success');
             });
+
+            // Sincronização manual & Logout Google
+            document.getElementById('cloud-sync-btn').addEventListener('click', () => CloudSync.push(true));
+            document.getElementById('google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
+            document.getElementById('mobile-google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
 
             // Tema & Cor
             document.getElementById('theme-toggle-btn').addEventListener('click', () => {
@@ -2080,7 +2815,7 @@
                 updateUserUI(AppState.username);
             });
 
-            // Alterar nome inline na sidebar
+            // Alterar nome inline (Visitante)
             document.getElementById('inline-name-form').addEventListener('submit', e => {
                 e.preventDefault();
                 const input = document.getElementById('inline-name-input');
@@ -2088,10 +2823,10 @@
                 if (!val) return;
                 updateUserUI(val);
                 input.value = '';
-                showToast(`Nome atualizado para ${val}!`, 'success');
+                showToast(`Apelido atualizado para ${val}!`, 'success');
             });
 
-            // Busca global nos cards carregados ou nos serviços
+            // Busca global
             const searchInput = document.getElementById('global-search-input');
             const clearSearchBtn = document.getElementById('clear-search-btn');
             searchInput.addEventListener('input', () => {
@@ -2153,7 +2888,7 @@
                     source: 'Comunidade',
                     badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
                     author: AppState.username,
-                    avatar: buildAvatarUrl(AppState.username, AppState.accent.replace('#', '')),
+                    avatar: AppState.userAvatar || buildAvatarUrl(AppState.username, AppState.accent.replace('#', '')),
                     time: 'Agora',
                     title,
                     body,
@@ -2164,7 +2899,7 @@
                 };
 
                 AppState.userPosts.unshift(newPost);
-                persistState();
+                persistState(true);
                 e.target.reset();
                 closeComposer();
                 switchTab('home');
@@ -2173,6 +2908,12 @@
 
             // Delegação de eventos nos cards do feed
             document.getElementById('feed-list').addEventListener('click', e => {
+                const loginReqBtn = e.target.closest('.require-login-btn');
+                if (loginReqBtn) {
+                    GoogleAuth.promptLogin();
+                    return;
+                }
+
                 const facade = e.target.closest('.embed-facade');
                 if (facade) {
                     const url = facade.dataset.embedUrl;
@@ -2233,24 +2974,35 @@
                 }
             });
 
+            // Envio de comentário (bloqueado para visitantes não logados)
             document.getElementById('feed-list').addEventListener('submit', e => {
                 const form = e.target.closest('.comment-form');
                 if (!form) return;
                 e.preventDefault();
+
+                if (!GoogleAuth.isLoggedIn()) {
+                    GoogleAuth.promptLogin();
+                    return;
+                }
+
                 const id = form.dataset.id;
                 const input = form.querySelector('input');
                 const text = input.value.trim();
                 if (!text) return;
 
                 if (!AppState.commentsMap[id]) AppState.commentsMap[id] = [];
-                AppState.commentsMap[id].push({ author: AppState.username, text, time: Date.now() });
-                persistState();
+                AppState.commentsMap[id].push({
+                    author: GoogleAuth.user.name || AppState.username,
+                    text,
+                    time: Date.now()
+                });
+                persistState(true);
                 renderFeed();
                 const box = document.getElementById(`comments-${id}`);
                 if (box) box.classList.remove('hidden');
             });
 
-            // TV ao Vivo: Trocar playlist, buscar e selecionar canal
+            // TV ao Vivo
             document.querySelectorAll('.iptv-list-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.iptv-list-btn').forEach(b => {
@@ -2270,7 +3022,7 @@
                 if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
             });
 
-            // Chat: salas, emojis e envio
+            // Chat
             document.querySelectorAll('.chat-room-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.chat-room-btn').forEach(b => {
@@ -2315,6 +3067,9 @@
             updateServiceStats();
             bindEvents();
             switchTab('home');
+            CloudSync.pull(false);
+            GoogleAuth.init();
+            ContentProviders.fetchMarketTicker();
         });
     </script>
 </body>

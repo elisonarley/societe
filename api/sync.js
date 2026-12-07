@@ -110,7 +110,7 @@ function mergeStates(base, incoming) {
   };
 }
 
-// Lê estado do Vercel Blob (suporta store privada ou pública) com fallback em memória
+// Lê estado do Vercel Blob sem cache de CDN (suporta store privada ou pública)
 async function readCloudState() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
@@ -121,12 +121,21 @@ async function readCloudState() {
     const latest = blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))[0];
     if (!latest) return { data: memoryStore, storage: 'vercel-blob' };
 
-    let res = await fetch(latest.url, {
+    const sep = latest.url.includes('?') ? '&' : '?';
+    const freshUrl = `${latest.url}${sep}t=${Date.now()}`;
+
+    let res = await fetch(freshUrl, {
       cache: 'no-store',
-      headers: { Authorization: `Bearer ${token}` }
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Cache-Control': 'no-cache, no-store'
+      }
     });
     if (!res.ok) {
-      res = await fetch(latest.url, { cache: 'no-store' });
+      res = await fetch(freshUrl, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache, no-store' }
+      });
     }
     if (!res.ok) return { data: memoryStore, storage: 'memory' };
 
@@ -138,31 +147,26 @@ async function readCloudState() {
   }
 }
 
-// Persiste estado no Vercel Blob tentando primeiro privado e depois público
+// Persiste estado no Vercel Blob com cacheControlMaxAge: 0 para leitura imediata por outros usuários
 async function writeCloudState(nextState) {
   memoryStore = nextState;
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     return 'memory';
   }
+  const commonOpts = {
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 0,
+    contentType: 'application/json',
+    token
+  };
   try {
-    await put(BLOB_PATH, JSON.stringify(nextState), {
-      access: 'private',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json',
-      token
-    });
+    await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: 'private' });
     return 'vercel-blob';
   } catch {
     try {
-      await put(BLOB_PATH, JSON.stringify(nextState), {
-        access: 'public',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: 'application/json',
-        token
-      });
+      await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: 'public' });
       return 'vercel-blob';
     } catch {
       return 'memory';
@@ -171,7 +175,9 @@ async function writeCloudState(nextState) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');

@@ -70,6 +70,16 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        @keyframes slideDownPush {
+            0% { opacity: 0; transform: translateY(-22px) scale(0.985); }
+            60% { opacity: 1; transform: translateY(3px) scale(1.002); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .new-post-push {
+            animation: slideDownPush 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+
         @keyframes statusPulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.5; transform: scale(1.15); }
@@ -291,7 +301,7 @@
                     <!-- Aviso de bloqueio para visitantes -->
                     <div id="visitor-lock-notice" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
                         <i class="fas fa-lock shrink-0"></i>
-                        <span>Faça login com o Google para publicar, comentar, curtir ou usar o chat.</span>
+                        <span>Faça login com o Google para publicar, comentar ou usar o chat (curtidas liberadas!).</span>
                     </div>
 
                     <!-- Estatísticas -->
@@ -318,6 +328,20 @@
                         </div>
                         <button id="cloud-sync-btn" type="button" title="Sincronizar com Vercel Blob" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 transition">
                             <i id="cloud-sync-icon" class="fas fa-cloud-upload-alt"></i><span>Sync</span>
+                        </button>
+                    </div>
+
+                    <!-- Controle de Tradução Automática pelo Idioma do Perfil -->
+                    <div id="auto-translate-box" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <i class="fas fa-language accent-text text-sm"></i>
+                                <span>Tradução Automática</span>
+                            </div>
+                            <div id="user-locale-label" class="text-[10px] text-slate-400 truncate">Idioma: Português (PT)</div>
+                        </div>
+                        <button id="toggle-auto-translate-btn" type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent accent-bg transition-colors duration-200 focus:outline-none" title="Ativar/desativar tradução automática das postagens">
+                            <span id="auto-translate-knob" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 translate-x-4"></span>
                         </button>
                     </div>
                 </div>
@@ -389,7 +413,13 @@
                 <div id="feed-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h1 id="feed-title" class="text-lg font-extrabold tracking-tight">Feed Principal</h1>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h1 id="feed-title" class="text-lg font-extrabold tracking-tight">Feed Principal</h1>
+                                <span id="live-feed-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
+                                    <span id="live-feed-countdown">Ao vivo · 30s</span>
+                                </span>
+                            </div>
                             <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda e Finanças.</p>
                         </div>
                         <button id="refresh-feed-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
@@ -653,6 +683,20 @@
         <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-22 space-y-5">
+                <!-- Card: Últimos Visitantes (Perfis que fizeram login) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse"></span>
+                            <span>Últimos Visitantes</span>
+                        </h4>
+                        <span id="recent-visitors-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+                    </div>
+                    <div id="sidebar-recent-visitors" class="space-y-2.5">
+                        <p class="text-[11px] text-slate-400">Nenhum visitante autenticado recentemente.</p>
+                    </div>
+                </div>
+
                 <!-- Cotações Rápidas (Finanças em tempo real) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
@@ -691,7 +735,7 @@
 
                 <!-- Fontes Integradas (Incluindo Cibersegurança da imagem) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (32+)</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                         <!-- Cibersegurança & CVEs -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
@@ -699,27 +743,42 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">SecurityOnline</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">Dark Reading</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Krebs on Security</button>
                         <!-- Notícias -->
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition">IBGE Notícias</button>
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">UOL Notícias</button>
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">CNN Brasil</button>
+                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Agência Brasil</button>
                         <!-- Tecnologia -->
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">TabNews BR</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:brightness-95 transition">Tecnoblog</button>
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">TecMundo</button>
+                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Canaltech</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:brightness-95 transition">Hacker News</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:brightness-95 transition">Spaceflight</button>
                         <!-- Entretenimento -->
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:brightness-95 transition">Pop & Arte</button>
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:brightness-95 transition">Cinema & TV</button>
+                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Omelete</button>
+                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rolling Stone BR</button>
                         <!-- Futebol -->
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:brightness-95 transition">ge Futebol</button>
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-700 dark:text-lime-400 hover:brightness-95 transition">ESPN Futebol</button>
+                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Gazeta Esportiva</button>
+                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Trivela</button>
                         <!-- Moda -->
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Vogue / Moda BR</button>
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">Steal The Look</button>
+                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">FFW Moda</button>
+                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">ELLE Brasil</button>
                         <!-- Finanças -->
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:brightness-95 transition">InfoMoney</button>
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">G1 Economia</button>
+                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Investing BR</button>
+                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Valor Investe</button>
                         <!-- Vídeos & Mídia -->
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
@@ -854,9 +913,20 @@
             loading: false,
             userPosts: JSON.parse(localStorage.getItem('societe_user_posts') || '[]'),
             likedIds: new Set(JSON.parse(localStorage.getItem('societe_likes') || '[]')),
+            likeCountsMap: JSON.parse(localStorage.getItem('societe_like_counts') || '{}'),
             savedMap: new Map(JSON.parse(localStorage.getItem('societe_saved') || '[]')),
             commentsMap: JSON.parse(localStorage.getItem('societe_comments') || '{}'),
             customServices: JSON.parse(localStorage.getItem('societe_custom_services') || '[]'),
+            recentVisitors: JSON.parse(localStorage.getItem('societe_recent_visitors') || '[]'),
+            userLocale: localStorage.getItem('societe_user_locale') || (navigator.language || 'pt-BR'),
+            autoTranslateEnabled: localStorage.getItem('societe_auto_translate') !== 'false',
+            translationsCache: JSON.parse(localStorage.getItem('societe_translations_cache') || '{}'),
+            translatingIds: new Set(),
+            showOriginalIds: new Set(),
+            freshPostIds: new Set(),
+            liveIntervalId: null,
+            liveCountdownId: null,
+            liveSecondsLeft: 30,
             serviceCategory: 'all',
             serviceStatusMap: {},
             servicesInitialized: false,
@@ -952,14 +1022,203 @@
         function persistState(syncCloud = false) {
             localStorage.setItem('societe_user_posts', JSON.stringify(AppState.userPosts));
             localStorage.setItem('societe_likes', JSON.stringify([...AppState.likedIds]));
+            localStorage.setItem('societe_like_counts', JSON.stringify(AppState.likeCountsMap));
             localStorage.setItem('societe_saved', JSON.stringify([...AppState.savedMap.entries()]));
             localStorage.setItem('societe_comments', JSON.stringify(AppState.commentsMap));
             localStorage.setItem('societe_custom_services', JSON.stringify(AppState.customServices));
+            localStorage.setItem('societe_recent_visitors', JSON.stringify(AppState.recentVisitors));
             updateProfileStats();
             if (syncCloud) {
                 CloudSync.push(false);
             }
         }
+
+        // =====================================================================
+        // ÚLTIMOS VISITANTES & TRADUÇÃO AUTOMÁTICA PELO IDIOMA DO PERFIL
+        // =====================================================================
+        const LANGUAGE_NAMES = {
+            pt: 'Português',
+            en: 'Inglês',
+            es: 'Espanhol',
+            fr: 'Francês',
+            de: 'Alemão',
+            it: 'Italiano',
+            ja: 'Japonês',
+            ko: 'Coreano',
+            zh: 'Chinês',
+            ru: 'Russo'
+        };
+
+        function getTargetLangCode() {
+            const raw = (AppState.userLocale || navigator.language || 'pt-BR').toLowerCase();
+            return raw.split('-')[0] || 'pt';
+        }
+
+        function updateTranslationUI() {
+            const langCode = getTargetLangCode();
+            const langName = LANGUAGE_NAMES[langCode] || langCode.toUpperCase();
+            const labelEl = document.getElementById('user-locale-label');
+            const btnEl = document.getElementById('toggle-auto-translate-btn');
+            const knobEl = document.getElementById('auto-translate-knob');
+
+            if (labelEl) {
+                labelEl.textContent = `Idioma do perfil: ${langName} (${langCode.toUpperCase()})`;
+            }
+            if (btnEl && knobEl) {
+                btnEl.setAttribute('aria-checked', String(AppState.autoTranslateEnabled));
+                if (AppState.autoTranslateEnabled) {
+                    btnEl.classList.add('accent-bg');
+                    btnEl.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+                    knobEl.classList.add('translate-x-4');
+                    knobEl.classList.remove('translate-x-0');
+                } else {
+                    btnEl.classList.remove('accent-bg');
+                    btnEl.classList.add('bg-slate-300', 'dark:bg-slate-700');
+                    knobEl.classList.remove('translate-x-4');
+                    knobEl.classList.add('translate-x-0');
+                }
+            }
+        }
+
+        function recordRecentVisitor(profile) {
+            if (!profile || !profile.sub) return;
+            const entry = {
+                sub: profile.sub,
+                name: profile.name || 'Usuário',
+                picture: profile.picture || buildAvatarUrl(profile.name || 'U', '007AFF'),
+                locale: profile.locale || navigator.language || 'pt-BR',
+                lastLogin: Date.now()
+            };
+            const filtered = AppState.recentVisitors.filter(v => v.sub !== entry.sub);
+            AppState.recentVisitors = [entry, ...filtered].slice(0, 8);
+            renderRecentVisitors();
+        }
+
+        function renderRecentVisitors() {
+            const listEl = document.getElementById('sidebar-recent-visitors');
+            const countEl = document.getElementById('recent-visitors-count');
+            if (!listEl) return;
+
+            const visitors = AppState.recentVisitors || [];
+            if (countEl) countEl.textContent = visitors.length;
+
+            if (!visitors.length) {
+                listEl.innerHTML = `<p class="text-[11px] text-slate-400">Nenhum visitante autenticado recentemente.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = visitors.slice(0, 6).map(v => {
+                const langTag = (v.locale || 'pt-BR').split('-')[0].toUpperCase();
+                return `
+                    <div class="flex items-center justify-between gap-2.5 py-1">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="relative shrink-0">
+                                <img src="${escapeHtml(v.picture)}" alt="${escapeHtml(v.name)}" referrerpolicy="no-referrer"
+                                     onerror="this.src='https://placehold.co/64x64/007AFF/FFFFFF?text=U'"
+                                     class="w-8 h-8 rounded-full object-cover bg-slate-100 dark:bg-slate-800">
+                                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate leading-tight">${escapeHtml(v.name)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${formatRelativeTime(v.lastLogin)} · ${escapeHtml(langTag)}</div>
+                            </div>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
+                            Google
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const PostTranslator = {
+            saveCache() {
+                try {
+                    const entries = Object.entries(AppState.translationsCache).slice(-120);
+                    AppState.translationsCache = Object.fromEntries(entries);
+                    localStorage.setItem('societe_translations_cache', JSON.stringify(AppState.translationsCache));
+                } catch (_) {}
+            },
+
+            isLikelyDifferentLanguage(text, targetLang) {
+                if (!text || text.trim().length < 8) return false;
+                const sample = text.toLowerCase();
+                const ptHints = /\b(que|para|com|uma|não|mais|como|por|dos|das|sobre|após|segundo|brasil|contra|entre)\b/g;
+                const enHints = /\b(the|and|for|with|that|this|from|new|security|vulnerability|patch|update|attackers|allows|how|why)\b/g;
+                const esHints = /\b(los|las|para|con|una|por|sobre|según|contra|entre|nuevo|seguridad)\b/g;
+
+                const ptScore = (sample.match(ptHints) || []).length;
+                const enScore = (sample.match(enHints) || []).length;
+                const esScore = (sample.match(esHints) || []).length;
+
+                if (targetLang === 'pt') return enScore >= 1 || (esScore >= 2 && ptScore === 0);
+                if (targetLang === 'en') return ptScore >= 1 || esScore >= 2;
+                if (targetLang === 'es') return enScore >= 1 || ptScore >= 2;
+                return true;
+            },
+
+            async translateText(text, targetLang) {
+                if (!text || !text.trim()) return '';
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
+                const data = await fetchJsonWithTimeout(url, 8000);
+                if (Array.isArray(data) && Array.isArray(data[0])) {
+                    return data[0].map(part => part[0] || '').join('');
+                }
+                return text;
+            },
+
+            async translatePost(post, forceRender = true) {
+                if (!post || !post.id) return;
+                const targetLang = getTargetLangCode();
+                const cacheKey = `${post.id}_${targetLang}`;
+
+                if (AppState.translationsCache[cacheKey]) {
+                    AppState.showOriginalIds.delete(post.id);
+                    if (forceRender) renderFeed();
+                    return;
+                }
+                if (AppState.translatingIds.has(post.id)) return;
+
+                AppState.translatingIds.add(post.id);
+                if (forceRender) renderFeed();
+
+                try {
+                    const [tTitle, tBody] = await Promise.all([
+                        post.title ? this.translateText(post.title, targetLang) : Promise.resolve(''),
+                        post.body ? this.translateText(post.body, targetLang) : Promise.resolve('')
+                    ]);
+
+                    AppState.translationsCache[cacheKey] = {
+                        title: tTitle || post.title,
+                        body: tBody || post.body,
+                        lang: targetLang
+                    };
+                    AppState.showOriginalIds.delete(post.id);
+                    this.saveCache();
+                } catch (_) {
+                    if (forceRender) showToast('Não foi possível traduzir esta postagem agora.', 'error');
+                } finally {
+                    AppState.translatingIds.delete(post.id);
+                    if (forceRender) renderFeed();
+                }
+            },
+
+            autoTranslateBatch(posts) {
+                if (!AppState.autoTranslateEnabled || !GoogleAuth.isLoggedIn()) return;
+                const targetLang = getTargetLangCode();
+                const candidates = (posts || []).filter(p => {
+                    const cacheKey = `${p.id}_${targetLang}`;
+                    if (AppState.translationsCache[cacheKey] || AppState.translatingIds.has(p.id)) return false;
+                    return this.isLikelyDifferentLanguage(`${p.title || ''} ${p.body || ''}`, targetLang);
+                }).slice(0, 6);
+
+                candidates.forEach((post, index) => {
+                    setTimeout(() => {
+                        this.translatePost(post, true);
+                    }, index * 350);
+                });
+            }
+        };
 
         // =====================================================================
         // SINCRONIZAÇÃO COM VERCEL BLOB PRIVADO (/api/sync)
@@ -996,7 +1255,7 @@
                     if (!json.ok || !json.data) throw new Error('Resposta inválida');
 
                     this.enabled = true;
-                    const { userPosts = [], commentsMap = {}, customServices = [] } = json.data;
+                    const { userPosts = [], commentsMap = {}, customServices = [], likeCountsMap = {}, recentVisitors = [] } = json.data;
 
                     // Merge de posts da comunidade
                     const postMap = new Map();
@@ -1004,6 +1263,30 @@
                         if (p && p.id && !postMap.has(p.id)) postMap.set(p.id, p);
                     });
                     AppState.userPosts = [...postMap.values()];
+
+                    // Merge de últimos visitantes
+                    if (Array.isArray(recentVisitors) && recentVisitors.length) {
+                        const visitorMap = new Map();
+                        [...AppState.recentVisitors, ...recentVisitors].forEach(v => {
+                            if (!v || !v.sub) return;
+                            const existing = visitorMap.get(v.sub);
+                            if (!existing || (v.lastLogin || 0) > (existing.lastLogin || 0)) {
+                                visitorMap.set(v.sub, v);
+                            }
+                        });
+                        AppState.recentVisitors = [...visitorMap.values()]
+                            .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
+                            .slice(0, 8);
+                        renderRecentVisitors();
+                    }
+
+                    // Merge de contagem real de curtidas
+                    if (likeCountsMap && typeof likeCountsMap === 'object') {
+                        Object.entries(likeCountsMap).forEach(([postId, count]) => {
+                            const num = Number(count) || 0;
+                            AppState.likeCountsMap[postId] = Math.max(AppState.likeCountsMap[postId] || 0, num);
+                        });
+                    }
 
                     // Merge de comentários
                     Object.entries(commentsMap).forEach(([postId, list]) => {
@@ -1048,7 +1331,9 @@
                     const payload = {
                         userPosts: AppState.userPosts,
                         commentsMap: AppState.commentsMap,
-                        customServices: AppState.customServices
+                        customServices: AppState.customServices,
+                        likeCountsMap: AppState.likeCountsMap,
+                        recentVisitors: AppState.recentVisitors
                     };
                     const res = await fetch('/api/sync', {
                         method: 'POST',
@@ -1115,7 +1400,7 @@
         function updateProfileStats() {
             const logged = GoogleAuth.isLoggedIn();
             document.getElementById('stat-posts').textContent = AppState.userPosts.length;
-            document.getElementById('stat-likes').textContent = logged ? AppState.likedIds.size : 0;
+            document.getElementById('stat-likes').textContent = AppState.likedIds.size;
             document.getElementById('stat-saved').textContent = logged ? AppState.savedMap.size : 0;
             document.getElementById('saved-badge').textContent = logged ? AppState.savedMap.size : 0;
         }
@@ -1184,6 +1469,8 @@
                         if (parsed && parsed.sub && parsed.name) {
                             this.user = parsed;
                             AppState.userAvatar = parsed.picture || '';
+                            AppState.userLocale = parsed.locale || navigator.language || 'pt-BR';
+                            recordRecentVisitor(parsed);
                             this.applyLoggedInUI(parsed);
                             return true;
                         }
@@ -1194,6 +1481,36 @@
 
             applyLoggedInUI(profile) {
                 updateUserUI(profile.name, profile.picture || '');
+                updateTranslationUI();
+                const emailEl = document.getElementById('sidebar-user-email');
+                const dotEl = document.getElementById('sidebar-auth-dot');
+                if (emailEl) emailEl.textContent = profile.email || 'Conta Google Verificada';
+                if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0';
+
+                document.getElementById('google-signin-btn')?.classList.add('hidden');
+                document.getElementById('google-config-hint')?.classList.add('hidden');
+                document.getElementById('visitor-lock-notice')?.classList.add('hidden');
+                document.getElementById('google-logout-btn')?.classList.remove('hidden');
+
+                // Mobile banner
+                const mobText = document.getElementById('mobile-auth-text');
+                if (mobText) mobText.textContent = `Logado como ${profile.name}`;
+                document.getElementById('mobile-google-signin-btn')?.classList.add('hidden');
+                document.getElementById('mobile-google-logout-btn')?.classList.remove('hidden');
+
+                // Libera Chat
+                document.getElementById('chat-form')?.classList.remove('hidden');
+                document.getElementById('chat-login-lock')?.classList.add('hidden');
+
+                this.closeLoginModal();
+                updateProfileStats();
+                renderFeed();
+                PostTranslator.autoTranslateBatch(getCurrentFeedItems());
+            },
+
+            applyLoggedOutUI() {
+                AppState.userAvatar = '';
+                updateTranslationUI();
                 const emailEl = document.getElementById('sidebar-user-email');
                 const dotEl = document.getElementById('sidebar-auth-dot');
                 if (emailEl) emailEl.textContent = profile.email || 'Conta Google Verificada';
@@ -1250,17 +1567,23 @@
             handleCredentialResponse(response) {
                 try {
                     const payload = this.decodeJwtPayload(response.credential);
+                    const detectedLocale = payload.locale || navigator.language || 'pt-BR';
                     const profile = {
                         sub: payload.sub,
                         name: payload.name || payload.given_name || 'Usuário Google',
                         email: payload.email || '',
-                        picture: payload.picture || ''
+                        picture: payload.picture || '',
+                        locale: detectedLocale
                     };
                     this.user = profile;
                     AppState.userAvatar = profile.picture;
+                    AppState.userLocale = detectedLocale;
                     localStorage.setItem('societe_google_user', JSON.stringify(profile));
+                    localStorage.setItem('societe_user_locale', detectedLocale);
+                    recordRecentVisitor(profile);
+                    persistState(true);
                     this.applyLoggedInUI(profile);
-                    showToast(`Bem-vindo(a), ${profile.name}! Todas as interações foram liberadas.`, 'success');
+                    showToast(`Bem-vindo(a), ${profile.name}! Idioma (${detectedLocale.toUpperCase()}) sincronizado.`, 'success');
                 } catch (_) {
                     showToast('Não foi possível validar o login do Google.', 'error');
                 }
@@ -1403,17 +1726,18 @@
                         author: item.author || authorFallback || source,
                         avatar: buildAvatarUrl(avatarCode, avatarBg),
                         time: formatRelativeTime(item.pubDate),
+                        pubTimestamp: item.pubDate ? new Date(item.pubDate).getTime() : Date.now(),
                         title: item.title,
                         body: cleanBody,
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
                         link: item.link || '#',
-                        likes: 32 + ((idx * 19) % 110)
+                        likes: 0
                     };
                 });
             },
 
-            // ---------- 1. CIBERSEGURANÇA & VULNERABILIDADES (NOVAS FONTES DA IMAGEM) ----------
+            // ---------- 1. CIBERSEGURANÇA & VULNERABILIDADES (EXPANDIDO) ----------
             async fetchTheHackerNews() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://feeds.feedburner.com/TheHackersNews',
@@ -1470,6 +1794,34 @@
                 });
             },
 
+            async fetchDarkReading() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.darkreading.com/rss.xml',
+                    idPrefix: 'darkr',
+                    category: 'security',
+                    source: 'Dark Reading',
+                    badgeClass: 'bg-purple-600/15 text-purple-700 dark:text-purple-400',
+                    authorFallback: 'Dark Reading',
+                    avatarCode: 'DR',
+                    avatarBg: '6B21A8',
+                    limit: 5
+                });
+            },
+
+            async fetchKrebsOnSecurity() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://krebsonsecurity.com/feed/',
+                    idPrefix: 'krebs',
+                    category: 'security',
+                    source: 'Krebs on Security',
+                    badgeClass: 'bg-rose-600/15 text-rose-700 dark:text-rose-400',
+                    authorFallback: 'Brian Krebs',
+                    avatarCode: 'KS',
+                    avatarBg: '9F1239',
+                    limit: 4
+                });
+            },
+
             async fetchCveAdvisories() {
                 // Feed oficial CISA KEV (Known Exploited Vulnerabilities) + alertas CVE
                 try {
@@ -1487,7 +1839,7 @@
                         body: `${v.shortDescription || ''} Ação recomendada: ${v.requiredAction || 'Aplicar atualização de segurança.'}`,
                         mediaType: 'none',
                         link: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(v.cveID || '')}`,
-                        likes: 64 + (idx * 14)
+                        likes: 0
                     }));
                 } catch (_) {
                     return this.fetchRssFeed({
@@ -1504,7 +1856,7 @@
                 }
             },
 
-            // ---------- 2. NOTÍCIAS ----------
+            // ---------- 2. NOTÍCIAS (EXPANDIDO) ----------
             async fetchIbgeNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://servicodados.ibge.gov.br/api/v3/noticias/?qtd=4&page=${page}`, 9000);
                 return (data.items || []).map(item => {
@@ -1526,7 +1878,7 @@
                         mediaType: imgUrl ? 'image' : 'none',
                         mediaUrl: imgUrl,
                         link: item.link || 'https://agenciadenoticias.ibge.gov.br/',
-                        likes: 34 + (item.id % 90)
+                        likes: 0
                     };
                 });
             },
@@ -1559,7 +1911,49 @@
                 });
             },
 
-            // ---------- 3. TECNOLOGIA ----------
+            async fetchUolNoticias() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://rss.uol.com.br/feed/noticias.xml',
+                    idPrefix: 'uol',
+                    category: 'news',
+                    source: 'UOL Notícias',
+                    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                    authorFallback: 'UOL Redação',
+                    avatarCode: 'UL',
+                    avatarBg: 'D97706',
+                    limit: 5
+                });
+            },
+
+            async fetchCnnBrasil() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.cnnbrasil.com.br/feed/',
+                    idPrefix: 'cnn',
+                    category: 'news',
+                    source: 'CNN Brasil',
+                    badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
+                    authorFallback: 'CNN Brasil',
+                    avatarCode: 'CN',
+                    avatarBg: 'B91C1C',
+                    limit: 5
+                });
+            },
+
+            async fetchAgenciaBrasil() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',
+                    idPrefix: 'agbr',
+                    category: 'news',
+                    source: 'Agência Brasil',
+                    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+                    authorFallback: 'Agência Brasil EBC',
+                    avatarCode: 'AB',
+                    avatarBg: '1D4ED8',
+                    limit: 5
+                });
+            },
+
+            // ---------- 3. TECNOLOGIA (EXPANDIDO) ----------
             async fetchTabNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://www.tabnews.com.br/api/v1/contents?page=${page}&per_page=5&strategy=relevant`, 9000);
                 return (Array.isArray(data) ? data : []).map(item => ({
@@ -1574,7 +1968,7 @@
                     body: `Discussão em destaque na comunidade TabNews (${item.tabcoins || 0} tabcoins · ${item.children_deep_count || 0} comentários).`,
                     mediaType: 'none',
                     link: `https://www.tabnews.com.br/${item.owner_username}/${item.slug}`,
-                    likes: Math.max(10, item.tabcoins || 12)
+                    likes: 0
                 }));
             },
 
@@ -1588,6 +1982,34 @@
                     authorFallback: 'Tecnoblog BR',
                     avatarCode: 'TB',
                     avatarBg: '0284C7',
+                    limit: 5
+                });
+            },
+
+            async fetchTecMundo() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://rss.tecmundo.com.br/feed',
+                    idPrefix: 'tecm',
+                    category: 'tech',
+                    source: 'TecMundo',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                    authorFallback: 'TecMundo',
+                    avatarCode: 'TM',
+                    avatarBg: '059669',
+                    limit: 5
+                });
+            },
+
+            async fetchCanaltech() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://canaltech.com.br/rss/',
+                    idPrefix: 'ctech',
+                    category: 'tech',
+                    source: 'Canaltech',
+                    badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400',
+                    authorFallback: 'Canaltech',
+                    avatarCode: 'CT',
+                    avatarBg: '0891B2',
                     limit: 5
                 });
             },
@@ -1608,7 +2030,7 @@
                     mediaType: a.image_url ? 'image' : 'none',
                     mediaUrl: a.image_url || '',
                     link: a.url,
-                    likes: 45 + (a.id % 120)
+                    likes: 0
                 }));
             },
 
@@ -1626,11 +2048,11 @@
                     body: `Em destaque no Hacker News com ${h.points || 0} pontos e ${h.num_comments || 0} comentários.`,
                     mediaType: 'none',
                     link: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
-                    likes: h.points || 40
+                    likes: 0
                 }));
             },
 
-            // ---------- 4. ENTRETENIMENTO ----------
+            // ---------- 4. ENTRETENIMENTO (EXPANDIDO) ----------
             async fetchPopArte() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://g1.globo.com/rss/g1/pop-arte/',
@@ -1659,7 +2081,35 @@
                 });
             },
 
-            // ---------- 5. FUTEBOL ----------
+            async fetchOmelete() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.omelete.com.br/rss',
+                    idPrefix: 'ome',
+                    category: 'entertainment',
+                    source: 'Omelete',
+                    badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+                    authorFallback: 'Omelete Cultura Pop',
+                    avatarCode: 'OM',
+                    avatarBg: '7C3AED',
+                    limit: 5
+                });
+            },
+
+            async fetchRollingStoneBr() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://rollingstone.com.br/feed/',
+                    idPrefix: 'rsbr',
+                    category: 'entertainment',
+                    source: 'Rolling Stone BR',
+                    badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400',
+                    authorFallback: 'Rolling Stone Brasil',
+                    avatarCode: 'RS',
+                    avatarBg: 'BE185D',
+                    limit: 4
+                });
+            },
+
+            // ---------- 5. FUTEBOL (EXPANDIDO) ----------
             async fetchGeFutebol() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://ge.globo.com/rss/ge/futebol/',
@@ -1691,12 +2141,40 @@
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
                         link: a.links?.web?.href || 'https://www.espn.com.br/futebol/',
-                        likes: 52 + (idx * 13)
+                        likes: 0
                     };
                 });
             },
 
-            // ---------- 6. MODA ----------
+            async fetchGazetaEsportiva() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.gazetaesportiva.com/feed/',
+                    idPrefix: 'gaz',
+                    category: 'football',
+                    source: 'Gazeta Esportiva',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                    authorFallback: 'Gazeta Esportiva',
+                    avatarCode: 'GZ',
+                    avatarBg: '15803D',
+                    limit: 5
+                });
+            },
+
+            async fetchTrivela() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://trivela.com.br/feed/',
+                    idPrefix: 'triv',
+                    category: 'football',
+                    source: 'Trivela',
+                    badgeClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-400',
+                    authorFallback: 'Trivela Futebol',
+                    avatarCode: 'TR',
+                    avatarBg: '0F766E',
+                    limit: 5
+                });
+            },
+
+            // ---------- 6. MODA (EXPANDIDO) ----------
             async fetchModaVogue() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://news.google.com/rss/search?q=moda+tendencias+estilo+vogue+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
@@ -1725,7 +2203,35 @@
                 });
             },
 
-            // ---------- 7. FINANÇAS ----------
+            async fetchFfwModa() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://ffw.uol.com.br/feed/',
+                    idPrefix: 'ffw',
+                    category: 'fashion',
+                    source: 'FFW Moda',
+                    badgeClass: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-400',
+                    authorFallback: 'FFW Fashion',
+                    avatarCode: 'FW',
+                    avatarBg: 'A21CAF',
+                    limit: 5
+                });
+            },
+
+            async fetchElleBrasil() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://elle.com.br/feed',
+                    idPrefix: 'elle',
+                    category: 'fashion',
+                    source: 'ELLE Brasil',
+                    badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-400',
+                    authorFallback: 'ELLE Brasil',
+                    avatarCode: 'EL',
+                    avatarBg: '7E22CE',
+                    limit: 4
+                });
+            },
+
+            // ---------- 7. FINANÇAS (EXPANDIDO) ----------
             async fetchInfoMoney() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://www.infomoney.com.br/feed/',
@@ -1750,6 +2256,34 @@
                     authorFallback: 'Economia & Mercado',
                     avatarCode: 'EC',
                     avatarBg: 'D97706',
+                    limit: 5
+                });
+            },
+
+            async fetchInvestingBr() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://br.investing.com/rss/news.rss',
+                    idPrefix: 'inv',
+                    category: 'finance',
+                    source: 'Investing BR',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                    authorFallback: 'Investing.com Brasil',
+                    avatarCode: 'IV',
+                    avatarBg: '047857',
+                    limit: 5
+                });
+            },
+
+            async fetchValorInveste() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://valorinveste.globo.com/rss/valorinveste/',
+                    idPrefix: 'vlinv',
+                    category: 'finance',
+                    source: 'Valor Investe',
+                    badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
+                    authorFallback: 'Valor Investe',
+                    avatarCode: 'VI',
+                    avatarBg: '0369A1',
                     limit: 5
                 });
             },
@@ -1805,7 +2339,7 @@
                     posterUrl: v.thumbnail_720_url || '',
                     embedUrl: v.embed_url ? `${v.embed_url}?autoplay=1` : `https://www.dailymotion.com/embed/video/${v.id}?autoplay=1`,
                     link: `https://www.dailymotion.com/video/${v.id}`,
-                    likes: v.views_total ? Math.min(999, Math.max(15, Math.floor(v.views_total / 80))) : 38
+                    likes: 0
                 }));
             },
 
@@ -1841,7 +2375,7 @@
                         mediaUrl: mp4Url.replace('http://', 'https://'),
                         posterUrl: thumb,
                         link: `https://images.nasa.gov/details/${info.nasa_id || ''}`,
-                        likes: 72 + (idx * 15)
+                        likes: 0
                     };
                 }));
                 return resolved.filter(Boolean);
@@ -1901,7 +2435,7 @@
                             : `https://archive.org/embed/${encodeURIComponent(id)}?autoplay=1`,
                         embedLabel: isMagazine ? 'Abrir Leitor Interativo' : isAudio ? 'Ouvir no Player Archive' : 'Assistir Agora',
                         link: `https://archive.org/details/${encodeURIComponent(id)}`,
-                        likes: doc.downloads ? Math.min(999, Math.max(20, Math.floor(doc.downloads / 500))) : 55
+                        likes: 0
                     };
                 });
             },
@@ -1927,7 +2461,7 @@
                         audioUrl: s.url_resolved,
                         posterUrl: s.favicon || buildAvatarUrl(s.name, 'DB2777'),
                         link: s.homepage || s.url_resolved,
-                        likes: Math.min(999, Math.max(15, Math.floor((s.clickcount || 100) / 20)))
+                        likes: 0
                     }));
             },
 
@@ -1949,7 +2483,7 @@
                     audioUrl: t.previewUrl,
                     posterUrl: (t.artworkUrl100 || '').replace('100x100', '400x400'),
                     link: t.trackViewUrl || '#',
-                    likes: 40 + (t.trackId % 140)
+                    likes: 0
                 }));
             },
 
@@ -1970,7 +2504,7 @@
                     mediaType: 'image',
                     mediaUrl: `https://www.artic.edu/iiif/2/${a.image_id}/full/843,/0/default.jpg`,
                     link: `https://www.artic.edu/artworks/${a.id}`,
-                    likes: 65 + (a.id % 180)
+                    likes: 0
                 }));
             },
 
@@ -1994,7 +2528,7 @@
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
                         link: `https://images.nasa.gov/details/${info.nasa_id || ''}`,
-                        likes: 88 + (idx * 17)
+                        likes: 0
                     };
                 });
             }
@@ -2028,6 +2562,9 @@
                     return [
                         ContentProviders.fetchG1News(),
                         ContentProviders.fetchBbcBrasil(),
+                        ContentProviders.fetchUolNoticias(),
+                        ContentProviders.fetchCnnBrasil(),
+                        ContentProviders.fetchAgenciaBrasil(),
                         ContentProviders.fetchIbgeNews(page)
                     ];
                 case 'security':
@@ -2036,34 +2573,46 @@
                         ContentProviders.fetchBleepingComputer(),
                         ContentProviders.fetchCyberSecurityNews(),
                         ContentProviders.fetchSecurityOnline(),
+                        ContentProviders.fetchDarkReading(),
+                        ContentProviders.fetchKrebsOnSecurity(),
                         ContentProviders.fetchCveAdvisories()
                     ];
                 case 'tech':
                     return [
                         ContentProviders.fetchTabNews(page),
                         ContentProviders.fetchTecnoblog(),
+                        ContentProviders.fetchTecMundo(),
+                        ContentProviders.fetchCanaltech(),
                         ContentProviders.fetchHackerNews(page),
                         ContentProviders.fetchSpaceNews(page)
                     ];
                 case 'entertainment':
                     return [
                         ContentProviders.fetchPopArte(),
-                        ContentProviders.fetchCinemaTv()
+                        ContentProviders.fetchCinemaTv(),
+                        ContentProviders.fetchOmelete(),
+                        ContentProviders.fetchRollingStoneBr()
                     ];
                 case 'football':
                     return [
                         ContentProviders.fetchGeFutebol(),
-                        ContentProviders.fetchEspnFutebol()
+                        ContentProviders.fetchEspnFutebol(),
+                        ContentProviders.fetchGazetaEsportiva(),
+                        ContentProviders.fetchTrivela()
                     ];
                 case 'fashion':
                     return [
                         ContentProviders.fetchModaVogue(),
-                        ContentProviders.fetchStealTheLook()
+                        ContentProviders.fetchStealTheLook(),
+                        ContentProviders.fetchFfwModa(),
+                        ContentProviders.fetchElleBrasil()
                     ];
                 case 'finance':
                     return [
                         ContentProviders.fetchInfoMoney(),
-                        ContentProviders.fetchG1Economia()
+                        ContentProviders.fetchG1Economia(),
+                        ContentProviders.fetchInvestingBr(),
+                        ContentProviders.fetchValorInveste()
                     ];
                 case 'videos':
                     return [
@@ -2071,21 +2620,119 @@
                         ContentProviders.fetchNasaVideos(page)
                     ];
                 default:
-                    // Mix inicial balanceado cobrindo todas as verticais + Cibersegurança
+                    // Mix inicial balanceado cobrindo todas as verticais expandidas
                     return [
                         ContentProviders.fetchTheHackerNews(),
                         ContentProviders.fetchBleepingComputer(),
                         ContentProviders.fetchG1News(),
+                        ContentProviders.fetchCnnBrasil(),
+                        ContentProviders.fetchUolNoticias(),
                         ContentProviders.fetchIbgeNews(page),
                         ContentProviders.fetchTabNews(page),
                         ContentProviders.fetchTecnoblog(),
+                        ContentProviders.fetchTecMundo(),
                         ContentProviders.fetchPopArte(),
+                        ContentProviders.fetchOmelete(),
+                        ContentProviders.fetchGeFutebol(),
                         ContentProviders.fetchEspnFutebol(),
+                        ContentProviders.fetchStealTheLook(),
                         ContentProviders.fetchInfoMoney(),
+                        ContentProviders.fetchValorInveste(),
                         ContentProviders.fetchDailymotion(page)
                     ];
             }
         }
+
+        // =====================================================================
+        // MOTOR DE ATUALIZAÇÃO EM TEMPO REAL (DELAY DE 30 SEGUNDOS)
+        // Busca novas notícias em segundo plano e empurra as antigas para baixo
+        // com animação suave (.new-post-push).
+        // =====================================================================
+        const LiveFeedUpdater = {
+            INTERVAL_SECONDS: 30,
+            isChecking: false,
+
+            start() {
+                this.stop();
+                AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                this.updateBadge();
+
+                this.liveCountdownId = setInterval(() => {
+                    if (document.hidden || AppState.activeTab !== 'home') return;
+                    AppState.liveSecondsLeft--;
+                    if (AppState.liveSecondsLeft <= 0) {
+                        AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                        this.pollNow();
+                    }
+                    this.updateBadge();
+                }, 1000);
+            },
+
+            stop() {
+                if (this.liveCountdownId) {
+                    clearInterval(this.liveCountdownId);
+                    this.liveCountdownId = null;
+                }
+            },
+
+            updateBadge() {
+                const el = document.getElementById('live-feed-countdown');
+                if (!el) return;
+                if (this.isChecking) {
+                    el.textContent = 'Buscando novidades...';
+                } else {
+                    el.textContent = `Ao vivo · ${AppState.liveSecondsLeft}s`;
+                }
+            },
+
+            async pollNow() {
+                if (this.isChecking || AppState.loading || AppState.activeTab !== 'home') return;
+                if (AppState.homeSubFilter === 'community' || AppState.searchQuery.trim()) return;
+
+                this.isChecking = true;
+                this.updateBadge();
+
+                try {
+                    const promises = getTopicPromises(AppState.homeSubFilter, 1);
+                    const results = await Promise.allSettled(promises);
+                    const existingIds = new Set([
+                        ...AppState.feeds.home.map(p => p.id),
+                        ...AppState.userPosts.map(p => p.id)
+                    ]);
+
+                    const brandNewItems = [];
+                    results.forEach(r => {
+                        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                            r.value.forEach(item => {
+                                if (!existingIds.has(item.id)) {
+                                    existingIds.add(item.id);
+                                    brandNewItems.push(item);
+                                }
+                            });
+                        }
+                    });
+
+                    if (brandNewItems.length > 0) {
+                        // Limita o lote ao vivo para empurrar suavemente as postagens antigas
+                        const incomingBatch = brandNewItems.slice(0, 6);
+                        AppState.freshPostIds = new Set(incomingBatch.map(i => i.id));
+                        AppState.feeds.home = [...incomingBatch, ...AppState.feeds.home];
+                        renderFeed();
+
+                        // Remove o destaque visual após a animação concluir
+                        setTimeout(() => {
+                            AppState.freshPostIds.clear();
+                        }, 2500);
+                    }
+                } catch (_) {
+                    // Falha silenciosa em background
+                } finally {
+                    this.isChecking = false;
+                    AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                    this.updateBadge();
+                }
+            }
+        };
 
         async function loadHomeTopic(topic) {
             if (topic === 'all' || topic === 'community' || AppState.loadedHomeTopics.has(topic)) {
@@ -2113,6 +2760,7 @@
             AppState.loading = false;
             document.getElementById('feed-loader').classList.add('hidden');
             renderFeed();
+            PostTranslator.autoTranslateBatch(getCurrentFeedItems());
         }
 
         async function loadFeed(tab, append = false) {
@@ -2179,6 +2827,9 @@
             AppState.loading = false;
             document.getElementById('feed-loader').classList.add('hidden');
             renderFeed();
+            if (tab === 'home') {
+                PostTranslator.autoTranslateBatch(getCurrentFeedItems());
+            }
         }
 
         function getCurrentFeedItems() {
@@ -2250,12 +2901,59 @@
             document.getElementById('load-more-wrap').classList.toggle('hidden', !showLoadMore);
         }
 
+        function getRealLikeCount(postId) {
+            return Math.max(0, Number(AppState.likeCountsMap[postId] || 0));
+        }
+
         function buildPostCardHtml(post) {
             const isLogged = GoogleAuth.isLoggedIn();
-            const isLiked = isLogged && AppState.likedIds.has(post.id);
+            const isLiked = AppState.likedIds.has(post.id);
             const isSaved = isLogged && AppState.savedMap.has(post.id);
             const comments = AppState.commentsMap[post.id] || [];
-            const likeCount = (post.likes || 0) + (isLiked ? 1 : 0);
+            const likeCount = getRealLikeCount(post.id);
+            const isFreshPush = AppState.freshPostIds.has(post.id);
+
+            // Lógica de tradução baseada no idioma do perfil logado
+            const targetLang = getTargetLangCode();
+            const langDisplay = (LANGUAGE_NAMES[targetLang] || targetLang.toUpperCase());
+            const cacheKey = `${post.id}_${targetLang}`;
+            const cachedTranslation = AppState.translationsCache[cacheKey];
+            const isTranslating = AppState.translatingIds.has(post.id);
+            const isShowingTranslated = Boolean(cachedTranslation && !AppState.showOriginalIds.has(post.id));
+            const needsTranslateOption = PostTranslator.isLikelyDifferentLanguage(`${post.title || ''} ${post.body || ''}`, targetLang) || Boolean(cachedTranslation);
+
+            const displayTitle = isShowingTranslated ? cachedTranslation.title : post.title;
+            const displayBody = isShowingTranslated ? cachedTranslation.body : post.body;
+
+            let translateToolbarHtml = '';
+            if (isTranslating) {
+                translateToolbarHtml = `
+                    <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-medium text-slate-500">
+                        <i class="fas fa-circle-notch fa-spin accent-text"></i>
+                        <span>Traduzindo para ${escapeHtml(langDisplay)}...</span>
+                    </div>
+                `;
+            } else if (isShowingTranslated) {
+                translateToolbarHtml = `
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold">
+                            <i class="fas fa-language"></i> Traduzido para ${escapeHtml(langDisplay)}
+                        </span>
+                        <button type="button" class="toggle-post-translation-btn font-semibold accent-text hover:underline" data-id="${escapeHtml(post.id)}">
+                            Mostrar original
+                        </button>
+                    </div>
+                `;
+            } else if (needsTranslateOption) {
+                translateToolbarHtml = `
+                    <div class="mt-2">
+                        <button type="button" class="toggle-post-translation-btn inline-flex items-center gap-1.5 text-[11px] font-semibold accent-text hover:underline" data-id="${escapeHtml(post.id)}">
+                            <i class="fas fa-language"></i>
+                            <span>Traduzir para ${escapeHtml(langDisplay)}</span>
+                        </button>
+                    </div>
+                `;
+            }
 
             let mediaHtml = '';
             if (post.mediaType === 'image' && post.mediaUrl) {
@@ -2341,14 +3039,17 @@
                 `;
 
             return `
-                <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm fade-in" data-post-id="${escapeHtml(post.id)}">
+                <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFreshPush ? 'new-post-push' : 'fade-in'}" data-post-id="${escapeHtml(post.id)}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${escapeHtml(post.avatar || buildAvatarUrl(post.author))}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
                                  class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">
                             <div class="min-w-0">
-                                <div class="font-bold text-sm truncate">${escapeHtml(post.author)}</div>
+                                <div class="font-bold text-sm truncate flex items-center gap-1.5">
+                                    <span>${escapeHtml(post.author)}</span>
+                                    ${isFreshPush ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider accent-bg text-white">Novo</span>' : ''}
+                                </div>
                                 <div class="text-[11px] text-slate-400">${escapeHtml(post.time)}</div>
                             </div>
                         </div>
@@ -2358,15 +3059,16 @@
                     </div>
 
                     <div class="mt-3 space-y-1.5">
-                        ${post.title ? `<h2 class="font-bold text-base leading-snug">${escapeHtml(post.title)}</h2>` : ''}
-                        ${post.body ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(post.body)}</p>` : ''}
+                        ${displayTitle ? `<h2 class="font-bold text-base leading-snug">${escapeHtml(displayTitle)}</h2>` : ''}
+                        ${displayBody ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(displayBody)}</p>` : ''}
+                        ${translateToolbarHtml}
                     </div>
 
                     ${mediaHtml}
 
                     <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 sm:gap-2">
-                            <button type="button" class="like-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}" title="${isLogged ? 'Curtir' : 'Faça login para curtir'}">
+                            <button type="button" class="like-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}" title="${isLiked ? 'Remover curtida' : 'Curtir'}">
                                 <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i><span>${likeCount}</span>
                             </button>
                             <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
@@ -2874,6 +3576,7 @@
             const meta = TAB_META[tab] || TAB_META.home;
             document.getElementById('feed-title').textContent = meta.title;
             document.getElementById('feed-subtitle').textContent = meta.subtitle;
+            document.getElementById('live-feed-pill').classList.toggle('hidden', tab !== 'home');
             document.getElementById('home-subfilters').classList.toggle('hidden', tab !== 'home');
             document.getElementById('media-subfilters').classList.toggle('hidden', tab !== 'media');
             document.getElementById('quick-composer-box').classList.toggle('hidden', tab !== 'home');
@@ -3019,6 +3722,20 @@
             document.getElementById('google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
             document.getElementById('mobile-google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
 
+            // Alternar Tradução Automática pelo Idioma do Perfil
+            document.getElementById('toggle-auto-translate-btn').addEventListener('click', () => {
+                if (!GoogleAuth.requireAuth('ativar a tradução automática pelo idioma do seu perfil')) return;
+                AppState.autoTranslateEnabled = !AppState.autoTranslateEnabled;
+                localStorage.setItem('societe_auto_translate', String(AppState.autoTranslateEnabled));
+                updateTranslationUI();
+                if (AppState.autoTranslateEnabled) {
+                    showToast(`Tradução automática ativada (${getTargetLangCode().toUpperCase()}).`, 'success');
+                    PostTranslator.autoTranslateBatch(getCurrentFeedItems());
+                } else {
+                    showToast('Tradução automática pausada.');
+                }
+            });
+
             // Tema & Cor
             document.getElementById('theme-toggle-btn').addEventListener('click', () => {
                 applyTheme(AppState.theme === 'dark' ? 'light' : 'dark');
@@ -3052,7 +3769,11 @@
             });
 
             // Atualizar & Carregar Mais
-            document.getElementById('refresh-feed-btn').addEventListener('click', () => loadFeed(AppState.activeTab, false));
+            document.getElementById('refresh-feed-btn').addEventListener('click', () => {
+                AppState.liveSecondsLeft = LiveFeedUpdater.INTERVAL_SECONDS;
+                LiveFeedUpdater.updateBadge();
+                loadFeed(AppState.activeTab, false);
+            });
             document.getElementById('load-more-btn').addEventListener('click', () => loadFeed(AppState.activeTab, true));
 
             // Controles do Internet Archive
@@ -3109,19 +3830,40 @@
                     mediaType: img ? 'image' : 'none',
                     mediaUrl: img,
                     link: link || '#',
-                    likes: 1
+                    likes: 0
                 };
 
                 AppState.userPosts.unshift(newPost);
+                AppState.freshPostIds = new Set([newPost.id]);
                 persistState(true);
                 e.target.reset();
                 closeComposer();
                 switchTab('home');
+                setTimeout(() => AppState.freshPostIds.clear(), 2500);
                 showToast('Publicação enviada com sucesso!', 'success');
             });
 
             // Delegação de eventos nos cards do feed
             document.getElementById('feed-list').addEventListener('click', e => {
+                const translateBtn = e.target.closest('.toggle-post-translation-btn');
+                if (translateBtn) {
+                    const postId = translateBtn.dataset.id;
+                    const targetLang = getTargetLangCode();
+                    const cacheKey = `${postId}_${targetLang}`;
+                    if (AppState.translationsCache[cacheKey]) {
+                        if (AppState.showOriginalIds.has(postId)) {
+                            AppState.showOriginalIds.delete(postId);
+                        } else {
+                            AppState.showOriginalIds.add(postId);
+                        }
+                        renderFeed();
+                    } else {
+                        const post = getCurrentFeedItems().find(p => p.id === postId);
+                        if (post) PostTranslator.translatePost(post, true);
+                    }
+                    return;
+                }
+
                 const loginReqBtn = e.target.closest('.require-login-btn');
                 if (loginReqBtn) {
                     GoogleAuth.openLoginModal('comentar nesta publicação');
@@ -3147,13 +3889,19 @@
                     return;
                 }
 
+                // Curtidas abertas para TODOS (logados ou visitantes) com contador real
                 const likeBtn = e.target.closest('.like-btn');
                 if (likeBtn) {
-                    if (!GoogleAuth.requireAuth('curtir publicações')) return;
                     const id = likeBtn.dataset.id;
-                    if (AppState.likedIds.has(id)) AppState.likedIds.delete(id);
-                    else AppState.likedIds.add(id);
-                    persistState();
+                    const currentCount = getRealLikeCount(id);
+                    if (AppState.likedIds.has(id)) {
+                        AppState.likedIds.delete(id);
+                        AppState.likeCountsMap[id] = Math.max(0, currentCount - 1);
+                    } else {
+                        AppState.likedIds.add(id);
+                        AppState.likeCountsMap[id] = currentCount + 1;
+                    }
+                    persistState(true);
                     renderFeed();
                     return;
                 }
@@ -3279,10 +4027,13 @@
             applyTheme(AppState.theme);
             applyAccent(AppState.accent);
             updateUserUI(AppState.username);
+            updateTranslationUI();
+            renderRecentVisitors();
             updateProfileStats();
             updateServiceStats();
             bindEvents();
             switchTab('home');
+            LiveFeedUpdater.start();
             CloudSync.pull(false);
             GoogleAuth.init();
             ContentProviders.fetchMarketTicker();

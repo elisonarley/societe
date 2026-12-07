@@ -359,14 +359,14 @@
                         <i class="fas fa-broadcast-tower w-5 text-center text-pink-500"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Rádio, Arte & TV</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Música, Obras & TV ao Vivo</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Rádio Global, História & TV ao Vivo</div>
                         </div>
                     </button>
                     <button data-tab="services" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-heartbeat w-5 text-center text-emerald-500"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Monitor de Serviços</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Sefaz, Receita, Bancos & Varejo</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Status Cloud, BrasilAPI, Sefaz & Bancos</div>
                         </div>
                     </button>
                     <button data-tab="archive" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
@@ -473,7 +473,7 @@
                             <i class="fas fa-headphones text-[11px]"></i><span>Rádio & Música</span>
                         </button>
                         <button data-media-filter="art" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                            <i class="fas fa-palette text-[11px]"></i><span>Arte & Espaço</span>
+                            <i class="fas fa-palette text-[11px]"></i><span>Arte & História</span>
                         </button>
                     </div>
 
@@ -505,6 +505,140 @@
                             <button data-arch-cat="tv" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">TV & Comerciais</button>
                             <button data-arch-cat="magazines" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Revistas & Livros</button>
                             <button data-arch-cat="audio" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Áudio & 78rpm</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PAINEL INTERATIVO: THREAT INTELLIGENCE & CVE SEARCH (GITHUB) ==================== -->
+                <div id="security-intel-hub" class="hidden space-y-4 fade-in">
+                    <!-- 1. CIRCL CVE Search + NVD NIST Lookup -->
+                    <div class="bg-white dark:bg-slate-900 border border-rose-500/25 dark:border-rose-500/20 rounded-3xl p-5 shadow-sm space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-bug text-sm"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-extrabold text-sm leading-tight">CIRCL CVE Search & NVD Lookup</h2>
+                                    <p class="text-[11px] text-slate-400">Consulta aberta em tempo real (<code class="font-mono text-[10px]">cve-search/cve-search</code>)</p>
+                                </div>
+                            </div>
+                            <button id="cve-load-latest-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-bold flex items-center gap-1.5 transition">
+                                <i class="fas fa-bolt"></i><span>Últimas 30 CVEs</span>
+                            </button>
+                        </div>
+
+                        <form id="cve-search-form" class="flex gap-2">
+                            <input
+                                id="cve-search-input"
+                                type="text"
+                                placeholder="Digite um CVE ID (ex: CVE-2024-3094, CVE-2021-44228, CVE-2025-21298)..."
+                                class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none accent-ring"
+                            >
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+                                <i class="fas fa-search"></i><span>Buscar CVE</span>
+                            </button>
+                        </form>
+
+                        <div id="cve-results-box" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- 2. Abuse.ch ThreatFox & Feodo Tracker (IOCs Ativos) -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-radar text-sm"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-extrabold text-sm leading-tight">Radar de Ameaças Ativas (IOCs · Abuse.ch)</h3>
+                                    <p class="text-[11px] text-slate-400">C2 Botnets, Hashes e Domínios maliciosos (<code class="font-mono text-[10px]">ThreatFox & Feodo Tracker</code>)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button id="refresh-iocs-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
+                                    <i id="refresh-iocs-icon" class="fas fa-sync-alt text-[10px]"></i><span>Atualizar IOCs</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="threatfox-iocs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1">
+                            <div class="col-span-full py-4 text-center text-xs text-slate-400">
+                                <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Carregando indicadores de comprometimento...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PAINEL INTERATIVO: MÍDIA, RÁDIO GLOBAL & CULTURA (GITHUB) ==================== -->
+                <div id="media-hub-panels" class="hidden space-y-4 fade-in">
+                    <!-- 1. Radio Browser Explorer (segler-alex/radiobrowser-api-rust) -->
+                    <div id="radio-browser-explorer" class="bg-white dark:bg-slate-900 border border-pink-500/20 rounded-3xl p-5 shadow-sm space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-radio text-sm"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-extrabold text-sm leading-tight">Explorador Global Radio Browser</h2>
+                                    <p class="text-[11px] text-slate-400">Filtre rádios ao vivo por gênero ou país (<code class="font-mono text-[10px]">segler-alex/radiobrowser-api-rust</code>)</p>
+                                </div>
+                            </div>
+                            <select id="radio-country-select" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none accent-ring">
+                                <option value="BR">🇧🇷 Brasil</option>
+                                <option value="US">🇺🇸 Estados Unidos</option>
+                                <option value="GB">🇬🇧 Reino Unido</option>
+                                <option value="FR">🇫🇷 França</option>
+                                <option value="JP">🇯🇵 Japão</option>
+                                <option value="WORLD">🌍 Mundial</option>
+                            </select>
+                        </div>
+
+                        <form id="radio-search-form" class="flex gap-2">
+                            <input
+                                id="radio-search-input"
+                                type="text"
+                                placeholder="Buscar estação de rádio (ex: Jovem Pan, Antena 1, Jazz, Lo-Fi, BBC)..."
+                                class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none accent-ring"
+                            >
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+                                <i class="fas fa-search"></i><span>Buscar</span>
+                            </button>
+                        </form>
+
+                        <div class="flex flex-wrap gap-1.5" id="radio-genre-pills">
+                            <button type="button" data-radio-tag="" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Top Estações</button>
+                            <button type="button" data-radio-tag="mpb" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">MPB & Bossa</button>
+                            <button type="button" data-radio-tag="rock" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Rock</button>
+                            <button type="button" data-radio-tag="jazz" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Jazz</button>
+                            <button type="button" data-radio-tag="lofi" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Lo-Fi & Chill</button>
+                            <button type="button" data-radio-tag="news" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Notícias</button>
+                            <button type="button" data-radio-tag="electronic" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Eletrônica</button>
+                        </div>
+
+                        <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <!-- 2. Wikimedia "On This Day" API (Hoje na História em Português) -->
+                    <div id="wikimedia-onthisday-card" class="bg-white dark:bg-slate-900 border border-indigo-500/20 rounded-3xl p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-landmark text-sm"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-extrabold text-sm leading-tight">Hoje na História · Wikipédia PT</h3>
+                                    <p id="onthisday-date-subtitle" class="text-[11px] text-slate-400">Fatos históricos marcados nesta data (<code class="font-mono text-[10px]">Wikimedia REST API</code>)</p>
+                                </div>
+                            </div>
+                            <button id="shuffle-onthisday-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
+                                <i class="fas fa-random text-[10px]"></i><span>Outro fato</span>
+                            </button>
+                        </div>
+                        <div id="onthisday-content" class="space-y-2.5">
+                            <div class="py-3 text-center text-xs text-slate-400">
+                                <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando efemérides na Wikipédia...
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -574,10 +708,10 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
-                                <h1 class="text-lg font-extrabold tracking-tight">Monitor de Serviços & Aplicativos</h1>
+                                <h1 class="text-lg font-extrabold tracking-tight">Monitor de Serviços & Infraestrutura</h1>
                             </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Acompanhe disponibilidade e tempo de resposta de Sefaz, Receita Federal, Bancos, Varejo e serviços críticos.
+                                Latência em tempo real, Status Oficial Cloud (Upptime/Statuspage) e utilitários BrasilAPI (CNPJ & Bancos/PIX).
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
@@ -618,6 +752,70 @@
                             <button data-srv-cat="outros" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Outros & Nuvem</button>
                         </div>
                         <span id="srv-last-check" class="text-[11px] text-slate-400 font-medium">Aguardando verificação...</span>
+                    </div>
+                </div>
+
+                <!-- ==================== INTEGRAÇÕES GITHUB: UPPTIME / CLOUD STATUS + BRASILAPI ==================== -->
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <!-- 1. Telemetria Oficial de Infraestrutura (OpenStatus / Upptime / Statuspage API) -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-server text-sm"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-extrabold text-sm leading-tight">Incidentes Oficiais Cloud & Dev</h2>
+                                    <p class="text-[11px] text-slate-400">Telemetria pública (<code class="font-mono text-[10px]">upptime / statuspage API</code>)</p>
+                                </div>
+                            </div>
+                            <button id="refresh-cloud-status-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
+                                <i id="refresh-cloud-status-icon" class="fas fa-sync-alt text-[10px]"></i><span>Atualizar</span>
+                            </button>
+                        </div>
+
+                        <div id="official-cloud-status-list" class="space-y-2">
+                            <div class="py-4 text-center text-xs text-slate-400">
+                                <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando APIs de status oficiais...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Utilitário Rápido BrasilAPI (Consulta CNPJ & Bancos / ISPB / PIX) -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-building-shield text-sm"></i>
+                                </span>
+                                <div>
+                                    <h2 class="font-extrabold text-sm leading-tight">Consulta Rápida BrasilAPI</h2>
+                                    <p class="text-[11px] text-slate-400">CNPJ Receita Federal & Bancos/ISPB (<code class="font-mono text-[10px]">BrasilAPI/BrasilAPI</code>)</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                                <button type="button" data-brapi-mode="cnpj" class="brapi-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg text-white transition">CNPJ</button>
+                                <button type="button" data-brapi-mode="bank" class="brapi-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition">Banco / ISPB</button>
+                            </div>
+                        </div>
+
+                        <form id="brasilapi-lookup-form" class="flex gap-2">
+                            <input
+                                id="brasilapi-lookup-input"
+                                type="text"
+                                placeholder="Digite os 14 dígitos do CNPJ (ex: 00000000000191)..."
+                                class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none accent-ring"
+                            >
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">
+                                Consultar
+                            </button>
+                        </form>
+
+                        <div id="brasilapi-lookup-result" class="text-xs">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-[11px]">
+                                Consulte a situação cadastral de qualquer empresa pelo CNPJ ou busque o código COMPE/ISPB de instituições financeiras do PIX.
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -697,10 +895,10 @@
                     </div>
                 </div>
 
-                <!-- Cotações Rápidas (Finanças em tempo real) -->
+                <!-- Cotações Rápidas + Taxas Selic/CDI (BrasilAPI) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Cotações</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Taxas BR</h4>
                         <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline" data-jump-filter="finance">Finanças</button>
                     </div>
                     <div id="sidebar-market-ticker" class="space-y-2 text-xs">
@@ -708,6 +906,9 @@
                             <span>Carregando cotações...</span>
                             <i class="fas fa-circle-notch fa-spin"></i>
                         </div>
+                    </div>
+                    <div id="sidebar-brasilapi-rates" class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-400">Carregando Selic/CDI...</span>
                     </div>
                 </div>
 
@@ -733,10 +934,17 @@
                     </div>
                 </div>
 
-                <!-- Fontes Integradas (75+ Fontes) -->
+                <!-- Fontes Integradas (80+ Fontes + GitHub Threat Intel & BrasilAPI) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (75+)</h4>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (80+)</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold max-h-[340px] overflow-y-auto pr-1">
+                        <!-- Integrações GitHub -->
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Abuse.ch ThreatFox</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">GitHub TI Feeds</button>
+                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 hover:brightness-95 transition">BrasilAPI</button>
+                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
                         <!-- 1. Notícias de Cibersegurança -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
@@ -829,7 +1037,7 @@
                         <!-- Vídeos & Mídia -->
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rádios BR</button>
+                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
                         <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
                         <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
                         <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
@@ -966,6 +1174,14 @@
             liveIntervalId: null,
             liveCountdownId: null,
             liveSecondsLeft: 30,
+            securityIntelInitialized: false,
+            mediaHubInitialized: false,
+            radioCountry: 'BR',
+            radioTag: '',
+            radioQuery: '',
+            onThisDayEvents: [],
+            onThisDayIndex: 0,
+            brapiMode: 'cnpj',
             serviceCategory: 'all',
             serviceStatusMap: {},
             servicesInitialized: false,
@@ -1012,11 +1228,11 @@
             return d.toLocaleDateString('pt-BR');
         }
 
-        async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+        async function fetchJsonWithTimeout(url, timeoutMs = 10000, options = {}) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const res = await fetch(url, { signal: controller.signal });
+                const res = await fetch(url, { ...options, signal: controller.signal });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return await res.json();
             } finally {
@@ -1051,9 +1267,9 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast('Link copiado para a área de transferência!', 'success');
+                showToast('Copiado para a área de transferência!', 'success');
             } catch (_) {
-                showToast('Não foi possível copiar o link.', 'error');
+                showToast('Não foi possível copiar.', 'error');
             }
             document.body.removeChild(ta);
         }
@@ -1071,6 +1287,519 @@
                 CloudSync.push(false);
             }
         }
+
+        // =====================================================================
+        // MÓDULO GITHUB 1: THREAT INTELLIGENCE (CIRCL CVE SEARCH + ABUSE.CH IOCs)
+        // =====================================================================
+        const SecurityIntelHub = {
+            getCvssBadge(score) {
+                const num = parseFloat(score);
+                if (isNaN(num)) return { label: 'N/A', cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' };
+                if (num >= 9.0) return { label: `CRÍTICO · ${num.toFixed(1)}`, cls: 'bg-red-600 text-white' };
+                if (num >= 7.0) return { label: `ALTO · ${num.toFixed(1)}`, cls: 'bg-orange-500/20 text-orange-700 dark:text-orange-400' };
+                if (num >= 4.0) return { label: `MÉDIO · ${num.toFixed(1)}`, cls: 'bg-amber-500/20 text-amber-700 dark:text-amber-400' };
+                return { label: `BAIXO · ${num.toFixed(1)}`, cls: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400' };
+            },
+
+            renderCveCards(items, heading = '') {
+                const box = document.getElementById('cve-results-box');
+                if (!box) return;
+                if (!items || !items.length) {
+                    box.innerHTML = `<p class="text-xs text-slate-400 py-2">Nenhuma CVE encontrada para essa consulta.</p>`;
+                    return;
+                }
+
+                const headerHtml = heading
+                    ? `<div class="flex items-center justify-between text-[11px] font-bold text-slate-400 pt-1"><span>${escapeHtml(heading)}</span><button type="button" id="clear-cve-results-btn" class="text-rose-500 hover:underline">Limpar</button></div>`
+                    : '';
+
+                box.innerHTML = headerHtml + items.map(cve => {
+                    const badge = this.getCvssBadge(cve.cvss);
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5 fade-in">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono font-extrabold text-xs text-rose-600 dark:text-rose-400">${escapeHtml(cve.id)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${badge.cls}">${badge.label}</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400">${escapeHtml(cve.published || '')}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(cve.summary || 'Sem descrição detalhada disponível.')}</p>
+                            <div class="flex items-center justify-between pt-1 text-[11px]">
+                                <span class="text-slate-400 truncate max-w-[70%]">${escapeHtml(cve.cwe || 'Vulnerabilidade catalogada')}</span>
+                                <a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cve.id)}" target="_blank" rel="noopener noreferrer" class="font-bold accent-text hover:underline flex items-center gap-1 shrink-0">
+                                    <span>Detalhes NVD</span><i class="fas fa-external-link-alt text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const clearBtn = document.getElementById('clear-cve-results-btn');
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => { box.innerHTML = ''; });
+                }
+            },
+
+            async searchCve(rawQuery) {
+                const q = (rawQuery || '').trim().toUpperCase();
+                if (!q) return;
+                const box = document.getElementById('cve-results-box');
+                box.innerHTML = `<div class="py-3 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5 text-rose-500"></i>Consultando base CIRCL / NVD para <strong>${escapeHtml(q)}</strong>...</div>`;
+
+                if (/^CVE-\d{4}-\d{4,}$/.test(q)) {
+                    try {
+                        const data = await fetchJsonWithTimeout(`https://cve.circl.lu/api/cve/${encodeURIComponent(q)}`, 8500);
+                        if (data && data.id) {
+                            this.renderCveCards([{
+                                id: data.id,
+                                cvss: data.cvss || data.cvss3 || 'N/A',
+                                summary: data.summary || '',
+                                published: data.Published ? String(data.Published).slice(0, 10) : '',
+                                cwe: data.cwe || ''
+                            }], `Resultado oficial para ${q}`);
+                            return;
+                        }
+                    } catch (_) {}
+
+                    try {
+                        const nvd = await fetchJsonWithTimeout(`https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=${encodeURIComponent(q)}`, 9500);
+                        const vuln = nvd.vulnerabilities?.[0]?.cve;
+                        if (vuln) {
+                            const desc = (vuln.descriptions || []).find(d => d.lang === 'en')?.value || '';
+                            const metrics = vuln.metrics?.cvssMetricV31?.[0]?.cvssData || vuln.metrics?.cvssMetricV30?.[0]?.cvssData || vuln.metrics?.cvssMetricV2?.[0]?.cvssData;
+                            this.renderCveCards([{
+                                id: vuln.id,
+                                cvss: metrics?.baseScore ?? 'N/A',
+                                summary: desc,
+                                published: vuln.published ? String(vuln.published).slice(0, 10) : '',
+                                cwe: metrics?.vectorString || ''
+                            }], `Resultado NVD NIST para ${q}`);
+                            return;
+                        }
+                    } catch (_) {}
+                }
+
+                try {
+                    const nvdSearch = await fetchJsonWithTimeout(`https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=${encodeURIComponent(q)}&resultsPerPage=5`, 9500);
+                    const list = (nvdSearch.vulnerabilities || []).map(item => {
+                        const v = item.cve;
+                        const desc = (v.descriptions || []).find(d => d.lang === 'en')?.value || '';
+                        const metrics = v.metrics?.cvssMetricV31?.[0]?.cvssData || v.metrics?.cvssMetricV30?.[0]?.cvssData;
+                        return {
+                            id: v.id,
+                            cvss: metrics?.baseScore ?? 'N/A',
+                            summary: desc.slice(0, 260),
+                            published: v.published ? String(v.published).slice(0, 10) : '',
+                            cwe: metrics?.baseSeverity || ''
+                        };
+                    });
+                    this.renderCveCards(list, `Resultados NVD para "${q}"`);
+                } catch (_) {
+                    box.innerHTML = `<p class="text-xs text-rose-500 py-2">Não foi possível consultar a base CVE neste momento. Tente novamente.</p>`;
+                }
+            },
+
+            async loadLatestCves() {
+                const box = document.getElementById('cve-results-box');
+                box.innerHTML = `<div class="py-3 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5 text-rose-500"></i>Buscando últimas vulnerabilidades via CIRCL CVE Search...</div>`;
+
+                try {
+                    const data = await fetchJsonWithTimeout('https://cve.circl.lu/api/last/6', 9000);
+                    if (Array.isArray(data) && data.length) {
+                        const mapped = data.map(d => ({
+                            id: d.id,
+                            cvss: d.cvss || d.cvss3 || 'N/A',
+                            summary: (d.summary || '').slice(0, 240),
+                            published: d.Published ? String(d.Published).slice(0, 10) : 'Recente',
+                            cwe: d.cwe || 'CIRCL CVE Feed'
+                        }));
+                        this.renderCveCards(mapped, 'Últimas CVEs publicadas (CIRCL API)');
+                        return;
+                    }
+                } catch (_) {}
+
+                try {
+                    const cisa = await fetchJsonWithTimeout('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 9000);
+                    const recent = (cisa.vulnerabilities || []).slice(-5).reverse().map(v => ({
+                        id: v.cveID,
+                        cvss: '9.8',
+                        summary: `${v.vulnerabilityName}: ${v.shortDescription}`,
+                        published: v.dateAdded,
+                        cwe: `${v.vendorProject} · ${v.product}`
+                    }));
+                    this.renderCveCards(recent, 'Vulnerabilidades Ativamente Exploradas (CISA KEV)');
+                } catch (_) {
+                    box.innerHTML = `<p class="text-xs text-slate-400 py-2">Feed CVE temporariamente indisponível.</p>`;
+                }
+            },
+
+            async loadAbuseChIocs() {
+                const grid = document.getElementById('threatfox-iocs-grid');
+                const icon = document.getElementById('refresh-iocs-icon');
+                if (!grid) return;
+                if (icon) icon.classList.add('fa-spin');
+
+                let iocs = [];
+
+                try {
+                    const res = await fetch('https://threatfox-api.abuse.ch/api/v1/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query: 'get_iocs', days: 1 })
+                    });
+                    if (res.ok) {
+                        const json = await res.json();
+                        if (json.query_status === 'ok' && Array.isArray(json.data)) {
+                            iocs = json.data.slice(0, 8).map(item => ({
+                                indicator: item.ioc,
+                                type: item.ioc_type_desc || item.ioc_type || 'IOC',
+                                malware: item.malware_printable || item.malware || 'Malware',
+                                threat: item.threat_type_desc || item.threat_type || 'Botnet / C2',
+                                confidence: item.confidence_level || 75,
+                                source: 'ThreatFox'
+                            }));
+                        }
+                    }
+                } catch (_) {}
+
+                if (!iocs.length) {
+                    try {
+                        const feodo = await fetchJsonWithTimeout('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json', 9000);
+                        if (Array.isArray(feodo)) {
+                            iocs = feodo.slice(0, 8).map(item => ({
+                                indicator: `${item.ip_address}:${item.port}`,
+                                type: 'IP:Porta C2',
+                                malware: item.malware || 'Botnet C2',
+                                threat: `Status: ${item.status || 'online'} · País: ${item.country || 'N/A'}`,
+                                confidence: 90,
+                                source: 'Feodo Tracker'
+                            }));
+                        }
+                    } catch (_) {}
+                }
+
+                if (icon) icon.classList.remove('fa-spin');
+
+                if (!iocs.length) {
+                    grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Não foi possível carregar os IOCs do Abuse.ch no momento.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = iocs.map(ioc => `
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 truncate">
+                                ${escapeHtml(ioc.malware)}
+                            </span>
+                            <span class="text-[10px] font-semibold text-slate-400 shrink-0">${escapeHtml(ioc.source)} · ${ioc.confidence}%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-0.5">
+                            <code class="font-mono text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate" title="${escapeHtml(ioc.indicator)}">${escapeHtml(ioc.indicator)}</code>
+                            <button type="button" class="copy-ioc-btn w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white flex items-center justify-center shrink-0 transition" data-ioc="${escapeHtml(ioc.indicator)}" title="Copiar IOC">
+                                <i class="far fa-copy text-[10px]"></i>
+                            </button>
+                        </div>
+                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ioc.type)} · ${escapeHtml(ioc.threat)}</div>
+                    </div>
+                `).join('');
+            },
+
+            init() {
+                if (AppState.securityIntelInitialized) return;
+                AppState.securityIntelInitialized = true;
+                this.loadAbuseChIocs();
+            }
+        };
+
+        // =====================================================================
+        // MÓDULO GITHUB 2: MONITOR DE SERVIÇOS & INFRAESTRUTURA (UPPTIME + BRASILAPI)
+        // =====================================================================
+        const InfraMonitorHub = {
+            OFFICIAL_STATUS_ENDPOINTS: [
+                { name: 'GitHub', role: 'Repositórios, Actions & Pages', url: 'https://www.githubstatus.com/api/v2/status.json', page: 'https://www.githubstatus.com/' },
+                { name: 'Cloudflare', role: 'CDN, DNS & Edge Network', url: 'https://www.cloudflarestatus.com/api/v2/status.json', page: 'https://www.cloudflarestatus.com/' },
+                { name: 'Vercel', role: 'Hosting, Edge & Serverless', url: 'https://www.vercel-status.com/api/v2/status.json', page: 'https://www.vercel-status.com/' },
+                { name: 'Discord', role: 'Comunicação & APIs', url: 'https://discordstatus.com/api/v2/status.json', page: 'https://discordstatus.com/' }
+            ],
+
+            async loadOfficialCloudStatus() {
+                const container = document.getElementById('official-cloud-status-list');
+                const icon = document.getElementById('refresh-cloud-status-icon');
+                if (!container) return;
+                if (icon) icon.classList.add('fa-spin');
+
+                const results = await Promise.allSettled(
+                    this.OFFICIAL_STATUS_ENDPOINTS.map(async ep => {
+                        const data = await fetchJsonWithTimeout(ep.url, 8000);
+                        return {
+                            ...ep,
+                            indicator: data.status?.indicator || 'none',
+                            description: data.status?.description || 'All Systems Operational'
+                        };
+                    })
+                );
+
+                if (icon) icon.classList.remove('fa-spin');
+
+                container.innerHTML = results.map((res, idx) => {
+                    const ep = this.OFFICIAL_STATUS_ENDPOINTS[idx];
+                    if (res.status !== 'fulfilled') {
+                        return `
+                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+                                <div>
+                                    <div class="font-bold">${escapeHtml(ep.name)}</div>
+                                    <div class="text-[10px] text-slate-400">${escapeHtml(ep.role)}</div>
+                                </div>
+                                <a href="${escapeHtml(ep.page)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300">Status Page</a>
+                            </div>
+                        `;
+                    }
+
+                    const info = res.value;
+                    const isOk = info.indicator === 'none';
+                    const isMinor = info.indicator === 'minor';
+                    const badgeCls = isOk
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                        : isMinor
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+                    const labelText = isOk ? 'Operacional' : info.description;
+
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-xs">
+                            <div class="min-w-0">
+                                <div class="font-bold truncate">${escapeHtml(info.name)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(info.role)}</div>
+                            </div>
+                            <a href="${escapeHtml(info.page)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold shrink-0 hover:brightness-95 transition ${badgeCls}" title="${escapeHtml(info.description)}">
+                                ${escapeHtml(labelText)}
+                            </a>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            async fetchBrasilApiRates() {
+                const ratesEl = document.getElementById('sidebar-brasilapi-rates');
+                if (!ratesEl) return;
+                try {
+                    const data = await fetchJsonWithTimeout('https://brasilapi.com.br/api/taxas/v1', 8000);
+                    if (!Array.isArray(data)) throw new Error('Formato inválido');
+                    const selic = data.find(t => (t.nome || '').toUpperCase() === 'SELIC');
+                    const cdi = data.find(t => (t.nome || '').toUpperCase() === 'CDI');
+                    const ipca = data.find(t => (t.nome || '').toUpperCase() === 'IPCA');
+
+                    const pills = [
+                        selic ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-bold">Selic ${Number(selic.valor).toFixed(2).replace('.', ',')}%</span>` : '',
+                        cdi ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-400 font-bold">CDI ${Number(cdi.valor).toFixed(2).replace('.', ',')}%</span>` : '',
+                        ipca ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold">IPCA ${Number(ipca.valor).toFixed(2).replace('.', ',')}%</span>` : ''
+                    ].filter(Boolean).join('');
+
+                    ratesEl.innerHTML = pills || `<span class="text-slate-400">Taxas BrasilAPI indisponíveis.</span>`;
+                } catch (_) {
+                    ratesEl.innerHTML = `<span class="text-slate-400">Taxas Selic/CDI indisponíveis no momento.</span>`;
+                }
+            },
+
+            async runBrasilApiLookup(rawQuery) {
+                const resultBox = document.getElementById('brasilapi-lookup-result');
+                const query = (rawQuery || '').trim();
+                if (!query) return;
+
+                resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-xs"><i class="fas fa-circle-notch fa-spin mr-1.5 text-emerald-500"></i>Consultando BrasilAPI...</div>`;
+
+                if (AppState.brapiMode === 'cnpj') {
+                    const digits = query.replace(/\D/g, '');
+                    if (digits.length !== 14) {
+                        resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Informe um CNPJ válido com 14 dígitos numéricos.</div>`;
+                        return;
+                    }
+                    try {
+                        const cnpj = await fetchJsonWithTimeout(`https://brasilapi.com.br/api/cnpj/v1/${digits}`, 9000);
+                        const active = (cnpj.descricao_situacao_cadastral || '').toUpperCase() === 'ATIVA';
+                        resultBox.innerHTML = `
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5 fade-in">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-extrabold text-xs truncate">${escapeHtml(cnpj.razao_social || cnpj.nome_fantasia || digits)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${active ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                        ${escapeHtml(cnpj.descricao_situacao_cadastral || 'Consultado')}
+                                    </span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    CNAE: ${escapeHtml(cnpj.cnae_fiscal_descricao || 'N/A')}
+                                </div>
+                                <div class="text-[11px] text-slate-400">
+                                    ${escapeHtml(cnpj.municipio || '')} - ${escapeHtml(cnpj.uf || '')} · Abertura: ${escapeHtml(cnpj.data_inicio_atividade || 'N/A')}
+                                </div>
+                            </div>
+                        `;
+                    } catch (_) {
+                        resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">CNPJ não encontrado ou serviço temporariamente indisponível.</div>`;
+                    }
+                } else {
+                    try {
+                        const banks = await fetchJsonWithTimeout('https://brasilapi.com.br/api/banks/v1', 9000);
+                        const qLower = query.toLowerCase();
+                        const matches = (Array.isArray(banks) ? banks : []).filter(b =>
+                            String(b.code || '').includes(query) ||
+                            (b.name || '').toLowerCase().includes(qLower) ||
+                            (b.fullName || '').toLowerCase().includes(qLower) ||
+                            String(b.ispb || '').includes(query)
+                        ).slice(0, 4);
+
+                        if (!matches.length) {
+                            resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-xs">Nenhum banco encontrado para "${escapeHtml(query)}".</div>`;
+                            return;
+                        }
+
+                        resultBox.innerHTML = `<div class="space-y-1.5 fade-in">` + matches.map(b => `
+                            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-xs truncate">${escapeHtml(b.name || b.fullName)}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">ISPB PIX: <span class="font-mono font-semibold">${escapeHtml(b.ispb || 'N/A')}</span></div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono font-extrabold text-[11px] shrink-0">
+                                    ${b.code ? `Cód. ${b.code}` : 'PIX'}
+                                </span>
+                            </div>
+                        `).join('') + `</div>`;
+                    } catch (_) {
+                        resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Erro ao consultar lista de bancos na BrasilAPI.</div>`;
+                    }
+                }
+            }
+        };
+
+        // =====================================================================
+        // MÓDULO GITHUB 4: MÍDIA, RÁDIO GLOBAL & CULTURA (RADIO BROWSER + WIKIMEDIA)
+        // =====================================================================
+        const MediaCultureHub = {
+            async searchRadioStations() {
+                const resultsEl = document.getElementById('radio-explorer-results');
+                if (!resultsEl) return;
+
+                resultsEl.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5 text-pink-500"></i>Buscando estações no Radio Browser...</div>`;
+
+                const params = new URLSearchParams({
+                    limit: '8',
+                    order: 'clickcount',
+                    reverse: 'true',
+                    hidebroken: 'true'
+                });
+                if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') {
+                    params.set('countrycode', AppState.radioCountry);
+                }
+                if (AppState.radioTag) {
+                    params.set('tag', AppState.radioTag);
+                }
+                if (AppState.radioQuery) {
+                    params.set('name', AppState.radioQuery);
+                }
+
+                try {
+                    const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`, 9500);
+                    const stations = (Array.isArray(data) ? data : []).filter(s => s.url_resolved && s.url_resolved.startsWith('https://'));
+
+                    if (!stations.length) {
+                        resultsEl.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhuma estação HTTPS encontrada para este filtro. Tente outro gênero ou país.</div>`;
+                        return;
+                    }
+
+                    resultsEl.innerHTML = stations.map(st => {
+                        const cover = st.favicon || buildAvatarUrl(st.name, 'DB2777');
+                        const meta = [st.countrycode, st.state, st.bitrate ? `${st.bitrate}kbps` : ''].filter(Boolean).join(' · ');
+                        return `
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-2.5">
+                                <img src="${escapeHtml(cover)}" alt="${escapeHtml(st.name)}"
+                                     onerror="this.src='https://placehold.co/64x64/DB2777/FFFFFF?text=FM'"
+                                     class="w-10 h-10 rounded-xl object-cover shrink-0 bg-white dark:bg-slate-900">
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold truncate" title="${escapeHtml(st.name)}">${escapeHtml(st.name.trim())}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(meta || 'Rádio Ao Vivo')}</div>
+                                </div>
+                                <button type="button"
+                                        class="play-audio-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
+                                        data-audio-url="${escapeHtml(st.url_resolved)}"
+                                        data-audio-title="${escapeHtml(st.name.trim())}"
+                                        data-audio-artist="${escapeHtml(meta || 'Radio Browser')}"
+                                        data-audio-cover="${escapeHtml(cover)}"
+                                        title="Ouvir estação">
+                                    <i class="fas fa-play text-[10px] ml-0.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (_) {
+                    resultsEl.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Diretório Radio Browser temporariamente indisponível.</div>`;
+                }
+            },
+
+            async loadWikimediaOnThisDay() {
+                const contentEl = document.getElementById('onthisday-content');
+                const subtitleEl = document.getElementById('onthisday-date-subtitle');
+                if (!contentEl) return;
+
+                const now = new Date();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                if (subtitleEl) {
+                    subtitleEl.textContent = `Efemérides de ${dd}/${mm} na Wikipédia em Português`;
+                }
+
+                try {
+                    const data = await fetchJsonWithTimeout(`https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`, 9500);
+                    const events = Array.isArray(data.events) ? data.events : [];
+                    if (!events.length) throw new Error('Sem eventos');
+
+                    AppState.onThisDayEvents = events;
+                    AppState.onThisDayIndex = Math.floor(Math.random() * Math.min(events.length, 15));
+                    this.renderCurrentOnThisDay();
+                } catch (_) {
+                    contentEl.innerHTML = `<p class="text-xs text-slate-400">Não foi possível carregar os eventos históricos da Wikipédia hoje.</p>`;
+                }
+            },
+
+            renderCurrentOnThisDay() {
+                const contentEl = document.getElementById('onthisday-content');
+                if (!contentEl || !AppState.onThisDayEvents.length) return;
+
+                const ev = AppState.onThisDayEvents[AppState.onThisDayIndex % AppState.onThisDayEvents.length];
+                const page = ev.pages?.[0];
+                const thumb = page?.thumbnail?.source || '';
+                const articleUrl = page?.content_urls?.desktop?.page || 'https://pt.wikipedia.org/';
+
+                contentEl.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-start gap-3 fade-in">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="História" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-200 dark:bg-slate-700">` : ''}
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 text-[10px] font-extrabold">
+                                    Ano ${escapeHtml(String(ev.year || ''))}
+                                </span>
+                                <a href="${escapeHtml(articleUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold accent-text hover:underline flex items-center gap-1">
+                                    <span>Ler na Wikipédia</span><i class="fas fa-external-link-alt text-[9px]"></i>
+                                </a>
+                            </div>
+                            <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(ev.text || '')}</p>
+                        </div>
+                    </div>
+                `;
+            },
+
+            nextOnThisDay() {
+                if (!AppState.onThisDayEvents.length) return;
+                AppState.onThisDayIndex = (AppState.onThisDayIndex + 1) % AppState.onThisDayEvents.length;
+                this.renderCurrentOnThisDay();
+            },
+
+            init() {
+                if (AppState.mediaHubInitialized) return;
+                AppState.mediaHubInitialized = true;
+                this.searchRadioStations();
+                this.loadWikimediaOnThisDay();
+            }
+        };
 
         // =====================================================================
         // ÚLTIMOS VISITANTES & TRADUÇÃO AUTOMÁTICA PELO IDIOMA DO PERFIL
@@ -1296,14 +2025,12 @@
                     this.enabled = true;
                     const { userPosts = [], commentsMap = {}, customServices = [], likeCountsMap = {}, recentVisitors = [] } = json.data;
 
-                    // Merge de posts da comunidade
                     const postMap = new Map();
                     [...userPosts, ...AppState.userPosts].forEach(p => {
                         if (p && p.id && !postMap.has(p.id)) postMap.set(p.id, p);
                     });
                     AppState.userPosts = [...postMap.values()];
 
-                    // Merge de últimos visitantes
                     if (Array.isArray(recentVisitors) && recentVisitors.length) {
                         const visitorMap = new Map();
                         [...AppState.recentVisitors, ...recentVisitors].forEach(v => {
@@ -1319,7 +2046,6 @@
                         renderRecentVisitors();
                     }
 
-                    // Merge de contagem real de curtidas
                     if (likeCountsMap && typeof likeCountsMap === 'object') {
                         Object.entries(likeCountsMap).forEach(([postId, count]) => {
                             const num = Number(count) || 0;
@@ -1327,7 +2053,6 @@
                         });
                     }
 
-                    // Merge de comentários
                     Object.entries(commentsMap).forEach(([postId, list]) => {
                         if (!Array.isArray(list)) return;
                         const existing = AppState.commentsMap[postId] || [];
@@ -1340,7 +2065,6 @@
                         AppState.commentsMap[postId] = merged;
                     });
 
-                    // Merge de serviços personalizados
                     const srvMap = new Map();
                     [...customServices, ...AppState.customServices].forEach(s => {
                         if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
@@ -1531,13 +2255,11 @@
                 document.getElementById('visitor-lock-notice')?.classList.add('hidden');
                 document.getElementById('google-logout-btn')?.classList.remove('hidden');
 
-                // Mobile banner
                 const mobText = document.getElementById('mobile-auth-text');
                 if (mobText) mobText.textContent = `Logado como ${profile.name}`;
                 document.getElementById('mobile-google-signin-btn')?.classList.add('hidden');
                 document.getElementById('mobile-google-logout-btn')?.classList.remove('hidden');
 
-                // Libera Chat
                 document.getElementById('chat-form')?.classList.remove('hidden');
                 document.getElementById('chat-login-lock')?.classList.add('hidden');
 
@@ -1566,7 +2288,6 @@
                 if (mobText) mobText.textContent = 'Entre com o Google para interagir';
                 document.getElementById('mobile-google-logout-btn')?.classList.add('hidden');
 
-                // Bloqueia Chat
                 document.getElementById('chat-form')?.classList.add('hidden');
                 document.getElementById('chat-login-lock')?.classList.remove('hidden');
                 document.getElementById('chat-emoji-bar')?.classList.add('hidden');
@@ -1702,7 +2423,7 @@
         };
 
         // =====================================================================
-        // PROVEDORES DE CONTEÚDO EXPANDIDOS (75+ FONTES)
+        // PROVEDORES DE CONTEÚDO EXPANDIDOS (80+ FONTES)
         // =====================================================================
         const ContentProviders = {
             async fetchRssFeed({ rssUrl, idPrefix, category, source, badgeClass, authorFallback, avatarCode, avatarBg, limit = 5 }) {
@@ -1739,7 +2460,7 @@
                 });
             },
 
-            // ---------- 1. CIBERSEGURANÇA & VULNERABILIDADES (50+ FONTES COMPLETAS) ----------
+            // ---------- 1. CIBERSEGURANÇA, THREAT INTEL & VULNERABILIDADES ----------
             async fetchTheHackerNews() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://feeds.feedburner.com/TheHackersNews',
@@ -1824,6 +2545,33 @@
                 });
             },
 
+            async fetchGithubThreatIntelFeeds() {
+                return Promise.allSettled([
+                    this.fetchRssFeed({
+                        rssUrl: 'https://www.us-cert.gov/ncas/alerts.xml',
+                        idPrefix: 'certus',
+                        category: 'security',
+                        source: 'CISA CERT Alerts · TI Feed',
+                        badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400',
+                        authorFallback: 'CERT Advisory',
+                        avatarCode: 'TI',
+                        avatarBg: '4338CA',
+                        limit: 3
+                    }),
+                    this.fetchRssFeed({
+                        rssUrl: 'https://www.cert.br/rss/certbr-rss.xml',
+                        idPrefix: 'certbr',
+                        category: 'security',
+                        source: 'CERT.br · Brasil TI',
+                        badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400',
+                        authorFallback: 'CERT.br NIC.br',
+                        avatarCode: 'CB',
+                        avatarBg: '059669',
+                        limit: 3
+                    })
+                ]).then(res => res.flatMap(r => r.status === 'fulfilled' ? r.value : []));
+            },
+
             async fetchCveAdvisories() {
                 try {
                     const data = await fetchJsonWithTimeout('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 9500);
@@ -1857,10 +2605,8 @@
                 }
             },
 
-            // Catálogo completo das fontes adicionais das 5 listas de Cibersegurança
             getExtendedSecurityFeedSpecs() {
                 return [
-                    // 1. Notícias de cibersegurança
                     { rssUrl: 'https://feeds.feedburner.com/securityweek', idPrefix: 'secwk', source: 'SecurityWeek', badgeClass: 'bg-blue-600/15 text-blue-700 dark:text-blue-400', avatarCode: 'SW', avatarBg: '1D4ED8' },
                     { rssUrl: 'https://www.infosecurity-magazine.com/rss/news/', idPrefix: 'infosec', source: 'Infosecurity Magazine', badgeClass: 'bg-teal-600/15 text-teal-700 dark:text-teal-400', avatarCode: 'IM', avatarBg: '0F766E' },
                     { rssUrl: 'https://www.helpnetsecurity.com/feed/', idPrefix: 'hns', source: 'Help Net Security', badgeClass: 'bg-sky-600/15 text-sky-700 dark:text-sky-400', avatarCode: 'HN', avatarBg: '0369A1' },
@@ -1868,8 +2614,6 @@
                     { rssUrl: 'https://www.csoonline.com/feed/', idPrefix: 'cso', source: 'CSO Online', badgeClass: 'bg-slate-600/15 text-slate-700 dark:text-slate-300', avatarCode: 'CS', avatarBg: '475569' },
                     { rssUrl: 'https://securityboulevard.com/feed/', idPrefix: 'secblvd', source: 'Security Boulevard', badgeClass: 'bg-violet-600/15 text-violet-700 dark:text-violet-400', avatarCode: 'SB', avatarBg: '6D28D9' },
                     { rssUrl: 'https://cyberpress.org/feed/', idPrefix: 'cpress', source: 'Cyber Press', badgeClass: 'bg-fuchsia-600/15 text-fuchsia-700 dark:text-fuchsia-400', avatarCode: 'CP', avatarBg: 'A21CAF' },
-
-                    // 2. Notícias sobre hackers, ataques e ameaças
                     { rssUrl: 'https://therecord.media/feed', idPrefix: 'therec', source: 'The Record', badgeClass: 'bg-red-600/15 text-red-700 dark:text-red-400', avatarCode: 'TR', avatarBg: 'B91C1C' },
                     { rssUrl: 'https://cyberscoop.com/feed/', idPrefix: 'cscoop', source: 'CyberScoop', badgeClass: 'bg-orange-600/15 text-orange-700 dark:text-orange-400', avatarCode: 'CS', avatarBg: 'C2410C' },
                     { rssUrl: 'https://www.databreaches.net/feed/', idPrefix: 'dbreach', source: 'DataBreaches.net', badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-400', avatarCode: 'DB', avatarBg: 'BE123C' },
@@ -1879,8 +2623,6 @@
                     { rssUrl: 'https://dailysecurityreview.com/feed/', idPrefix: 'dsrev', source: 'Daily Security Review', badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400', avatarCode: 'DS', avatarBg: '047857' },
                     { rssUrl: 'https://www.scworld.com/feed', idPrefix: 'scmed', source: 'SC Media', badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400', avatarCode: 'SC', avatarBg: 'D97706' },
                     { rssUrl: 'https://www.theregister.com/security/headlines.atom', idPrefix: 'thereg', source: 'The Register Security', badgeClass: 'bg-red-700/15 text-red-700 dark:text-red-400', avatarCode: 'RG', avatarBg: '991B1B' },
-
-                    // 3. Vulnerabilidades, CVEs e exploits
                     { rssUrl: 'https://nvd.nist.gov/feeds/xml/cve/misc/nvd-rss-analyzed.xml', idPrefix: 'nvd', source: 'NIST NVD', badgeClass: 'bg-blue-700/15 text-blue-700 dark:text-blue-400', avatarCode: 'NV', avatarBg: '1E40AF' },
                     { rssUrl: 'https://www.exploit-db.com/rss.xml', idPrefix: 'expdb', source: 'Exploit Database', badgeClass: 'bg-orange-700/15 text-orange-700 dark:text-orange-400', avatarCode: 'ED', avatarBg: '9A3412' },
                     { rssUrl: 'https://www.zerodayinitiative.com/rss/published/', idPrefix: 'zdi_adv', source: 'Zero Day Initiative', badgeClass: 'bg-rose-700/15 text-rose-700 dark:text-rose-400', avatarCode: 'ZD', avatarBg: '881337' },
@@ -1889,8 +2631,6 @@
                     { rssUrl: 'https://news.google.com/rss/search?q=site:opencve.io+OR+OpenCVE+vulnerability&hl=en-US&gl=US&ceid=US:en', idPrefix: 'opencve', source: 'OpenCVE', badgeClass: 'bg-emerald-700/15 text-emerald-700 dark:text-emerald-400', avatarCode: 'OC', avatarBg: '065F46' },
                     { rssUrl: 'https://seclists.org/rss/fulldisclosure.rss', idPrefix: 'fulldisc', source: 'Full Disclosure', badgeClass: 'bg-slate-700/15 text-slate-700 dark:text-slate-300', avatarCode: 'FD', avatarBg: '1E293B' },
                     { rssUrl: 'https://www.rapid7.com/blog/rss/', idPrefix: 'rapid7', source: 'Rapid7 Blog', badgeClass: 'bg-orange-600/15 text-orange-700 dark:text-orange-400', avatarCode: 'R7', avatarBg: 'EA580C' },
-
-                    // 4. Threat Intelligence e pesquisas de malware
                     { rssUrl: 'https://www.malwarebytes.com/blog/feed/index.xml', idPrefix: 'mwblabs', source: 'Malwarebytes Labs', badgeClass: 'bg-blue-600/15 text-blue-700 dark:text-blue-400', avatarCode: 'MB', avatarBg: '1D4ED8' },
                     { rssUrl: 'https://securelist.com/feed/', idPrefix: 'seclist', source: 'Securelist · Kaspersky', badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400', avatarCode: 'KL', avatarBg: '047857' },
                     { rssUrl: 'https://www.welivesecurity.com/en/rss/feed/', idPrefix: 'eset', source: 'WeLiveSecurity · ESET', badgeClass: 'bg-teal-600/15 text-teal-700 dark:text-teal-400', avatarCode: 'ES', avatarBg: '0F766E' },
@@ -1901,8 +2641,6 @@
                     { rssUrl: 'https://www.sentinelone.com/labs/feed/', idPrefix: 's1labs', source: 'SentinelOne Labs', badgeClass: 'bg-purple-600/15 text-purple-700 dark:text-purple-400', avatarCode: 'S1', avatarBg: '7E22CE' },
                     { rssUrl: 'https://www.fortinet.com/blog/threat-research.rss', idPrefix: 'forti', source: 'Fortinet Threat Research', badgeClass: 'bg-rose-600/15 text-rose-700 dark:text-rose-400', avatarCode: 'FT', avatarBg: 'BE123C' },
                     { rssUrl: 'https://news.sophos.com/en-us/feed/', idPrefix: 'sophos', source: 'Sophos News', badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400', avatarCode: 'SP', avatarBg: '2563EB' },
-
-                    // 5. Segurança ofensiva, pesquisa e análise técnica
                     { rssUrl: 'https://portswigger.net/daily-swig/rss', idPrefix: 'swig', source: 'The Daily Swig', badgeClass: 'bg-amber-600/15 text-amber-700 dark:text-amber-400', avatarCode: 'DS', avatarBg: 'D97706' },
                     { rssUrl: 'https://www.schneier.com/feed/atom/', idPrefix: 'schneier', source: 'Schneier on Security', badgeClass: 'bg-slate-600/15 text-slate-700 dark:text-slate-300', avatarCode: 'BS', avatarBg: '334155' },
                     { rssUrl: 'https://www.darknet.org.uk/feed/', idPrefix: 'darknet', source: 'Darknet', badgeClass: 'bg-zinc-600/15 text-zinc-700 dark:text-zinc-300', avatarCode: 'DN', avatarBg: '27272A' },
@@ -2368,10 +3106,11 @@
                 });
             },
 
-            // Cotações ao vivo (AwesomeAPI) para a Sidebar Direita
+            // Cotações ao vivo (AwesomeAPI) + Taxas Selic/CDI (BrasilAPI) para a Sidebar Direita
             async fetchMarketTicker() {
                 const tickerEl = document.getElementById('sidebar-market-ticker');
                 if (!tickerEl) return;
+                InfraMonitorHub.fetchBrasilApiRates();
                 try {
                     const data = await fetchJsonWithTimeout('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', 8000);
                     const rows = [
@@ -2624,7 +3363,7 @@
             },
             media: {
                 title: 'Rádio, Arte & TV ao Vivo',
-                subtitle: 'Transmissões HLS ao vivo, estações de rádio brasileiras, prévias musicais e galeria de arte.'
+                subtitle: 'Explorador global Radio Browser, efemérides da Wikipédia PT, TV ao vivo HLS e galeria de arte.'
             },
             archive: {
                 title: 'Internet Archive',
@@ -2655,6 +3394,7 @@
                         ContentProviders.fetchSecurityOnline(),
                         ContentProviders.fetchDarkReading(),
                         ContentProviders.fetchKrebsOnSecurity(),
+                        ContentProviders.fetchGithubThreatIntelFeeds(),
                         ContentProviders.fetchCveAdvisories(),
                         ...ContentProviders.fetchSecurityBatch(page)
                     ];
@@ -2701,7 +3441,6 @@
                         ContentProviders.fetchNasaVideos(page)
                     ];
                 default:
-                    // Mix inicial balanceado cobrindo todas as verticais expandidas
                     return [
                         ContentProviders.fetchTheHackerNews(),
                         ContentProviders.fetchBleepingComputer(),
@@ -2802,7 +3541,6 @@
                         }, 2500);
                     }
                 } catch (_) {
-                    // Falha silenciosa em background
                 } finally {
                     this.isChecking = false;
                     AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
@@ -2948,6 +3686,32 @@
         function renderFeed() {
             const listEl = document.getElementById('feed-list');
             const tvBlock = document.getElementById('tv-embedded-block');
+            const secIntelHub = document.getElementById('security-intel-hub');
+            const mediaHubPanels = document.getElementById('media-hub-panels');
+            const radioExplorerEl = document.getElementById('radio-browser-explorer');
+            const wikimediaCardEl = document.getElementById('wikimedia-onthisday-card');
+
+            const showSecurityIntel = AppState.activeTab === 'home' && AppState.homeSubFilter === 'security';
+            if (secIntelHub) {
+                secIntelHub.classList.toggle('hidden', !showSecurityIntel);
+                if (showSecurityIntel) {
+                    SecurityIntelHub.init();
+                }
+            }
+
+            const showMediaHub = AppState.activeTab === 'media';
+            if (mediaHubPanels) {
+                mediaHubPanels.classList.toggle('hidden', !showMediaHub);
+                if (showMediaHub) {
+                    MediaCultureHub.init();
+                    if (radioExplorerEl) {
+                        radioExplorerEl.classList.toggle('hidden', AppState.mediaSubFilter !== 'all' && AppState.mediaSubFilter !== 'music');
+                    }
+                    if (wikimediaCardEl) {
+                        wikimediaCardEl.classList.toggle('hidden', AppState.mediaSubFilter !== 'all' && AppState.mediaSubFilter !== 'art');
+                    }
+                }
+            }
 
             const showTv = AppState.activeTab === 'media' && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'tv');
             tvBlock.classList.toggle('hidden', !showTv);
@@ -2990,7 +3754,6 @@
             const likeCount = getRealLikeCount(post.id);
             const isFreshPush = AppState.freshPostIds.has(post.id);
 
-            // Lógica de tradução baseada no idioma do perfil logado
             const targetLang = getTargetLangCode();
             const langDisplay = (LANGUAGE_NAMES[targetLang] || targetLang.toUpperCase());
             const cacheKey = `${post.id}_${targetLang}`;
@@ -3221,6 +3984,8 @@
             const icon = document.getElementById('check-all-icon');
             icon.classList.add('fa-spin');
             const list = getAllServices();
+
+            InfraMonitorHub.loadOfficialCloudStatus();
 
             list.forEach(s => {
                 AppState.serviceStatusMap[s.id] = { status: 'checking', latency: null, checkedAt: new Date() };
@@ -3681,6 +4446,86 @@
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
             document.getElementById('logo-btn').addEventListener('click', () => switchTab('home'));
+
+            // Eventos do Painel GitHub Threat Intelligence (CIRCL CVE + Abuse.ch IOCs)
+            document.getElementById('cve-search-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const val = document.getElementById('cve-search-input').value;
+                SecurityIntelHub.searchCve(val);
+            });
+            document.getElementById('cve-load-latest-btn').addEventListener('click', () => {
+                SecurityIntelHub.loadLatestCves();
+            });
+            document.getElementById('refresh-iocs-btn').addEventListener('click', () => {
+                SecurityIntelHub.loadAbuseChIocs();
+            });
+            document.getElementById('threatfox-iocs-grid').addEventListener('click', e => {
+                const copyBtn = e.target.closest('.copy-ioc-btn');
+                if (copyBtn) {
+                    copyTextToClipboard(copyBtn.dataset.ioc);
+                }
+            });
+
+            // Eventos do Painel GitHub Mídia & Cultura (Radio Browser + Wikimedia On This Day)
+            document.getElementById('radio-country-select').addEventListener('change', e => {
+                AppState.radioCountry = e.target.value;
+                MediaCultureHub.searchRadioStations();
+            });
+            document.getElementById('radio-search-form').addEventListener('submit', e => {
+                e.preventDefault();
+                AppState.radioQuery = document.getElementById('radio-search-input').value.trim();
+                MediaCultureHub.searchRadioStations();
+            });
+            document.querySelectorAll('.radio-genre-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    AppState.radioTag = btn.dataset.radioTag;
+                    document.querySelectorAll('.radio-genre-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold transition ${active ? 'accent-bg text-white font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+                    });
+                    MediaCultureHub.searchRadioStations();
+                });
+            });
+            document.getElementById('radio-explorer-results').addEventListener('click', e => {
+                const playBtn = e.target.closest('.play-audio-btn');
+                if (playBtn) {
+                    playGlobalAudio(
+                        playBtn.dataset.audioUrl,
+                        playBtn.dataset.audioTitle,
+                        playBtn.dataset.audioArtist,
+                        playBtn.dataset.audioCover
+                    );
+                }
+            });
+            document.getElementById('shuffle-onthisday-btn').addEventListener('click', () => {
+                MediaCultureHub.nextOnThisDay();
+            });
+
+            // Eventos do Painel GitHub Monitor & Infraestrutura (Upptime/Statuspage + BrasilAPI)
+            document.getElementById('refresh-cloud-status-btn').addEventListener('click', () => {
+                InfraMonitorHub.loadOfficialCloudStatus();
+            });
+            document.querySelectorAll('.brapi-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    AppState.brapiMode = btn.dataset.brapiMode;
+                    document.querySelectorAll('.brapi-mode-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `brapi-mode-btn px-2.5 py-1 rounded-lg text-[11px] transition ${active ? 'accent-bg text-white font-bold' : 'font-semibold text-slate-600 dark:text-slate-300'}`;
+                    });
+                    const input = document.getElementById('brasilapi-lookup-input');
+                    if (input) {
+                        input.value = '';
+                        input.placeholder = AppState.brapiMode === 'cnpj'
+                            ? 'Digite os 14 dígitos do CNPJ (ex: 00000000000191)...'
+                            : 'Digite o nome, código ou ISPB do banco (ex: Nubank, 260, Itaú)...';
+                    }
+                });
+            });
+            document.getElementById('brasilapi-lookup-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const val = document.getElementById('brasilapi-lookup-input').value;
+                InfraMonitorHub.runBrasilApiLookup(val);
+            });
 
             // Modal de Login Obrigatório
             const loginModal = document.getElementById('login-required-modal');

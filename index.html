@@ -37,6 +37,8 @@
         :root {
             --accent: #007AFF;
             --accent-soft: rgba(0, 122, 255, 0.12);
+            --accent-border: rgba(0, 122, 255, 0.28);
+            --accent-glow: rgba(0, 122, 255, 0.35);
         }
 
         body {
@@ -69,14 +71,21 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes slideDownPush {
-            0% { opacity: 0; transform: translateY(-22px) scale(0.985); }
-            60% { opacity: 1; transform: translateY(3px) scale(1.002); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+        /* Animação fluida que expande a nova postagem e empurra as antigas para baixo sem piscar o feed */
+        .feed-push-wrapper {
+            overflow: hidden;
+            will-change: height, opacity, margin-bottom;
+            transition: height 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                        margin-bottom 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.42s ease-out;
         }
-        .new-post-push {
-            animation: slideDownPush 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            box-shadow: 0 0 0 2px var(--accent-soft);
+        .feed-push-inner {
+            will-change: transform;
+            transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .new-post-highlight {
+            box-shadow: 0 0 0 2px var(--accent-border), 0 8px 24px -10px var(--accent-glow);
+            transition: box-shadow 0.8s ease;
         }
 
         @keyframes statusPulse {
@@ -85,6 +94,162 @@
         }
         .status-dot-pulse {
             animation: statusPulse 2.2s infinite ease-in-out;
+        }
+
+        /* ==================== REPRODUTOR CLÁSSICO ESTILO WINAMP (COM TEMA DA PÁGINA) ==================== */
+        .winamp-deck {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px -12px rgba(15, 23, 42, 0.18);
+        }
+        .dark .winamp-deck {
+            background: linear-gradient(180deg, #162033 0%, #0b1120 100%);
+            border-color: rgba(71, 85, 105, 0.6);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px -12px rgba(2, 6, 23, 0.75);
+        }
+
+        .winamp-titlebar {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.04), var(--accent-soft), rgba(15, 23, 42, 0.04));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        }
+        .dark .winamp-titlebar {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.65), var(--accent-soft), rgba(15, 23, 42, 0.65));
+            border-bottom-color: rgba(71, 85, 105, 0.55);
+        }
+
+        .winamp-ridges {
+            height: 8px;
+            flex: 1;
+            background-image: repeating-linear-gradient(
+                180deg,
+                var(--accent) 0px,
+                var(--accent) 1.5px,
+                transparent 1.5px,
+                transparent 3.5px
+            );
+            opacity: 0.48;
+            border-radius: 2px;
+        }
+
+        .winamp-lcd {
+            background: linear-gradient(180deg, #0b1322 0%, #0f172a 100%);
+            border: 1.5px solid rgba(100, 116, 139, 0.45);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.7);
+            position: relative;
+        }
+        .dark .winamp-lcd {
+            background: linear-gradient(180deg, #020617 0%, #090f1d 100%);
+            border-color: rgba(71, 85, 105, 0.65);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .winamp-lcd::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.025) 0px,
+                rgba(255, 255, 255, 0.025) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            border-radius: inherit;
+        }
+
+        .winamp-digits {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .winamp-rds-viewport {
+            overflow: hidden;
+            position: relative;
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+        }
+        .winamp-rds-track {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            will-change: transform;
+        }
+        .winamp-rds-track.scrolling {
+            animation: winampRdsMarquee 16s linear infinite;
+        }
+        .winamp-rds-viewport:hover .winamp-rds-track.scrolling {
+            animation-play-state: paused;
+        }
+        @keyframes winampRdsMarquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .winamp-btn {
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            border: 1px solid #cbd5e1;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.08);
+            color: #334155;
+            transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+        }
+        .dark .winamp-btn {
+            background: linear-gradient(180deg, #243249 0%, #162033 100%);
+            border-color: #334155;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(2, 6, 23, 0.45);
+            color: #cbd5e1;
+        }
+        .winamp-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .winamp-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .winamp-btn-active {
+            background: var(--accent) !important;
+            border-color: var(--accent) !important;
+            color: #ffffff !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px var(--accent-glow) !important;
+        }
+
+        .winamp-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+            background: #cbd5e1;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.25);
+        }
+        .dark .winamp-slider {
+            background: #1e293b;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+        }
+        .winamp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 12px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+        .dark .winamp-slider::-webkit-slider-thumb {
+            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+        }
+        .winamp-slider::-moz-range-thumb {
+            width: 15px;
+            height: 12px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
         }
     </style>
 </head>
@@ -260,7 +425,7 @@
 
         <!-- SIDEBAR ESQUERDA -->
         <aside id="left-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
-            <div class="sticky top-22 space-y-5">
+            <div class="sticky top-20 space-y-5">
                 <div id="profile-auth-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition">
                     <div class="flex items-center gap-3.5">
                         <img id="sidebar-avatar" src="https://placehold.co/96x96/007AFF/FFFFFF?text=V" alt="Perfil" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
@@ -395,7 +560,7 @@
                                 <h1 id="feed-title" class="text-lg font-extrabold tracking-tight">Feed Principal</h1>
                                 <span id="live-feed-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
-                                    <span id="live-feed-countdown">Ao vivo · 30s</span>
+                                    <span id="live-feed-countdown">Ao vivo · 10s</span>
                                 </span>
                             </div>
                             <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda e Finanças.</p>
@@ -645,28 +810,16 @@
                     </div>
                 </div>
 
-                <!-- BLOCO INTEGRADO DE TV AO VIVO -->
+                <!-- BLOCO DE GUIA DE CANAIS DE TV AO VIVO (REPRODUÇÃO NO PLAYER LATERAL) -->
                 <div id="tv-embedded-block" class="hidden space-y-4">
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
-                        <div class="relative bg-black aspect-video w-full">
-                            <video id="hls-video" controls playsinline muted class="w-full h-full object-contain"></video>
-                            <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                            <div id="tv-status-overlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white p-6 text-center">
-                                <i class="fas fa-satellite-dish text-3xl mb-3 text-amber-400"></i>
-                                <p id="tv-status-text" class="text-sm font-semibold">Conectando ao sinal...</p>
-                                <div class="mt-3 flex items-center gap-2">
-                                    <button id="tv-retry-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-xs font-semibold hover:brightness-110 transition">Tentar novamente</button>
-                                    <button id="tv-next-btn" type="button" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Próximo canal</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="px-2 py-0.5 rounded-md bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider">TV Ao Vivo</span>
-                                    <h2 id="tv-channel-title" class="font-bold text-base">Selecione um canal</h2>
+                                    <h2 id="tv-channel-title" class="font-bold text-base">Guia de Canais ao Vivo</h2>
                                 </div>
-                                <p id="tv-channel-cat" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Transmissão pública HLS</p>
+                                <p id="tv-channel-cat" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Selecione um canal abaixo para abrir a reprodução no player lateral.</p>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button data-iptv="featured" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white">Destaques</button>
@@ -675,21 +828,19 @@
                                 <button data-iptv="music" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Música</button>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between gap-3">
-                            <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i class="fas fa-tv text-red-500"></i><span>Guia de Canais ao Vivo</span>
+                        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i class="fas fa-tv text-red-500"></i><span>Canais Disponíveis</span>
                             </h3>
                             <input id="tv-search-input" type="text" placeholder="Filtrar canal..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-44 focus:outline-none accent-ring">
                         </div>
-                        <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
+                        <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
 
                 <!-- Lista de Cards do Feed -->
-                <div id="feed-list" class="space-y-5"></div>
+                <div id="feed-list" class="flex flex-col"></div>
 
                 <!-- Loading / Carregar Mais -->
                 <div id="feed-loader" class="hidden py-8 text-center">
@@ -920,9 +1071,171 @@
 
         <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
-            <div class="sticky top-22 space-y-5">
+            <div class="sticky top-20 space-y-5">
+                <!-- Card: Reprodutor Clássico Winamp (Rádio & TV) - Habilitado apenas ao selecionar rádio ou TV -->
+                <div id="sidebar-media-player" class="hidden winamp-deck rounded-3xl overflow-hidden fade-in">
+                    <!-- Barra de Título Clássica Estilo Winamp -->
+                    <div class="winamp-titlebar px-3.5 py-2 flex items-center gap-2 select-none">
+                        <span id="deck-status-led" class="w-2 h-2 rounded-full accent-bg status-dot-pulse shrink-0"></span>
+                        <div class="winamp-ridges"></div>
+                        <span id="deck-titlebar-label" class="text-[10px] font-black uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200 shrink-0">
+                            WINAMP · FM
+                        </span>
+                        <div class="winamp-ridges"></div>
+                        <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
+                            <i class="fas fa-times text-[9px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- ==================== MODO RÁDIO / ÁUDIO (WINAMP CLÁSSICO) ==================== -->
+                    <div id="deck-radio-view" class="p-3.5 space-y-3">
+                        <!-- Visor LCD Clássico -->
+                        <div class="winamp-lcd rounded-2xl p-3 space-y-2.5 text-slate-100">
+                            <div class="flex items-center justify-between gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img id="deck-radio-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=FM" alt="Estação" onerror="this.src='https://placehold.co/80x80/007AFF/FFFFFF?text=FM'" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15 bg-slate-800">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <i id="deck-radio-state-icon" class="fas fa-play text-[9px] accent-text"></i>
+                                            <span id="deck-radio-time" class="winamp-digits text-lg font-extrabold leading-none tracking-wider">00:00</span>
+                                        </div>
+                                        <div id="deck-radio-state-label" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1 truncate">
+                                            AO VIVO · FM
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Spectrum Analyzer Clássico -->
+                                <canvas id="winamp-eq-canvas" width="112" height="36" class="w-[112px] h-[36px] shrink-0 rounded-lg bg-slate-950/60 border border-white/5"></canvas>
+                            </div>
+
+                            <!-- Faixa RDS (Radio Data System) -->
+                            <div class="flex items-center gap-1.5 bg-slate-950/75 border border-white/10 rounded-xl px-2 py-1.5">
+                                <span id="deck-rds-badge" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider accent-bg text-white shrink-0 flex items-center gap-1">
+                                    <i class="fas fa-broadcast-tower text-[8px]"></i><span>RDS</span>
+                                </span>
+                                <div class="winamp-rds-viewport flex-1 min-w-0">
+                                    <div id="deck-rds-track" class="winamp-rds-track text-[11px] font-mono font-semibold text-slate-100">
+                                        <span>Sintonizando estação...</span>
+                                    </div>
+                                </div>
+                                <button id="deck-rds-refresh-btn" type="button" title="Atualizar faixa RDS" class="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0">
+                                    <i id="deck-rds-refresh-icon" class="fas fa-sync-alt text-[9px]"></i>
+                                </button>
+                            </div>
+
+                            <!-- Indicadores Técnicos Clássicos (Bitrate / Codec / Stereo) -->
+                            <div class="flex items-center justify-between gap-2 text-[9px] font-mono uppercase tracking-wider text-slate-400 pt-0.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span id="deck-radio-bitrate" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-200 font-bold">128 kbps</span>
+                                    <span id="deck-radio-codec" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="deck-radio-stereo" class="font-extrabold accent-text">STEREO</span>
+                                    <span class="text-slate-600">·</span>
+                                    <span id="deck-radio-mode-tag" class="text-emerald-400 font-bold">LIVE</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nome da Estação / Artista -->
+                        <div class="px-0.5 min-w-0">
+                            <div id="deck-radio-station" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">Selecione uma rádio</div>
+                            <div id="deck-radio-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Rádio ao vivo</div>
+                        </div>
+
+                        <!-- Barra de Progresso (Faixas finitas) / Sintonia (Rádio ao vivo) -->
+                        <div id="deck-seek-wrap" class="hidden space-y-1">
+                            <input id="deck-radio-seek" type="range" min="0" max="100" value="0" class="winamp-slider w-full">
+                        </div>
+
+                        <!-- Controle de Volume Clássico -->
+                        <div class="flex items-center gap-2.5 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-3 py-2">
+                            <button id="deck-radio-mute-btn" type="button" title="Silenciar / Ativar som" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
+                                <i id="deck-radio-vol-icon" class="fas fa-volume-up text-xs"></i>
+                            </button>
+                            <input id="deck-radio-volume" type="range" min="0" max="100" value="80" aria-label="Volume do reprodutor" class="winamp-slider flex-1">
+                            <span id="deck-radio-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
+                        </div>
+
+                        <!-- Controles Clássicos de Transporte (Prev / Play / Pause / Stop / Next) -->
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button id="deck-prev-btn" type="button" title="Estação / Faixa anterior" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-step-backward text-[11px]"></i>
+                            </button>
+                            <button id="deck-play-btn" type="button" title="Reproduzir" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-play text-[11px] ml-0.5"></i>
+                            </button>
+                            <button id="deck-pause-btn" type="button" title="Pausar" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-pause text-[11px]"></i>
+                            </button>
+                            <button id="deck-stop-btn" type="button" title="Parar" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-stop text-[11px]"></i>
+                            </button>
+                            <button id="deck-next-btn" type="button" title="Próxima estação / faixa" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-step-forward text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ==================== MODO TV AO VIVO ==================== -->
+                    <div id="deck-tv-view" class="hidden p-3.5 space-y-3">
+                        <div id="deck-tv-stage" class="relative bg-black aspect-video w-full rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
+                            <video id="hls-video" playsinline class="w-full h-full object-contain"></video>
+                            <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            <div id="tv-status-overlay" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center text-white p-4 text-center">
+                                <i class="fas fa-satellite-dish text-xl mb-2 text-amber-400"></i>
+                                <p id="tv-status-text" class="text-[11px] font-semibold leading-snug">Conectando ao sinal...</p>
+                                <div class="mt-2.5 flex items-center gap-1.5">
+                                    <button id="tv-retry-btn" type="button" class="px-2.5 py-1 rounded-lg accent-bg text-[10px] font-bold hover:brightness-110 transition">Tentar</button>
+                                    <button id="tv-next-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold transition">Próximo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="winamp-lcd rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-slate-100">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">TV</span>
+                                    <span id="deck-tv-name" class="text-xs font-bold truncate">Canal ao Vivo</span>
+                                </div>
+                                <div id="deck-tv-cat" class="text-[10px] text-slate-400 truncate mt-0.5">Transmissão ao vivo</div>
+                            </div>
+                            <button id="deck-tv-fullscreen-btn" type="button" title="Tela cheia" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition shrink-0">
+                                <i class="fas fa-expand text-[10px]"></i>
+                            </button>
+                        </div>
+
+                        <!-- Volume TV (HLS) -->
+                        <div id="deck-tv-volume-row" class="flex items-center gap-2.5 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-3 py-2">
+                            <button id="deck-tv-mute-btn" type="button" title="Silenciar / Ativar áudio da TV" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
+                                <i id="deck-tv-vol-icon" class="fas fa-volume-up text-xs"></i>
+                            </button>
+                            <input id="deck-tv-volume" type="range" min="0" max="100" value="80" aria-label="Volume da TV" class="winamp-slider flex-1">
+                            <span id="deck-tv-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
+                        </div>
+
+                        <!-- Controles TV -->
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button id="deck-tv-prev-btn" type="button" title="Canal anterior" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-step-backward text-[11px]"></i>
+                            </button>
+                            <button id="deck-tv-play-btn" type="button" title="Pausar / Reproduzir TV" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i id="deck-tv-play-icon" class="fas fa-pause text-[11px]"></i>
+                            </button>
+                            <button id="deck-tv-next-btn" type="button" title="Próximo canal" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-step-forward text-[11px]"></i>
+                            </button>
+                            <button id="deck-tv-guide-btn" type="button" title="Abrir Guia de Canais" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-tv text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <audio id="global-audio" class="hidden" preload="none"></audio>
+                </div>
+
                 <!-- Card: Últimos Visitantes -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 status-dot-pulse"></span>
@@ -936,7 +1249,7 @@
                 </div>
 
                 <!-- Cotações Rápidas + Taxas Selic/CDI -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Taxas BR</h4>
                         <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline" data-jump-filter="finance">Finanças</button>
@@ -953,7 +1266,7 @@
                 </div>
 
                 <!-- Atalho Rápido de Status -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Rápido</h4>
                         <button data-tab="services" class="text-[11px] font-bold accent-text hover:underline">Ver todos</button>
@@ -975,7 +1288,7 @@
                 </div>
 
                 <!-- Fontes Integradas (80+ Fontes) -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (80+)</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold max-h-[340px] overflow-y-auto pr-1">
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
@@ -1076,7 +1389,7 @@
                 </div>
 
                 <!-- Personalização de Cor -->
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Cor de Destaque</h4>
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <button data-color="#007AFF" class="color-swatch w-7 h-7 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
@@ -1092,22 +1405,6 @@
                 </div>
             </div>
         </aside>
-    </div>
-
-    <!-- ==================== MINI-PLAYER DE ÁUDIO FLUTUANTE ==================== -->
-    <div id="audio-mini-player" class="hidden fixed bottom-16 lg:bottom-5 left-1/2 -translate-x-1/2 z-[75] w-[94%] max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-3 flex items-center gap-3">
-        <img id="mini-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=♪" alt="Capa" class="w-11 h-11 rounded-xl object-cover shrink-0">
-        <div class="min-w-0 flex-1">
-            <div id="mini-title" class="text-xs font-bold truncate">Tocando agora</div>
-            <div id="mini-artist" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Rádio / Música</div>
-        </div>
-        <button id="mini-play-btn" type="button" class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition">
-            <i id="mini-play-icon" class="fas fa-pause text-xs"></i>
-        </button>
-        <button id="mini-close-btn" type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center shrink-0">
-            <i class="fas fa-times text-xs"></i>
-        </button>
-        <audio id="global-audio" class="hidden"></audio>
     </div>
 
     <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
@@ -1203,13 +1500,19 @@
             showOriginalIds: new Set(),
             freshPostIds: new Set(),
             liveCountdownId: null,
-            liveSecondsLeft: 30,
+            liveSecondsLeft: 10,
+            lastFeedViewKey: '',
             securityIntelInitialized: false,
             osintMode: 'rdap',
             mediaHubInitialized: false,
             radioCountry: 'BR',
             radioTag: '',
             radioQuery: '',
+            radioPlaylist: [],
+            currentAudioTrack: null,
+            mediaDeckMode: null,
+            playerVolume: Math.min(100, Math.max(0, Number(localStorage.getItem('societe_player_volume') ?? 80))),
+            playerMuted: false,
             onThisDayEvents: [],
             onThisDayIndex: 0,
             brapiMode: 'cnpj',
@@ -1737,7 +2040,17 @@
                     chatHistoryMap = {}
                 } = data;
 
+                let feedChanged = false;
+                let visitorsChanged = false;
+                let chatChanged = false;
+                let servicesChanged = false;
+                const prevUserPostIds = new Set(AppState.userPosts.map(p => p.id));
+                const prevUserPostSig = AppState.userPosts.map(p => `${p.id}:${p.updatedAt || 0}:${p.body || ''}`).join('|');
+                const newRemotePostIds = new Set();
+
+                const prevDeletedCount = AppState.deletedPostIds.size;
                 deletedPostIds.forEach(id => AppState.deletedPostIds.add(id));
+                if (AppState.deletedPostIds.size !== prevDeletedCount) feedChanged = true;
 
                 const postMap = new Map();
                 [...userPosts, ...AppState.userPosts].forEach(p => {
@@ -1747,6 +2060,11 @@
                     }
                 });
                 AppState.userPosts = [...postMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                AppState.userPosts.forEach(p => {
+                    if (!prevUserPostIds.has(p.id)) newRemotePostIds.add(p.id);
+                });
+                const nextUserPostSig = AppState.userPosts.map(p => `${p.id}:${p.updatedAt || 0}:${p.body || ''}`).join('|');
+                if (nextUserPostSig !== prevUserPostSig) feedChanged = true;
 
                 Object.entries(commentsMap).forEach(([postId, list]) => {
                     if (!Array.isArray(list)) return;
@@ -1758,13 +2076,20 @@
                         if (!seen.has(key)) { seen.add(key); merged.push(c); }
                     });
                     merged.sort((a, b) => (a.time || 0) - (b.time || 0));
+                    if (merged.length !== existing.length) feedChanged = true;
                     AppState.commentsMap[postId] = merged;
                 });
 
                 Object.entries(likeCountsMap).forEach(([postId, count]) => {
-                    AppState.likeCountsMap[postId] = Math.max(Number(AppState.likeCountsMap[postId] || 0), Number(count || 0));
+                    const prevVal = Number(AppState.likeCountsMap[postId] || 0);
+                    const nextVal = Math.max(prevVal, Number(count || 0));
+                    if (nextVal !== prevVal) {
+                        AppState.likeCountsMap[postId] = nextVal;
+                        feedChanged = true;
+                    }
                 });
 
+                const prevVisitorSig = AppState.recentVisitors.map(v => `${v.sub}:${v.lastLogin}`).join('|');
                 const visitorMap = new Map();
                 [...AppState.recentVisitors, ...recentVisitors].forEach(v => {
                     if (!v || !v.sub) return;
@@ -1772,7 +2097,9 @@
                     if (!prev || (v.lastLogin || 0) > (prev.lastLogin || 0)) visitorMap.set(v.sub, v);
                 });
                 AppState.recentVisitors = [...visitorMap.values()].sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0)).slice(0, 8);
-                renderRecentVisitors();
+                const nextVisitorSig = AppState.recentVisitors.map(v => `${v.sub}:${v.lastLogin}`).join('|');
+                if (nextVisitorSig !== prevVisitorSig) visitorsChanged = true;
+                if (visitorsChanged) renderRecentVisitors();
 
                 Object.entries(chatHistoryMap).forEach(([room, msgs]) => {
                     if (!Array.isArray(msgs)) return;
@@ -1784,20 +2111,30 @@
                         if (!seen.has(key)) { seen.add(key); merged.push(m); }
                     });
                     merged.sort((a, b) => (a.time || 0) - (b.time || 0));
-                    AppState.chatHistoryMap[room] = merged.slice(-150);
+                    const sliced = merged.slice(-150);
+                    if (sliced.length !== existing.length) chatChanged = true;
+                    AppState.chatHistoryMap[room] = sliced;
                 });
-                if (AppState.activeTab === 'chat') renderChatMessages(AppState.chatRoom);
+                if (chatChanged && AppState.activeTab === 'chat') renderChatMessages(AppState.chatRoom);
 
+                const prevSrvCount = AppState.customServices.length;
                 const srvMap = new Map();
                 [...customServices, ...AppState.customServices].forEach(s => {
                     if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
                 });
                 AppState.customServices = [...srvMap.values()];
+                if (AppState.customServices.length !== prevSrvCount) servicesChanged = true;
 
-                persistState(false);
-                renderFeed();
-                updateServiceStats();
-                if (AppState.activeTab === 'services') renderServicesGrid();
+                if (feedChanged || visitorsChanged || chatChanged || servicesChanged) {
+                    persistState(false);
+                }
+                if (feedChanged) {
+                    renderFeed({ animateNewIds: newRemotePostIds.size ? newRemotePostIds : null });
+                }
+                if (servicesChanged) {
+                    updateServiceStats();
+                    if (AppState.activeTab === 'services') renderServicesGrid();
+                }
             },
 
             async pull(showNotification = false) {
@@ -1888,6 +2225,7 @@
             if (typeof GoogleAuth !== 'undefined' && GoogleAuth.clientId && !GoogleAuth.isLoggedIn()) {
                 GoogleAuth.renderButton();
             }
+            if (typeof MediaDeck !== 'undefined') MediaDeck.syncSliderFills();
         }
 
         function applyAccent(hex) {
@@ -1895,8 +2233,11 @@
             localStorage.setItem('societe_accent', hex);
             document.documentElement.style.setProperty('--accent', hex);
             document.documentElement.style.setProperty('--accent-soft', `${hex}22`);
+            document.documentElement.style.setProperty('--accent-border', `${hex}48`);
+            document.documentElement.style.setProperty('--accent-glow', `${hex}66`);
             const picker = document.getElementById('custom-color-picker');
             if (picker) picker.value = hex;
+            if (typeof MediaDeck !== 'undefined') MediaDeck.syncSliderFills();
         }
 
         function updateUserUI(name, photoUrl = '') {
@@ -2740,6 +3081,13 @@
                         body: `Estação ao vivo · ${s.tags ? s.tags.split(',').slice(0, 4).join(', ') : 'Música e Variedades'} (${s.bitrate || 128} kbps).`,
                         mediaType: 'audio',
                         audioUrl: s.url_resolved,
+                        audioMeta: {
+                            isLive: true,
+                            bitrate: s.bitrate || 128,
+                            codec: (s.codec || 'MP3').toUpperCase(),
+                            tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
+                            country: s.country || s.state || 'Brasil'
+                        },
                         posterUrl: s.favicon || buildAvatarUrl(s.name, 'DB2777'),
                         link: s.homepage || s.url_resolved,
                         likes: 0
@@ -2762,6 +3110,13 @@
                     body: `Álbum: ${t.collectionName || 'Single'} · Gênero: ${t.primaryGenreName || 'Música'}.`,
                     mediaType: 'audio',
                     audioUrl: t.previewUrl,
+                    audioMeta: {
+                        isLive: false,
+                        bitrate: 256,
+                        codec: 'AAC',
+                        tags: t.primaryGenreName || 'Música',
+                        country: t.collectionName || 'Single'
+                    },
                     posterUrl: (t.artworkUrl100 || '').replace('100x100', '400x400'),
                     link: t.trackViewUrl || '#',
                     likes: 0
@@ -3092,20 +3447,37 @@
                         return;
                     }
 
-                    grid.innerHTML = stations.map(s => `
+                    AppState.radioPlaylist = stations.map(s => ({
+                        url: s.url_resolved,
+                        title: s.name.trim(),
+                        artist: s.country || s.state || 'Radio Browser',
+                        cover: s.favicon || '',
+                        isLive: true,
+                        bitrate: s.bitrate || 128,
+                        codec: (s.codec || 'MP3').toUpperCase(),
+                        tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
+                        country: s.country || s.countrycode || ''
+                    }));
+
+                    grid.innerHTML = stations.map((s, idx) => `
                         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <img src="${escapeHtml(s.favicon || buildAvatarUrl('FM', 'DB2777'))}" alt="" onerror="this.src='https://placehold.co/64x64/DB2777/FFFFFF?text=FM'" class="w-9 h-9 rounded-xl object-cover shrink-0">
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold truncate">${escapeHtml(s.name.trim())}</div>
-                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.countrycode || '')} · ${escapeHtml((s.tags || 'Rádio').split(',').slice(0, 2).join(', '))}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.countrycode || '')} · ${escapeHtml((s.tags || 'Rádio').split(',').slice(0, 2).join(', '))}${s.bitrate ? ` · ${s.bitrate}k` : ''}</div>
                                 </div>
                             </div>
                             <button type="button" class="play-explorer-radio-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
+                                    data-playlist-idx="${idx}"
                                     data-url="${escapeHtml(s.url_resolved)}"
                                     data-title="${escapeHtml(s.name.trim())}"
                                     data-artist="${escapeHtml(s.country || 'Radio Browser')}"
-                                    data-cover="${escapeHtml(s.favicon || '')}">
+                                    data-cover="${escapeHtml(s.favicon || '')}"
+                                    data-bitrate="${escapeHtml(String(s.bitrate || 128))}"
+                                    data-codec="${escapeHtml((s.codec || 'MP3').toUpperCase())}"
+                                    data-tags="${escapeHtml((s.tags || '').split(',').slice(0, 3).join(', ').trim())}"
+                                    data-is-live="true">
                                 <i class="fas fa-play text-[10px]"></i>
                             </button>
                         </div>
@@ -3339,7 +3711,12 @@
                 items = [...AppState.savedMap.values()];
             } else if (AppState.activeTab === 'home') {
                 const communityPosts = AppState.userPosts.map(p => ({ ...p, category: 'community' }));
-                const allHome = [...communityPosts, ...AppState.feeds.home];
+                const livePushed = AppState.feeds.home.filter(p => p.livePushedAt);
+                const regularHome = AppState.feeds.home.filter(p => !p.livePushedAt);
+                const topMixed = [...livePushed, ...communityPosts].sort(
+                    (a, b) => (b.livePushedAt || b.createdAt || 0) - (a.livePushedAt || a.createdAt || 0)
+                );
+                const allHome = [...topMixed, ...regularHome];
                 items = AppState.homeSubFilter === 'all' ? allHome : allHome.filter(p => p.category === AppState.homeSubFilter);
             } else if (AppState.activeTab === 'media') {
                 if (AppState.mediaSubFilter === 'tv') items = [];
@@ -3361,7 +3738,111 @@
             return items;
         }
 
-        function renderFeed() {
+        function getPostRenderSignature(post) {
+            const isLiked = AppState.likedIds.has(post.id) ? 1 : 0;
+            const isSaved = AppState.savedMap.has(post.id) ? 1 : 0;
+            const comments = AppState.commentsMap[post.id] || [];
+            const likeCount = Math.max(Number(AppState.likeCountsMap[post.id] || 0), isLiked);
+            const canComment = GoogleAuth.isLoggedIn() ? 1 : 0;
+            const owner = isPostOwner(post) ? 1 : 0;
+            const isFresh = AppState.freshPostIds.has(post.id) ? 1 : 0;
+            const showOriginal = AppState.showOriginalIds.has(post.id) ? 1 : 0;
+            const isTranslating = AppState.translatingIds.has(post.id) ? 1 : 0;
+            const hasTr = (post.translatedTitle || post.translatedBody) ? 1 : 0;
+            return [
+                likeCount, isLiked, isSaved, comments.length,
+                comments.length ? comments[comments.length - 1].id || comments[comments.length - 1].time : 0,
+                canComment, owner, isFresh, showOriginal, isTranslating, hasTr,
+                post.updatedAt || 0, post.edited ? 1 : 0,
+                post.translatedTitle ? post.translatedTitle.length : 0,
+                post.translatedBody ? post.translatedBody.length : 0
+            ].join('|');
+        }
+
+        function createArticleElementFromHtml(html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html.trim();
+            return tpl.content.firstElementChild;
+        }
+
+        function insertSlotAt(listEl, node, index) {
+            const ref = listEl.children[index] || null;
+            if (ref === node) return;
+            listEl.insertBefore(node, ref);
+        }
+
+        function insertWithPushDownAnimation(listEl, articleEl, index) {
+            const postId = articleEl.dataset.postId;
+            articleEl.classList.remove('mb-5', 'fade-in');
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'feed-push-wrapper';
+            wrapper.dataset.slotId = postId;
+            wrapper.style.height = '0px';
+            wrapper.style.marginBottom = '0px';
+            wrapper.style.opacity = '0';
+
+            const inner = document.createElement('div');
+            inner.className = 'feed-push-inner';
+            inner.style.transform = 'translateY(-18px)';
+            inner.appendChild(articleEl);
+            wrapper.appendChild(inner);
+
+            insertSlotAt(listEl, wrapper, index);
+
+            // Mede a altura real do card inserido antes de animar para empurrar os antigos com precisão
+            const measuredHeight = Math.ceil(articleEl.getBoundingClientRect().height || articleEl.scrollHeight || 180);
+            void wrapper.offsetHeight;
+
+            requestAnimationFrame(() => {
+                wrapper.style.height = `${measuredHeight}px`;
+                wrapper.style.marginBottom = '20px';
+                wrapper.style.opacity = '1';
+                inner.style.transform = 'translateY(0)';
+            });
+
+            let finalized = false;
+            const finalize = () => {
+                if (finalized) return;
+                finalized = true;
+                if (wrapper.parentElement === listEl) {
+                    articleEl.classList.add('mb-5');
+                    listEl.replaceChild(articleEl, wrapper);
+                }
+            };
+
+            wrapper.addEventListener('transitionend', (ev) => {
+                if (ev.target === wrapper && ev.propertyName === 'height') finalize();
+            });
+            setTimeout(finalize, 660);
+        }
+
+        function patchPostCardInPlace(slotEl, post) {
+            const oldArticle = slotEl.matches('article') ? slotEl : slotEl.querySelector('article[data-post-id]');
+            if (!oldArticle) return;
+            const oldCommentsBox = oldArticle.querySelector('.comments-box');
+            const wasCommentsOpen = oldCommentsBox && !oldCommentsBox.classList.contains('hidden');
+            const activeIframe = oldArticle.querySelector('iframe');
+            const activeIframeContainer = activeIframe ? activeIframe.parentElement : null;
+
+            const newArticle = createArticleElementFromHtml(buildPostCardHtml(post, { animateFade: false }));
+            if (!slotEl.matches('article')) {
+                newArticle.classList.remove('mb-5');
+            }
+            if (wasCommentsOpen) {
+                newArticle.querySelector('.comments-box')?.classList.remove('hidden');
+            }
+            if (activeIframeContainer) {
+                const newFacade = newArticle.querySelector('.embed-facade');
+                if (newFacade) {
+                    newFacade.replaceWith(activeIframeContainer);
+                }
+            }
+            oldArticle.replaceWith(newArticle);
+        }
+
+        function renderFeed(options = {}) {
+            const { animateNewIds = null, forceReset = false } = options || {};
             const listEl = document.getElementById('feed-list');
             const tvBlock = document.getElementById('tv-embedded-block');
             const secHub = document.getElementById('security-intel-hub');
@@ -3386,8 +3867,11 @@
 
             if (tvBlock) tvBlock.classList.toggle('hidden', !showTv);
 
+            const viewKey = `${AppState.activeTab}|${AppState.homeSubFilter}|${AppState.mediaSubFilter}|${AppState.archiveCategory}|${AppState.archiveQuery}|${AppState.searchQuery.trim()}`;
+
             if (isMediaTab && AppState.mediaSubFilter === 'tv') {
                 listEl.innerHTML = '';
+                AppState.lastFeedViewKey = viewKey;
                 document.getElementById('load-more-wrap')?.classList.add('hidden');
                 return;
             }
@@ -3402,11 +3886,60 @@
                         <p class="text-xs text-slate-400 mt-1">Tente atualizar o feed, trocar o tema ou limpar a busca.</p>
                     </div>
                 `;
+                AppState.lastFeedViewKey = viewKey;
                 document.getElementById('load-more-wrap')?.classList.add('hidden');
                 return;
             }
 
-            listEl.innerHTML = items.map(post => buildPostCardHtml(post)).join('');
+            const hasRenderedCards = Boolean(listEl.querySelector('[data-post-id]'));
+            const mustFullReset = forceReset || !hasRenderedCards || AppState.lastFeedViewKey !== viewKey;
+            AppState.lastFeedViewKey = viewKey;
+
+            if (mustFullReset) {
+                listEl.innerHTML = items.map(post => buildPostCardHtml(post, { animateFade: true })).join('');
+            } else {
+                // Reconciliação incremental por ID: nunca pisca ou recria cards antigos inalterados
+                const existingSlots = new Map();
+                Array.from(listEl.children).forEach(child => {
+                    const id = child.dataset.slotId || child.dataset.postId;
+                    if (id) existingSlots.set(id, child);
+                    else child.remove();
+                });
+
+                const desiredIds = new Set(items.map(p => p.id));
+                existingSlots.forEach((el, id) => {
+                    if (!desiredIds.has(id)) {
+                        el.remove();
+                        existingSlots.delete(id);
+                    }
+                });
+
+                items.forEach((post, index) => {
+                    const existingSlot = existingSlots.get(post.id);
+                    if (existingSlot) {
+                        const articleEl = existingSlot.matches('article')
+                            ? existingSlot
+                            : existingSlot.querySelector('article[data-post-id]');
+                        const nextSig = getPostRenderSignature(post);
+                        if (articleEl && articleEl.dataset.renderSig !== nextSig) {
+                            patchPostCardInPlace(existingSlot, post);
+                        }
+                        if (listEl.children[index] !== existingSlot) {
+                            insertSlotAt(listEl, existingSlot, index);
+                        }
+                    } else {
+                        const shouldPushAnimate = Boolean(animateNewIds && animateNewIds.has(post.id));
+                        const articleEl = createArticleElementFromHtml(
+                            buildPostCardHtml(post, { animateFade: !shouldPushAnimate })
+                        );
+                        if (shouldPushAnimate) {
+                            insertWithPushDownAnimation(listEl, articleEl, index);
+                        } else {
+                            insertSlotAt(listEl, articleEl, index);
+                        }
+                    }
+                });
+            }
 
             const showLoadMore = AppState.activeTab !== 'saved' && !AppState.searchQuery.trim();
             document.getElementById('load-more-wrap')?.classList.toggle('hidden', !showLoadMore);
@@ -3420,7 +3953,8 @@
             return post.author === u.name;
         }
 
-        function buildPostCardHtml(post) {
+        function buildPostCardHtml(post, options = {}) {
+            const { animateFade = false } = options;
             const isLiked = AppState.likedIds.has(post.id);
             const isSaved = AppState.savedMap.has(post.id);
             const comments = AppState.commentsMap[post.id] || [];
@@ -3429,6 +3963,7 @@
             const canComment = GoogleAuth.isLoggedIn();
             const owner = isPostOwner(post);
             const isFresh = AppState.freshPostIds.has(post.id);
+            const renderSig = getPostRenderSignature(post);
 
             const showOriginal = AppState.showOriginalIds.has(post.id);
             const hasTranslation = Boolean(post.translatedTitle || post.translatedBody);
@@ -3472,6 +4007,8 @@
                     </div>
                 `;
             } else if (post.mediaType === 'audio' && post.audioUrl) {
+                const aMeta = post.audioMeta || {};
+                const isLiveAudio = aMeta.isLive !== undefined ? aMeta.isLive : String(post.id || '').startsWith('radio_');
                 mediaHtml = `
                     <div class="mt-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-3.5">
                         <img src="${escapeHtml(post.posterUrl || buildAvatarUrl('♪', 'DB2777'))}" alt="Capa"
@@ -3486,7 +4023,11 @@
                                 data-audio-url="${escapeHtml(post.audioUrl)}"
                                 data-audio-title="${escapeHtml(displayTitle)}"
                                 data-audio-artist="${escapeHtml(post.author)}"
-                                data-audio-cover="${escapeHtml(post.posterUrl || '')}">
+                                data-audio-cover="${escapeHtml(post.posterUrl || '')}"
+                                data-audio-bitrate="${escapeHtml(String(aMeta.bitrate || (isLiveAudio ? 128 : 256)))}"
+                                data-audio-codec="${escapeHtml(aMeta.codec || (isLiveAudio ? 'MP3' : 'AAC'))}"
+                                data-audio-tags="${escapeHtml(aMeta.tags || '')}"
+                                data-audio-is-live="${isLiveAudio ? 'true' : 'false'}">
                             <i class="fas fa-play text-[10px]"></i><span>Ouvir</span>
                         </button>
                     </div>
@@ -3520,7 +4061,7 @@
                 `;
 
             return `
-                <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFresh ? 'new-post-push' : 'fade-in'}" data-post-id="${escapeHtml(post.id)}">
+                <article class="mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${escapeHtml(post.avatar || buildAvatarUrl(post.author))}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
@@ -3535,7 +4076,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            ${isFresh ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Novo</span>' : ''}
+                            ${isFresh ? '<span class="fresh-badge px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Novo</span>' : ''}
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
                                 ${escapeHtml(post.source)}
                             </span>
@@ -3596,51 +4137,237 @@
         }
 
         // =====================================================================
-        // ATUALIZAÇÃO EM TEMPO REAL DO FEED (30 SEGUNDOS)
+        // ATUALIZAÇÃO EM TEMPO REAL DO FEED (10 SEGUNDOS · EMPURRA ANTIGAS PARA BAIXO)
         // =====================================================================
         const LiveFeedUpdater = {
+            INTERVAL_SECONDS: 10,
+            queuesByFilter: {},
+            cursorByFilter: {},
+            pageByFilter: {},
+            fetching: false,
+
+            getProviderPool(filterKey, page = 2) {
+                switch (filterKey) {
+                    case 'news':
+                        return [
+                            () => ContentProviders.fetchBbcBrasil(),
+                            () => ContentProviders.fetchUolNews(),
+                            () => ContentProviders.fetchCnnBrasil(),
+                            () => ContentProviders.fetchIbgeNews(page),
+                            () => ContentProviders.fetchG1News()
+                        ];
+                    case 'security':
+                        return [
+                            () => ContentProviders.fetchCisaKevAlerts(),
+                            () => ContentProviders.fetchInfosecurityMag(),
+                            () => ContentProviders.fetchHelpNetSecurity(),
+                            () => ContentProviders.fetchCybersecurityDive(),
+                            () => ContentProviders.fetchCsoOnline(),
+                            () => ContentProviders.fetchSecurityBoulevard(),
+                            () => ContentProviders.fetchCyberPress(),
+                            () => ContentProviders.fetchCyberScoop(),
+                            () => ContentProviders.fetchDataBreaches(),
+                            () => ContentProviders.fetchTheCyberWire(),
+                            () => ContentProviders.fetchTheRegisterSec(),
+                            () => ContentProviders.fetchRapid7Blog(),
+                            () => ContentProviders.fetchMalwarebytesLabs(),
+                            () => ContentProviders.fetchSecurelist(),
+                            () => ContentProviders.fetchWeLiveSecurity(),
+                            () => ContentProviders.fetchMicrosoftSecurity(),
+                            () => ContentProviders.fetchCrowdStrike(),
+                            () => ContentProviders.fetchSentinelOne(),
+                            () => ContentProviders.fetchFortinetResearch(),
+                            () => ContentProviders.fetchTheDailySwig(),
+                            () => ContentProviders.fetchSchneier(),
+                            () => ContentProviders.fetchSansIsc(),
+                            () => ContentProviders.fetchDfirReport()
+                        ];
+                    case 'tech':
+                        return [
+                            () => ContentProviders.fetchTabNews(page),
+                            () => ContentProviders.fetchHackerNews(page),
+                            () => ContentProviders.fetchSpaceNews(page),
+                            () => ContentProviders.fetchTecMundo(),
+                            () => ContentProviders.fetchCanaltech(),
+                            () => ContentProviders.fetchTecnoblog()
+                        ];
+                    case 'entertainment':
+                        return [
+                            () => ContentProviders.fetchOmelete(),
+                            () => ContentProviders.fetchCinemaTv(),
+                            () => ContentProviders.fetchPopArte()
+                        ];
+                    case 'football':
+                        return [
+                            () => ContentProviders.fetchGeFutebol(),
+                            () => ContentProviders.fetchGazetaEsportiva(),
+                            () => ContentProviders.fetchEspnFutebol()
+                        ];
+                    case 'fashion':
+                        return [
+                            () => ContentProviders.fetchStealTheLook(),
+                            () => ContentProviders.fetchElleBrasil(),
+                            () => ContentProviders.fetchModaVogue()
+                        ];
+                    case 'finance':
+                        return [
+                            () => ContentProviders.fetchG1Economia(),
+                            () => ContentProviders.fetchInvestingBr(),
+                            () => ContentProviders.fetchInfoMoney()
+                        ];
+                    case 'videos':
+                        return [
+                            () => ContentProviders.fetchDailymotion(page),
+                            () => ContentProviders.fetchNasaVideos(page)
+                        ];
+                    default:
+                        return [
+                            () => ContentProviders.fetchBbcBrasil(),
+                            () => ContentProviders.fetchTabNews(page),
+                            () => ContentProviders.fetchCisaKevAlerts(),
+                            () => ContentProviders.fetchUolNews(),
+                            () => ContentProviders.fetchTecMundo(),
+                            () => ContentProviders.fetchGeFutebol(),
+                            () => ContentProviders.fetchCnnBrasil(),
+                            () => ContentProviders.fetchHackerNews(page),
+                            () => ContentProviders.fetchKrebsOnSecurity(),
+                            () => ContentProviders.fetchG1Economia(),
+                            () => ContentProviders.fetchOmelete(),
+                            () => ContentProviders.fetchSpaceNews(page),
+                            () => ContentProviders.fetchCanaltech(),
+                            () => ContentProviders.fetchTheRecord(),
+                            () => ContentProviders.fetchStealTheLook(),
+                            () => ContentProviders.fetchIbgeNews(page),
+                            () => ContentProviders.fetchSecurityWeek(),
+                            () => ContentProviders.fetchGazetaEsportiva(),
+                            () => ContentProviders.fetchInvestingBr(),
+                            () => ContentProviders.fetchCinemaTv(),
+                            () => ContentProviders.fetchDarkReading(),
+                            () => ContentProviders.fetchElleBrasil(),
+                            () => ContentProviders.fetchCiscoTalos(),
+                            () => ContentProviders.fetchDailymotion(page),
+                            () => ContentProviders.fetchNasaVideos(page),
+                            () => ContentProviders.fetchMicrosoftSecurity(),
+                            () => ContentProviders.fetchCrowdStrike(),
+                            () => ContentProviders.fetchUnit42()
+                        ];
+                }
+            },
+
+            async prefetchQueue(filterKey) {
+                if (this.fetching || filterKey === 'community') return;
+                this.fetching = true;
+                try {
+                    const queue = this.queuesByFilter[filterKey] || (this.queuesByFilter[filterKey] = []);
+                    const page = this.pageByFilter[filterKey] || 2;
+                    const pool = this.getProviderPool(filterKey, page);
+                    let cursor = this.cursorByFilter[filterKey] || 0;
+
+                    const batch = [];
+                    const batchSize = Math.min(3, pool.length);
+                    for (let i = 0; i < batchSize; i++) {
+                        batch.push(pool[(cursor + i) % pool.length]());
+                    }
+                    cursor += batchSize;
+                    if (cursor >= pool.length) {
+                        cursor = cursor % pool.length;
+                        this.pageByFilter[filterKey] = page + 1;
+                    }
+                    this.cursorByFilter[filterKey] = cursor;
+
+                    const results = await Promise.allSettled(batch);
+                    const existingIds = new Set([
+                        ...AppState.feeds.home.map(p => p.id),
+                        ...queue.map(p => p.id)
+                    ]);
+
+                    results.forEach(r => {
+                        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                            r.value.forEach(item => {
+                                if (item && item.id && !existingIds.has(item.id)) {
+                                    existingIds.add(item.id);
+                                    queue.push(item);
+                                }
+                            });
+                        }
+                    });
+                } finally {
+                    this.fetching = false;
+                }
+            },
+
             start() {
                 if (AppState.liveCountdownId) clearInterval(AppState.liveCountdownId);
-                AppState.liveSecondsLeft = 30;
+                AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                const elInit = document.getElementById('live-feed-countdown');
+                if (elInit) elInit.textContent = `Ao vivo · ${AppState.liveSecondsLeft}s`;
+
                 AppState.liveCountdownId = setInterval(() => {
-                    if (document.hidden || AppState.activeTab !== 'home' || AppState.homeSubFilter === 'community') return;
+                    if (document.hidden || AppState.activeTab !== 'home' || AppState.homeSubFilter === 'community' || AppState.searchQuery.trim()) return;
                     AppState.liveSecondsLeft--;
                     const el = document.getElementById('live-feed-countdown');
-                    if (el) el.textContent = `Ao vivo · ${AppState.liveSecondsLeft}s`;
+                    if (el) el.textContent = `Ao vivo · ${Math.max(1, AppState.liveSecondsLeft)}s`;
+
+                    const filterKey = AppState.homeSubFilter;
+                    const qLen = (this.queuesByFilter[filterKey] || []).length;
+                    if (AppState.liveSecondsLeft === 4 && qLen < 3 && !AppState.loading) {
+                        this.prefetchQueue(filterKey);
+                    }
+
                     if (AppState.liveSecondsLeft <= 0) {
-                        AppState.liveSecondsLeft = 30;
-                        this.checkForNewPosts();
+                        AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                        if (el) el.textContent = `Ao vivo · ${AppState.liveSecondsLeft}s`;
+                        this.pushNextPost();
                     }
                 }, 1000);
             },
 
-            async checkForNewPosts() {
-                if (AppState.loading) return;
-                const promises = getTopicPromises(AppState.homeSubFilter, 1).slice(0, 3);
-                const results = await Promise.allSettled(promises);
-                const existingIds = new Set(AppState.feeds.home.map(p => p.id));
-                const newcomers = [];
+            async pushNextPost() {
+                if (AppState.loading || AppState.activeTab !== 'home' || AppState.homeSubFilter === 'community' || AppState.searchQuery.trim()) return;
+                const filterKey = AppState.homeSubFilter;
+                let queue = this.queuesByFilter[filterKey] || (this.queuesByFilter[filterKey] = []);
 
-                results.forEach(r => {
-                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-                        r.value.forEach(item => {
-                            if (!existingIds.has(item.id)) {
-                                existingIds.add(item.id);
-                                newcomers.push(item);
-                            }
-                        });
-                    }
-                });
-
-                if (newcomers.length) {
-                    newcomers.slice(0, 3).forEach(n => AppState.freshPostIds.add(n.id));
-                    AppState.feeds.home = [...newcomers.slice(0, 3), ...AppState.feeds.home];
-                    renderFeed();
-                    AutoTranslator.autoTranslateVisible(newcomers.slice(0, 3));
-                    setTimeout(() => {
-                        newcomers.forEach(n => AppState.freshPostIds.delete(n.id));
-                    }, 12000);
+                if (!queue.length) {
+                    await this.prefetchQueue(filterKey);
+                    queue = this.queuesByFilter[filterKey] || [];
                 }
+                if (!queue.length) return;
+
+                const existingIds = new Set(AppState.feeds.home.map(p => p.id));
+                let nextPost = null;
+                while (queue.length) {
+                    const candidate = queue.shift();
+                    if (candidate && !existingIds.has(candidate.id)) {
+                        nextPost = candidate;
+                        break;
+                    }
+                }
+                if (!nextPost) return;
+
+                const stampedPost = {
+                    ...nextPost,
+                    time: 'Agora',
+                    livePushedAt: Date.now()
+                };
+
+                AppState.freshPostIds.add(stampedPost.id);
+                AppState.feeds.home.unshift(stampedPost);
+                if (AppState.feeds.home.length > 180) {
+                    AppState.feeds.home = AppState.feeds.home.slice(0, 180);
+                }
+
+                renderFeed({ animateNewIds: new Set([stampedPost.id]) });
+                AutoTranslator.autoTranslateVisible([stampedPost]);
+
+                setTimeout(() => {
+                    AppState.freshPostIds.delete(stampedPost.id);
+                    const cardEl = document.querySelector(`#feed-list article[data-post-id="${CSS.escape(stampedPost.id)}"]`);
+                    if (cardEl) {
+                        cardEl.classList.remove('new-post-highlight');
+                        cardEl.querySelector('.fresh-badge')?.remove();
+                        cardEl.dataset.renderSig = getPostRenderSignature(stampedPost);
+                    }
+                }, 9500);
             }
         };
 
@@ -3893,30 +4620,642 @@
         }
 
         // =====================================================================
-        // MINI-PLAYER DE ÁUDIO & TV AO VIVO
+        // REPRODUTOR CLÁSSICO LATERAL ESTILO WINAMP (RÁDIO RDS & TV AO VIVO)
         // =====================================================================
         const globalAudio = document.getElementById('global-audio');
-        const miniPlayer = document.getElementById('audio-mini-player');
-        const miniPlayIcon = document.getElementById('mini-play-icon');
 
-        function playGlobalAudio(url, title, artist, cover) {
-            document.getElementById('mini-title').textContent = title || 'Áudio';
-            document.getElementById('mini-artist').textContent = artist || 'Société';
-            document.getElementById('mini-cover').src = cover || buildAvatarUrl('♪', '007AFF');
-            miniPlayer.classList.remove('hidden');
-            globalAudio.src = url;
-            globalAudio.play()
-                .then(() => { miniPlayIcon.className = 'fas fa-pause text-xs'; showToast(`Tocando: ${title}`, 'info'); })
-                .catch(() => { miniPlayIcon.className = 'fas fa-play text-xs'; showToast('Não foi possível iniciar esta transmissão.', 'error'); });
+        const MediaDeck = {
+            rdsTimerId: null,
+            clockTimerId: null,
+            eqRafId: null,
+            elapsedSeconds: 0,
+            eqBars: new Array(16).fill(2),
+            eqPeaks: new Array(16).fill(2),
+            rdsToken: 0,
+
+            formatClock(totalSec) {
+                const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+                const mm = String(Math.floor(sec / 60) % 100).padStart(2, '0');
+                const ss = String(sec % 60).padStart(2, '0');
+                return `${mm}:${ss}`;
+            },
+
+            syncSliderFills() {
+                const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || AppState.accent || '#007AFF';
+                const trackBg = document.documentElement.classList.contains('dark') ? '#1e293b' : '#cbd5e1';
+
+                const applyFill = (el) => {
+                    if (!el) return;
+                    const min = Number(el.min || 0);
+                    const max = Number(el.max || 100);
+                    const val = Number(el.value || 0);
+                    const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+                    el.style.background = `linear-gradient(90deg, ${accent} 0%, ${accent} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`;
+                };
+
+                applyFill(document.getElementById('deck-radio-volume'));
+                applyFill(document.getElementById('deck-tv-volume'));
+                applyFill(document.getElementById('deck-radio-seek'));
+            },
+
+            syncSidebarLayout() {
+                const deck = document.getElementById('sidebar-media-player');
+                const rightSidebar = document.getElementById('right-sidebar');
+                const mainCol = document.getElementById('main-column');
+                const isActive = Boolean(AppState.mediaDeckMode);
+
+                if (deck) deck.classList.toggle('hidden', !isActive);
+
+                if (AppState.activeTab === 'services') {
+                    if (isActive) {
+                        mainCol?.classList.remove('lg:col-span-9');
+                        mainCol?.classList.add('lg:col-span-6');
+                        rightSidebar?.classList.remove('hidden');
+                        rightSidebar?.classList.add('block', 'lg:block', 'order-first', 'lg:order-none');
+                    } else {
+                        mainCol?.classList.remove('lg:col-span-6');
+                        mainCol?.classList.add('lg:col-span-9');
+                        rightSidebar?.classList.remove('block', 'lg:block', 'order-first', 'lg:order-none');
+                        rightSidebar?.classList.add('hidden');
+                    }
+                } else {
+                    mainCol?.classList.remove('lg:col-span-9');
+                    mainCol?.classList.add('lg:col-span-6');
+                    if (isActive) {
+                        rightSidebar?.classList.remove('hidden');
+                        rightSidebar?.classList.add('block', 'lg:block', 'order-first', 'lg:order-none');
+                    } else {
+                        rightSidebar?.classList.remove('block', 'order-first', 'lg:order-none');
+                        rightSidebar?.classList.add('hidden', 'lg:block');
+                    }
+                }
+            },
+
+            setVolume(volPercent, isMuted = AppState.playerMuted) {
+                const clamped = Math.min(100, Math.max(0, Math.round(Number(volPercent) || 0)));
+                AppState.playerVolume = clamped;
+                AppState.playerMuted = Boolean(isMuted);
+                localStorage.setItem('societe_player_volume', String(clamped));
+
+                const effective = AppState.playerMuted ? 0 : clamped / 100;
+                if (globalAudio) {
+                    globalAudio.volume = effective;
+                    globalAudio.muted = AppState.playerMuted;
+                }
+                const hlsVideo = document.getElementById('hls-video');
+                if (hlsVideo) {
+                    hlsVideo.volume = effective;
+                    hlsVideo.muted = AppState.playerMuted;
+                }
+
+                const rVol = document.getElementById('deck-radio-volume');
+                const rPct = document.getElementById('deck-radio-vol-pct');
+                const rIcon = document.getElementById('deck-radio-vol-icon');
+                const tVol = document.getElementById('deck-tv-volume');
+                const tPct = document.getElementById('deck-tv-vol-pct');
+                const tIcon = document.getElementById('deck-tv-vol-icon');
+
+                const displayVal = AppState.playerMuted ? 0 : clamped;
+                const iconClass = (AppState.playerMuted || clamped === 0)
+                    ? 'fas fa-volume-mute text-xs text-rose-500'
+                    : clamped < 45
+                        ? 'fas fa-volume-down text-xs'
+                        : 'fas fa-volume-up text-xs';
+
+                if (rVol) rVol.value = String(displayVal);
+                if (rPct) rPct.textContent = AppState.playerMuted ? 'MUTE' : `${clamped}%`;
+                if (rIcon) rIcon.className = iconClass;
+
+                if (tVol) tVol.value = String(displayVal);
+                if (tPct) tPct.textContent = AppState.playerMuted ? 'MUTE' : `${clamped}%`;
+                if (tIcon) tIcon.className = iconClass;
+
+                this.syncSliderFills();
+            },
+
+            updateTransportButtons(state) {
+                const playBtn = document.getElementById('deck-play-btn');
+                const pauseBtn = document.getElementById('deck-pause-btn');
+                const stopBtn = document.getElementById('deck-stop-btn');
+                const stateIcon = document.getElementById('deck-radio-state-icon');
+                const stateLabel = document.getElementById('deck-radio-state-label');
+                const led = document.getElementById('deck-status-led');
+
+                [playBtn, pauseBtn, stopBtn].forEach(b => b?.classList.remove('winamp-btn-active'));
+
+                const isLive = AppState.currentAudioTrack?.isLive !== false;
+                if (state === 'playing') {
+                    playBtn?.classList.add('winamp-btn-active');
+                    if (stateIcon) stateIcon.className = 'fas fa-play text-[9px] accent-text';
+                    if (stateLabel) stateLabel.textContent = isLive ? 'AO VIVO · FM' : 'REPRODUZINDO';
+                    led?.classList.add('status-dot-pulse');
+                } else if (state === 'loading') {
+                    playBtn?.classList.add('winamp-btn-active');
+                    if (stateIcon) stateIcon.className = 'fas fa-circle-notch fa-spin text-[9px] accent-text';
+                    if (stateLabel) stateLabel.textContent = 'SINTONIZANDO...';
+                    led?.classList.add('status-dot-pulse');
+                } else if (state === 'paused') {
+                    pauseBtn?.classList.add('winamp-btn-active');
+                    if (stateIcon) stateIcon.className = 'fas fa-pause text-[9px] text-amber-400';
+                    if (stateLabel) stateLabel.textContent = 'PAUSADO';
+                    led?.classList.remove('status-dot-pulse');
+                } else {
+                    stopBtn?.classList.add('winamp-btn-active');
+                    if (stateIcon) stateIcon.className = 'fas fa-stop text-[9px] text-slate-400';
+                    if (stateLabel) stateLabel.textContent = 'PARADO';
+                    led?.classList.remove('status-dot-pulse');
+                }
+            },
+
+            setRdsText(text, isTrackDetected = false) {
+                const trackEl = document.getElementById('deck-rds-track');
+                const badgeEl = document.getElementById('deck-rds-badge');
+                if (!trackEl) return;
+
+                const clean = (text || 'Sinal RDS indisponível').trim();
+                const prefix = isTrackDetected ? '♪ ' : '';
+                const segment = `${prefix}${clean}`;
+
+                trackEl.classList.remove('scrolling');
+                trackEl.innerHTML = `<span class="pr-8">${escapeHtml(segment)}</span><span class="pr-8" aria-hidden="true">★ &nbsp; ${escapeHtml(segment)}</span>`;
+                if (badgeEl) {
+                    badgeEl.title = isTrackDetected ? 'Faixa identificada via RDS/ICY' : 'Informações da estação RDS';
+                }
+
+                requestAnimationFrame(() => {
+                    trackEl.classList.add('scrolling');
+                });
+            },
+
+            buildFallbackRdsText(track) {
+                if (!track) return 'Société FM';
+                if (track.isLive === false) {
+                    return [track.title, track.tags].filter(Boolean).join(' · ');
+                }
+                const parts = [track.title];
+                if (track.tags) parts.push(track.tags);
+                if (track.artist) parts.push(track.artist);
+                if (track.bitrate) parts.push(`${track.bitrate} kbps`);
+                return parts.filter(Boolean).join(' · ');
+            },
+
+            async fetchRdsMetadata(manual = false) {
+                const track = AppState.currentAudioTrack;
+                if (!track || AppState.mediaDeckMode !== 'radio') return;
+
+                if (track.isLive === false) {
+                    this.setRdsText(this.buildFallbackRdsText(track), true);
+                    return;
+                }
+
+                const icon = document.getElementById('deck-rds-refresh-icon');
+                if (manual && icon) icon.classList.add('fa-spin');
+                const token = ++this.rdsToken;
+
+                try {
+                    const res = await fetch(`/api/radio-rds?url=${encodeURIComponent(track.url)}&_=${Date.now()}`, {
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) throw new Error('RDS unavailable');
+                    const json = await res.json();
+                    if (token !== this.rdsToken || AppState.mediaDeckMode !== 'radio') return;
+
+                    if (json.bitrate) {
+                        const brEl = document.getElementById('deck-radio-bitrate');
+                        if (brEl) brEl.textContent = `${json.bitrate} kbps`;
+                    }
+                    if (json.streamTitle) {
+                        this.setRdsText(`${json.streamTitle}  ·  ${track.title}`, true);
+                    } else {
+                        const stationRds = [json.stationName || track.title, json.genre || track.tags, track.artist]
+                            .filter(Boolean)
+                            .join(' · ');
+                        this.setRdsText(stationRds || this.buildFallbackRdsText(track), false);
+                    }
+                } catch (_) {
+                    if (token === this.rdsToken && AppState.mediaDeckMode === 'radio') {
+                        this.setRdsText(this.buildFallbackRdsText(track), false);
+                    }
+                } finally {
+                    if (icon) icon.classList.remove('fa-spin');
+                }
+            },
+
+            startRdsPolling() {
+                this.stopRdsPolling();
+                this.fetchRdsMetadata(false);
+                if (AppState.currentAudioTrack?.isLive !== false) {
+                    this.rdsTimerId = setInterval(() => {
+                        if (!document.hidden && AppState.mediaDeckMode === 'radio' && !globalAudio.paused) {
+                            this.fetchRdsMetadata(false);
+                        }
+                    }, 18000);
+                }
+            },
+
+            stopRdsPolling() {
+                if (this.rdsTimerId) {
+                    clearInterval(this.rdsTimerId);
+                    this.rdsTimerId = null;
+                }
+                this.rdsToken++;
+            },
+
+            startClock() {
+                this.stopClock();
+                this.clockTimerId = setInterval(() => {
+                    if (AppState.mediaDeckMode !== 'radio' || globalAudio.paused) return;
+                    const timeEl = document.getElementById('deck-radio-time');
+                    const seekEl = document.getElementById('deck-radio-seek');
+                    if (AppState.currentAudioTrack?.isLive === false && Number.isFinite(globalAudio.duration) && globalAudio.duration > 0) {
+                        if (timeEl) timeEl.textContent = this.formatClock(globalAudio.currentTime);
+                        if (seekEl) {
+                            seekEl.value = String(Math.round((globalAudio.currentTime / globalAudio.duration) * 100));
+                            this.syncSliderFills();
+                        }
+                    } else {
+                        this.elapsedSeconds++;
+                        if (timeEl) timeEl.textContent = this.formatClock(this.elapsedSeconds);
+                    }
+                }, 1000);
+            },
+
+            stopClock() {
+                if (this.clockTimerId) {
+                    clearInterval(this.clockTimerId);
+                    this.clockTimerId = null;
+                }
+            },
+
+            startVisualizer() {
+                this.stopVisualizer();
+                const canvas = document.getElementById('winamp-eq-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let phase = 0;
+                const draw = () => {
+                    if (AppState.mediaDeckMode !== 'radio') {
+                        this.eqRafId = null;
+                        return;
+                    }
+
+                    const w = canvas.width;
+                    const h = canvas.height;
+                    ctx.clearRect(0, 0, w, h);
+
+                    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || AppState.accent || '#007AFF';
+                    const isPlaying = Boolean(globalAudio && !globalAudio.paused && !globalAudio.ended);
+                    const count = this.eqBars.length;
+                    const gap = 2;
+                    const barW = Math.floor((w - (count + 1) * gap) / count);
+                    phase += 0.14;
+
+                    for (let i = 0; i < count; i++) {
+                        let target = 2;
+                        if (isPlaying) {
+                            const wave = Math.sin(phase + i * 0.55) * 0.45 + Math.cos(phase * 1.4 - i * 0.35) * 0.35;
+                            const centerWeight = 1 - Math.abs((i - (count - 1) / 2) / (count / 1.55)) * 0.38;
+                            const jitter = Math.random() * 0.42;
+                            const norm = Math.max(0.08, Math.min(1, (0.45 + wave * 0.4 + jitter) * centerWeight));
+                            target = Math.max(4, Math.round(norm * (h - 5)));
+                        }
+
+                        this.eqBars[i] += (target - this.eqBars[i]) * (isPlaying ? 0.34 : 0.18);
+                        if (this.eqBars[i] >= this.eqPeaks[i]) {
+                            this.eqPeaks[i] = this.eqBars[i];
+                        } else {
+                            this.eqPeaks[i] = Math.max(2, this.eqPeaks[i] - 0.55);
+                        }
+
+                        const x = gap + i * (barW + gap);
+                        const barH = Math.max(2, Math.round(this.eqBars[i]));
+                        const y = h - barH;
+
+                        // Barras segmentadas clássicas estilo Winamp na cor do tema
+                        const segH = 3;
+                        const segGap = 1;
+                        for (let sy = h - segH; sy >= y; sy -= (segH + segGap)) {
+                            const ratio = 1 - (sy / h);
+                            ctx.fillStyle = accent;
+                            ctx.globalAlpha = 0.45 + ratio * 0.55;
+                            ctx.fillRect(x, sy, barW, segH);
+                        }
+
+                        // Peak cap luminoso no topo de cada barra
+                        ctx.globalAlpha = isPlaying ? 0.95 : 0.35;
+                        ctx.fillStyle = '#e2e8f0';
+                        const peakY = Math.max(1, h - Math.round(this.eqPeaks[i]) - 2);
+                        ctx.fillRect(x, peakY, barW, 2);
+                    }
+                    ctx.globalAlpha = 1;
+                    this.eqRafId = requestAnimationFrame(draw);
+                };
+
+                this.eqRafId = requestAnimationFrame(draw);
+            },
+
+            stopVisualizer() {
+                if (this.eqRafId) {
+                    cancelAnimationFrame(this.eqRafId);
+                    this.eqRafId = null;
+                }
+            },
+
+            stopRadioOnly() {
+                this.stopRdsPolling();
+                this.stopClock();
+                this.stopVisualizer();
+                if (globalAudio) {
+                    globalAudio.pause();
+                    globalAudio.removeAttribute('src');
+                    globalAudio.load();
+                }
+                this.elapsedSeconds = 0;
+            },
+
+            stopTvOnly() {
+                if (AppState.hls) {
+                    AppState.hls.destroy();
+                    AppState.hls = null;
+                }
+                const video = document.getElementById('hls-video');
+                if (video) {
+                    video.pause();
+                    video.removeAttribute('src');
+                    video.load();
+                }
+                const iframe = document.getElementById('tv-iframe-player');
+                if (iframe) {
+                    iframe.src = 'about:blank';
+                    iframe.classList.add('hidden');
+                }
+                document.getElementById('tv-status-overlay')?.classList.add('hidden');
+                AppState.currentChannel = null;
+                const guideTitle = document.getElementById('tv-channel-title');
+                const guideCat = document.getElementById('tv-channel-cat');
+                if (guideTitle) guideTitle.textContent = 'Guia de Canais ao Vivo';
+                if (guideCat) guideCat.textContent = 'Selecione um canal abaixo para abrir a reprodução no player lateral.';
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+            },
+
+            playRadio(track) {
+                if (!track || !track.url) return;
+                this.stopTvOnly();
+                this.stopRdsPolling();
+                this.stopClock();
+
+                AppState.mediaDeckMode = 'radio';
+                AppState.currentAudioTrack = track;
+                this.elapsedSeconds = 0;
+
+                // Garante que a faixa faça parte da playlist navegável
+                if (!AppState.radioPlaylist.some(item => item.url === track.url)) {
+                    AppState.radioPlaylist.unshift(track);
+                    if (AppState.radioPlaylist.length > 30) AppState.radioPlaylist.pop();
+                }
+
+                document.getElementById('deck-radio-view')?.classList.remove('hidden');
+                document.getElementById('deck-tv-view')?.classList.add('hidden');
+                const titlebar = document.getElementById('deck-titlebar-label');
+                if (titlebar) titlebar.textContent = track.isLive === false ? 'WINAMP · AUDIO' : 'WINAMP · FM';
+
+                const coverEl = document.getElementById('deck-radio-cover');
+                const stationEl = document.getElementById('deck-radio-station');
+                const subEl = document.getElementById('deck-radio-subtitle');
+                const timeEl = document.getElementById('deck-radio-time');
+                const brEl = document.getElementById('deck-radio-bitrate');
+                const codecEl = document.getElementById('deck-radio-codec');
+                const modeTagEl = document.getElementById('deck-radio-mode-tag');
+                const seekWrap = document.getElementById('deck-seek-wrap');
+                const seekEl = document.getElementById('deck-radio-seek');
+
+                if (coverEl) coverEl.src = track.cover || buildAvatarUrl('FM', AppState.accent.replace('#', '') || '007AFF');
+                if (stationEl) stationEl.textContent = track.title || 'Rádio ao Vivo';
+                if (subEl) subEl.textContent = [track.artist, track.tags].filter(Boolean).join(' · ') || 'Société Radio';
+                if (timeEl) timeEl.textContent = '00:00';
+                if (brEl) brEl.textContent = `${track.bitrate || 128} kbps`;
+                if (codecEl) codecEl.textContent = (track.codec || 'MP3').toUpperCase();
+                if (modeTagEl) modeTagEl.textContent = track.isLive === false ? 'TRACK' : 'LIVE';
+                if (seekWrap) seekWrap.classList.toggle('hidden', track.isLive !== false);
+                if (seekEl) seekEl.value = '0';
+
+                this.syncSidebarLayout();
+                this.setVolume(AppState.playerVolume, AppState.playerMuted);
+                this.updateTransportButtons('loading');
+                this.setRdsText(this.buildFallbackRdsText(track), track.isLive === false);
+
+                globalAudio.src = track.url;
+                globalAudio.play()
+                    .then(() => {
+                        this.updateTransportButtons('playing');
+                        this.startClock();
+                        this.startVisualizer();
+                        this.startRdsPolling();
+                        showToast(`Tocando: ${track.title}`, 'info');
+                    })
+                    .catch(() => {
+                        this.updateTransportButtons('paused');
+                        showToast('Não foi possível iniciar esta transmissão.', 'error');
+                    });
+            },
+
+            pauseRadio() {
+                if (AppState.mediaDeckMode !== 'radio') return;
+                globalAudio.pause();
+                this.updateTransportButtons('paused');
+            },
+
+            resumeRadio() {
+                if (AppState.mediaDeckMode !== 'radio' || !AppState.currentAudioTrack) return;
+                if (!globalAudio.src || globalAudio.src === window.location.href) {
+                    this.playRadio(AppState.currentAudioTrack);
+                    return;
+                }
+                globalAudio.play()
+                    .then(() => {
+                        this.updateTransportButtons('playing');
+                        this.startClock();
+                        this.startVisualizer();
+                    })
+                    .catch(() => showToast('Não foi possível retomar a transmissão.', 'error'));
+            },
+
+            stopRadio() {
+                if (AppState.mediaDeckMode !== 'radio') return;
+                this.stopRdsPolling();
+                this.stopClock();
+                globalAudio.pause();
+                globalAudio.removeAttribute('src');
+                globalAudio.load();
+                this.elapsedSeconds = 0;
+                const timeEl = document.getElementById('deck-radio-time');
+                if (timeEl) timeEl.textContent = '00:00';
+                const seekEl = document.getElementById('deck-radio-seek');
+                if (seekEl) seekEl.value = '0';
+                this.syncSliderFills();
+                this.updateTransportButtons('stopped');
+            },
+
+            stepRadio(delta) {
+                if (!AppState.radioPlaylist.length) return;
+                const curUrl = AppState.currentAudioTrack?.url;
+                const idx = AppState.radioPlaylist.findIndex(item => item.url === curUrl);
+                const nextIdx = idx === -1
+                    ? 0
+                    : (idx + delta + AppState.radioPlaylist.length) % AppState.radioPlaylist.length;
+                const nextTrack = AppState.radioPlaylist[nextIdx];
+                if (nextTrack) this.playRadio(nextTrack);
+            },
+
+            playTv(channel, autoPlay = true) {
+                if (!channel || !channel.url) return;
+                this.stopRadioOnly();
+
+                AppState.mediaDeckMode = 'tv';
+                AppState.currentChannel = channel;
+
+                document.getElementById('deck-radio-view')?.classList.add('hidden');
+                document.getElementById('deck-tv-view')?.classList.remove('hidden');
+                const titlebar = document.getElementById('deck-titlebar-label');
+                if (titlebar) titlebar.textContent = 'SOCIÉTÉ · TV';
+                document.getElementById('deck-status-led')?.classList.add('status-dot-pulse');
+
+                const deckName = document.getElementById('deck-tv-name');
+                const deckCat = document.getElementById('deck-tv-cat');
+                if (deckName) deckName.textContent = channel.name;
+                if (deckCat) deckCat.textContent = channel.category || 'TV ao Vivo';
+
+                const guideTitle = document.getElementById('tv-channel-title');
+                const guideCat = document.getElementById('tv-channel-cat');
+                if (guideTitle) guideTitle.textContent = `Reproduzindo: ${channel.name}`;
+                if (guideCat) guideCat.textContent = `${channel.category || 'TV ao Vivo'} · Player ativo no painel lateral`;
+
+                this.syncSidebarLayout();
+
+                const video = document.getElementById('hls-video');
+                const iframe = document.getElementById('tv-iframe-player');
+                const overlay = document.getElementById('tv-status-overlay');
+                const volRow = document.getElementById('deck-tv-volume-row');
+                const playIcon = document.getElementById('deck-tv-play-icon');
+                overlay?.classList.add('hidden');
+
+                if (AppState.hls) { AppState.hls.destroy(); AppState.hls = null; }
+
+                // Modo YouTube / Embed Ao Vivo
+                if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
+                    if (video) {
+                        video.pause();
+                        video.removeAttribute('src');
+                        video.classList.add('hidden');
+                    }
+                    if (iframe) {
+                        iframe.classList.remove('hidden');
+                        iframe.src = channel.url;
+                    }
+                    volRow?.classList.add('hidden');
+                    if (playIcon) playIcon.className = 'fas fa-sync-alt text-[11px]';
+                    renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                    return;
+                }
+
+                // Modo HLS (.m3u8)
+                volRow?.classList.remove('hidden');
+                if (iframe) {
+                    iframe.src = 'about:blank';
+                    iframe.classList.add('hidden');
+                }
+                if (video) {
+                    video.classList.remove('hidden');
+                    this.setVolume(AppState.playerVolume, AppState.playerMuted);
+                }
+
+                if (window.Hls && Hls.isSupported()) {
+                    const hls = new Hls({ enableWorker: true, lowLatencyMode: true, maxLoadingDelay: 6 });
+                    AppState.hls = hls;
+                    hls.loadSource(channel.url);
+                    hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        if (autoPlay) {
+                            video.play()
+                                .then(() => { if (playIcon) playIcon.className = 'fas fa-pause text-[11px]'; })
+                                .catch(() => { if (playIcon) playIcon.className = 'fas fa-play text-[11px]'; });
+                        }
+                    });
+                    hls.on(Hls.Events.ERROR, (_, data) => {
+                        if (data.fatal && overlay) {
+                            document.getElementById('tv-status-text').textContent = `Sinal HLS bloqueado ou offline para "${channel.name}".`;
+                            overlay.classList.remove('hidden');
+                        }
+                    });
+                } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = channel.url;
+                    if (autoPlay) video.play().catch(() => {});
+                } else if (overlay) {
+                    document.getElementById('tv-status-text').textContent = 'Seu navegador não suporta reprodução HLS direta.';
+                    overlay.classList.remove('hidden');
+                }
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+            },
+
+            stepTv(delta) {
+                if (!AppState.tvChannels.length) return;
+                const idx = AppState.tvChannels.findIndex(c => AppState.currentChannel && c.url === AppState.currentChannel.url);
+                const nextIdx = idx === -1
+                    ? 0
+                    : (idx + delta + AppState.tvChannels.length) % AppState.tvChannels.length;
+                const next = AppState.tvChannels[nextIdx];
+                if (next) this.playTv(next, true);
+            },
+
+            toggleTvPlayPause() {
+                const channel = AppState.currentChannel;
+                if (!channel) return;
+                if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
+                    this.playTv(channel, true);
+                    return;
+                }
+                const video = document.getElementById('hls-video');
+                const playIcon = document.getElementById('deck-tv-play-icon');
+                if (!video) return;
+                if (video.paused) {
+                    video.play().then(() => { if (playIcon) playIcon.className = 'fas fa-pause text-[11px]'; }).catch(() => {});
+                } else {
+                    video.pause();
+                    if (playIcon) playIcon.className = 'fas fa-play text-[11px]';
+                }
+            },
+
+            close() {
+                this.stopRadioOnly();
+                this.stopTvOnly();
+                AppState.mediaDeckMode = null;
+                AppState.currentAudioTrack = null;
+                this.syncSidebarLayout();
+            }
+        };
+
+        function playGlobalAudio(url, title, artist, cover, meta = {}) {
+            MediaDeck.playRadio({
+                url,
+                title: title || 'Rádio ao Vivo',
+                artist: artist || 'Société',
+                cover: cover || '',
+                isLive: meta.isLive !== undefined ? meta.isLive : true,
+                bitrate: meta.bitrate || 128,
+                codec: meta.codec || 'MP3',
+                tags: meta.tags || ''
+            });
         }
 
         const FEATURED_CHANNELS = [
-            { name: 'CNN Brasil · Ao Vivo', category: 'Notícias BR · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCvdwhh_fDyWccR42-rReZLw&autoplay=1&mute=1' },
-            { name: 'NASA Live · Terra da ISS (HD)', category: 'Ciência & Espaço · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=1' },
+            { name: 'CNN Brasil · Ao Vivo', category: 'Notícias BR · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCvdwhh_fDyWccR42-rReZLw&autoplay=1&mute=0' },
+            { name: 'NASA Live · Terra da ISS (HD)', category: 'Ciência & Espaço · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=0' },
             { name: 'France 24 English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8' },
             { name: 'DW News English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8' },
             { name: 'Al Jazeera English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live-hls-web-aje.getaj.net/AJE/01.m3u8' },
-            { name: 'Euronews English · Ao Vivo', category: 'Notícias Europa · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCSrZ3UV4jOidv8ppoVuvW9Q&autoplay=1&mute=1' },
+            { name: 'Euronews English · Ao Vivo', category: 'Notícias Europa · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCSrZ3UV4jOidv8ppoVuvW9Q&autoplay=1&mute=0' },
             { name: 'Mux Demo Stream 4K/HD (HLS)', category: 'Teste Técnico HLS', type: 'hls', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' }
         ];
 
@@ -3930,7 +5269,6 @@
             if (type === 'featured') {
                 AppState.tvChannels = [...FEATURED_CHANNELS];
                 renderTvChannels();
-                if (!AppState.currentChannel && AppState.tvChannels.length) playTvChannel(AppState.tvChannels[0], true);
                 return;
             }
             const grid = document.getElementById('tv-channels-grid');
@@ -3952,7 +5290,6 @@
                 }
                 AppState.tvChannels = parsed.length ? parsed : [...FEATURED_CHANNELS];
                 renderTvChannels();
-                if (AppState.tvChannels.length) playTvChannel(AppState.tvChannels[0], true);
             } catch (_) {
                 showToast('Lista IPTV indisponível no momento. Exibindo canais em destaque.', 'info');
                 AppState.tvChannels = [...FEATURED_CHANNELS];
@@ -3966,11 +5303,11 @@
             const q = filter.trim().toLowerCase();
             const list = q ? AppState.tvChannels.filter(c => c.name.toLowerCase().includes(q)) : AppState.tvChannels;
             grid.innerHTML = list.map(ch => {
-                const active = AppState.currentChannel && AppState.currentChannel.url === ch.url;
+                const active = AppState.mediaDeckMode === 'tv' && AppState.currentChannel && AppState.currentChannel.url === ch.url;
                 return `
                     <button type="button" data-ch-url="${escapeHtml(ch.url)}" data-ch-name="${escapeHtml(ch.name)}" data-ch-cat="${escapeHtml(ch.category)}" data-ch-type="${escapeHtml(ch.type || 'hls')}"
                             class="tv-ch-btn flex items-center gap-3 p-3 rounded-2xl border text-left transition ${active ? 'border-accent bg-slate-50 dark:bg-slate-800' : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                        <div class="w-9 h-9 rounded-xl ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center shrink-0"><i class="fas fa-tv text-xs"></i></div>
+                        <div class="w-9 h-9 rounded-xl ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center shrink-0"><i class="fas ${active ? 'fa-broadcast-tower' : 'fa-tv'} text-xs"></i></div>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold truncate">${escapeHtml(ch.name)}</div>
                             <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ch.category)}</div>
@@ -3981,60 +5318,7 @@
         }
 
         function playTvChannel(channel, autoPlay = true) {
-            AppState.currentChannel = channel;
-            document.getElementById('tv-channel-title').textContent = channel.name;
-            document.getElementById('tv-channel-cat').textContent = channel.category;
-            const video = document.getElementById('hls-video');
-            const iframe = document.getElementById('tv-iframe-player');
-            const overlay = document.getElementById('tv-status-overlay');
-            overlay?.classList.add('hidden');
-
-            if (AppState.hls) { AppState.hls.destroy(); AppState.hls = null; }
-
-            // Modo YouTube / Embed Ao Vivo (sem bloqueio CORS no navegador)
-            if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
-                if (video) {
-                    video.pause();
-                    video.removeAttribute('src');
-                    video.classList.add('hidden');
-                }
-                if (iframe) {
-                    iframe.classList.remove('hidden');
-                    iframe.src = channel.url;
-                }
-                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
-                return;
-            }
-
-            // Modo HLS (.m3u8)
-            if (iframe) {
-                iframe.src = 'about:blank';
-                iframe.classList.add('hidden');
-            }
-            if (video) video.classList.remove('hidden');
-
-            if (window.Hls && Hls.isSupported()) {
-                const hls = new Hls({ enableWorker: true, lowLatencyMode: true, maxLoadingDelay: 6 });
-                AppState.hls = hls;
-                hls.loadSource(channel.url);
-                hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                    if (autoPlay) video.play().catch(() => {});
-                });
-                hls.on(Hls.Events.ERROR, (_, data) => {
-                    if (data.fatal && overlay) {
-                        document.getElementById('tv-status-text').textContent = `Sinal HLS bloqueado ou offline para "${channel.name}".`;
-                        overlay.classList.remove('hidden');
-                    }
-                });
-            } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = channel.url;
-                if (autoPlay) video.play().catch(() => {});
-            } else if (overlay) {
-                document.getElementById('tv-status-text').textContent = 'Seu navegador não suporta reprodução HLS direta.';
-                overlay.classList.remove('hidden');
-            }
-            renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+            MediaDeck.playTv(channel, autoPlay);
         }
 
         // =====================================================================
@@ -4078,30 +5362,7 @@
                 }
             });
 
-            if (tab !== 'media') {
-                if (AppState.hls) {
-                    AppState.hls.stopLoad();
-                    document.getElementById('hls-video')?.pause();
-                }
-                const tvIframe = document.getElementById('tv-iframe-player');
-                if (tvIframe && !tvIframe.classList.contains('hidden')) {
-                    tvIframe.src = 'about:blank';
-                }
-            } else if (AppState.currentChannel) {
-                playTvChannel(AppState.currentChannel, true);
-            }
-
-            const mainCol = document.getElementById('main-column');
-            const rightSidebar = document.getElementById('right-sidebar');
-            if (tab === 'services') {
-                mainCol?.classList.remove('lg:col-span-6');
-                mainCol?.classList.add('lg:col-span-9');
-                rightSidebar?.classList.remove('lg:block');
-            } else {
-                mainCol?.classList.remove('lg:col-span-9');
-                mainCol?.classList.add('lg:col-span-6');
-                rightSidebar?.classList.add('lg:block');
-            }
+            MediaDeck.syncSidebarLayout();
 
             document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat');
             document.getElementById('services-view')?.classList.toggle('hidden', tab !== 'services');
@@ -4188,8 +5449,8 @@
                         const active = b === btn;
                         b.className = `media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
                     });
-                    if (AppState.mediaSubFilter === 'tv' && AppState.currentChannel) {
-                        playTvChannel(AppState.currentChannel, true);
+                    if (AppState.mediaSubFilter === 'tv' && !AppState.tvChannels.length) {
+                        loadTvPlaylist('featured');
                     }
                     if (AppState.mediaSubFilter === 'art') {
                         const hasArt = AppState.feeds.media.some(p => p.category === 'art');
@@ -4350,11 +5611,25 @@
                 };
 
                 AppState.userPosts.unshift(newPost);
+                AppState.freshPostIds.add(newPost.id);
                 persistState(true);
                 SharedRealtimeStore.publishPost(newPost);
                 e.target.reset();
                 closeComposerModal();
-                switchTab('home');
+                if (AppState.activeTab === 'home') {
+                    renderFeed({ animateNewIds: new Set([newPost.id]) });
+                } else {
+                    switchTab('home');
+                }
+                setTimeout(() => {
+                    AppState.freshPostIds.delete(newPost.id);
+                    const cardEl = document.querySelector(`#feed-list article[data-post-id="${CSS.escape(newPost.id)}"]`);
+                    if (cardEl) {
+                        cardEl.classList.remove('new-post-highlight');
+                        cardEl.querySelector('.fresh-badge')?.remove();
+                        cardEl.dataset.renderSig = getPostRenderSignature(newPost);
+                    }
+                }, 9500);
                 showToast('Publicação enviada para a comunidade!', 'success');
             });
 
@@ -4415,7 +5690,18 @@
 
                 const audioBtn = e.target.closest('.play-audio-btn');
                 if (audioBtn) {
-                    playGlobalAudio(audioBtn.dataset.audioUrl, audioBtn.dataset.audioTitle, audioBtn.dataset.audioArtist, audioBtn.dataset.audioCover);
+                    playGlobalAudio(
+                        audioBtn.dataset.audioUrl,
+                        audioBtn.dataset.audioTitle,
+                        audioBtn.dataset.audioArtist,
+                        audioBtn.dataset.audioCover,
+                        {
+                            bitrate: Number(audioBtn.dataset.audioBitrate || 128),
+                            codec: audioBtn.dataset.audioCodec || 'MP3',
+                            tags: audioBtn.dataset.audioTags || '',
+                            isLive: audioBtn.dataset.audioIsLive !== 'false'
+                        }
+                    );
                     return;
                 }
 
@@ -4544,23 +5830,87 @@
             });
             document.getElementById('radio-explorer-results')?.addEventListener('click', e => {
                 const btn = e.target.closest('.play-explorer-radio-btn');
-                if (btn) playGlobalAudio(btn.dataset.url, btn.dataset.title, btn.dataset.artist, btn.dataset.cover);
+                if (btn) {
+                    playGlobalAudio(btn.dataset.url, btn.dataset.title, btn.dataset.artist, btn.dataset.cover, {
+                        bitrate: Number(btn.dataset.bitrate || 128),
+                        codec: btn.dataset.codec || 'MP3',
+                        tags: btn.dataset.tags || '',
+                        isLive: btn.dataset.isLive !== 'false'
+                    });
+                }
             });
             document.getElementById('shuffle-onthisday-btn')?.addEventListener('click', () => {
                 AppState.onThisDayIndex++;
                 MediaHub.renderOnThisDayEvent();
             });
 
-            // Mini-player & TV ao Vivo
-            document.getElementById('mini-play-btn')?.addEventListener('click', () => {
-                if (globalAudio.paused) globalAudio.play().then(() => { miniPlayIcon.className = 'fas fa-pause text-xs'; }).catch(() => {});
-                else { globalAudio.pause(); miniPlayIcon.className = 'fas fa-play text-xs'; }
+            // Reprodutor Clássico Lateral (Rádio Winamp & TV ao Vivo)
+            document.getElementById('deck-close-btn')?.addEventListener('click', () => MediaDeck.close());
+            document.getElementById('deck-prev-btn')?.addEventListener('click', () => MediaDeck.stepRadio(-1));
+            document.getElementById('deck-play-btn')?.addEventListener('click', () => MediaDeck.resumeRadio());
+            document.getElementById('deck-pause-btn')?.addEventListener('click', () => MediaDeck.pauseRadio());
+            document.getElementById('deck-stop-btn')?.addEventListener('click', () => MediaDeck.stopRadio());
+            document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.stepRadio(1));
+            document.getElementById('deck-rds-refresh-btn')?.addEventListener('click', () => MediaDeck.fetchRdsMetadata(true));
+
+            document.getElementById('deck-radio-volume')?.addEventListener('input', e => {
+                const val = Number(e.target.value);
+                MediaDeck.setVolume(val, val === 0);
             });
-            document.getElementById('mini-close-btn')?.addEventListener('click', () => {
-                globalAudio.pause();
-                globalAudio.src = '';
-                miniPlayer.classList.add('hidden');
+            document.getElementById('deck-radio-mute-btn')?.addEventListener('click', () => {
+                const nextMuted = !AppState.playerMuted;
+                const restoreVol = (!nextMuted && AppState.playerVolume === 0) ? 70 : AppState.playerVolume;
+                MediaDeck.setVolume(restoreVol, nextMuted);
             });
+            document.getElementById('deck-radio-seek')?.addEventListener('input', e => {
+                if (globalAudio && Number.isFinite(globalAudio.duration) && globalAudio.duration > 0) {
+                    globalAudio.currentTime = (Number(e.target.value) / 100) * globalAudio.duration;
+                    MediaDeck.syncSliderFills();
+                }
+            });
+
+            globalAudio?.addEventListener('playing', () => {
+                if (AppState.mediaDeckMode === 'radio') MediaDeck.updateTransportButtons('playing');
+            });
+            globalAudio?.addEventListener('waiting', () => {
+                if (AppState.mediaDeckMode === 'radio') MediaDeck.updateTransportButtons('loading');
+            });
+            globalAudio?.addEventListener('ended', () => {
+                if (AppState.mediaDeckMode === 'radio') {
+                    if (AppState.currentAudioTrack?.isLive === false) {
+                        MediaDeck.updateTransportButtons('stopped');
+                    }
+                }
+            });
+
+            document.getElementById('deck-tv-prev-btn')?.addEventListener('click', () => MediaDeck.stepTv(-1));
+            document.getElementById('deck-tv-play-btn')?.addEventListener('click', () => MediaDeck.toggleTvPlayPause());
+            document.getElementById('deck-tv-next-btn')?.addEventListener('click', () => MediaDeck.stepTv(1));
+            document.getElementById('deck-tv-guide-btn')?.addEventListener('click', () => {
+                switchTab('media');
+                const tvFilterBtn = document.querySelector('.media-filter-btn[data-media-filter="tv"]');
+                if (tvFilterBtn) tvFilterBtn.click();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            document.getElementById('deck-tv-volume')?.addEventListener('input', e => {
+                const val = Number(e.target.value);
+                MediaDeck.setVolume(val, val === 0);
+            });
+            document.getElementById('deck-tv-mute-btn')?.addEventListener('click', () => {
+                const nextMuted = !AppState.playerMuted;
+                const restoreVol = (!nextMuted && AppState.playerVolume === 0) ? 70 : AppState.playerVolume;
+                MediaDeck.setVolume(restoreVol, nextMuted);
+            });
+            document.getElementById('deck-tv-fullscreen-btn')?.addEventListener('click', () => {
+                const stage = document.getElementById('deck-tv-stage');
+                if (!stage) return;
+                if (document.fullscreenElement) {
+                    document.exitFullscreen?.().catch(() => {});
+                } else {
+                    stage.requestFullscreen?.().catch(() => {});
+                }
+            });
+
             document.querySelectorAll('.iptv-list-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.iptv-list-btn').forEach(b => {
@@ -4578,12 +5928,7 @@
             document.getElementById('tv-retry-btn')?.addEventListener('click', () => {
                 if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
             });
-            document.getElementById('tv-next-btn')?.addEventListener('click', () => {
-                if (!AppState.tvChannels.length) return;
-                const idx = AppState.tvChannels.findIndex(c => AppState.currentChannel && c.url === AppState.currentChannel.url);
-                const next = AppState.tvChannels[(idx + 1) % AppState.tvChannels.length];
-                if (next) playTvChannel(next, true);
-            });
+            document.getElementById('tv-next-btn')?.addEventListener('click', () => MediaDeck.stepTv(1));
 
             // Monitor de Serviços, BrasilAPI & DNS
             document.querySelectorAll('.srv-cat-btn').forEach(btn => {
@@ -4808,6 +6153,7 @@
             updateProfileStats();
             updateServiceStats();
             renderRecentVisitors();
+            MediaDeck.setVolume(AppState.playerVolume, false);
             bindEvents();
             switchTab('home');
             SharedRealtimeStore.init();

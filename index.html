@@ -92,6 +92,32 @@
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
     <div id="toast-container" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
+    <!-- ==================== MODAL DE LOGIN OBRIGATÓRIO ==================== -->
+    <div id="login-required-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl accent-bg text-white flex items-center justify-center mx-auto shadow-lg">
+                <i class="fas fa-user-lock text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-extrabold text-lg">Login Necessário</h3>
+                <p id="login-modal-reason" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                    Para publicar, comentar, curtir, salvar conteúdos ou participar do chat, faça login com sua conta Google.
+                </p>
+            </div>
+            <div class="pt-1 flex flex-col items-center gap-3">
+                <div id="modal-google-signin-btn" class="flex justify-center min-h-[42px]"></div>
+                <p id="modal-google-hint" class="hidden text-[11px] text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-xl px-3 py-2">
+                    Configure <code class="font-mono text-[10px]">GOOGLE_CLIENT_ID</code> na Vercel para habilitar o botão oficial do Google.
+                </p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <button id="close-login-modal-btn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Continuar apenas lendo
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL DE NOVA PUBLICAÇÃO ==================== -->
     <div id="composer-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
@@ -104,7 +130,7 @@
             <form id="composer-form" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Título (opcional)</label>
-                    <input id="composer-title" type="text" maxlength="100" placeholder="Ex: Recomendação de filme clássico..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none accent-ring">
+                    <input id="composer-title" type="text" maxlength="100" placeholder="Ex: Alerta de segurança ou recomendação..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none accent-ring">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Mensagem</label>
@@ -189,7 +215,7 @@
                 <input
                     id="global-search-input"
                     type="text"
-                    placeholder="Filtrar notícias, temas ou serviços..."
+                    placeholder="Filtrar notícias, CVEs, temas ou serviços..."
                     class="w-full pl-9 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
                 >
                 <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
@@ -200,7 +226,7 @@
             <!-- Navegação Desktop -->
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
                 <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-layer-group"></i><span>Feed (Notícias · Temas · Vídeos)</span>
+                    <i class="fas fa-layer-group"></i><span>Feed (Notícias · Cyber · Temas)</span>
                 </button>
                 <button data-tab="media" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-broadcast-tower"></i><span>Rádio · Arte · TV</span>
@@ -218,7 +244,7 @@
 
             <!-- Ações à Direita -->
             <div class="flex items-center gap-2 shrink-0">
-                <button id="open-composer-btn" type="button" title="Nova Publicação" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
+                <button id="open-composer-btn" type="button" title="Nova Publicação (Requer Login)" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
                     <i class="fas fa-plus"></i><span class="hidden md:inline">Publicar</span>
                 </button>
                 <button id="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
@@ -246,7 +272,7 @@
                             <h3 id="sidebar-username" class="font-bold text-base truncate">Visitante</h3>
                             <p id="sidebar-user-sub" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
                                 <span id="sidebar-auth-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0"></span>
-                                <span id="sidebar-user-email" class="truncate">Visitante (entre para comentar)</span>
+                                <span id="sidebar-user-email" class="truncate">Modo leitura · Entre para interagir</span>
                             </p>
                         </div>
                     </div>
@@ -262,19 +288,11 @@
                         </button>
                     </div>
 
-                    <!-- Alterar nome inline (modo Visitante) -->
-                    <form id="inline-name-form" class="mt-3 flex gap-1.5">
-                        <input
-                            id="inline-name-input"
-                            type="text"
-                            maxlength="28"
-                            placeholder="Apelido de visitante..."
-                            class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring"
-                        >
-                        <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white accent-bg shrink-0 hover:brightness-110 transition">
-                            OK
-                        </button>
-                    </form>
+                    <!-- Aviso de bloqueio para visitantes -->
+                    <div id="visitor-lock-notice" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                        <i class="fas fa-lock shrink-0"></i>
+                        <span>Faça login com o Google para publicar, comentar, curtir ou usar o chat.</span>
+                    </div>
 
                     <!-- Estatísticas -->
                     <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
@@ -310,7 +328,7 @@
                         <i class="fas fa-layer-group w-5 text-center accent-text"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Feed Principal</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Notícias, Tech, Futebol, Moda & Finanças</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Notícias, CyberSec, Tech, Futebol & Finanças</div>
                         </div>
                     </button>
                     <button data-tab="media" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
@@ -355,11 +373,11 @@
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
 
-            <!-- Banner compacto de Login Google no Mobile (para telas onde a sidebar esquerda fica oculta) -->
+            <!-- Banner compacto de Login Google no Mobile -->
             <div id="mobile-auth-banner" class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <i class="fab fa-google text-sm accent-text"></i>
-                    <span id="mobile-auth-text" class="text-xs font-semibold truncate">Entre com o Google para comentar</span>
+                    <span id="mobile-auth-text" class="text-xs font-semibold truncate">Entre com o Google para interagir</span>
                 </div>
                 <div id="mobile-google-signin-btn" class="shrink-0"></div>
                 <button id="mobile-google-logout-btn" type="button" class="hidden px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-rose-500 shrink-0">Sair</button>
@@ -372,7 +390,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h1 id="feed-title" class="text-lg font-extrabold tracking-tight">Feed Principal</h1>
-                            <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças e Vídeos em um só lugar.</p>
+                            <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda e Finanças.</p>
                         </div>
                         <button id="refresh-feed-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
                             <i class="fas fa-sync-alt"></i><span>Atualizar</span>
@@ -386,6 +404,9 @@
                         </button>
                         <button data-home-filter="news" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                             <i class="fas fa-newspaper text-[10px]"></i><span>Notícias</span>
+                        </button>
+                        <button data-home-filter="security" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-shield-virus text-[10px] text-rose-500"></i><span>Cibersegurança & CVEs</span>
                         </button>
                         <button data-home-filter="tech" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                             <i class="fas fa-microchip text-[10px]"></i><span>Tecnologia</span>
@@ -429,8 +450,9 @@
                     <!-- Caixa rápida de publicação -->
                     <div id="quick-composer-box" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <img id="composer-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Você" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover shrink-0">
-                        <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition">
-                            No que você está pensando hoje?
+                        <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition flex items-center justify-between gap-2">
+                            <span id="quick-composer-label" class="truncate">Entre com o Google para publicar no feed...</span>
+                            <i id="quick-composer-lock" class="fas fa-lock text-xs text-amber-500 shrink-0"></i>
                         </button>
                     </div>
 
@@ -583,10 +605,10 @@
                         </div>
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="chat-rooms">
                             <button data-room="geral" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold accent-bg text-white">#geral</button>
+                            <button data-room="cybersec" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#cybersec</button>
                             <button data-room="noticias" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#noticias</button>
                             <button data-room="futebol" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#futebol</button>
                             <button data-room="financas" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#financas</button>
-                            <button data-room="varejo" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#varejo</button>
                         </div>
                     </div>
 
@@ -594,16 +616,17 @@
 
                     <div id="chat-emoji-bar" class="hidden px-4 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 text-lg">
                         <button type="button" class="emoji-pick hover:scale-125 transition">😀</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">😂</button>
+                        <button type="button" class="emoji-pick hover:scale-125 transition">🛡️</button>
+                        <button type="button" class="emoji-pick hover:scale-125 transition">🚨</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">⚽</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">🔥</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">❤️</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">📈</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">👗</button>
                         <button type="button" class="emoji-pick hover:scale-125 transition">🚀</button>
                     </div>
 
-                    <form id="chat-form" class="p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
+                    <!-- Formulário para usuários autenticados -->
+                    <form id="chat-form" class="hidden p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
                         <button id="chat-emoji-toggle" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             <i class="far fa-smile text-lg"></i>
                         </button>
@@ -612,6 +635,17 @@
                             Enviar
                         </button>
                     </form>
+
+                    <!-- Bloqueio do chat para visitantes não autenticados -->
+                    <div id="chat-login-lock" class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
+                            <i class="fas fa-lock text-amber-500"></i>
+                            <span>Apenas usuários autenticados com Google podem enviar mensagens no chat.</span>
+                        </div>
+                        <button type="button" id="chat-require-login-btn" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-semibold hover:brightness-110 transition">
+                            Entrar com Google
+                        </button>
+                    </div>
                 </div>
             </section>
         </main>
@@ -655,10 +689,16 @@
                     </div>
                 </div>
 
-                <!-- Fontes Integradas (Expandidas e Clicáveis) -->
+                <!-- Fontes Integradas (Incluindo Cibersegurança da imagem) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <!-- Cibersegurança & CVEs -->
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CVE / Alertas</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">SecurityOnline</button>
                         <!-- Notícias -->
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
@@ -748,8 +788,11 @@
     <script>
         /* =====================================================================
            SOCIETE UNIVERSAL 2.0 - ARQUITETURA PRINCIPAL
-           - Feed Principal expandido: Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças & Vídeos
-           - Comentários exclusivos para usuários logados com Google
+           - Feed Principal expandido: Notícias, Cibersegurança & CVEs (The Hacker News,
+             BleepingComputer, Cyber Security News, SecurityOnline, CVE Alerts),
+             Tecnologia, Entretenimento, Futebol, Moda, Finanças & Vídeos
+           - Interações (Publicar, Comentar, Curtir, Salvar, Chat, Adicionar Site)
+             bloqueadas até que o usuário faça login com sua conta Google
            - Central Rádio · Arte · TV ao Vivo
            - Monitor de Serviços (Grid 5 colunas x 5 linhas)
            - Sincronização em Nuvem com Vercel Blob (/api/sync)
@@ -1057,18 +1100,28 @@
             document.getElementById('nav-avatar').src = avatar;
             document.getElementById('sidebar-avatar').src = avatar;
             document.getElementById('composer-avatar').src = avatar;
-            document.getElementById('quick-composer-trigger').textContent = `No que você está pensando, ${name}?`;
+
+            const quickLabel = document.getElementById('quick-composer-label');
+            const quickLock = document.getElementById('quick-composer-lock');
+            if (GoogleAuth.isLoggedIn()) {
+                if (quickLabel) quickLabel.textContent = `No que você está pensando, ${name}?`;
+                if (quickLock) quickLock.classList.add('hidden');
+            } else {
+                if (quickLabel) quickLabel.textContent = 'Entre com o Google para publicar no feed...';
+                if (quickLock) quickLock.classList.remove('hidden');
+            }
         }
 
         function updateProfileStats() {
+            const logged = GoogleAuth.isLoggedIn();
             document.getElementById('stat-posts').textContent = AppState.userPosts.length;
-            document.getElementById('stat-likes').textContent = AppState.likedIds.size;
-            document.getElementById('stat-saved').textContent = AppState.savedMap.size;
-            document.getElementById('saved-badge').textContent = AppState.savedMap.size;
+            document.getElementById('stat-likes').textContent = logged ? AppState.likedIds.size : 0;
+            document.getElementById('stat-saved').textContent = logged ? AppState.savedMap.size : 0;
+            document.getElementById('saved-badge').textContent = logged ? AppState.savedMap.size : 0;
         }
 
         // =====================================================================
-        // LOGIN DIRETO COM GOOGLE (OBRIGATÓRIO PARA COMENTAR)
+        // LOGIN DIRETO COM GOOGLE (OBRIGATÓRIO PARA TODAS AS INTERAÇÕES)
         // =====================================================================
         const GoogleAuth = {
             fallbackClientId: '',
@@ -1077,6 +1130,38 @@
 
             isLoggedIn() {
                 return Boolean(this.user && this.user.sub);
+            },
+
+            requireAuth(actionDescription = 'realizar esta interação') {
+                if (this.isLoggedIn()) return true;
+                this.openLoginModal(actionDescription);
+                return false;
+            },
+
+            openLoginModal(actionDescription = 'interagir no site') {
+                const modal = document.getElementById('login-required-modal');
+                const reasonEl = document.getElementById('login-modal-reason');
+                if (reasonEl) {
+                    reasonEl.textContent = `Para ${actionDescription}, faça login com sua conta Google.`;
+                }
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                if (this.clientId && window.google?.accounts?.id) {
+                    this.renderButton();
+                    try { google.accounts.id.prompt(); } catch (_) {}
+                } else {
+                    document.getElementById('modal-google-hint')?.classList.remove('hidden');
+                }
+            },
+
+            closeLoginModal() {
+                const modal = document.getElementById('login-required-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
             },
 
             decodeJwtPayload(token) {
@@ -1116,8 +1201,8 @@
 
                 document.getElementById('google-signin-btn')?.classList.add('hidden');
                 document.getElementById('google-config-hint')?.classList.add('hidden');
+                document.getElementById('visitor-lock-notice')?.classList.add('hidden');
                 document.getElementById('google-logout-btn')?.classList.remove('hidden');
-                document.getElementById('inline-name-form')?.classList.add('hidden');
 
                 // Mobile banner
                 const mobText = document.getElementById('mobile-auth-text');
@@ -1125,7 +1210,12 @@
                 document.getElementById('mobile-google-signin-btn')?.classList.add('hidden');
                 document.getElementById('mobile-google-logout-btn')?.classList.remove('hidden');
 
-                // Desbloqueia caixas de comentário imediatamente
+                // Libera Chat
+                document.getElementById('chat-form')?.classList.remove('hidden');
+                document.getElementById('chat-login-lock')?.classList.add('hidden');
+
+                this.closeLoginModal();
+                updateProfileStats();
                 renderFeed();
             },
 
@@ -1133,22 +1223,27 @@
                 AppState.userAvatar = '';
                 const emailEl = document.getElementById('sidebar-user-email');
                 const dotEl = document.getElementById('sidebar-auth-dot');
-                if (emailEl) emailEl.textContent = 'Visitante (entre para comentar)';
+                if (emailEl) emailEl.textContent = 'Modo leitura · Entre para interagir';
                 if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0';
 
                 document.getElementById('google-logout-btn')?.classList.add('hidden');
-                document.getElementById('inline-name-form')?.classList.remove('hidden');
+                document.getElementById('visitor-lock-notice')?.classList.remove('hidden');
                 if (this.clientId) {
                     document.getElementById('google-signin-btn')?.classList.remove('hidden');
                     document.getElementById('mobile-google-signin-btn')?.classList.remove('hidden');
                 }
 
                 const mobText = document.getElementById('mobile-auth-text');
-                if (mobText) mobText.textContent = 'Entre com o Google para comentar';
+                if (mobText) mobText.textContent = 'Entre com o Google para interagir';
                 document.getElementById('mobile-google-logout-btn')?.classList.add('hidden');
 
-                updateUserUI(localStorage.getItem('societe_username') || 'Visitante', '');
-                // Bloqueia caixas de comentário novamente
+                // Bloqueia Chat
+                document.getElementById('chat-form')?.classList.add('hidden');
+                document.getElementById('chat-login-lock')?.classList.remove('hidden');
+                document.getElementById('chat-emoji-bar')?.classList.add('hidden');
+
+                updateUserUI('Visitante', '');
+                updateProfileStats();
                 renderFeed();
             },
 
@@ -1165,7 +1260,7 @@
                     AppState.userAvatar = profile.picture;
                     localStorage.setItem('societe_google_user', JSON.stringify(profile));
                     this.applyLoggedInUI(profile);
-                    showToast(`Bem-vindo(a), ${profile.name}! Comentários liberados.`, 'success');
+                    showToast(`Bem-vindo(a), ${profile.name}! Todas as interações foram liberadas.`, 'success');
                 } catch (_) {
                     showToast('Não foi possível validar o login do Google.', 'error');
                 }
@@ -1181,22 +1276,6 @@
                 this.applyLoggedOutUI();
                 this.renderButton();
                 showToast('Você saiu da conta Google.');
-            },
-
-            promptLogin() {
-                if (window.google?.accounts?.id && this.clientId) {
-                    try { google.accounts.id.prompt(); } catch (_) {}
-                }
-                const card = document.getElementById('profile-auth-card');
-                const mobileBanner = document.getElementById('mobile-auth-banner');
-                const target = window.innerWidth >= 1024 ? card : mobileBanner;
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    target.classList.remove('auth-highlight');
-                    void target.offsetWidth;
-                    target.classList.add('auth-highlight');
-                }
-                showToast('Faça login com sua conta Google para comentar.', 'info');
             },
 
             renderButton() {
@@ -1227,6 +1306,19 @@
                         locale: 'pt-BR'
                     });
                 }
+
+                const modalContainer = document.getElementById('modal-google-signin-btn');
+                if (modalContainer) {
+                    modalContainer.innerHTML = '';
+                    google.accounts.id.renderButton(modalContainer, {
+                        theme,
+                        size: 'large',
+                        shape: 'pill',
+                        text: 'signin_with',
+                        locale: 'pt-BR',
+                        width: 250
+                    });
+                }
             },
 
             async resolveClientId() {
@@ -1243,6 +1335,9 @@
 
             async init() {
                 const isLogged = this.loadSavedSession();
+                if (!isLogged) {
+                    this.applyLoggedOutUI();
+                }
                 this.clientId = await this.resolveClientId();
 
                 if (!this.clientId) {
@@ -1273,12 +1368,12 @@
 
         // =====================================================================
         // PROVEDORES DE CONTEÚDO EXPANDIDOS
-        // Categorias: news, tech, entertainment, football, fashion, finance, videos, music, art, archive
+        // Categorias: news, security, tech, entertainment, football, fashion, finance, videos, music, art, archive
         // =====================================================================
         const ContentProviders = {
 
             /**
-             * Helper universal para feeds RSS brasileiros via rss2json (CORS-friendly)
+             * Helper universal para feeds RSS via rss2json (CORS-friendly)
              */
             async fetchRssFeed({ rssUrl, idPrefix, category, source, badgeClass, authorFallback, avatarCode, avatarBg, limit = 5 }) {
                 const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
@@ -1291,9 +1386,13 @@
                         const match = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
                         if (match && match[1]) img = match[1];
                     }
+                    if (!img && item.content) {
+                        const match = item.content.match(/<img[^>]+src=["']([^"']+)["']/i);
+                        if (match && match[1]) img = match[1];
+                    }
                     if (img && img.startsWith('http://')) img = img.replace('http://', 'https://');
 
-                    const cleanBody = stripHtml(item.description || item.content || '').slice(0, 200);
+                    const cleanBody = stripHtml(item.description || item.content || '').slice(0, 210);
                     const hashId = (item.guid || item.link || `${idx}`).replace(/[^a-zA-Z0-9]/g, '').slice(-16);
 
                     return {
@@ -1309,12 +1408,103 @@
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
                         link: item.link || '#',
-                        likes: 28 + ((idx * 17) % 95)
+                        likes: 32 + ((idx * 19) % 110)
                     };
                 });
             },
 
-            // ---------- 1. NOTÍCIAS ----------
+            // ---------- 1. CIBERSEGURANÇA & VULNERABILIDADES (NOVAS FONTES DA IMAGEM) ----------
+            async fetchTheHackerNews() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://feeds.feedburner.com/TheHackersNews',
+                    idPrefix: 'thn',
+                    category: 'security',
+                    source: 'The Hacker News',
+                    badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+                    authorFallback: '@TheHackersNews',
+                    avatarCode: 'HN',
+                    avatarBg: 'BE123C',
+                    limit: 6
+                });
+            },
+
+            async fetchBleepingComputer() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://www.bleepingcomputer.com/feed/',
+                    idPrefix: 'bleep',
+                    category: 'security',
+                    source: 'BleepingComputer',
+                    badgeClass: 'bg-amber-600/15 text-amber-700 dark:text-amber-400',
+                    authorFallback: 'BleepingComputer',
+                    avatarCode: 'BC',
+                    avatarBg: 'B45309',
+                    limit: 5
+                });
+            },
+
+            async fetchCyberSecurityNews() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://cybersecuritynews.com/feed/',
+                    idPrefix: 'csn',
+                    category: 'security',
+                    source: 'Cyber Security News',
+                    badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400',
+                    authorFallback: '@The_Cyber_News',
+                    avatarCode: 'CS',
+                    avatarBg: '4338CA',
+                    limit: 5
+                });
+            },
+
+            async fetchSecurityOnline() {
+                return this.fetchRssFeed({
+                    rssUrl: 'https://securityonline.info/feed/',
+                    idPrefix: 'secon',
+                    category: 'security',
+                    source: 'SecurityOnline',
+                    badgeClass: 'bg-slate-600/15 text-slate-700 dark:text-slate-300',
+                    authorFallback: 'SecurityOnline.info',
+                    avatarCode: 'SO',
+                    avatarBg: '334155',
+                    limit: 5
+                });
+            },
+
+            async fetchCveAdvisories() {
+                // Feed oficial CISA KEV (Known Exploited Vulnerabilities) + alertas CVE
+                try {
+                    const data = await fetchJsonWithTimeout('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 9500);
+                    const vulns = (data.vulnerabilities || []).slice(-6).reverse();
+                    return vulns.map((v, idx) => ({
+                        id: `cve_${(v.cveID || idx).replace(/[^a-zA-Z0-9]/g, '')}`,
+                        category: 'security',
+                        source: 'CVE · Alerta Crítico',
+                        badgeClass: 'bg-red-600/15 text-red-700 dark:text-red-400',
+                        author: `${v.vendorProject || 'Vendor'} · ${v.product || 'Software'}`,
+                        avatar: buildAvatarUrl('CV', 'DC2626'),
+                        time: v.dateAdded || 'Recente',
+                        title: `🚨 ${v.cveID}: ${v.vulnerabilityName}`,
+                        body: `${v.shortDescription || ''} Ação recomendada: ${v.requiredAction || 'Aplicar atualização de segurança.'}`,
+                        mediaType: 'none',
+                        link: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(v.cveID || '')}`,
+                        likes: 64 + (idx * 14)
+                    }));
+                } catch (_) {
+                    return this.fetchRssFeed({
+                        rssUrl: 'https://news.google.com/rss/search?q=CVE+vulnerability+critical+exploit+patch&hl=en-US&gl=US&ceid=US:en',
+                        idPrefix: 'cve_rss',
+                        category: 'security',
+                        source: 'CVE · Alerta Crítico',
+                        badgeClass: 'bg-red-600/15 text-red-700 dark:text-red-400',
+                        authorFallback: 'CVE Watch',
+                        avatarCode: 'CV',
+                        avatarBg: 'DC2626',
+                        limit: 5
+                    });
+                }
+            },
+
+            // ---------- 2. NOTÍCIAS ----------
             async fetchIbgeNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://servicodados.ibge.gov.br/api/v3/noticias/?qtd=4&page=${page}`, 9000);
                 return (data.items || []).map(item => {
@@ -1369,7 +1559,7 @@
                 });
             },
 
-            // ---------- 2. TECNOLOGIA ----------
+            // ---------- 3. TECNOLOGIA ----------
             async fetchTabNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://www.tabnews.com.br/api/v1/contents?page=${page}&per_page=5&strategy=relevant`, 9000);
                 return (Array.isArray(data) ? data : []).map(item => ({
@@ -1440,7 +1630,7 @@
                 }));
             },
 
-            // ---------- 3. ENTRETENIMENTO ----------
+            // ---------- 4. ENTRETENIMENTO ----------
             async fetchPopArte() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://g1.globo.com/rss/g1/pop-arte/',
@@ -1469,7 +1659,7 @@
                 });
             },
 
-            // ---------- 4. FUTEBOL ----------
+            // ---------- 5. FUTEBOL ----------
             async fetchGeFutebol() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://ge.globo.com/rss/ge/futebol/',
@@ -1506,7 +1696,7 @@
                 });
             },
 
-            // ---------- 5. MODA ----------
+            // ---------- 6. MODA ----------
             async fetchModaVogue() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://news.google.com/rss/search?q=moda+tendencias+estilo+vogue+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
@@ -1535,7 +1725,7 @@
                 });
             },
 
-            // ---------- 6. FINANÇAS ----------
+            // ---------- 7. FINANÇAS ----------
             async fetchInfoMoney() {
                 return this.fetchRssFeed({
                     rssUrl: 'https://www.infomoney.com.br/feed/',
@@ -1596,7 +1786,7 @@
                 }
             },
 
-            // ---------- 7. VÍDEOS ----------
+            // ---------- 8. VÍDEOS ----------
             async fetchDailymotion(page = 1) {
                 const fields = 'id,title,description,thumbnail_720_url,embed_url,created_time,owner.screenname,views_total';
                 const url = `https://api.dailymotion.com/videos?fields=${fields}&languages=pt&sort=trending&limit=5&page=${page}`;
@@ -1657,7 +1847,7 @@
                 return resolved.filter(Boolean);
             },
 
-            // ---------- 8. INTERNET ARCHIVE ----------
+            // ---------- 9. INTERNET ARCHIVE ----------
             async fetchInternetArchive(category = 'movies', page = 1, customQuery = '') {
                 const queries = {
                     movies: 'collection:(feature_films OR classic_tv) AND mediatype:movies',
@@ -1716,7 +1906,7 @@
                 });
             },
 
-            // ---------- 9. RÁDIOS BR & MÚSICA ----------
+            // ---------- 10. RÁDIOS BR & MÚSICA ----------
             async fetchBrazilRadios(page = 1) {
                 const offset = (page - 1) * 6;
                 const url = `https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=6&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`;
@@ -1763,7 +1953,7 @@
                 }));
             },
 
-            // ---------- 10. ARTE & ESPAÇO ----------
+            // ---------- 11. ARTE & ESPAÇO ----------
             async fetchArtInstitute(page = 1) {
                 const url = `https://api.artic.edu/api/v1/artworks?page=${page}&limit=5&fields=id,title,artist_display,date_display,image_id,medium_display`;
                 const data = await fetchJsonWithTimeout(url, 10000);
@@ -1816,7 +2006,7 @@
         const TAB_META = {
             home: {
                 title: 'Feed Principal',
-                subtitle: 'Notícias, Tecnologia, Entretenimento, Futebol, Moda, Finanças e Vídeos em tempo real.'
+                subtitle: 'Notícias, Cibersegurança & CVEs, Tecnologia, Entretenimento, Futebol, Moda e Finanças.'
             },
             media: {
                 title: 'Rádio, Arte & TV ao Vivo',
@@ -1839,6 +2029,14 @@
                         ContentProviders.fetchG1News(),
                         ContentProviders.fetchBbcBrasil(),
                         ContentProviders.fetchIbgeNews(page)
+                    ];
+                case 'security':
+                    return [
+                        ContentProviders.fetchTheHackerNews(),
+                        ContentProviders.fetchBleepingComputer(),
+                        ContentProviders.fetchCyberSecurityNews(),
+                        ContentProviders.fetchSecurityOnline(),
+                        ContentProviders.fetchCveAdvisories()
                     ];
                 case 'tech':
                     return [
@@ -1873,15 +2071,16 @@
                         ContentProviders.fetchNasaVideos(page)
                     ];
                 default:
-                    // Mix inicial balanceado cobrindo todas as verticais
+                    // Mix inicial balanceado cobrindo todas as verticais + Cibersegurança
                     return [
+                        ContentProviders.fetchTheHackerNews(),
+                        ContentProviders.fetchBleepingComputer(),
                         ContentProviders.fetchG1News(),
                         ContentProviders.fetchIbgeNews(page),
                         ContentProviders.fetchTabNews(page),
                         ContentProviders.fetchTecnoblog(),
                         ContentProviders.fetchPopArte(),
                         ContentProviders.fetchEspnFutebol(),
-                        ContentProviders.fetchModaVogue(),
                         ContentProviders.fetchInfoMoney(),
                         ContentProviders.fetchDailymotion(page)
                     ];
@@ -2052,11 +2251,11 @@
         }
 
         function buildPostCardHtml(post) {
-            const isLiked = AppState.likedIds.has(post.id);
-            const isSaved = AppState.savedMap.has(post.id);
+            const isLogged = GoogleAuth.isLoggedIn();
+            const isLiked = isLogged && AppState.likedIds.has(post.id);
+            const isSaved = isLogged && AppState.savedMap.has(post.id);
             const comments = AppState.commentsMap[post.id] || [];
             const likeCount = (post.likes || 0) + (isLiked ? 1 : 0);
-            const canComment = GoogleAuth.isLoggedIn();
 
             let mediaHtml = '';
             if (post.mediaType === 'image' && post.mediaUrl) {
@@ -2122,8 +2321,7 @@
                 </div>
             `).join('');
 
-            // Comentário permitido APENAS se estiver logado com Google
-            const commentInputArea = canComment
+            const commentInputArea = isLogged
                 ? `
                     <form class="comment-form flex gap-2" data-id="${escapeHtml(post.id)}">
                         <input type="text" required maxlength="240" placeholder="Escreva um comentário como ${escapeHtml(AppState.username)}..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
@@ -2168,13 +2366,13 @@
 
                     <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 sm:gap-2">
-                            <button type="button" class="like-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="like-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}" title="${isLogged ? 'Curtir' : 'Faça login para curtir'}">
                                 <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i><span>${likeCount}</span>
                             </button>
                             <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
                                 <i class="far fa-comment"></i><span>${comments.length}</span>
                             </button>
-                            <button type="button" class="save-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="save-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}" title="${isLogged ? 'Salvar' : 'Faça login para salvar'}">
                                 <i class="${isSaved ? 'fas' : 'far'} fa-bookmark"></i><span class="hidden sm:inline">${isSaved ? 'Salvo' : 'Salvar'}</span>
                             </button>
                         </div>
@@ -2587,7 +2785,7 @@
 
         function appendChatMessage(author, text, time) {
             const box = document.getElementById('chat-messages');
-            const isMe = author === AppState.username;
+            const isMe = GoogleAuth.isLoggedIn() && author === AppState.username;
             const el = document.createElement('div');
             el.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} fade-in`;
             el.innerHTML = `
@@ -2613,6 +2811,10 @@
         }
 
         function switchTab(tab) {
+            if (tab === 'saved' && !GoogleAuth.requireAuth('acessar seus conteúdos salvos')) {
+                return;
+            }
+
             AppState.activeTab = tab;
 
             document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -2700,6 +2902,14 @@
             });
             document.getElementById('logo-btn').addEventListener('click', () => switchTab('home'));
 
+            // Modal de Login Obrigatório
+            const loginModal = document.getElementById('login-required-modal');
+            document.getElementById('close-login-modal-btn').addEventListener('click', () => GoogleAuth.closeLoginModal());
+            loginModal.addEventListener('click', e => { if (e.target === loginModal) GoogleAuth.closeLoginModal(); });
+            document.getElementById('chat-require-login-btn').addEventListener('click', () => {
+                GoogleAuth.openLoginModal('enviar mensagens no chat');
+            });
+
             // Atalhos das Fontes Integradas na Sidebar Direita
             document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2750,6 +2960,7 @@
                 }
                 const removeBtn = e.target.closest('.remove-service-btn');
                 if (removeBtn) {
+                    if (!GoogleAuth.requireAuth('remover um serviço monitorado')) return;
                     const id = removeBtn.dataset.srvId;
                     AppState.customServices = AppState.customServices.filter(s => s.id !== id);
                     delete AppState.serviceStatusMap[id];
@@ -2760,9 +2971,13 @@
                 }
             });
 
-            // Modal de Adicionar Serviço
+            // Modal de Adicionar Serviço (Protegido por Login)
             const srvModal = document.getElementById('service-modal');
-            const openSrvModal = () => { srvModal.classList.remove('hidden'); srvModal.classList.add('flex'); };
+            const openSrvModal = () => {
+                if (!GoogleAuth.requireAuth('adicionar um novo site ao monitor')) return;
+                srvModal.classList.remove('hidden');
+                srvModal.classList.add('flex');
+            };
             const closeSrvModal = () => { srvModal.classList.add('hidden'); srvModal.classList.remove('flex'); };
             document.getElementById('open-service-modal-btn').addEventListener('click', openSrvModal);
             document.getElementById('close-service-modal-btn').addEventListener('click', closeSrvModal);
@@ -2771,6 +2986,7 @@
 
             document.getElementById('service-form').addEventListener('submit', e => {
                 e.preventDefault();
+                if (!GoogleAuth.requireAuth('adicionar um novo site ao monitor')) return;
                 const name = document.getElementById('srv-name').value.trim();
                 const url = document.getElementById('srv-url').value.trim();
                 const category = document.getElementById('srv-category').value;
@@ -2796,7 +3012,10 @@
             });
 
             // Sincronização manual & Logout Google
-            document.getElementById('cloud-sync-btn').addEventListener('click', () => CloudSync.push(true));
+            document.getElementById('cloud-sync-btn').addEventListener('click', () => {
+                if (!GoogleAuth.requireAuth('sincronizar seus dados na nuvem')) return;
+                CloudSync.push(true);
+            });
             document.getElementById('google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
             document.getElementById('mobile-google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
 
@@ -2813,17 +3032,6 @@
             document.getElementById('custom-color-picker').addEventListener('input', e => {
                 applyAccent(e.target.value);
                 updateUserUI(AppState.username);
-            });
-
-            // Alterar nome inline (Visitante)
-            document.getElementById('inline-name-form').addEventListener('submit', e => {
-                e.preventDefault();
-                const input = document.getElementById('inline-name-input');
-                const val = input.value.trim();
-                if (!val) return;
-                updateUserUI(val);
-                input.value = '';
-                showToast(`Apelido atualizado para ${val}!`, 'success');
             });
 
             // Busca global
@@ -2864,9 +3072,13 @@
                 });
             });
 
-            // Modal de Publicação (Composer)
+            // Modal de Publicação (Protegido por Login)
             const modal = document.getElementById('composer-modal');
-            const openComposer = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+            const openComposer = () => {
+                if (!GoogleAuth.requireAuth('criar uma nova publicação')) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            };
             const closeComposer = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
             document.getElementById('open-composer-btn').addEventListener('click', openComposer);
             document.getElementById('quick-composer-trigger').addEventListener('click', openComposer);
@@ -2876,6 +3088,8 @@
 
             document.getElementById('composer-form').addEventListener('submit', e => {
                 e.preventDefault();
+                if (!GoogleAuth.requireAuth('publicar no feed')) return;
+
                 const title = document.getElementById('composer-title').value.trim();
                 const body = document.getElementById('composer-body').value.trim();
                 const img = document.getElementById('composer-image').value.trim();
@@ -2887,7 +3101,7 @@
                     category: 'community',
                     source: 'Comunidade',
                     badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
-                    author: AppState.username,
+                    author: GoogleAuth.user.name || AppState.username,
                     avatar: AppState.userAvatar || buildAvatarUrl(AppState.username, AppState.accent.replace('#', '')),
                     time: 'Agora',
                     title,
@@ -2910,7 +3124,7 @@
             document.getElementById('feed-list').addEventListener('click', e => {
                 const loginReqBtn = e.target.closest('.require-login-btn');
                 if (loginReqBtn) {
-                    GoogleAuth.promptLogin();
+                    GoogleAuth.openLoginModal('comentar nesta publicação');
                     return;
                 }
 
@@ -2935,6 +3149,7 @@
 
                 const likeBtn = e.target.closest('.like-btn');
                 if (likeBtn) {
+                    if (!GoogleAuth.requireAuth('curtir publicações')) return;
                     const id = likeBtn.dataset.id;
                     if (AppState.likedIds.has(id)) AppState.likedIds.delete(id);
                     else AppState.likedIds.add(id);
@@ -2945,6 +3160,7 @@
 
                 const saveBtn = e.target.closest('.save-btn');
                 if (saveBtn) {
+                    if (!GoogleAuth.requireAuth('salvar conteúdos na sua coleção')) return;
                     const id = saveBtn.dataset.id;
                     if (AppState.savedMap.has(id)) {
                         AppState.savedMap.delete(id);
@@ -2980,10 +3196,7 @@
                 if (!form) return;
                 e.preventDefault();
 
-                if (!GoogleAuth.isLoggedIn()) {
-                    GoogleAuth.promptLogin();
-                    return;
-                }
+                if (!GoogleAuth.requireAuth('comentar nesta publicação')) return;
 
                 const id = form.dataset.id;
                 const input = form.querySelector('input');
@@ -3022,7 +3235,7 @@
                 if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
             });
 
-            // Chat
+            // Chat (Protegido por Login)
             document.querySelectorAll('.chat-room-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.chat-room-btn').forEach(b => {
@@ -3033,6 +3246,7 @@
                 });
             });
             document.getElementById('chat-emoji-toggle').addEventListener('click', () => {
+                if (!GoogleAuth.requireAuth('usar o chat')) return;
                 document.getElementById('chat-emoji-bar').classList.toggle('hidden');
             });
             document.querySelectorAll('.emoji-pick').forEach(btn => {
@@ -3044,11 +3258,13 @@
             });
             document.getElementById('chat-form').addEventListener('submit', e => {
                 e.preventDefault();
+                if (!GoogleAuth.requireAuth('enviar mensagens no chat')) return;
+
                 const input = document.getElementById('chat-input');
                 const text = input.value.trim();
                 if (!text) return;
                 const msgId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                const payload = { author: AppState.username, text, time: Date.now() };
+                const payload = { author: GoogleAuth.user.name || AppState.username, text, time: Date.now() };
                 AppState.chatSeenIds.add(msgId);
                 appendChatMessage(payload.author, payload.text, payload.time);
                 if (AppState.chatGun) {

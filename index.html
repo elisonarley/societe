@@ -76,24 +76,22 @@
         }
 
         .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
+            animation: fadeIn 0.25s ease-out;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+            to { opacity: 1; transform: none; }
         }
 
         /* Animação fluida que expande a nova postagem e empurra as antigas para baixo sem piscar o feed */
         .feed-push-wrapper {
             overflow: hidden;
-            will-change: height, opacity, margin-bottom;
-            transition: height 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-                        margin-bottom 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.42s ease-out;
+            transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        margin-bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.38s ease-out;
         }
         .feed-push-inner {
-            will-change: transform;
-            transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .new-post-highlight {
             box-shadow: 0 0 0 2px var(--accent-border), 0 8px 24px -10px var(--accent-glow);
@@ -487,10 +485,10 @@
             #tv-embedded-block > div,
             #feed-loader > div,
             #load-more-btn,
-            #feed-list > article,
+            #feed-list article[data-post-id],
             #profile-header-card,
             #profile-login-cta-box,
-            #profile-posts-list > article,
+            #profile-posts-list article,
             #profile-prefs-panel > div,
             #services-view > .bg-white,
             #services-grid > div,
@@ -520,10 +518,10 @@
             #tv-embedded-block > div,
             #feed-loader > div,
             #load-more-btn,
-            #feed-list > article,
+            #feed-list article[data-post-id],
             #profile-header-card,
             #profile-login-cta-box,
-            #profile-posts-list > article,
+            #profile-posts-list article,
             #profile-prefs-panel > div,
             #services-view > .bg-white,
             #services-grid > div,
@@ -539,6 +537,9 @@
             backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
             -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+        html.translucent-header #feed-list article[data-post-id].new-post-highlight {
+            box-shadow: 0 0 0 2px var(--accent-border), 0 8px 30px rgba(0, 0, 0, 0.08);
         }
         html.translucent-header #quick-composer-box,
         html.has-wallpaper #quick-composer-box {
@@ -1000,6 +1001,26 @@
                             <i class="fas fa-users text-[10px]"></i><span>Comunidade</span>
                             <span id="community-posts-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">0</span>
                         </button>
+                    </div>
+
+                    <div id="feed-sort-bar" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="fas fa-sort-amount-down text-[10px]"></i><span>Organizar por</span>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-home-sort="recent" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <i class="fas fa-clock text-[10px]"></i><span>Mais recentes</span>
+                            </button>
+                            <button type="button" data-home-sort="relevant" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold accent-bg text-white transition inline-flex items-center gap-1">
+                                <i class="fas fa-fire text-[10px]"></i><span>Mais relevantes</span>
+                            </button>
+                            <button type="button" data-home-sort="liked" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <i class="fas fa-heart text-[10px]"></i><span>Mais curtidos</span>
+                            </button>
+                            <button type="button" data-home-sort="commented" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <i class="fas fa-comments text-[10px]"></i><span>Mais comentados</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div id="media-subfilters" class="hidden mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
@@ -2072,16 +2093,62 @@
 
                 <!-- Cotações Rápidas + Taxas Selic/CDI -->
                 <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center justify-between gap-2 mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Taxas BR</h4>
-                        <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline" data-jump-filter="finance">Finanças</button>
+                        <div class="flex items-center gap-1.5">
+                            <button id="toggle-add-asset-btn" type="button" title="Adicionar ação, fundo ou ativo" class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 transition inline-flex items-center gap-1">
+                                <i class="fas fa-plus text-[9px] accent-text"></i><span>Ativo</span>
+                            </button>
+                            <button id="refresh-market-btn" type="button" title="Atualizar cotações" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] text-slate-500 flex items-center justify-center transition">
+                                <i id="refresh-market-icon" class="fas fa-sync-alt"></i>
+                            </button>
+                            <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline ml-0.5" data-jump-filter="finance">Finanças</button>
+                        </div>
                     </div>
+
+                    <div id="custom-asset-panel" class="hidden mb-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                        <form id="custom-asset-form" class="space-y-2">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <select id="custom-asset-kind" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold focus:outline-none accent-ring">
+                                    <option value="stock">Ação (B3 / EUA)</option>
+                                    <option value="fii">FII / Imobiliário</option>
+                                    <option value="fund">Fundo de Invest.</option>
+                                    <option value="etf">ETF / Índice</option>
+                                    <option value="crypto">Cripto / Moeda</option>
+                                    <option value="other">Renda Fixa / Outro</option>
+                                </select>
+                                <select id="custom-asset-mode" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold focus:outline-none accent-ring">
+                                    <option value="auto">Cotação Auto (Ticker)</option>
+                                    <option value="manual">Valor Manual</option>
+                                </select>
+                            </div>
+                            <input id="custom-asset-symbol" type="text" required maxlength="36" placeholder="Código ou nome (ex: PETR4, MXRF11, NVDA)" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                            <div id="custom-asset-manual-fields" class="hidden grid grid-cols-2 gap-1.5">
+                                <input id="custom-asset-price" type="text" maxlength="24" placeholder="Valor (ex: R$ 10,50)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none accent-ring">
+                                <input id="custom-asset-pct" type="number" step="0.01" placeholder="Var % (ex: 0.85)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] focus:outline-none accent-ring">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                                <span class="text-[9px] text-slate-400 mr-0.5">Sugestões:</span>
+                                <button type="button" data-preset-ticker="PETR4" data-preset-kind="stock" class="preset-asset-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:accent-text transition">PETR4</button>
+                                <button type="button" data-preset-ticker="VALE3" data-preset-kind="stock" class="preset-asset-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:accent-text transition">VALE3</button>
+                                <button type="button" data-preset-ticker="MXRF11" data-preset-kind="fii" class="preset-asset-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:accent-text transition">MXRF11</button>
+                                <button type="button" data-preset-ticker="IVVB11" data-preset-kind="etf" class="preset-asset-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:accent-text transition">IVVB11</button>
+                                <button type="button" data-preset-ticker="IBOV" data-preset-kind="etf" class="preset-asset-btn px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:accent-text transition">IBOV</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button id="add-custom-asset-submit" type="submit" class="flex-1 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110 transition">Adicionar</button>
+                                <button id="cancel-add-asset-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300">Fechar</button>
+                            </div>
+                        </form>
+                    </div>
+
                     <div id="sidebar-market-ticker" class="space-y-2 text-xs">
                         <div class="flex items-center justify-between py-1 text-slate-400">
                             <span>Carregando cotações...</span>
                             <i class="fas fa-circle-notch fa-spin"></i>
                         </div>
                     </div>
+                    <div id="sidebar-custom-assets" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs"></div>
                     <div id="sidebar-brasilapi-rates" class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
                         <span class="text-slate-400">Carregando Selic/CDI...</span>
                     </div>
@@ -2257,7 +2324,8 @@
             autoTranslate: true,
             autoRefreshFeed: true,
             autoRefreshInterval: 10,
-            notifyInteractions: true
+            notifyInteractions: true,
+            customMarketAssets: []
         };
 
         function loadStoredUserPrefs() {
@@ -2284,6 +2352,7 @@
             wallpaperMeta: null,
             activeTab: 'home',
             homeSubFilter: 'all',
+            homeSortMode: localStorage.getItem('societe_home_sort_mode') || 'relevant',
             mediaSubFilter: 'all',
             loadedHomeTopics: new Set(),
             searchQuery: '',
@@ -2299,6 +2368,8 @@
             savedMap: new Map(JSON.parse(localStorage.getItem('societe_saved') || '[]')),
             commentsMap: JSON.parse(localStorage.getItem('societe_comments') || '{}'),
             customServices: JSON.parse(localStorage.getItem('societe_custom_services') || '[]'),
+            customMarketAssets: JSON.parse(localStorage.getItem('societe_custom_market_assets') || '[]'),
+            marketQuotesCache: {},
             recentVisitors: JSON.parse(localStorage.getItem('societe_recent_visitors') || '[]'),
             userLocale: localStorage.getItem('societe_user_locale') || (navigator.language || 'pt-BR'),
             autoTranslateEnabled: localStorage.getItem('societe_auto_translate') !== 'false',
@@ -2370,9 +2441,42 @@
             return (h >>> 0).toString(36);
         }
 
+        let _htmlEntityTextarea = null;
+        function decodeEntitiesText(str) {
+            const raw = String(str || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1');
+            if (!raw || !raw.includes('&')) return raw;
+            if (typeof document !== 'undefined') {
+                if (!_htmlEntityTextarea) _htmlEntityTextarea = document.createElement('textarea');
+                _htmlEntityTextarea.innerHTML = raw;
+                return _htmlEntityTextarea.value;
+            }
+            return raw;
+        }
+
         function stripHtml(html) {
             if (!html) return '';
-            return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+            const cleaned = String(html).replace(/<[^>]*>/g, ' ');
+            return decodeEntitiesText(cleaned).replace(/\s+/g, ' ').trim();
+        }
+
+        function parsePublishTimestamp(dateInput) {
+            if (!dateInput) return 0;
+            if (typeof dateInput === 'number') return Number.isFinite(dateInput) ? dateInput : 0;
+            const s = String(dateInput).trim();
+            const brMatch = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+            if (brMatch) {
+                const d = new Date(
+                    Number(brMatch[3]),
+                    Number(brMatch[2]) - 1,
+                    Number(brMatch[1]),
+                    Number(brMatch[4] || 0),
+                    Number(brMatch[5] || 0),
+                    Number(brMatch[6] || 0)
+                );
+                return isNaN(d.getTime()) ? 0 : d.getTime();
+            }
+            const t = Date.parse(s);
+            return Number.isFinite(t) ? t : 0;
         }
 
         function buildAvatarUrl(name, bg = '007AFF') {
@@ -3356,6 +3460,17 @@
                     WallpaperManager.applyFromPrefs(merged, false);
                 } else {
                     WallpaperManager.applyGlassSettings(merged.wallpaperOpacity, merged.wallpaperBlur, merged.translucentHeader, merged.headerOpacity);
+                }
+
+                if (Array.isArray(merged.customMarketAssets) && merged.customMarketAssets.length) {
+                    AppState.customMarketAssets = merged.customMarketAssets;
+                    try {
+                        localStorage.setItem('societe_custom_market_assets', JSON.stringify(AppState.customMarketAssets));
+                    } catch (_) {}
+                }
+                if (typeof MarketAssetsManager !== 'undefined') {
+                    MarketAssetsManager.render();
+                    MarketAssetsManager.refreshQuotes();
                 }
 
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
@@ -4422,15 +4537,25 @@
             },
 
             detectSourceLang(text) {
-                const sample = ` ${String(text || '').toLowerCase()} `;
-                const ptHints = [' de ', ' para ', ' com ', ' que ', ' não ', ' uma ', ' dos ', ' das ', ' por ', ' mais ', ' sobre ', ' em '];
-                const enHints = [' the ', ' and ', ' for ', ' with ', ' vulnerability ', ' attack ', ' security ', ' flaw ', ' remote ', ' update ', ' users ', ' researchers ', ' critical ', ' exploit '];
+                const raw = String(text || '');
+                const sample = ` ${raw.toLowerCase().replace(/[.,!?;:"'()[\]{}“”‘’]/g, ' ').replace(/\s+/g, ' ').trim()} `;
+                const hasPtChars = /[ãõçáéíóúâêôà]/i.test(raw);
+                const ptHints = [' de ', ' da ', ' do ', ' das ', ' dos ', ' para ', ' com ', ' que ', ' não ', ' uma ', ' por ', ' mais ', ' sobre ', ' em ', ' no ', ' na ', ' nos ', ' nas ', ' pela ', ' pelo ', ' como ', ' após ', ' entre ', ' esta ', ' este ', ' são ', ' foi ', ' será '];
+                const enHints = [' the ', ' and ', ' for ', ' with ', ' of ', ' in ', ' on ', ' at ', ' to ', ' by ', ' from ', ' is ', ' are ', ' was ', ' were ', ' has ', ' have ', ' had ', ' that ', ' this ', ' they ', ' their ', ' new ', ' how ', ' why ', ' after ', ' over ', ' into ', ' about ', ' not ', ' vulnerability ', ' attack ', ' security ', ' flaw ', ' remote ', ' update ', ' users ', ' researchers ', ' critical ', ' exploit ', ' indicted ', ' fraud ', ' field ', ' wire ', ' breach ', ' malware ', ' ransomware ', ' patch ', ' release ', ' code ', ' cyber '];
+                const esHints = [' el ', ' la ', ' los ', ' las ', ' del ', ' con ', ' por ', ' para ', ' que ', ' una ', ' sobre ', ' tras ', ' según ', ' como ', ' más ', ' nuevo ', ' nueva '];
+
                 let ptHits = 0;
                 let enHits = 0;
+                let esHits = 0;
                 ptHints.forEach(w => { if (sample.includes(w)) ptHits++; });
                 enHints.forEach(w => { if (sample.includes(w)) enHits++; });
-                if (enHits >= ptHits && enHits >= 2) return 'en';
-                if (ptHits > enHits && ptHits >= 2) return 'pt';
+                esHints.forEach(w => { if (sample.includes(w)) esHits++; });
+
+                if (hasPtChars) ptHits += 1.5;
+                if (enHits >= 1 && ptHits === 0) return 'en';
+                if (enHits > ptHits && enHits >= 1.5) return 'en';
+                if (ptHits > enHits && ptHits >= 1.5) return 'pt';
+                if (esHits > ptHits && esHits > enHits && !/[ãõç]/i.test(raw) && esHits >= 2) return 'es';
                 return null;
             },
 
@@ -4440,46 +4565,82 @@
                 return Boolean(detected && detected !== targetLang);
             },
 
+            looksForeignPost(post, targetLang = this.getTargetLang()) {
+                if (!post || post.isCommunity || post.category === 'community') return false;
+                return this.looksForeign(post.title || '', targetLang) || this.looksForeign(post.body || '', targetLang);
+            },
+
             async translateText(text, targetLang) {
-                if (!text) return '';
-                const sourceLang = this.detectSourceLang(text) || (targetLang === 'en' ? 'pt' : 'en');
-                if (sourceLang === targetLang) return text;
-                const cacheKey = `${sourceLang}:${targetLang}:${hashString(text.slice(0, 480))}`;
+                const clean = String(text || '').trim();
+                if (!clean) return '';
+                const sourceLang = this.detectSourceLang(clean) || 'auto';
+                if (sourceLang === targetLang) return clean;
+
+                const snippet = clean.slice(0, 600);
+                const cacheKey = `v2:${targetLang}:${hashString(snippet)}`;
                 if (AppState.translationsCache[cacheKey]) {
                     return AppState.translationsCache[cacheKey];
                 }
-                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
-                const data = await fetchJsonWithTimeout(url, 7000);
-                const translated = data?.responseData?.translatedText;
-                if (translated && !translated.includes('MYMEMORY WARNING')) {
+
+                const saveCached = (result) => {
+                    if (!result || result.trim() === snippet.trim()) return result;
                     const keys = Object.keys(AppState.translationsCache);
-                    if (keys.length >= 200) {
+                    if (keys.length >= 260) {
                         delete AppState.translationsCache[keys[0]];
                     }
-                    AppState.translationsCache[cacheKey] = translated;
+                    AppState.translationsCache[cacheKey] = result;
                     try {
                         localStorage.setItem('societe_translations_cache', JSON.stringify(AppState.translationsCache));
                     } catch (_) {}
-                    return translated;
-                }
-                return text;
+                    return result;
+                };
+
+                // 1) Google Translate público (rápido, CORS * e auto-detecção)
+                try {
+                    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sourceLang)}&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(snippet)}`;
+                    const gData = await fetchJsonWithTimeout(gUrl, 6500);
+                    if (Array.isArray(gData) && Array.isArray(gData[0])) {
+                        const joined = gData[0].map(seg => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : '')).join('').trim();
+                        if (joined) return saveCached(joined);
+                    }
+                } catch (_) {}
+
+                // 2) Fallback MyMemory
+                try {
+                    const mmSource = sourceLang === 'auto' ? (targetLang === 'en' ? 'pt' : 'en') : sourceLang;
+                    const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(snippet.slice(0, 480))}&langpair=${encodeURIComponent(mmSource)}|${encodeURIComponent(targetLang)}`;
+                    const data = await fetchJsonWithTimeout(mmUrl, 6500);
+                    const translated = data?.responseData?.translatedText;
+                    if (translated && !translated.includes('MYMEMORY WARNING')) {
+                        return saveCached(translated);
+                    }
+                } catch (_) {}
+
+                return clean;
             },
 
             async translatePost(post, silent = false) {
                 if (!post || AppState.translatingIds.has(post.id)) return;
                 const targetLang = this.getTargetLang();
+                if (post.translatedTitle && post.translatedLang === targetLang) return;
+
                 AppState.translatingIds.add(post.id);
                 if (!silent) renderFeed();
 
                 try {
+                    const needTitle = Boolean(post.title && (!silent || this.looksForeign(post.title, targetLang)));
+                    const needBody = Boolean(post.body && (!silent || this.looksForeign(post.body, targetLang)));
                     const [tTitle, tBody] = await Promise.all([
-                        post.title ? this.translateText(post.title, targetLang) : Promise.resolve(''),
-                        post.body ? this.translateText(post.body, targetLang) : Promise.resolve('')
+                        needTitle ? this.translateText(post.title, targetLang) : Promise.resolve(post.title || ''),
+                        needBody ? this.translateText(post.body, targetLang) : Promise.resolve(post.body || '')
                     ]);
-                    post.translatedTitle = tTitle || post.title;
-                    post.translatedBody = tBody || post.body;
-                    post.translatedLang = targetLang;
-                    AppState.showOriginalIds.delete(post.id);
+                    const changed = (tTitle && tTitle !== post.title) || (tBody && tBody !== post.body);
+                    if (changed || !silent) {
+                        post.translatedTitle = tTitle || post.title;
+                        post.translatedBody = tBody || post.body;
+                        post.translatedLang = targetLang;
+                        AppState.showOriginalIds.delete(post.id);
+                    }
                 } catch (_) {
                     if (!silent) showToast('Não foi possível traduzir esta postagem agora.', 'error');
                 } finally {
@@ -4489,14 +4650,14 @@
             },
 
             async autoTranslateVisible(posts) {
-                if (!AppState.autoTranslateEnabled) return;
+                if (!AppState.autoTranslateEnabled || !Array.isArray(posts)) return;
                 const targetLang = this.getTargetLang();
                 const candidates = posts
-                    .filter(p => !p.translatedTitle && this.looksForeign(`${p.title || ''} ${p.body || ''}`, targetLang))
-                    .slice(0, 4);
+                    .filter(p => p && (!p.translatedTitle || p.translatedLang !== targetLang) && !AppState.translatingIds.has(p.id) && this.looksForeignPost(p, targetLang))
+                    .slice(0, 14);
 
-                for (const post of candidates) {
-                    await this.translatePost(post, true);
+                for (let i = 0; i < candidates.length; i += 3) {
+                    await Promise.allSettled(candidates.slice(i, i + 3).map(post => this.translatePost(post, true)));
                 }
             }
         };
@@ -4506,31 +4667,49 @@
         // =====================================================================
         const ContentProviders = {
             async fetchRssFeed({ rssUrl, idPrefix, category, source, badgeClass, authorFallback, avatarCode, avatarBg, limit = 5 }) {
-                const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-                const data = await fetchJsonWithTimeout(apiUrl, 9500);
-                if (data.status !== 'ok' || !Array.isArray(data.items)) return [];
+                let rawItems = null;
+                try {
+                    const proxyRes = await fetchJsonWithTimeout(`/api/rss?url=${encodeURIComponent(rssUrl)}&limit=${limit}`, 9500);
+                    if (proxyRes?.ok && Array.isArray(proxyRes.items) && proxyRes.items.length) {
+                        rawItems = proxyRes.items;
+                    }
+                } catch (_) {}
 
-                return data.items.slice(0, limit).map((item, idx) => {
+                if (!rawItems) {
+                    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+                    const data = await fetchJsonWithTimeout(apiUrl, 9500);
+                    if (data.status === 'ok' && Array.isArray(data.items)) {
+                        rawItems = data.items;
+                    }
+                }
+                if (!Array.isArray(rawItems) || !rawItems.length) return [];
+
+                return rawItems.slice(0, limit).map((item, idx) => {
                     let img = item.thumbnail || item.enclosure?.link || '';
                     if (!img && item.description) {
                         const match = item.description.match(/<img[^>]+src=["']([^"']+)["']/i);
                         if (match && match[1]) img = match[1];
                     }
                     if (img && img.startsWith('http://')) img = img.replace('http://', 'https://');
+                    if (img && /youtube\.com\/embed|youtube\.com\/watch|youtu\.be\/|\.mp4($|\?)|\.webm($|\?)/i.test(img)) img = '';
                     img = sanitizeUrl(img, '');
 
-                    const cleanBody = stripHtml(item.description || item.content || '').slice(0, 210);
-                    const hashId = hashString(item.guid || item.link || item.title || `${rssUrl}_${idx}`);
+                    const cleanTitle = stripHtml(item.title || '') || 'Sem título';
+                    let cleanBody = stripHtml(item.description || item.content || '').slice(0, 210);
+                    if (cleanBody && cleanTitle && cleanBody.toLowerCase() === cleanTitle.toLowerCase()) cleanBody = '';
+                    const publishedAt = parsePublishTimestamp(item.pubDate) || Date.now();
+                    const hashId = hashString(item.guid || item.link || cleanTitle || `${rssUrl}_${idx}`);
 
                     return {
                         id: `${idPrefix}_${hashId}`,
                         category,
                         source,
                         badgeClass,
-                        author: item.author || authorFallback || source,
+                        author: stripHtml(item.author || '') || authorFallback || source,
                         avatar: buildAvatarUrl(avatarCode, avatarBg),
                         time: formatRelativeTime(item.pubDate),
-                        title: item.title,
+                        publishedAt,
+                        title: cleanTitle,
                         body: cleanBody,
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
@@ -4588,10 +4767,12 @@
                         author: 'CVE / NVD Database',
                         avatar: buildAvatarUrl('CV', 'DC2626'),
                         time: formatRelativeTime(cve.Published || cve.Modified),
+                        publishedAt: parsePublishTimestamp(cve.Published || cve.Modified) || Date.now(),
                         title: `${cve.id}${cve.cvss ? ` · CVSS ${cve.cvss}` : ''}`,
-                        body: (cve.summary || 'Vulnerabilidade recém-catalogada no banco CVE/NVD.').slice(0, 220),
+                        body: stripHtml(cve.summary || 'Vulnerabilidade recém-catalogada no banco CVE/NVD.').slice(0, 220),
                         mediaType: 'none',
                         link: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cve.id)}`,
+                        externalScore: Number(cve.cvss || 5) * 4,
                         likes: 0
                     }));
                 } catch (_) {
@@ -4616,8 +4797,9 @@
                         author: 'Agência IBGE',
                         avatar: buildAvatarUrl('IB', '10B981'),
                         time: item.data_publicacao ? item.data_publicacao.split(' ')[0] : 'Hoje',
-                        title: item.titulo,
-                        body: item.introducao || '',
+                        publishedAt: parsePublishTimestamp(item.data_publicacao) || Date.now(),
+                        title: stripHtml(item.titulo || ''),
+                        body: stripHtml(item.introducao || ''),
                         mediaType: imgUrl ? 'image' : 'none',
                         mediaUrl: imgUrl,
                         link: item.link || 'https://agenciadenoticias.ibge.gov.br/',
@@ -4641,10 +4823,13 @@
                     author: item.owner_username || 'Comunidade',
                     avatar: buildAvatarUrl(item.owner_username || 'TN', '334155'),
                     time: formatRelativeTime(item.published_at),
-                    title: item.title,
+                    publishedAt: parsePublishTimestamp(item.published_at) || Date.now(),
+                    title: stripHtml(item.title || ''),
                     body: `Discussão em destaque na comunidade TabNews (${item.tabcoins || 0} tabcoins · ${item.children_deep_count || 0} comentários).`,
                     mediaType: 'none',
                     link: `https://www.tabnews.com.br/${item.owner_username}/${item.slug}`,
+                    externalScore: Number(item.tabcoins || 0),
+                    externalComments: Number(item.children_deep_count || 0),
                     likes: 0
                 }));
             },
@@ -4662,8 +4847,9 @@
                     author: a.news_site || 'Spaceflight',
                     avatar: buildAvatarUrl(a.news_site || 'SN', '2563EB'),
                     time: formatRelativeTime(a.published_at),
-                    title: a.title,
-                    body: a.summary || '',
+                    publishedAt: parsePublishTimestamp(a.published_at) || Date.now(),
+                    title: stripHtml(a.title || ''),
+                    body: stripHtml(a.summary || ''),
                     mediaType: a.image_url ? 'image' : 'none',
                     mediaUrl: a.image_url || '',
                     link: a.url,
@@ -4680,10 +4866,13 @@
                     author: h.author || 'HN',
                     avatar: buildAvatarUrl(h.author || 'HN', 'EA580C'),
                     time: formatRelativeTime(h.created_at),
-                    title: h.title,
+                    publishedAt: parsePublishTimestamp(h.created_at) || Date.now(),
+                    title: stripHtml(h.title || ''),
                     body: `Em destaque no Hacker News com ${h.points || 0} pontos e ${h.num_comments || 0} comentários.`,
                     mediaType: 'none',
                     link: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+                    externalScore: Number(h.points || 0),
+                    externalComments: Number(h.num_comments || 0),
                     likes: 0
                 }));
             },
@@ -4707,8 +4896,9 @@
                         author: a.byline || 'ESPN Brasil',
                         avatar: buildAvatarUrl('ES', '65A30D'),
                         time: formatRelativeTime(a.published),
-                        title: a.headline,
-                        body: a.description || 'Cobertura do futebol brasileiro e internacional.',
+                        publishedAt: parsePublishTimestamp(a.published) || Date.now(),
+                        title: stripHtml(a.headline || ''),
+                        body: stripHtml(a.description || 'Cobertura do futebol brasileiro e internacional.'),
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
                         link: a.links?.web?.href || 'https://www.espn.com.br/futebol/',
@@ -4731,6 +4921,7 @@
             async fetchMarketTicker() {
                 const tickerEl = document.getElementById('sidebar-market-ticker');
                 if (tickerEl) {
+                    let renderedDefault = false;
                     try {
                         const data = await fetchJsonWithTimeout('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL', 8000);
                         const rows = [
@@ -4738,25 +4929,66 @@
                             { label: 'Euro (EUR)', item: data.EURBRL, fmt: v => `R$ ${Number(v).toFixed(2).replace('.', ',')}` },
                             { label: 'Bitcoin (BTC)', item: data.BTCBRL, fmt: v => `R$ ${Math.round(Number(v)).toLocaleString('pt-BR')}` }
                         ];
-                        tickerEl.innerHTML = rows.map(r => {
-                            if (!r.item) return '';
-                            const pct = Number(r.item.pctChange || 0);
-                            const up = pct >= 0;
-                            return `
-                                <div class="flex items-center justify-between py-1 gap-2">
-                                    <span class="font-medium text-slate-600 dark:text-slate-300">${r.label}</span>
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-bold">${r.fmt(r.item.bid)}</span>
-                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${up ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
-                                            ${up ? '+' : ''}${pct.toFixed(2)}%
-                                        </span>
+                        if (rows.some(r => r.item?.bid)) {
+                            tickerEl.innerHTML = rows.map(r => {
+                                if (!r.item) return '';
+                                const pct = Number(r.item.pctChange || 0);
+                                const up = pct >= 0;
+                                return `
+                                    <div class="flex items-center justify-between py-1 gap-2">
+                                        <span class="font-medium text-slate-600 dark:text-slate-300">${r.label}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-bold">${r.fmt(r.item.bid)}</span>
+                                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${up ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                                ${up ? '+' : ''}${pct.toFixed(2)}%
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                            `;
-                        }).join('');
-                    } catch (_) {
+                                `;
+                            }).join('');
+                            renderedDefault = true;
+                        }
+                    } catch (_) {}
+
+                    if (!renderedDefault) {
+                        try {
+                            const fallback = await fetchJsonWithTimeout('/api/market?symbols=USD,EUR,BTC', 8000);
+                            const map = new Map((fallback?.quotes || []).filter(q => q.ok).map(q => [q.symbol, q]));
+                            const rows = [
+                                { label: 'Dólar (USD)', q: map.get('USD'), fmt: (v, cur) => `${cur === 'USD' ? 'US$' : 'R$'} ${Number(v).toFixed(2).replace('.', ',')}` },
+                                { label: 'Euro (EUR)', q: map.get('EUR'), fmt: (v, cur) => `${cur === 'USD' ? 'US$' : 'R$'} ${Number(v).toFixed(2).replace('.', ',')}` },
+                                { label: 'Bitcoin (BTC)', q: map.get('BTC'), fmt: (v, cur) => `${cur === 'BRL' ? 'R$' : 'US$'} ${Math.round(Number(v)).toLocaleString('pt-BR')}` }
+                            ];
+                            if (rows.some(r => r.q)) {
+                                tickerEl.innerHTML = rows.map(r => {
+                                    if (!r.q) return '';
+                                    const pct = Number(r.q.changePct || 0);
+                                    const up = pct >= 0;
+                                    return `
+                                        <div class="flex items-center justify-between py-1 gap-2">
+                                            <span class="font-medium text-slate-600 dark:text-slate-300">${r.label}</span>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="font-bold">${r.fmt(r.q.price, r.q.currency)}</span>
+                                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${up ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                                    ${up ? '+' : ''}${pct.toFixed(2)}%
+                                                </span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('');
+                                renderedDefault = true;
+                            }
+                        } catch (_) {}
+                    }
+
+                    if (!renderedDefault) {
                         tickerEl.innerHTML = `<div class="text-[11px] text-slate-400">Cotações temporariamente indisponíveis.</div>`;
                     }
+                }
+
+                if (typeof MarketAssetsManager !== 'undefined') {
+                    MarketAssetsManager.render();
+                    MarketAssetsManager.refreshQuotes();
                 }
 
                 const ratesEl = document.getElementById('sidebar-brasilapi-rates');
@@ -5857,6 +6089,7 @@
         async function loadHomeTopic(topic) {
             if (topic === 'all' || topic === 'community' || AppState.loadedHomeTopics.has(topic)) {
                 renderFeed();
+                AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
                 return;
             }
             if (AppState.loading) return;
@@ -5971,10 +6204,84 @@
             AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
         }
 
+        function getPostTimestamp(post) {
+            if (!post) return 0;
+            const direct = Number(post.livePushedAt || post.createdAt || post.publishedAt || post.updatedAt || 0);
+            if (direct > 0) return direct;
+            const rel = String(post.time || '').trim().toLowerCase();
+            const now = Date.now();
+            if (!rel || rel === 'agora' || rel === 'recente' || rel === 'hoje') return now;
+            const minM = rel.match(/^(\d+)\s*min/);
+            if (minM) return now - Number(minM[1]) * 60000;
+            const hM = rel.match(/^(\d+)\s*h/);
+            if (hM) return now - Number(hM[1]) * 3600000;
+            const dM = rel.match(/^(\d+)\s*d/);
+            if (dM) return now - Number(dM[1]) * 86400000;
+            return parsePublishTimestamp(rel) || 0;
+        }
+
+        function getPostLikesCount(post) {
+            if (!post) return 0;
+            const isLiked = AppState.likedIds.has(post.id) ? 1 : 0;
+            return Math.max(Number(AppState.likeCountsMap[post.id] || 0), isLiked, Number(post.likes || 0));
+        }
+
+        function getPostCommentsCount(post) {
+            if (!post) return 0;
+            const localCount = (AppState.commentsMap[post.id] || []).length;
+            return localCount + Number(post.externalComments || 0);
+        }
+
+        function getPostRelevanceScore(post) {
+            if (!post) return 0;
+            const ts = getPostTimestamp(post);
+            const ageHours = ts > 0 ? Math.max(0, (Date.now() - ts) / 3600000) : 36;
+            const recencyScore = Math.max(0, 72 - ageHours) * 1.15;
+            const pinBoost = post.pinned ? 220 : 0;
+            const liveBoost = post.livePushedAt ? 35 : 0;
+            const likesBoost = getPostLikesCount(post) * 7;
+            const commentsBoost = getPostCommentsCount(post) * 9;
+            const extBoost = Math.min(28, Math.sqrt(Math.max(0, Number(post.externalScore || 0))) * 2);
+            const mediaBoost = post.mediaType && post.mediaType !== 'none' ? 20 : 0;
+            const bodyBoost = (post.body || '').length > 40 ? 6 : 0;
+            return recencyScore + pinBoost + liveBoost + likesBoost + commentsBoost + extBoost + mediaBoost + bodyBoost;
+        }
+
+        function sortFeedItemsByMode(list, mode = AppState.homeSortMode || 'relevant') {
+            const copy = [...list];
+            if (mode === 'recent') {
+                copy.sort((a, b) => getPostTimestamp(b) - getPostTimestamp(a));
+                return copy;
+            }
+            if (mode === 'liked') {
+                copy.sort((a, b) =>
+                    (getPostLikesCount(b) - getPostLikesCount(a)) ||
+                    (getPostCommentsCount(b) - getPostCommentsCount(a)) ||
+                    (getPostTimestamp(b) - getPostTimestamp(a))
+                );
+                return copy;
+            }
+            if (mode === 'commented') {
+                copy.sort((a, b) =>
+                    (getPostCommentsCount(b) - getPostCommentsCount(a)) ||
+                    (getPostLikesCount(b) - getPostLikesCount(a)) ||
+                    (getPostTimestamp(b) - getPostTimestamp(a))
+                );
+                return copy;
+            }
+            // 'relevant' (padrão): combina relevância, mídia, engajamento, recência e diversidade de fontes
+            copy.sort((a, b) => getPostRelevanceScore(b) - getPostRelevanceScore(a));
+            const pinnedHead = copy.filter(p => p.pinned);
+            const rest = FeedDeduplicator.spreadConsecutiveSources(copy.filter(p => !p.pinned));
+            return [...pinnedHead, ...rest];
+        }
+
         function getCurrentFeedItems() {
             let items = [];
+            const sortMode = AppState.homeSortMode || 'relevant';
+
             if (AppState.activeTab === 'saved') {
-                items = [...AppState.savedMap.values()];
+                items = sortFeedItemsByMode([...AppState.savedMap.values()], sortMode);
             } else if (AppState.activeTab === 'home') {
                 const communityPosts = AppState.userPosts.map(p => ({ ...p, category: 'community' }));
                 const livePushed = AppState.feeds.home.filter(p => p.livePushedAt);
@@ -5985,11 +6292,10 @@
                 const enabledCats = UserProfileManager.getEnabledCategorySet();
                 const allHome = [...topMixed, ...regularHome].filter(p => enabledCats.has(p.category || 'news'));
                 const uniqueHome = FeedDeduplicator.dedupeList(allHome);
-                const topCount = Math.min(topMixed.length, uniqueHome.length);
-                const head = uniqueHome.slice(0, topCount);
-                const tail = FeedDeduplicator.spreadConsecutiveSources(uniqueHome.slice(topCount));
-                const balancedHome = [...head, ...tail];
-                items = AppState.homeSubFilter === 'all' ? balancedHome : balancedHome.filter(p => p.category === AppState.homeSubFilter);
+                const filteredHome = AppState.homeSubFilter === 'all'
+                    ? uniqueHome
+                    : uniqueHome.filter(p => p.category === AppState.homeSubFilter);
+                items = sortFeedItemsByMode(filteredHome, sortMode);
             } else if (AppState.activeTab === 'media') {
                 if (AppState.mediaSubFilter === 'tv') items = [];
                 else if (AppState.mediaSubFilter === 'all') items = [...AppState.feeds.media];
@@ -6057,7 +6363,7 @@
 
             const inner = document.createElement('div');
             inner.className = 'feed-push-inner';
-            inner.style.transform = 'translateY(-18px)';
+            inner.style.transform = 'translateY(-14px)';
             inner.appendChild(articleEl);
             wrapper.appendChild(inner);
 
@@ -6071,7 +6377,7 @@
                 wrapper.style.height = `${measuredHeight}px`;
                 wrapper.style.marginBottom = '20px';
                 wrapper.style.opacity = '1';
-                inner.style.transform = 'translateY(0)';
+                inner.style.transform = 'none';
             });
 
             let finalized = false;
@@ -6087,7 +6393,7 @@
             wrapper.addEventListener('transitionend', (ev) => {
                 if (ev.target === wrapper && ev.propertyName === 'height') finalize();
             });
-            setTimeout(finalize, 660);
+            setTimeout(finalize, 600);
         }
 
         function patchPostCardInPlace(slotEl, post) {
@@ -6140,7 +6446,7 @@
 
             if (tvBlock) tvBlock.classList.toggle('hidden', !showTv);
 
-            const viewKey = `${AppState.activeTab}|${AppState.homeSubFilter}|${AppState.mediaSubFilter}|${AppState.archiveCategory}|${AppState.archiveQuery}|${AppState.searchQuery.trim()}`;
+            const viewKey = `${AppState.activeTab}|${AppState.homeSubFilter}|${AppState.homeSortMode}|${AppState.mediaSubFilter}|${AppState.archiveCategory}|${AppState.archiveQuery}|${AppState.searchQuery.trim()}`;
 
             if (isMediaTab && AppState.mediaSubFilter === 'tv') {
                 listEl.innerHTML = '';
@@ -6716,6 +7022,13 @@
                 };
 
                 FeedDeduplicator.markSeen([stampedPost]);
+                if (AppState.autoTranslateEnabled && AutoTranslator.looksForeignPost(stampedPost)) {
+                    await Promise.race([
+                        AutoTranslator.translatePost(stampedPost, true),
+                        new Promise(resolve => setTimeout(resolve, 1800))
+                    ]);
+                }
+
                 AppState.freshPostIds.add(stampedPost.id);
                 AppState.feeds.home.unshift(stampedPost);
                 if (AppState.feeds.home.length > 180) {
@@ -6723,7 +7036,9 @@
                 }
 
                 renderFeed({ animateNewIds: new Set([stampedPost.id]) });
-                AutoTranslator.autoTranslateVisible([stampedPost]);
+                if (AppState.autoTranslateEnabled && !stampedPost.translatedTitle && AutoTranslator.looksForeignPost(stampedPost)) {
+                    AutoTranslator.autoTranslateVisible([stampedPost]);
+                }
 
                 setTimeout(() => {
                     AppState.freshPostIds.delete(stampedPost.id);
@@ -8356,6 +8671,7 @@
             document.getElementById('feed-title').textContent = meta.title;
             document.getElementById('feed-subtitle').textContent = meta.subtitle;
             document.getElementById('home-subfilters')?.classList.toggle('hidden', tab !== 'home');
+            document.getElementById('feed-sort-bar')?.classList.toggle('hidden', tab !== 'home' && tab !== 'saved');
             document.getElementById('media-subfilters')?.classList.toggle('hidden', tab !== 'media');
             document.getElementById('quick-composer-box')?.classList.toggle('hidden', tab !== 'home');
             document.getElementById('archive-controls')?.classList.toggle('hidden', tab !== 'archive');
@@ -8366,6 +8682,24 @@
             if (tab === 'saved') renderFeed();
             else if (!AppState.feeds[tab] || AppState.feeds[tab].length === 0) loadFeed(tab, false);
             else renderFeed();
+        }
+
+        function syncHomeSortButtons() {
+            const current = AppState.homeSortMode || 'relevant';
+            document.querySelectorAll('.home-sort-btn').forEach(b => {
+                const active = b.dataset.homeSort === current;
+                b.className = `home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition inline-flex items-center gap-1 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+            });
+        }
+
+        function setHomeSortMode(mode) {
+            const allowed = new Set(['recent', 'relevant', 'liked', 'commented']);
+            const next = allowed.has(mode) ? mode : 'relevant';
+            AppState.homeSortMode = next;
+            localStorage.setItem('societe_home_sort_mode', next);
+            syncHomeSortButtons();
+            renderFeed({ forceReset: true });
+            AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
         }
 
         // =====================================================================
@@ -8394,6 +8728,7 @@
         }
 
         function bindEvents() {
+            syncHomeSortButtons();
             document.querySelectorAll('[data-tab]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (btn.dataset.tab === 'profile') UserProfileManager.open(null);
@@ -8417,6 +8752,13 @@
                 const btn = e.target.closest('.home-filter-btn');
                 if (btn && btn.dataset.homeFilter) {
                     setHomeSubFilter(btn.dataset.homeFilter);
+                }
+            });
+
+            document.getElementById('feed-sort-bar')?.addEventListener('click', e => {
+                const btn = e.target.closest('.home-sort-btn');
+                if (btn && btn.dataset.homeSort) {
+                    setHomeSortMode(btn.dataset.homeSort);
                 }
             });
 
@@ -9443,6 +9785,244 @@
             });
         }
 
+        const MarketAssetsManager = {
+            KIND_LABELS: {
+                stock: 'Ação',
+                fii: 'FII',
+                fund: 'Fundo',
+                etf: 'ETF',
+                crypto: 'Cripto',
+                other: 'Outro'
+            },
+
+            persist() {
+                try {
+                    localStorage.setItem('societe_custom_market_assets', JSON.stringify(AppState.customMarketAssets));
+                } catch (_) {}
+                if (AppState.userPrefs && typeof AppState.userPrefs === 'object') {
+                    AppState.userPrefs.customMarketAssets = AppState.customMarketAssets;
+                    if (typeof UserProfileManager !== 'undefined') UserProfileManager.scheduleSave();
+                }
+            },
+
+            formatQuotePrice(price, currency, symbol = '') {
+                const n = Number(price);
+                if (!Number.isFinite(n)) return '—';
+                const upper = String(symbol || '').toUpperCase();
+                if (upper === 'IBOV' || upper === '^BVSP' || upper === '^GSPC' || upper === '^IXIC') {
+                    return `${Math.round(n).toLocaleString('pt-BR')} pts`;
+                }
+                const prefix = currency === 'BRL' ? 'R$ ' : (currency === 'USD' ? 'US$ ' : `${currency || ''} `);
+                if (n >= 1000) return `${prefix}${Math.round(n).toLocaleString('pt-BR')}`;
+                return `${prefix}${n.toFixed(2).replace('.', ',')}`;
+            },
+
+            async refreshQuotes() {
+                const autoAssets = (AppState.customMarketAssets || []).filter(a => a && a.mode !== 'manual' && a.symbol);
+                if (!autoAssets.length) return;
+
+                const icon = document.getElementById('refresh-market-icon');
+                icon?.classList.add('fa-spin');
+                try {
+                    const symbols = [...new Set(autoAssets.map(a => a.symbol))].slice(0, 15).join(',');
+                    const res = await fetchJsonWithTimeout(`/api/market?symbols=${encodeURIComponent(symbols)}`, 8500);
+                    if (res?.ok && Array.isArray(res.quotes)) {
+                        res.quotes.forEach(q => {
+                            if (q && q.symbol && q.ok) {
+                                AppState.marketQuotesCache[q.symbol.toUpperCase()] = q;
+                            }
+                        });
+                    }
+                } catch (_) {
+                } finally {
+                    icon?.classList.remove('fa-spin');
+                    this.render();
+                }
+            },
+
+            async addAsset({ kind = 'stock', mode = 'auto', symbolInput = '', manualPrice = '', manualChangePct = '' }) {
+                const cleanName = String(symbolInput || '').trim();
+                if (!cleanName) return;
+                const upperSym = cleanName.toUpperCase().replace(/\s+/g, '');
+
+                if (mode === 'auto') {
+                    const submitBtn = document.getElementById('add-custom-asset-submit');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Buscando...';
+                    }
+                    try {
+                        const res = await fetchJsonWithTimeout(`/api/market?symbols=${encodeURIComponent(upperSym)}`, 7500);
+                        const quote = res?.quotes?.[0];
+                        if (!quote || !quote.ok) {
+                            showToast(`Código "${upperSym}" sem cotação automática. Use "Valor Manual" para fundos privados ou renda fixa.`, 'info');
+                            const modeSel = document.getElementById('custom-asset-mode');
+                            const manualBox = document.getElementById('custom-asset-manual-fields');
+                            if (modeSel) modeSel.value = 'manual';
+                            manualBox?.classList.remove('hidden');
+                            return;
+                        }
+                        AppState.marketQuotesCache[upperSym] = quote;
+                        const exists = AppState.customMarketAssets.some(a => a.mode === 'auto' && a.symbol === upperSym);
+                        if (!exists) {
+                            AppState.customMarketAssets.push({
+                                id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                                kind,
+                                mode: 'auto',
+                                symbol: upperSym,
+                                label: upperSym,
+                                manualPrice: '',
+                                manualChangePct: null
+                            });
+                        }
+                        showToast(`${upperSym} adicionado com cotação ao vivo!`, 'success');
+                    } catch (_) {
+                        showToast('Não foi possível consultar a cotação agora.', 'error');
+                        return;
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Adicionar';
+                        }
+                    }
+                } else {
+                    const priceText = String(manualPrice || '').trim() || 'Manual';
+                    const pctRaw = String(manualChangePct ?? '').trim();
+                    const pctVal = pctRaw !== '' && Number.isFinite(Number(pctRaw.replace(',', '.')))
+                        ? Number(pctRaw.replace(',', '.'))
+                        : null;
+                    AppState.customMarketAssets.push({
+                        id: `asset_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                        kind,
+                        mode: 'manual',
+                        symbol: upperSym.slice(0, 24),
+                        label: cleanName.slice(0, 40),
+                        manualPrice: priceText,
+                        manualChangePct: pctVal
+                    });
+                    showToast(`${cleanName} adicionado ao painel!`, 'success');
+                }
+
+                this.persist();
+                this.render();
+                const form = document.getElementById('custom-asset-form');
+                if (form) {
+                    const symInp = document.getElementById('custom-asset-symbol');
+                    const priceInp = document.getElementById('custom-asset-price');
+                    const pctInp = document.getElementById('custom-asset-pct');
+                    if (symInp) symInp.value = '';
+                    if (priceInp) priceInp.value = '';
+                    if (pctInp) pctInp.value = '';
+                }
+            },
+
+            removeAsset(id) {
+                AppState.customMarketAssets = (AppState.customMarketAssets || []).filter(a => a.id !== id);
+                this.persist();
+                this.render();
+            },
+
+            render() {
+                const container = document.getElementById('sidebar-custom-assets');
+                if (!container) return;
+                const list = AppState.customMarketAssets || [];
+                container.classList.toggle('hidden', !list.length);
+                if (!list.length) {
+                    container.innerHTML = '';
+                    return;
+                }
+
+                container.innerHTML = list.map(asset => {
+                    const kindLabel = this.KIND_LABELS[asset.kind] || 'Ativo';
+                    let priceStr = asset.manualPrice || '—';
+                    let pctNum = asset.manualChangePct;
+
+                    if (asset.mode !== 'manual') {
+                        const q = AppState.marketQuotesCache[String(asset.symbol || '').toUpperCase()];
+                        if (q && q.ok) {
+                            priceStr = this.formatQuotePrice(q.price, q.currency, q.symbol);
+                            pctNum = Number(q.changePct || 0);
+                        } else {
+                            priceStr = '...';
+                            pctNum = null;
+                        }
+                    }
+
+                    const hasPct = typeof pctNum === 'number' && Number.isFinite(pctNum);
+                    const up = hasPct ? pctNum >= 0 : true;
+                    const pctBadge = hasPct
+                        ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${up ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">${up ? '+' : ''}${pctNum.toFixed(2)}%</span>`
+                        : '';
+
+                    return `
+                        <div class="flex items-center justify-between py-1 gap-1.5 group">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-bold text-slate-500 dark:text-slate-400 shrink-0">${escapeHtml(kindLabel)}</span>
+                                <span class="font-medium text-slate-700 dark:text-slate-200 truncate" title="${escapeHtml(asset.label)}">${escapeHtml(asset.label)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(priceStr)}</span>
+                                ${pctBadge}
+                                <button type="button" data-remove-asset="${escapeHtml(asset.id)}" title="Remover ativo" class="w-4 h-4 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
+                                    <i class="fas fa-times text-[9px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            bindEvents() {
+                document.getElementById('toggle-add-asset-btn')?.addEventListener('click', () => {
+                    const panel = document.getElementById('custom-asset-panel');
+                    if (!panel) return;
+                    panel.classList.toggle('hidden');
+                    if (!panel.classList.contains('hidden')) {
+                        document.getElementById('custom-asset-symbol')?.focus();
+                    }
+                });
+                document.getElementById('cancel-add-asset-btn')?.addEventListener('click', () => {
+                    document.getElementById('custom-asset-panel')?.classList.add('hidden');
+                });
+                document.getElementById('refresh-market-btn')?.addEventListener('click', () => {
+                    ContentProviders.fetchMarketTicker();
+                });
+                document.getElementById('custom-asset-mode')?.addEventListener('change', e => {
+                    const isManual = e.target.value === 'manual';
+                    document.getElementById('custom-asset-manual-fields')?.classList.toggle('hidden', !isManual);
+                    const symInp = document.getElementById('custom-asset-symbol');
+                    if (symInp) {
+                        symInp.placeholder = isManual
+                            ? 'Nome do fundo, CDB ou ativo (ex: Tesouro Selic)'
+                            : 'Código ou nome (ex: PETR4, MXRF11, NVDA)';
+                    }
+                });
+                document.querySelectorAll('.preset-asset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.addAsset({
+                            kind: btn.dataset.presetKind || 'stock',
+                            mode: 'auto',
+                            symbolInput: btn.dataset.presetTicker || ''
+                        });
+                    });
+                });
+                document.getElementById('custom-asset-form')?.addEventListener('submit', e => {
+                    e.preventDefault();
+                    this.addAsset({
+                        kind: document.getElementById('custom-asset-kind')?.value || 'stock',
+                        mode: document.getElementById('custom-asset-mode')?.value || 'auto',
+                        symbolInput: document.getElementById('custom-asset-symbol')?.value || '',
+                        manualPrice: document.getElementById('custom-asset-price')?.value || '',
+                        manualChangePct: document.getElementById('custom-asset-pct')?.value || ''
+                    });
+                });
+                document.getElementById('sidebar-custom-assets')?.addEventListener('click', e => {
+                    const btn = e.target.closest('[data-remove-asset]');
+                    if (btn) this.removeAsset(btn.dataset.removeAsset);
+                });
+            }
+        };
+
         // Inicialização
         window.addEventListener('DOMContentLoaded', () => {
             if (!localStorage.getItem('societe_user_prefs')) {
@@ -9460,6 +10040,8 @@
             renderHomeSubfilters();
             MediaDeck.setVolume(AppState.playerVolume, false);
             bindEvents();
+            MarketAssetsManager.bindEvents();
+            MarketAssetsManager.render();
             switchTab('home');
             SharedRealtimeStore.init();
             CloudSync.pull(false);

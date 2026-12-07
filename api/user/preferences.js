@@ -44,7 +44,8 @@ export const DEFAULT_PREFERENCES = {
   autoTranslate: true,
   autoRefreshFeed: true,
   autoRefreshInterval: 10,
-  notifyInteractions: true
+  notifyInteractions: true,
+  customMarketAssets: []
 };
 
 function clampStr(val, max = 300) {
@@ -119,6 +120,33 @@ function sanitizeFeedCategories(src) {
   return out;
 }
 
+function sanitizeCustomMarketAssets(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const validKinds = new Set(['stock', 'fii', 'fund', 'etf', 'crypto', 'other']);
+  return rawList
+    .filter((item) => item && typeof item === 'object')
+    .slice(0, 30)
+    .map((item) => {
+      const symbol = clampStr(item.symbol || item.name || '', 32).toUpperCase();
+      const label = clampStr(item.label || item.name || symbol, 48) || symbol;
+      const kind = validKinds.has(item.kind) ? item.kind : 'other';
+      const mode = item.mode === 'manual' ? 'manual' : 'auto';
+      const manualPrice = clampStr(item.manualPrice || '', 28);
+      const changeNum = Number(item.manualChangePct);
+      const manualChangePct = Number.isFinite(changeNum) ? Math.max(-1000, Math.min(10000, changeNum)) : null;
+      return {
+        id: clampStr(item.id || `${kind}_${symbol}`, 64),
+        symbol,
+        label,
+        kind,
+        mode,
+        manualPrice,
+        manualChangePct
+      };
+    })
+    .filter((a) => a.label);
+}
+
 function sanitizePreferences(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const feedCategories = sanitizeFeedCategories(src);
@@ -163,7 +191,8 @@ function sanitizePreferences(raw) {
     autoTranslate: src.autoTranslate !== false,
     autoRefreshFeed: src.autoRefreshFeed !== false,
     autoRefreshInterval: [10, 30].includes(intervalNum) ? intervalNum : 10,
-    notifyInteractions: src.notifyInteractions !== false
+    notifyInteractions: src.notifyInteractions !== false,
+    customMarketAssets: sanitizeCustomMarketAssets(src.customMarketAssets)
   };
 }
 

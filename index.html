@@ -128,16 +128,17 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL DE NOVA PUBLICAÇÃO ==================== -->
+    <!-- ==================== MODAL DE NOVA / EDIÇÃO DE PUBLICAÇÃO ==================== -->
     <div id="composer-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-                <h3 class="font-bold text-base">Nova Publicação</h3>
+                <h3 id="composer-modal-title" class="font-bold text-base">Nova Publicação</h3>
                 <button id="close-composer-btn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <form id="composer-form" class="p-6 space-y-4">
+                <input type="hidden" id="composer-edit-id" value="">
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Título (opcional)</label>
                     <input id="composer-title" type="text" maxlength="100" placeholder="Ex: Alerta de segurança ou recomendação..." class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none accent-ring">
@@ -158,7 +159,7 @@
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" id="cancel-composer-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white accent-bg hover:brightness-110 transition">Publicar</button>
+                    <button type="submit" id="composer-submit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white accent-bg hover:brightness-110 transition">Publicar</button>
                 </div>
             </form>
         </div>
@@ -1319,6 +1320,18 @@
             }
         }
 
+        async function fetchTextWithTimeout(url, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.text();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const colors = {
@@ -1519,60 +1532,102 @@
                 if (!grid) return;
                 if (icon) icon.classList.add('fa-spin');
 
-                const fetchViaCorsProxy = async (targetUrl) => {
-                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-                    return fetchJsonWithTimeout(proxyUrl, 10000);
+                const fetchTextMultiProxy = async (targetUrl) => {
+                    const proxies = [
+                        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+                        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+                        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
+                    ];
+                    for (const pUrl of proxies) {
+                        try {
+                            const txt = await fetchTextWithTimeout(pUrl, 7500);
+                            if (txt && txt.length > 40 && !txt.trim().startsWith('<!DOCTYPE')) {
+                                return txt;
+                            }
+                        } catch (_) {}
+                    }
+                    throw new Error('Proxies indisponíveis');
                 };
 
                 let iocs = [];
 
-                // 1. ThreatFox Export JSON (recentes 48h - sem necessidade de Auth-Key)
+                // Fonte 1: Feodo Tracker Recommended IP Blocklist (leve ~3KB)
                 try {
-                    const tfData = await fetchViaCorsProxy('https://threatfox.abuse.ch/export/json/recent/');
-                    const entries = tfData && typeof tfData === 'object' ? Object.values(tfData).flat() : [];
-                    if (entries.length) {
-                        iocs = entries.slice(0, 8).map(item => ({
-                            indicator: item.ioc_value || item.ioc || 'N/A',
-                            type: item.ioc_type || 'IOC',
-                            malware: item.malware_printable || item.malware || 'Malware',
-                            threat: item.threat_type || 'Botnet / C2',
-                            confidence: item.confidence_level || 80,
-                            source: 'ThreatFox'
+                    const feodoTxt = await fetchTextMultiProxy('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json');
+                    const feodo = JSON.parse(feodoTxt);
+                    if (Array.isArray(feodo) && feodo.length) {
+                        iocs = feodo.slice(0, 8).map(item => ({
+                            indicator: `${item.ip_address}:${item.port}`,
+                            type: 'Botnet C2 · IP:Porta',
+                            malware: item.malware || 'Botnet C2',
+                            threat: `País: ${item.country || 'N/A'} · Status: ${item.status || 'online'}`,
+                            confidence: 95,
+                            source: 'Feodo Tracker'
                         }));
                     }
                 } catch (_) {}
 
-                // 2. Fallback: Feodo Tracker Botnet C2 Blocklist (Abuse.ch)
+                // Fonte 2: URLhaus Text/CSV Feed (leve e direto)
                 if (!iocs.length) {
                     try {
-                        const feodo = await fetchViaCorsProxy('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json');
-                        if (Array.isArray(feodo) && feodo.length) {
-                            iocs = feodo.slice(0, 8).map(item => ({
-                                indicator: `${item.ip_address}:${item.port}`,
-                                type: 'IP:Porta C2',
-                                malware: item.malware || 'Botnet C2',
-                                threat: `Status: ${item.status || 'online'} · País: ${item.country || 'N/A'}`,
-                                confidence: 95,
-                                source: 'Feodo Tracker'
+                        const urlhausTxt = await fetchTextMultiProxy('https://urlhaus.abuse.ch/downloads/text_online/');
+                        const urls = urlhausTxt
+                            .split('\n')
+                            .map(l => l.trim())
+                            .filter(l => l && !l.startsWith('#') && l.startsWith('http'));
+                        if (urls.length) {
+                            iocs = urls.slice(0, 8).map(u => ({
+                                indicator: u,
+                                type: 'Malware Distribution URL',
+                                malware: 'URLhaus Payload',
+                                threat: 'Status: Online · Ativo',
+                                confidence: 92,
+                                source: 'URLhaus'
                             }));
                         }
                     } catch (_) {}
                 }
 
-                // 3. Fallback: URLhaus Recent Payloads / Malware URLs (Abuse.ch)
+                // Fonte 3: ThreatFox Hostfile / Domínios Maliciosos (Abuse.ch)
                 if (!iocs.length) {
                     try {
-                        const urlhaus = await fetchViaCorsProxy('https://urlhaus.abuse.ch/downloads/json_recent/');
-                        const entries = urlhaus && typeof urlhaus === 'object' ? Object.values(urlhaus).flat() : [];
-                        if (entries.length) {
-                            iocs = entries.slice(0, 8).map(item => ({
-                                indicator: item.url || 'URL Maliciosa',
-                                type: 'Malware URL',
-                                malware: (Array.isArray(item.tags) && item.tags[0]) ? item.tags[0] : (item.threat || 'Malware'),
-                                threat: `Status: ${item.url_status || 'online'}`,
+                        const tfHostTxt = await fetchTextMultiProxy('https://threatfox.abuse.ch/downloads/hostfile/');
+                        const domains = tfHostTxt
+                            .split('\n')
+                            .map(l => l.trim())
+                            .filter(l => l.startsWith('127.0.0.1 '))
+                            .map(l => l.replace('127.0.0.1 ', '').trim())
+                            .filter(Boolean);
+                        if (domains.length) {
+                            iocs = domains.slice(0, 8).map(dom => ({
+                                indicator: dom,
+                                type: 'Domínio Malicioso C2',
+                                malware: 'ThreatFox IOC',
+                                threat: 'Bloqueio DNS / C2 Ativo',
                                 confidence: 90,
-                                source: 'URLhaus'
+                                source: 'ThreatFox'
                             }));
+                        }
+                    } catch (_) {}
+                }
+
+                // Fonte 4: Fallback via rss2json (URLhaus RSS público)
+                if (!iocs.length) {
+                    try {
+                        const rssData = await fetchJsonWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://urlhaus.abuse.ch/feeds/rss/')}`, 8500);
+                        if (rssData.status === 'ok' && Array.isArray(rssData.items)) {
+                            iocs = rssData.items.slice(0, 8).map(it => {
+                                const cleanUrl = (it.title || '').replace(/^URLhaus:\s*/i, '').trim() || it.link;
+                                const tagMatch = (it.description || '').match(/Tags:\s*([^<]+)/i);
+                                return {
+                                    indicator: cleanUrl,
+                                    type: 'Malware URL (RSS)',
+                                    malware: tagMatch ? tagMatch[1].trim().slice(0, 24) : 'Abuse.ch IOC',
+                                    threat: formatRelativeTime(it.pubDate),
+                                    confidence: 90,
+                                    source: 'Abuse.ch'
+                                };
+                            });
                         }
                     } catch (_) {}
                 }
@@ -1585,7 +1640,7 @@
                 }
 
                 grid.innerHTML = iocs.map(ioc => `
-                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-1.5">
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-1.5 fade-in">
                         <div class="flex items-center justify-between gap-2">
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400 truncate">
                                 ${escapeHtml(ioc.malware)}
@@ -1630,7 +1685,7 @@
                         try {
                             data = await fetchJsonWithTimeout(rdapUrl, 8500);
                         } catch (_) {
-                            data = await fetchJsonWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(rdapUrl)}`, 9500);
+                            data = await fetchJsonWithTimeout(`https://corsproxy.io/?${encodeURIComponent(rdapUrl)}`, 9500);
                         }
 
                         const events = Array.isArray(data.events) ? data.events : [];
@@ -1681,7 +1736,7 @@
                         try {
                             certs = await fetchJsonWithTimeout(crtUrl, 9500);
                         } catch (_) {
-                            certs = await fetchJsonWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(crtUrl)}`, 11000);
+                            certs = await fetchJsonWithTimeout(`https://corsproxy.io/?${encodeURIComponent(crtUrl)}`, 11000);
                         }
 
                         if (!Array.isArray(certs) || !certs.length) {
@@ -2475,6 +2530,17 @@
 
             isLoggedIn() {
                 return Boolean(this.user && this.user.sub);
+            },
+
+            isPostOwner(post) {
+                if (!this.isLoggedIn() || !post || post.category !== 'community') return false;
+                if (post.authorSub && this.user.sub) {
+                    return post.authorSub === this.user.sub;
+                }
+                if (post.authorEmail && this.user.email) {
+                    return post.authorEmail.toLowerCase() === this.user.email.toLowerCase();
+                }
+                return post.author === this.user.name;
             },
 
             requireAuth(actionDescription = 'realizar esta interação') {
@@ -4090,6 +4156,7 @@
 
         function buildPostCardHtml(post) {
             const isLogged = GoogleAuth.isLoggedIn();
+            const isOwner = GoogleAuth.isPostOwner(post);
             const isLiked = AppState.likedIds.has(post.id);
             const isSaved = isLogged && AppState.savedMap.has(post.id);
             const comments = AppState.commentsMap[post.id] || [];
@@ -4220,6 +4287,17 @@
                     </div>
                 `;
 
+            const ownerActionsHtml = isOwner
+                ? `
+                    <button type="button" class="edit-post-btn px-2.5 py-1.5 rounded-xl text-sky-600 dark:text-sky-400 hover:bg-sky-500/10 transition flex items-center gap-1" title="Editar publicação" data-id="${escapeHtml(post.id)}">
+                        <i class="fas fa-pen text-[11px]"></i><span class="hidden sm:inline">Editar</span>
+                    </button>
+                    <button type="button" class="delete-post-btn px-2.5 py-1.5 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition flex items-center gap-1" title="Excluir publicação" data-id="${escapeHtml(post.id)}">
+                        <i class="fas fa-trash-alt text-[11px]"></i><span class="hidden sm:inline">Excluir</span>
+                    </button>
+                `
+                : '';
+
             return `
                 <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFreshPush ? 'new-post-push' : 'fade-in'}" data-post-id="${escapeHtml(post.id)}">
                     <div class="flex items-center justify-between gap-3">
@@ -4232,7 +4310,7 @@
                                     <span>${escapeHtml(post.author)}</span>
                                     ${isFreshPush ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider accent-bg text-white">Novo</span>' : ''}
                                 </div>
-                                <div class="text-[11px] text-slate-400">${escapeHtml(post.time)}</div>
+                                <div class="text-[11px] text-slate-400">${escapeHtml(post.time)}${post.edited ? ' · editado' : ''}</div>
                             </div>
                         </div>
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
@@ -4261,6 +4339,7 @@
                             </button>
                         </div>
                         <div class="flex items-center gap-1">
+                            ${ownerActionsHtml}
                             ${post.link && post.link !== '#' ? `
                                 <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(post.link)}">
                                     <i class="fas fa-share-alt"></i>
@@ -5087,16 +5166,44 @@
                 });
             });
 
-            // Modal de Publicação (Protegido por Login)
+            // Modal de Publicação e Edição (Protegido por Login)
             const modal = document.getElementById('composer-modal');
-            const openComposer = () => {
-                if (!GoogleAuth.requireAuth('criar uma nova publicação')) return;
+            const openComposer = (postToEdit = null) => {
+                if (!GoogleAuth.requireAuth(postToEdit ? 'editar esta publicação' : 'criar uma nova publicação')) return;
+
+                const editIdInput = document.getElementById('composer-edit-id');
+                const modalTitle = document.getElementById('composer-modal-title');
+                const submitBtn = document.getElementById('composer-submit-btn');
+                const titleInput = document.getElementById('composer-title');
+                const bodyInput = document.getElementById('composer-body');
+                const imgInput = document.getElementById('composer-image');
+                const linkInput = document.getElementById('composer-link');
+
+                if (postToEdit) {
+                    editIdInput.value = postToEdit.id;
+                    modalTitle.textContent = 'Editar Publicação';
+                    submitBtn.textContent = 'Salvar Alterações';
+                    titleInput.value = postToEdit.title || '';
+                    bodyInput.value = postToEdit.body || '';
+                    imgInput.value = postToEdit.mediaUrl || '';
+                    linkInput.value = (postToEdit.link && postToEdit.link !== '#') ? postToEdit.link : '';
+                } else {
+                    editIdInput.value = '';
+                    modalTitle.textContent = 'Nova Publicação';
+                    submitBtn.textContent = 'Publicar';
+                    document.getElementById('composer-form').reset();
+                }
+
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             };
-            const closeComposer = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
-            document.getElementById('open-composer-btn').addEventListener('click', openComposer);
-            document.getElementById('quick-composer-trigger').addEventListener('click', openComposer);
+            const closeComposer = () => {
+                document.getElementById('composer-edit-id').value = '';
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+            document.getElementById('open-composer-btn').addEventListener('click', () => openComposer(null));
+            document.getElementById('quick-composer-trigger').addEventListener('click', () => openComposer(null));
             document.getElementById('close-composer-btn').addEventListener('click', closeComposer);
             document.getElementById('cancel-composer-btn').addEventListener('click', closeComposer);
             modal.addEventListener('click', e => { if (e.target === modal) closeComposer(); });
@@ -5105,11 +5212,36 @@
                 e.preventDefault();
                 if (!GoogleAuth.requireAuth('publicar no feed')) return;
 
+                const editId = document.getElementById('composer-edit-id').value.trim();
                 const title = document.getElementById('composer-title').value.trim();
                 const body = document.getElementById('composer-body').value.trim();
                 const img = document.getElementById('composer-image').value.trim();
                 const link = document.getElementById('composer-link').value.trim();
                 if (!body) return;
+
+                if (editId) {
+                    const idx = AppState.userPosts.findIndex(p => p.id === editId);
+                    if (idx !== -1 && GoogleAuth.isPostOwner(AppState.userPosts[idx])) {
+                        AppState.userPosts[idx] = {
+                            ...AppState.userPosts[idx],
+                            title,
+                            body,
+                            mediaType: img ? 'image' : 'none',
+                            mediaUrl: img,
+                            link: link || '#',
+                            edited: true
+                        };
+                        if (AppState.savedMap.has(editId)) {
+                            AppState.savedMap.set(editId, AppState.userPosts[idx]);
+                        }
+                        persistState(true);
+                        e.target.reset();
+                        closeComposer();
+                        renderFeed();
+                        showToast('Publicação atualizada com sucesso!', 'success');
+                    }
+                    return;
+                }
 
                 const newPost = {
                     id: `user_${Date.now()}`,
@@ -5117,6 +5249,8 @@
                     source: 'Comunidade',
                     badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
                     author: GoogleAuth.user.name || AppState.username,
+                    authorSub: GoogleAuth.user.sub || '',
+                    authorEmail: GoogleAuth.user.email || '',
                     avatar: AppState.userAvatar || buildAvatarUrl(AppState.username, AppState.accent.replace('#', '')),
                     time: 'Agora',
                     title,
@@ -5139,6 +5273,37 @@
 
             // Delegação de eventos nos cards do feed
             document.getElementById('feed-list').addEventListener('click', e => {
+                // Editar publicação própria
+                const editBtn = e.target.closest('.edit-post-btn');
+                if (editBtn) {
+                    const postId = editBtn.dataset.id;
+                    const targetPost = AppState.userPosts.find(p => p.id === postId);
+                    if (targetPost && GoogleAuth.isPostOwner(targetPost)) {
+                        openComposer(targetPost);
+                    }
+                    return;
+                }
+
+                // Excluir publicação própria
+                const deleteBtn = e.target.closest('.delete-post-btn');
+                if (deleteBtn) {
+                    const postId = deleteBtn.dataset.id;
+                    const targetPost = AppState.userPosts.find(p => p.id === postId);
+                    if (targetPost && GoogleAuth.isPostOwner(targetPost)) {
+                        if (window.confirm('Tem certeza que deseja excluir esta publicação?')) {
+                            AppState.userPosts = AppState.userPosts.filter(p => p.id !== postId);
+                            AppState.savedMap.delete(postId);
+                            AppState.likedIds.delete(postId);
+                            delete AppState.likeCountsMap[postId];
+                            delete AppState.commentsMap[postId];
+                            persistState(true);
+                            renderFeed();
+                            showToast('Publicação excluída.', 'info');
+                        }
+                    }
+                    return;
+                }
+
                 const translateBtn = e.target.closest('.toggle-post-translation-btn');
                 if (translateBtn) {
                     const postId = translateBtn.dataset.id;

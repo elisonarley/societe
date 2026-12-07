@@ -12,14 +12,21 @@ let memoryStore = {
   chatHistoryMap: {}
 };
 
+// Faz merge seguro entre o estado salvo e os novos dados recebidos
 function mergeStates(base, incoming) {
+  const safeBase = base && typeof base === 'object' ? base : {};
+  const safeIncoming = incoming && typeof incoming === 'object' ? incoming : {};
+
   const deletedSet = new Set([
-    ...(Array.isArray(base.deletedPostIds) ? base.deletedPostIds : []),
-    ...(Array.isArray(incoming.deletedPostIds) ? incoming.deletedPostIds : [])
+    ...(Array.isArray(safeBase.deletedPostIds) ? safeBase.deletedPostIds : []),
+    ...(Array.isArray(safeIncoming.deletedPostIds) ? safeIncoming.deletedPostIds : [])
   ]);
 
   const postMap = new Map();
-  [...(base.userPosts || []), ...(incoming.userPosts || [])].forEach((p) => {
+  [
+    ...(Array.isArray(safeBase.userPosts) ? safeBase.userPosts : []),
+    ...(Array.isArray(safeIncoming.userPosts) ? safeIncoming.userPosts : [])
+  ].forEach((p) => {
     if (!p || !p.id || deletedSet.has(p.id)) return;
     const prev = postMap.get(p.id);
     if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
@@ -28,7 +35,10 @@ function mergeStates(base, incoming) {
   });
 
   const visitorMap = new Map();
-  [...(base.recentVisitors || []), ...(incoming.recentVisitors || [])].forEach((v) => {
+  [
+    ...(Array.isArray(safeBase.recentVisitors) ? safeBase.recentVisitors : []),
+    ...(Array.isArray(safeIncoming.recentVisitors) ? safeIncoming.recentVisitors : [])
+  ].forEach((v) => {
     if (!v || !v.sub) return;
     const prev = visitorMap.get(v.sub);
     if (!prev || (v.lastLogin || 0) > (prev.lastLogin || 0)) {
@@ -36,18 +46,21 @@ function mergeStates(base, incoming) {
     }
   });
 
-  const likeCountsMap = { ...(base.likeCountsMap || {}) };
-  Object.entries(incoming.likeCountsMap || {}).forEach(([k, v]) => {
-    likeCountsMap[k] = Math.max(Number(likeCountsMap[k] || 0), Number(v || 0));
+  const likeCountsMap = { ...(safeBase.likeCountsMap || {}) };
+  Object.entries(safeIncoming.likeCountsMap || {}).forEach(([k, v]) => {
+    const nextVal = Math.max(0, Number(v) || 0);
+    const prevVal = Math.max(0, Number(likeCountsMap[k]) || 0);
+    likeCountsMap[k] = Math.max(prevVal, nextVal);
   });
 
-  const commentsMap = { ...(base.commentsMap || {}) };
-  Object.entries(incoming.commentsMap || {}).forEach(([postId, list]) => {
-    if (!Array.isArray(list)) return;
-    const existing = commentsMap[postId] || [];
+  const commentsMap = { ...(safeBase.commentsMap || {}) };
+  Object.entries(safeIncoming.commentsMap || {}).forEach(([postId, listItems]) => {
+    if (!Array.isArray(listItems)) return;
+    const existing = Array.isArray(commentsMap[postId]) ? commentsMap[postId] : [];
     const seen = new Set();
     const merged = [];
-    [...existing, ...list].forEach((c) => {
+    [...existing, ...listItems].forEach((c) => {
+      if (!c || !c.text) return;
       const key = c.id || `${c.author}|${c.time}|${c.text}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -58,13 +71,14 @@ function mergeStates(base, incoming) {
     commentsMap[postId] = merged;
   });
 
-  const chatHistoryMap = { ...(base.chatHistoryMap || {}) };
-  Object.entries(incoming.chatHistoryMap || {}).forEach(([room, msgs]) => {
+  const chatHistoryMap = { ...(safeBase.chatHistoryMap || {}) };
+  Object.entries(safeIncoming.chatHistoryMap || {}).forEach(([room, msgs]) => {
     if (!Array.isArray(msgs)) return;
-    const existing = chatHistoryMap[room] || [];
+    const existing = Array.isArray(chatHistoryMap[room]) ? chatHistoryMap[room] : [];
     const seen = new Set();
     const merged = [];
     [...existing, ...msgs].forEach((m) => {
+      if (!m || !m.text) return;
       const key = m.id || `${m.author}|${m.time}|${m.text}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -76,7 +90,10 @@ function mergeStates(base, incoming) {
   });
 
   const srvMap = new Map();
-  [...(base.customServices || []), ...(incoming.customServices || [])].forEach((s) => {
+  [
+    ...(Array.isArray(safeBase.customServices) ? safeBase.customServices : []),
+    ...(Array.isArray(safeIncoming.customServices) ? safeIncoming.customServices : [])
+  ].forEach((s) => {
     if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
   });
 
@@ -93,33 +110,40 @@ function mergeStates(base, incoming) {
   };
 }
 
+// Lê estado do Vercel Blob (suporta store privada ou pública) com fallback em memória
 async function readCloudState() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
-    return memoryStore;
+    return { data: memoryStore, storage: 'memory' };
   }
   try {
     const { blobs } = await list({ prefix: BLOB_PATH, token });
     const latest = blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))[0];
-    if (!latest) return memoryStore;
-    const res = await fetch(latest.url, {
+    if (!latest) return { data: memoryStore, storage: 'vercel-blob' };
+
+    let res = await fetch(latest.url, {
       cache: 'no-store',
       headers: { Authorization: `Bearer ${token}` }
     });
-    if (!res.ok) return memoryStore;
+    if (!res.ok) {
+      res = await fetch(latest.url, { cache: 'no-store' });
+    }
+    if (!res.ok) return { data: memoryStore, storage: 'memory' };
+
     const data = await res.json();
     memoryStore = mergeStates(memoryStore, data);
-    return memoryStore;
+    return { data: memoryStore, storage: 'vercel-blob' };
   } catch {
-    return memoryStore;
+    return { data: memoryStore, storage: 'memory' };
   }
 }
 
+// Persiste estado no Vercel Blob tentando primeiro privado e depois público
 async function writeCloudState(nextState) {
   memoryStore = nextState;
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
-    return;
+    return 'memory';
   }
   try {
     await put(BLOB_PATH, JSON.stringify(nextState), {
@@ -129,32 +153,45 @@ async function writeCloudState(nextState) {
       contentType: 'application/json',
       token
     });
+    return 'vercel-blob';
   } catch {
-    await put(BLOB_PATH, JSON.stringify(nextState), {
-      access: 'public',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json',
-      token
-    });
+    try {
+      await put(BLOB_PATH, JSON.stringify(nextState), {
+        access: 'public',
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: 'application/json',
+        token
+      });
+      return 'vercel-blob';
+    } catch {
+      return 'memory';
+    }
   }
 }
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
 
   if (req.method === 'GET') {
-    const data = await readCloudState();
-    return res.status(200).json({ ok: true, data });
+    const { data, storage } = await readCloudState();
+    return res.status(200).json({ ok: true, storage, data });
   }
 
   if (req.method === 'POST') {
     try {
       const incoming = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-      const current = await readCloudState();
+      const { data: current } = await readCloudState();
       const merged = mergeStates(current, incoming);
-      await writeCloudState(merged);
-      return res.status(200).json({ ok: true, data: merged });
+      const storage = await writeCloudState(merged);
+      return res.status(200).json({ ok: true, storage, data: merged });
     } catch (err) {
       return res.status(500).json({ ok: false, error: err.message || 'Erro ao sincronizar' });
     }

@@ -504,6 +504,7 @@
                             <button data-arch-cat="cartoons" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Desenhos</button>
                             <button data-arch-cat="tv" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">TV & Comerciais</button>
                             <button data-arch-cat="magazines" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Revistas & Livros</button>
+                            <button data-arch-cat="books" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Livros (Open Library)</button>
                             <button data-arch-cat="audio" class="arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Áudio & 78rpm</button>
                         </div>
                     </div>
@@ -548,11 +549,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-radar text-sm"></i>
+                                    <i class="fas fa-crosshairs text-sm"></i>
                                 </span>
                                 <div>
                                     <h3 class="font-extrabold text-sm leading-tight">Radar de Ameaças Ativas (IOCs · Abuse.ch)</h3>
-                                    <p class="text-[11px] text-slate-400">C2 Botnets, Hashes e Domínios maliciosos (<code class="font-mono text-[10px]">ThreatFox & Feodo Tracker</code>)</p>
+                                    <p class="text-[11px] text-slate-400">C2 Botnets, Hashes e URLs maliciosas (<code class="font-mono text-[10px]">ThreatFox · Feodo · URLhaus</code>)</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5">
@@ -567,6 +568,39 @@
                                 <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Carregando indicadores de comprometimento...
                             </div>
                         </div>
+                    </div>
+
+                    <!-- 3. Inspector OSINT: RDAP Lookup & Certificate Transparency (crt.sh) -->
+                    <div class="bg-white dark:bg-slate-900 border border-sky-500/25 rounded-3xl p-5 shadow-sm space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-fingerprint text-sm"></i>
+                                </span>
+                                <div>
+                                    <h3 class="font-extrabold text-sm leading-tight">Inspector OSINT · RDAP & Certificados SSL</h3>
+                                    <p class="text-[11px] text-slate-400">WHOIS/RDAP JSON & Subdomínios (<code class="font-mono text-[10px]">openrdap/rdap · crt.sh</code>)</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                                <button type="button" data-osint-mode="rdap" class="osint-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg text-white transition">RDAP / IP</button>
+                                <button type="button" data-osint-mode="crt" class="osint-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition">SSL / Subdomínios</button>
+                            </div>
+                        </div>
+
+                        <form id="osint-lookup-form" class="flex gap-2">
+                            <input
+                                id="osint-lookup-input"
+                                type="text"
+                                placeholder="Digite um domínio ou IP (ex: github.com, 8.8.8.8, nic.br)..."
+                                class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-mono lowercase placeholder:normal-case placeholder:font-sans focus:outline-none accent-ring"
+                            >
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+                                <i class="fas fa-search"></i><span>Inspecionar</span>
+                            </button>
+                        </form>
+
+                        <div id="osint-results-box" class="space-y-2"></div>
                     </div>
                 </div>
 
@@ -819,6 +853,47 @@
                     </div>
                 </div>
 
+                <!-- 3. Diagnóstico de DNS & Segurança de E-mail (Google DNS-over-HTTPS) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-network-wired text-sm"></i>
+                            </span>
+                            <div>
+                                <h2 class="font-extrabold text-sm leading-tight">Diagnóstico DNS & Segurança de E-mail (SPF / DMARC)</h2>
+                                <p class="text-[11px] text-slate-400">Resolução direta via HTTPS JSON (<code class="font-mono text-[10px]">google/dns-over-https</code>)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="dns-lookup-form" class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <input
+                            id="dns-lookup-input"
+                            type="text"
+                            placeholder="Digite o domínio para auditar DNS/SPF/DMARC (ex: vercel.com, gov.br)..."
+                            class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-mono lowercase placeholder:normal-case placeholder:font-sans focus:outline-none accent-ring"
+                        >
+                        <select id="dns-record-type" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold focus:outline-none accent-ring">
+                            <option value="AUDIT">Auditoria Completa (A, MX, SPF, DMARC)</option>
+                            <option value="A">Registro A (IPv4)</option>
+                            <option value="AAAA">Registro AAAA (IPv6)</option>
+                            <option value="MX">Registro MX (E-mail)</option>
+                            <option value="NS">Registro NS (Nameservers)</option>
+                            <option value="TXT">Registro TXT (SPF / Verificação)</option>
+                        </select>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shrink-0">
+                            Consultar DNS
+                        </button>
+                    </form>
+
+                    <div id="dns-lookup-result" class="text-xs">
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-[11px]">
+                            Verifique propagação de IPs, servidores MX e políticas anti-spoofing (SPF e DMARC) de qualquer domínio em segundos.
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Grid de 5 cards na horizontal -->
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5"></div>
             </section>
@@ -941,9 +1016,12 @@
                         <!-- Integrações GitHub -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Abuse.ch ThreatFox</button>
+                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">RDAP & crt.sh</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">GitHub TI Feeds</button>
                         <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 hover:brightness-95 transition">BrasilAPI</button>
+                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">Google DoH DNS</button>
                         <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
+                        <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
                         <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
                         <!-- 1. Notícias de Cibersegurança -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
@@ -1175,6 +1253,7 @@
             liveCountdownId: null,
             liveSecondsLeft: 30,
             securityIntelInitialized: false,
+            osintMode: 'rdap',
             mediaHubInitialized: false,
             radioCountry: 'BR',
             radioTag: '',
@@ -1440,40 +1519,59 @@
                 if (!grid) return;
                 if (icon) icon.classList.add('fa-spin');
 
+                const fetchViaCorsProxy = async (targetUrl) => {
+                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+                    return fetchJsonWithTimeout(proxyUrl, 10000);
+                };
+
                 let iocs = [];
 
+                // 1. ThreatFox Export JSON (recentes 48h - sem necessidade de Auth-Key)
                 try {
-                    const res = await fetch('https://threatfox-api.abuse.ch/api/v1/', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ query: 'get_iocs', days: 1 })
-                    });
-                    if (res.ok) {
-                        const json = await res.json();
-                        if (json.query_status === 'ok' && Array.isArray(json.data)) {
-                            iocs = json.data.slice(0, 8).map(item => ({
-                                indicator: item.ioc,
-                                type: item.ioc_type_desc || item.ioc_type || 'IOC',
-                                malware: item.malware_printable || item.malware || 'Malware',
-                                threat: item.threat_type_desc || item.threat_type || 'Botnet / C2',
-                                confidence: item.confidence_level || 75,
-                                source: 'ThreatFox'
-                            }));
-                        }
+                    const tfData = await fetchViaCorsProxy('https://threatfox.abuse.ch/export/json/recent/');
+                    const entries = tfData && typeof tfData === 'object' ? Object.values(tfData).flat() : [];
+                    if (entries.length) {
+                        iocs = entries.slice(0, 8).map(item => ({
+                            indicator: item.ioc_value || item.ioc || 'N/A',
+                            type: item.ioc_type || 'IOC',
+                            malware: item.malware_printable || item.malware || 'Malware',
+                            threat: item.threat_type || 'Botnet / C2',
+                            confidence: item.confidence_level || 80,
+                            source: 'ThreatFox'
+                        }));
                     }
                 } catch (_) {}
 
+                // 2. Fallback: Feodo Tracker Botnet C2 Blocklist (Abuse.ch)
                 if (!iocs.length) {
                     try {
-                        const feodo = await fetchJsonWithTimeout('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json', 9000);
-                        if (Array.isArray(feodo)) {
+                        const feodo = await fetchViaCorsProxy('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json');
+                        if (Array.isArray(feodo) && feodo.length) {
                             iocs = feodo.slice(0, 8).map(item => ({
                                 indicator: `${item.ip_address}:${item.port}`,
                                 type: 'IP:Porta C2',
                                 malware: item.malware || 'Botnet C2',
                                 threat: `Status: ${item.status || 'online'} · País: ${item.country || 'N/A'}`,
-                                confidence: 90,
+                                confidence: 95,
                                 source: 'Feodo Tracker'
+                            }));
+                        }
+                    } catch (_) {}
+                }
+
+                // 3. Fallback: URLhaus Recent Payloads / Malware URLs (Abuse.ch)
+                if (!iocs.length) {
+                    try {
+                        const urlhaus = await fetchViaCorsProxy('https://urlhaus.abuse.ch/downloads/json_recent/');
+                        const entries = urlhaus && typeof urlhaus === 'object' ? Object.values(urlhaus).flat() : [];
+                        if (entries.length) {
+                            iocs = entries.slice(0, 8).map(item => ({
+                                indicator: item.url || 'URL Maliciosa',
+                                type: 'Malware URL',
+                                malware: (Array.isArray(item.tags) && item.tags[0]) ? item.tags[0] : (item.threat || 'Malware'),
+                                threat: `Status: ${item.url_status || 'online'}`,
+                                confidence: 90,
+                                source: 'URLhaus'
                             }));
                         }
                     } catch (_) {}
@@ -1503,6 +1601,133 @@
                         <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ioc.type)} · ${escapeHtml(ioc.threat)}</div>
                     </div>
                 `).join('');
+            },
+
+            sanitizeTarget(raw) {
+                return (raw || '')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/^https?:\/\//, '')
+                    .split('/')[0]
+                    .split(':')[0]
+                    .replace(/[^a-z0-9.-]/g, '');
+            },
+
+            async runOsintLookup(rawInput) {
+                const box = document.getElementById('osint-results-box');
+                const target = this.sanitizeTarget(rawInput);
+                if (!target) return;
+
+                if (AppState.osintMode === 'rdap') {
+                    box.innerHTML = `<div class="py-3 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5 text-sky-500"></i>Consultando protocolo RDAP/ICANN para <strong>${escapeHtml(target)}</strong>...</div>`;
+                    const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(target) || target.includes(':');
+                    const rdapUrl = isIp
+                        ? `https://rdap.org/ip/${encodeURIComponent(target)}`
+                        : `https://rdap.org/domain/${encodeURIComponent(target)}`;
+
+                    try {
+                        let data;
+                        try {
+                            data = await fetchJsonWithTimeout(rdapUrl, 8500);
+                        } catch (_) {
+                            data = await fetchJsonWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(rdapUrl)}`, 9500);
+                        }
+
+                        const events = Array.isArray(data.events) ? data.events : [];
+                        const created = events.find(e => e.eventAction === 'registration')?.eventDate?.slice(0, 10) || 'N/A';
+                        const expires = events.find(e => e.eventAction === 'expiration')?.eventDate?.slice(0, 10) || 'N/A';
+                        const updated = events.find(e => e.eventAction === 'last changed')?.eventDate?.slice(0, 10) || 'N/A';
+
+                        let registrar = data.name || 'Entidade Registrada';
+                        if (Array.isArray(data.entities)) {
+                            const regEnt = data.entities.find(ent => Array.isArray(ent.roles) && ent.roles.includes('registrar')) || data.entities[0];
+                            const vcard = regEnt?.vcardArray?.[1];
+                            if (Array.isArray(vcard)) {
+                                const fn = vcard.find(item => item[0] === 'fn');
+                                if (fn && fn[3]) registrar = fn[3];
+                            } else if (regEnt?.handle) {
+                                registrar = regEnt.handle;
+                            }
+                        }
+
+                        const nsList = Array.isArray(data.nameservers)
+                            ? data.nameservers.map(n => n.ldhName).filter(Boolean).slice(0, 4).join(', ')
+                            : '';
+                        const statuses = Array.isArray(data.status) ? data.status.slice(0, 3).join(' · ') : 'Ativo';
+
+                        box.innerHTML = `
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2 fade-in">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-mono font-extrabold text-xs text-sky-600 dark:text-sky-400">${escapeHtml(data.ldhName || data.handle || target)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">${escapeHtml(statuses)}</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                                    <div><span class="text-slate-400">Registrador / Rede:</span> <strong>${escapeHtml(registrar)}</strong></div>
+                                    <div><span class="text-slate-400">País / Handle:</span> <strong>${escapeHtml(data.country || data.handle || 'Global')}</strong></div>
+                                    <div><span class="text-slate-400">Criação:</span> <strong>${escapeHtml(created)}</strong> · <span class="text-slate-400">Expira:</span> <strong>${escapeHtml(expires)}</strong></div>
+                                    <div><span class="text-slate-400">Última alteração:</span> <strong>${escapeHtml(updated)}</strong></div>
+                                </div>
+                                ${nsList ? `<div class="text-[11px] text-slate-400 truncate"><span class="font-semibold">Nameservers:</span> <code class="font-mono text-[10px]">${escapeHtml(nsList)}</code></div>` : ''}
+                            </div>
+                        `;
+                    } catch (_) {
+                        box.innerHTML = `<p class="text-xs text-rose-500 py-2">Não foi possível consultar o RDAP para <strong>${escapeHtml(target)}</strong>. Verifique o domínio ou IP.</p>`;
+                    }
+                } else {
+                    box.innerHTML = `<div class="py-3 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5 text-sky-500"></i>Buscando logs de transparência SSL (crt.sh) para <strong>${escapeHtml(target)}</strong>...</div>`;
+                    const crtUrl = `https://crt.sh/?q=${encodeURIComponent('%.' + target)}&output=json`;
+                    try {
+                        let certs;
+                        try {
+                            certs = await fetchJsonWithTimeout(crtUrl, 9500);
+                        } catch (_) {
+                            certs = await fetchJsonWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(crtUrl)}`, 11000);
+                        }
+
+                        if (!Array.isArray(certs) || !certs.length) {
+                            box.innerHTML = `<p class="text-xs text-slate-400 py-2">Nenhum certificado público encontrado no crt.sh para "${escapeHtml(target)}".</p>`;
+                            return;
+                        }
+
+                        const seenSubs = new Set();
+                        const uniqueCerts = [];
+                        for (const c of certs) {
+                            const names = String(c.name_value || '').split('\n').map(s => s.trim().toLowerCase()).filter(Boolean);
+                            for (const sub of names) {
+                                if (!seenSubs.has(sub)) {
+                                    seenSubs.add(sub);
+                                    uniqueCerts.push({
+                                        subdomain: sub,
+                                        issuer: (c.issuer_name || '').match(/O=([^,]+)/)?.[1] || 'Autoridade Certificadora',
+                                        loggedAt: c.entry_timestamp ? String(c.entry_timestamp).slice(0, 10) : ''
+                                    });
+                                }
+                                if (uniqueCerts.length >= 12) break;
+                            }
+                            if (uniqueCerts.length >= 12) break;
+                        }
+
+                        box.innerHTML = `
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 pt-1">
+                                <span>${seenSubs.size} subdomínios / certificados encontrados (exibindo ${uniqueCerts.length})</span>
+                                <a href="https://crt.sh/?q=${encodeURIComponent('%.' + target)}" target="_blank" rel="noopener noreferrer" class="accent-text hover:underline">Ver todos no crt.sh</a>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto pr-1 fade-in">
+                                ${uniqueCerts.map(item => `
+                                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-1">
+                                        <code class="font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400 truncate" title="${escapeHtml(item.subdomain)}">${escapeHtml(item.subdomain)}</code>
+                                        <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                            <span class="truncate">${escapeHtml(item.issuer)}</span>
+                                            <span class="shrink-0">${escapeHtml(item.loggedAt)}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } catch (_) {
+                        box.innerHTML = `<p class="text-xs text-rose-500 py-2">O banco crt.sh demorou a responder para este domínio. Tente novamente em instantes.</p>`;
+                    }
+                }
             },
 
             init() {
@@ -1667,6 +1892,78 @@
                     } catch (_) {
                         resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Erro ao consultar lista de bancos na BrasilAPI.</div>`;
                     }
+                }
+            },
+
+            async runDnsLookup(rawDomain, recordType = 'AUDIT') {
+                const resultBox = document.getElementById('dns-lookup-result');
+                const domain = (rawDomain || '')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/^https?:\/\//, '')
+                    .split('/')[0]
+                    .split(':')[0]
+                    .replace(/[^a-z0-9.-]/g, '');
+
+                if (!domain) return;
+
+                resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-xs"><i class="fas fa-circle-notch fa-spin mr-1.5 text-indigo-500"></i>Consultando Google DNS-over-HTTPS para <strong>${escapeHtml(domain)}</strong>...</div>`;
+
+                const queryDoh = async (name, type) => {
+                    const data = await fetchJsonWithTimeout(`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`, 7500);
+                    return Array.isArray(data.Answer) ? data.Answer : [];
+                };
+
+                try {
+                    if (recordType === 'AUDIT') {
+                        const [aRecs, mxRecs, txtRecs, dmarcRecs] = await Promise.all([
+                            queryDoh(domain, 'A'),
+                            queryDoh(domain, 'MX'),
+                            queryDoh(domain, 'TXT'),
+                            queryDoh(`_dmarc.${domain}`, 'TXT')
+                        ]);
+
+                        const ips = aRecs.map(r => r.data).join(', ') || 'Não encontrado';
+                        const mxs = mxRecs.map(r => r.data).slice(0, 3).join(' · ') || 'Sem registro MX';
+                        const spf = txtRecs.map(r => r.data).find(t => t.toLowerCase().includes('v=spf1')) || '';
+                        const dmarc = dmarcRecs.map(r => r.data).find(t => t.toLowerCase().includes('v=dmarc1')) || '';
+
+                        resultBox.innerHTML = `
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2 fade-in">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-mono font-extrabold text-xs text-indigo-600 dark:text-indigo-400">${escapeHtml(domain)}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${spf ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">
+                                            ${spf ? 'SPF Ativo' : 'Sem SPF'}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${dmarc ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">
+                                            ${dmarc ? 'DMARC Ativo' : 'Sem DMARC'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                                    <div><span class="text-slate-400 font-semibold">IPv4 (A):</span> <code class="font-mono text-[11px]">${escapeHtml(ips)}</code></div>
+                                    <div><span class="text-slate-400 font-semibold">Servidores MX:</span> <code class="font-mono text-[11px]">${escapeHtml(mxs)}</code></div>
+                                    ${spf ? `<div class="truncate"><span class="text-slate-400 font-semibold">SPF:</span> <code class="font-mono text-[10px]">${escapeHtml(spf)}</code></div>` : ''}
+                                    ${dmarc ? `<div class="truncate"><span class="text-slate-400 font-semibold">DMARC:</span> <code class="font-mono text-[10px]">${escapeHtml(dmarc)}</code></div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const answers = await queryDoh(domain, recordType);
+                        if (!answers.length) {
+                            resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-xs">Nenhum registro <strong>${escapeHtml(recordType)}</strong> retornado para <strong>${escapeHtml(domain)}</strong>.</div>`;
+                            return;
+                        }
+                        resultBox.innerHTML = `<div class="space-y-1.5 fade-in">` + answers.map(ans => `
+                            <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                                <code class="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 break-all">${escapeHtml(ans.data)}</code>
+                                <span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono text-[10px] font-bold shrink-0">TTL ${ans.TTL}s</span>
+                            </div>
+                        `).join('') + `</div>`;
+                    }
+                } catch (_) {
+                    resultBox.innerHTML = `<div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold">Erro ao consultar o Google DNS-over-HTTPS para este domínio.</div>`;
                 }
             }
         };
@@ -3200,8 +3497,53 @@
                 return resolved.filter(Boolean);
             },
 
-            // ---------- 9. INTERNET ARCHIVE ----------
+            // ---------- 9. INTERNET ARCHIVE & OPEN LIBRARY ----------
+            async fetchOpenLibrary(page = 1, customQuery = '') {
+                const defaultQueries = ['classic literature', 'science fiction', 'philosophy', 'brazil history', 'computer science'];
+                const q = (customQuery && customQuery.trim())
+                    ? customQuery.trim()
+                    : defaultQueries[(page - 1) % defaultQueries.length];
+
+                const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&has_fulltext=true&limit=8&page=${page}`;
+                const data = await fetchJsonWithTimeout(url, 11000);
+                const docs = Array.isArray(data.docs) ? data.docs : [];
+
+                return docs.map((doc, idx) => {
+                    const workKey = doc.key || `/works/OL${idx}W`;
+                    const cleanKey = workKey.replace(/[^a-zA-Z0-9]/g, '');
+                    const author = Array.isArray(doc.author_name) ? doc.author_name[0] : 'Autor Acervo Open Library';
+                    const coverUrl = doc.cover_i
+                        ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`
+                        : buildAvatarUrl(doc.title || 'OL', 'D97706');
+                    const iaId = Array.isArray(doc.ia) && doc.ia.length ? doc.ia[0] : '';
+                    const subjects = Array.isArray(doc.subject) ? doc.subject.slice(0, 3).join(' · ') : 'Obra literária digitalizada';
+
+                    return {
+                        id: `ol_${cleanKey}_${page}`,
+                        category: 'archive',
+                        source: 'Open Library',
+                        badgeClass: 'bg-amber-600/15 text-amber-700 dark:text-amber-400',
+                        author,
+                        avatar: buildAvatarUrl('OL', 'B45309'),
+                        time: doc.first_publish_year ? String(doc.first_publish_year) : 'Livro',
+                        title: doc.title || 'Obra Open Library',
+                        body: `${subjects}${doc.edition_count ? ` · ${doc.edition_count} edições catalogadas.` : '.'}`,
+                        mediaType: iaId ? 'embed' : 'image',
+                        mediaUrl: coverUrl,
+                        posterUrl: coverUrl,
+                        embedUrl: iaId ? `https://archive.org/embed/${encodeURIComponent(iaId)}?ui=embed` : '',
+                        embedLabel: 'Ler Livro Online (Open Library)',
+                        link: `https://openlibrary.org${workKey}`,
+                        likes: 0
+                    };
+                });
+            },
+
             async fetchInternetArchive(category = 'movies', page = 1, customQuery = '') {
+                if (category === 'books') {
+                    return this.fetchOpenLibrary(page, customQuery);
+                }
+
                 const queries = {
                     movies: 'collection:(feature_films OR classic_tv) AND mediatype:movies',
                     cartoons: 'collection:(classic_cartoons OR animationandcartoons) AND mediatype:movies',
@@ -4464,6 +4806,36 @@
                 if (copyBtn) {
                     copyTextToClipboard(copyBtn.dataset.ioc);
                 }
+            });
+
+            // Eventos do Inspector OSINT (RDAP & crt.sh)
+            document.querySelectorAll('.osint-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    AppState.osintMode = btn.dataset.osintMode;
+                    document.querySelectorAll('.osint-mode-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `osint-mode-btn px-2.5 py-1 rounded-lg text-[11px] transition ${active ? 'accent-bg text-white font-bold' : 'font-semibold text-slate-600 dark:text-slate-300'}`;
+                    });
+                    const input = document.getElementById('osint-lookup-input');
+                    if (input) {
+                        input.placeholder = AppState.osintMode === 'rdap'
+                            ? 'Digite um domínio ou IP (ex: github.com, 8.8.8.8, nic.br)...'
+                            : 'Digite um domínio raiz para listar certificados SSL (ex: vercel.com, gov.br)...';
+                    }
+                });
+            });
+            document.getElementById('osint-lookup-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const val = document.getElementById('osint-lookup-input').value;
+                SecurityIntelHub.runOsintLookup(val);
+            });
+
+            // Eventos do Diagnóstico DNS-over-HTTPS (Monitor de Serviços)
+            document.getElementById('dns-lookup-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const domain = document.getElementById('dns-lookup-input').value;
+                const recType = document.getElementById('dns-record-type').value;
+                InfraMonitorHub.runDnsLookup(domain, recType);
             });
 
             // Eventos do Painel GitHub Mídia & Cultura (Radio Browser + Wikimedia On This Day)

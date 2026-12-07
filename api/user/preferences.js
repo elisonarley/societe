@@ -1,0 +1,351 @@
+import { put, list } from '@vercel/blob';
+
+const PROFILE_PREFIX = 'societe/user-profiles/';
+const memoryProfiles = new Map();
+let preferredBlobAccess = 'private';
+
+const DEFAULT_FEED_CATEGORIES = [
+  { key: 'news', enabled: true },
+  { key: 'security', enabled: true },
+  { key: 'tech', enabled: true },
+  { key: 'entertainment', enabled: true },
+  { key: 'football', enabled: true },
+  { key: 'fashion', enabled: true },
+  { key: 'finance', enabled: true },
+  { key: 'videos', enabled: true },
+  { key: 'community', enabled: true }
+];
+
+const VALID_THEMES = new Set(['light', 'dark', 'auto', 'ubuntu', 'nord', 'dracula', 'amoled', 'sepia']);
+const VALID_WALLPAPERS = new Set(['none', 'bing', 'nasa', 'art', 'custom']);
+const VALID_CATEGORY_KEYS = new Set(DEFAULT_FEED_CATEGORIES.map((c) => c.key));
+
+export const DEFAULT_PREFERENCES = {
+  theme: 'light',
+  accentColor: '#00A86B',
+  wallpaperSource: 'none',
+  wallpaperCustomUrl: '',
+  wallpaperOpacity: 0.45,
+  overlayOpacity: 0.45,
+  wallpaperBlur: 14,
+  glassBlur: 14,
+  feedCategories: DEFAULT_FEED_CATEGORIES,
+  enabledFeedCategories: DEFAULT_FEED_CATEGORIES.map((c) => c.key),
+  feedCategoryOrder: DEFAULT_FEED_CATEGORIES.map((c) => c.key),
+  defaultFeedCategory: 'all',
+  preferredLanguage: 'pt-BR',
+  language: 'pt-BR',
+  autoTranslate: true,
+  autoRefreshFeed: true,
+  autoRefreshInterval: 10,
+  notifyInteractions: true
+};
+
+function clampStr(val, max = 300) {
+  if (typeof val !== 'string') return '';
+  return val.trim().slice(0, max);
+}
+
+function safeSubKey(sub) {
+  return String(sub || '')
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 100);
+}
+
+function safeHttpUrl(val, fallback = '') {
+  const s = clampStr(val, 1000);
+  if (!s) return fallback;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {}
+  return fallback;
+}
+
+function sanitizeHexColor(hex, fallback = '#00A86B') {
+  if (typeof hex !== 'string') return fallback;
+  const clean = hex.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean.toUpperCase() : fallback;
+}
+
+function sanitizeFeedCategories(src) {
+  const seen = new Set();
+  const out = [];
+  const hasEnabledList = Array.isArray(src.enabledFeedCategories);
+  const enabledSet = hasEnabledList
+    ? new Set(src.enabledFeedCategories.filter((k) => VALID_CATEGORY_KEYS.has(k)))
+    : null;
+
+  if (Array.isArray(src.feedCategoryOrder) && src.feedCategoryOrder.length) {
+    src.feedCategoryOrder.forEach((key) => {
+      if (typeof key !== 'string' || !VALID_CATEGORY_KEYS.has(key) || seen.has(key)) return;
+      seen.add(key);
+      out.push({ key, enabled: enabledSet ? enabledSet.has(key) : true });
+    });
+  } else if (Array.isArray(src.feedCategories)) {
+    src.feedCategories.forEach((item) => {
+      const key = typeof item === 'string' ? item : item?.key;
+      if (typeof key !== 'string' || !VALID_CATEGORY_KEYS.has(key) || seen.has(key)) return;
+      seen.add(key);
+      out.push({
+        key,
+        enabled: typeof item === 'object' ? item.enabled !== false : true
+      });
+    });
+  } else if (enabledSet) {
+    DEFAULT_FEED_CATEGORIES.forEach((def) => {
+      seen.add(def.key);
+      out.push({ key: def.key, enabled: enabledSet.has(def.key) });
+    });
+  }
+
+  DEFAULT_FEED_CATEGORIES.forEach((def) => {
+    if (!seen.has(def.key)) {
+      out.push({ key: def.key, enabled: enabledSet ? enabledSet.has(def.key) : def.enabled });
+    }
+  });
+
+  if (!out.some((c) => c.enabled)) {
+    out[0].enabled = true;
+  }
+  return out;
+}
+
+function sanitizePreferences(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const feedCategories = sanitizeFeedCategories(src);
+  const feedCategoryOrder = feedCategories.map((c) => c.key);
+  const enabledFeedCategories = feedCategories.filter((c) => c.enabled).map((c) => c.key);
+  const enabledKeys = new Set(enabledFeedCategories);
+  const rawDefaultCat = clampStr(src.defaultFeedCategory || 'all', 30);
+  const defaultFeedCategory = rawDefaultCat === 'all' || enabledKeys.has(rawDefaultCat) ? rawDefaultCat : 'all';
+
+  const opacityNum = Number(src.wallpaperOpacity ?? src.overlayOpacity);
+  const blurNum = Number(src.wallpaperBlur ?? src.glassBlur);
+  const intervalNum = Number(src.autoRefreshInterval);
+  const wallpaperOpacity = Number.isFinite(opacityNum)
+    ? Math.min(0.95, Math.max(0, opacityNum))
+    : DEFAULT_PREFERENCES.wallpaperOpacity;
+  const wallpaperBlur = Number.isFinite(blurNum)
+    ? Math.min(32, Math.max(0, Math.round(blurNum)))
+    : DEFAULT_PREFERENCES.wallpaperBlur;
+  const preferredLanguage = clampStr(src.preferredLanguage || src.language || DEFAULT_PREFERENCES.preferredLanguage, 16) || DEFAULT_PREFERENCES.preferredLanguage;
+
+  return {
+    theme: VALID_THEMES.has(src.theme) ? src.theme : DEFAULT_PREFERENCES.theme,
+    accentColor: sanitizeHexColor(src.accentColor, DEFAULT_PREFERENCES.accentColor),
+    wallpaperSource: VALID_WALLPAPERS.has(src.wallpaperSource) ? src.wallpaperSource : 'none',
+    wallpaperCustomUrl: safeHttpUrl(src.wallpaperCustomUrl, ''),
+    wallpaperOpacity,
+    overlayOpacity: wallpaperOpacity,
+    wallpaperBlur,
+    glassBlur: wallpaperBlur,
+    feedCategories,
+    enabledFeedCategories,
+    feedCategoryOrder,
+    defaultFeedCategory,
+    preferredLanguage,
+    language: preferredLanguage,
+    autoTranslate: src.autoTranslate !== false,
+    autoRefreshFeed: src.autoRefreshFeed !== false,
+    autoRefreshInterval: [10, 30].includes(intervalNum) ? intervalNum : 10,
+    notifyInteractions: src.notifyInteractions !== false
+  };
+}
+
+function decodeJwtPayloadUnsafe(token) {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = Buffer.from(base64, 'base64').toString('utf8');
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+async function readUserRecord(subKey) {
+  const cached = memoryProfiles.get(subKey);
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) {
+    return { record: cached || null, storage: 'memory' };
+  }
+
+  const blobPath = `${PROFILE_PREFIX}${subKey}.json`;
+  try {
+    const { blobs } = await list({ prefix: blobPath, token });
+    const exact = blobs.find((b) => b.pathname === blobPath) || blobs[0];
+    if (!exact) return { record: cached || null, storage: 'vercel-blob' };
+
+    const sep = exact.url.includes('?') ? '&' : '?';
+    const freshUrl = `${exact.url}${sep}t=${Date.now()}`;
+    const attemptHeaders = preferredBlobAccess === 'public'
+      ? [{ 'Cache-Control': 'no-cache, no-store' }, { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }]
+      : [{ Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }, { 'Cache-Control': 'no-cache, no-store' }];
+
+    let res = null;
+    for (const headers of attemptHeaders) {
+      res = await fetch(freshUrl, { cache: 'no-store', headers });
+      if (res.ok) break;
+    }
+    if (!res || !res.ok) return { record: cached || null, storage: 'memory' };
+
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      memoryProfiles.set(subKey, data);
+      return { record: data, storage: 'vercel-blob' };
+    }
+    return { record: cached || null, storage: 'vercel-blob' };
+  } catch {
+    return { record: cached || null, storage: 'memory' };
+  }
+}
+
+async function writeUserRecord(subKey, record) {
+  memoryProfiles.set(subKey, record);
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) return 'memory';
+
+  const blobPath = `${PROFILE_PREFIX}${subKey}.json`;
+  const commonOpts = {
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 0,
+    contentType: 'application/json',
+    token
+  };
+  const primary = preferredBlobAccess;
+  const fallback = primary === 'private' ? 'public' : 'private';
+
+  try {
+    await put(blobPath, JSON.stringify(record), { ...commonOpts, access: primary });
+    return 'vercel-blob';
+  } catch {
+    try {
+      await put(blobPath, JSON.stringify(record), { ...commonOpts, access: fallback });
+      preferredBlobAccess = fallback;
+      return 'vercel-blob';
+    } catch {
+      return 'memory';
+    }
+  }
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+
+  const authHeader = req.headers?.authorization || '';
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const tokenPayload = bearerToken ? decodeJwtPayloadUnsafe(bearerToken) : null;
+
+  if (req.method === 'GET') {
+    const rawSub = typeof req.query?.sub === 'string' ? req.query.sub : tokenPayload?.sub || '';
+    const subKey = safeSubKey(rawSub);
+    if (!subKey) {
+      return res.status(400).json({ ok: false, error: 'Identificador de usuário (sub) ausente' });
+    }
+
+    const { record, storage } = await readUserRecord(subKey);
+    if (!record) {
+      return res.status(200).json({
+        ok: true,
+        storage,
+        profile: {
+          sub: subKey,
+          name: '',
+          picture: '',
+          bio: '',
+          joinedAt: null,
+          verified: false
+        },
+        preferences: DEFAULT_PREFERENCES
+      });
+    }
+
+    const isOwner = Boolean(tokenPayload?.sub && safeSubKey(tokenPayload.sub) === subKey);
+    return res.status(200).json({
+      ok: true,
+      storage,
+      profile: {
+        sub: record.sub,
+        name: record.name || '',
+        picture: record.picture || '',
+        bio: record.bio || '',
+        joinedAt: record.joinedAt || null,
+        verified: Boolean(record.verified),
+        updatedAt: record.updatedAt || null
+      },
+      preferences: isOwner || !bearerToken ? sanitizePreferences(record.preferences) : undefined
+    });
+  }
+
+  if (req.method === 'POST') {
+    let body;
+    try {
+      body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return res.status(400).json({ ok: false, error: 'Payload inválido' });
+      }
+    } catch {
+      return res.status(400).json({ ok: false, error: 'JSON inválido' });
+    }
+
+    const bodySub = safeSubKey(body.sub || body.profile?.sub || '');
+    const tokenSub = tokenPayload?.sub ? safeSubKey(tokenPayload.sub) : '';
+    if (tokenSub && bodySub && tokenSub !== bodySub) {
+      return res.status(403).json({ ok: false, error: 'Token não corresponde ao usuário informado' });
+    }
+    const subKey = tokenSub || bodySub;
+    if (!subKey) {
+      return res.status(401).json({ ok: false, error: 'Autenticação Google necessária para salvar preferências' });
+    }
+
+    const { record: existing } = await readUserRecord(subKey);
+    const now = Date.now();
+    const incomingProfile = body.profile && typeof body.profile === 'object' ? body.profile : {};
+
+    const nextRecord = {
+      sub: subKey,
+      name: clampStr(incomingProfile.name || tokenPayload?.name || existing?.name || 'Usuário Google', 80),
+      email: clampStr(incomingProfile.email || tokenPayload?.email || existing?.email || '', 160),
+      picture: safeHttpUrl(incomingProfile.picture || tokenPayload?.picture || existing?.picture || '', ''),
+      bio: typeof incomingProfile.bio === 'string'
+        ? clampStr(incomingProfile.bio, 220)
+        : (existing?.bio || ''),
+      joinedAt: Number(existing?.joinedAt) || Number(incomingProfile.joinedAt) || now,
+      verified: Boolean(tokenPayload?.email_verified ?? existing?.verified ?? true),
+      updatedAt: now,
+      preferences: body.preferences
+        ? sanitizePreferences({ ...(existing?.preferences || DEFAULT_PREFERENCES), ...body.preferences })
+        : sanitizePreferences(existing?.preferences || DEFAULT_PREFERENCES)
+    };
+
+    const storage = await writeUserRecord(subKey, nextRecord);
+    return res.status(200).json({
+      ok: true,
+      storage,
+      profile: {
+        sub: nextRecord.sub,
+        name: nextRecord.name,
+        picture: nextRecord.picture,
+        bio: nextRecord.bio,
+        joinedAt: nextRecord.joinedAt,
+        verified: nextRecord.verified,
+        updatedAt: nextRecord.updatedAt
+      },
+      preferences: nextRecord.preferences
+    });
+  }
+
+  return res.status(405).json({ ok: false, error: 'Method not allowed' });
+}

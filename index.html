@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="light">
+<html lang="pt-BR" class="light" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,10 +35,20 @@
 
     <style>
         :root {
-            --accent: #007AFF;
-            --accent-soft: rgba(0, 122, 255, 0.12);
-            --accent-border: rgba(0, 122, 255, 0.28);
-            --accent-glow: rgba(0, 122, 255, 0.35);
+            --accent-color: #00A86B;
+            --accent: var(--accent-color);
+            --accent-soft: rgba(0, 168, 107, 0.14);
+            --accent-border: rgba(0, 168, 107, 0.32);
+            --accent-glow: rgba(0, 168, 107, 0.35);
+            --wallpaper-overlay-opacity: 0.45;
+            --glass-blur: 14px;
+            --theme-bg: #f1f5f9;
+            --theme-surface: #ffffff;
+            --theme-surface-muted: #f8fafc;
+            --theme-border: rgba(226, 232, 240, 0.85);
+            --theme-text: #0f172a;
+            --theme-text-muted: #64748b;
+            --theme-header: rgba(255, 255, 255, 0.84);
         }
 
         body {
@@ -251,9 +261,153 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
             cursor: pointer;
         }
+
+        /* ==================== MULTI-TEMA LINUX / MACOS & GLASSMORPHISM ==================== */
+        html[data-theme="light"] {
+            --theme-bg: #f1f5f9;
+            --theme-surface: #ffffff;
+            --theme-surface-muted: #f8fafc;
+            --theme-border: rgba(226, 232, 240, 0.85);
+            --theme-text: #0f172a;
+            --theme-text-muted: #64748b;
+            --theme-header: rgba(255, 255, 255, 0.84);
+        }
+        html[data-theme="dark"] {
+            --theme-bg: #020617;
+            --theme-surface: #0f172a;
+            --theme-surface-muted: #1e293b;
+            --theme-border: rgba(30, 41, 59, 0.9);
+            --theme-text: #f1f5f9;
+            --theme-text-muted: #94a3b8;
+            --theme-header: rgba(15, 23, 42, 0.84);
+        }
+        html[data-theme="ubuntu"] {
+            --theme-bg: #1D1D1D;
+            --theme-surface: #2C001E;
+            --theme-surface-muted: #3A0A2A;
+            --theme-border: rgba(233, 84, 32, 0.25);
+            --theme-text: #F7F7F7;
+            --theme-text-muted: #D8B4C8;
+            --theme-header: rgba(44, 0, 30, 0.86);
+        }
+        html[data-theme="nord"] {
+            --theme-bg: #2E3440;
+            --theme-surface: #3B4252;
+            --theme-surface-muted: #434C5E;
+            --theme-border: rgba(76, 86, 106, 0.8);
+            --theme-text: #ECEFF4;
+            --theme-text-muted: #D8DEE9;
+            --theme-header: rgba(46, 52, 64, 0.86);
+        }
+        html[data-theme="dracula"] {
+            --theme-bg: #282A36;
+            --theme-surface: #303341;
+            --theme-surface-muted: #44475A;
+            --theme-border: rgba(98, 114, 164, 0.45);
+            --theme-text: #F8F8F2;
+            --theme-text-muted: #BD93F9;
+            --theme-header: rgba(40, 42, 54, 0.86);
+        }
+        html[data-theme="amoled"] {
+            --theme-bg: #000000;
+            --theme-surface: #09090B;
+            --theme-surface-muted: #141417;
+            --theme-border: rgba(39, 39, 42, 0.9);
+            --theme-text: #FAFAFA;
+            --theme-text-muted: #A1A1AA;
+            --theme-header: rgba(0, 0, 0, 0.88);
+        }
+        html[data-theme="sepia"] {
+            --theme-bg: #F4ECD8;
+            --theme-surface: #FBF6EA;
+            --theme-surface-muted: #EFE5CE;
+            --theme-border: rgba(180, 155, 118, 0.42);
+            --theme-text: #3B2F2F;
+            --theme-text-muted: #7C6A58;
+            --theme-header: rgba(244, 236, 216, 0.9);
+        }
+
+        body {
+            background-color: var(--theme-bg) !important;
+            color: var(--theme-text) !important;
+        }
+
+        /* Semantic theme surface overrides for non-default OS themes & wallpaper glassmorphism */
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) header {
+            background-color: var(--theme-header) !important;
+            border-color: var(--theme-border) !important;
+        }
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.bg-white, .dark\:bg-slate-900) {
+            background-color: var(--theme-surface) !important;
+        }
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.bg-slate-100, .bg-slate-50, .dark\:bg-slate-950, .dark\:bg-slate-800) {
+            background-color: var(--theme-surface-muted) !important;
+        }
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.border-slate-200, .border-slate-200\/80, .border-slate-100, .dark\:border-slate-800, .dark\:border-slate-700) {
+            border-color: var(--theme-border) !important;
+        }
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.text-slate-900, .text-slate-800, .dark\:text-slate-100, .dark\:text-slate-200) {
+            color: var(--theme-text) !important;
+        }
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.text-slate-500, .text-slate-400, .dark\:text-slate-400) {
+            color: var(--theme-text-muted) !important;
+        }
+        html[data-theme="sepia"] .text-slate-600 {
+            color: #5C4B3B !important;
+        }
+        html[data-theme="ubuntu"] body {
+            background-image: radial-gradient(circle at top right, rgba(233, 84, 32, 0.14), transparent 45%), radial-gradient(circle at bottom left, rgba(119, 33, 111, 0.28), transparent 50%);
+        }
+
+        /* Wallpaper & Glassmorphism */
+        #wallpaper-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: opacity 0.45s ease, background-image 0.45s ease;
+            pointer-events: none;
+        }
+        #wallpaper-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-color: var(--theme-bg);
+            opacity: 0;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            transition: opacity 0.25s ease, backdrop-filter 0.25s ease;
+        }
+        html.has-wallpaper body {
+            background-color: transparent !important;
+        }
+        html.has-wallpaper #wallpaper-backdrop {
+            opacity: 1;
+        }
+        html.has-wallpaper #wallpaper-overlay {
+            opacity: var(--wallpaper-overlay-opacity, 0.45);
+            backdrop-filter: blur(var(--glass-blur, 14px));
+            -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
+        }
+        html.has-wallpaper :is(aside > div > div, main section > div, article, .sidebar-secondary-card, #profile-auth-card, #feed-header-card, .glass-surface) {
+            backdrop-filter: blur(var(--glass-blur, 14px));
+            -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
+            background-color: color-mix(in srgb, var(--theme-surface) 84%, transparent) !important;
+        }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 lg:pb-10">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 lg:pb-10 relative">
+
+    <div id="wallpaper-backdrop" aria-hidden="true"></div>
+    <div id="wallpaper-overlay" aria-hidden="true"></div>
+    <a id="wallpaper-credit-pill" href="#" target="_blank" rel="noopener noreferrer" class="hidden fixed bottom-3 left-3 z-[35] max-w-[280px] truncate px-3 py-1.5 rounded-full text-[10px] font-medium bg-black/55 hover:bg-black/75 text-white backdrop-blur-md border border-white/15 transition flex items-center gap-1.5">
+        <i class="fas fa-image text-[10px] text-white/80"></i>
+        <span id="wallpaper-credit-text" class="truncate"></span>
+    </a>
 
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
     <div id="toast-container" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
@@ -343,10 +497,12 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Categoria</label>
                         <select id="srv-category" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-medium focus:outline-none accent-ring">
+                            <option value="cloud">Microsoft, Azure & Cloud</option>
+                            <option value="remote">Suporte Remoto & Collab</option>
                             <option value="fiscal">Governo & Fiscal</option>
                             <option value="bancos">Bancos & PIX</option>
                             <option value="varejo">Varejo & PDV</option>
-                            <option value="outros">Outros & Nuvem</option>
+                            <option value="outros">ERP, SaaS & Outros</option>
                         </select>
                     </div>
                     <div>
@@ -412,10 +568,11 @@
                 <button id="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i id="theme-icon" class="fas fa-moon text-sm"></i>
                 </button>
-                <div class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
-                    <img id="nav-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Avatar" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full object-cover">
+                <button id="nav-user-pill" type="button" title="Abrir Perfil & Preferências" class="hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:brightness-95 transition cursor-pointer">
+                    <img id="nav-avatar" src="https://placehold.co/64x64/00A86B/FFFFFF?text=V" alt="Avatar" referrerpolicy="no-referrer" class="w-7 h-7 rounded-full object-cover">
                     <span id="nav-username" class="text-xs font-semibold max-w-[90px] truncate">Visitante</span>
-                </div>
+                    <i class="fas fa-sliders-h text-[10px] text-slate-400"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -428,7 +585,7 @@
             <div class="sticky top-20 space-y-5">
                 <div id="profile-auth-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition">
                     <div class="flex items-center gap-3.5">
-                        <img id="sidebar-avatar" src="https://placehold.co/96x96/007AFF/FFFFFF?text=V" alt="Perfil" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
+                        <img id="sidebar-avatar" src="https://placehold.co/96x96/00A86B/FFFFFF?text=V" alt="Perfil" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
                         <div class="min-w-0 flex-1">
                             <h3 id="sidebar-username" class="font-bold text-base truncate">Visitante</h3>
                             <p id="sidebar-user-sub" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 truncate">
@@ -447,6 +604,10 @@
                             <i class="fas fa-sign-out-alt"></i><span>Sair da conta Google</span>
                         </button>
                     </div>
+
+                    <button id="sidebar-open-profile-btn" type="button" class="w-full mt-2.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+                        <i class="fas fa-user-cog accent-text"></i><span>Meu Perfil & Preferências</span>
+                    </button>
 
                     <div id="visitor-lock-notice" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
                         <i class="fas fa-lock shrink-0"></i>
@@ -521,6 +682,9 @@
                     <button data-tab="chat" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-comments w-5 text-center text-sky-500"></i><span>Chat Global</span>
                     </button>
+                    <button data-tab="profile" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                        <i class="fas fa-user-circle w-5 text-center accent-text"></i><span>Perfil & Temas</span>
+                    </button>
                     <div class="border-t border-slate-100 dark:border-slate-800 my-1.5"></div>
                     <button data-tab="saved" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <span class="flex items-center gap-3"><i class="fas fa-bookmark w-5 text-center text-amber-500"></i><span>Meus Salvos</span></span>
@@ -539,6 +703,7 @@
                 <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Serviços & Status</button>
                 <button data-tab="archive" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Acervo</button>
                 <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Chat</button>
+                <button data-tab="profile" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Perfil</button>
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
 
@@ -883,7 +1048,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                         <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
                             <div class="text-[11px] font-semibold text-slate-400">Monitorados</div>
-                            <div id="srv-stat-total" class="text-xl font-extrabold mt-0.5">25</div>
+                            <div id="srv-stat-total" class="text-xl font-extrabold mt-0.5">45</div>
                         </div>
                         <div class="rounded-2xl bg-emerald-500/10 px-4 py-3 border border-emerald-500/20">
                             <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Operacionais</div>
@@ -901,11 +1066,13 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <div class="flex flex-wrap gap-1.5" id="service-category-pills">
-                            <button data-srv-cat="all" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition">Todos (25)</button>
+                            <button data-srv-cat="all" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition">Todos (45)</button>
+                            <button data-srv-cat="cloud" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Microsoft, Azure & Cloud</button>
+                            <button data-srv-cat="remote" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Suporte Remoto & Collab</button>
                             <button data-srv-cat="fiscal" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Governo & Fiscal</button>
                             <button data-srv-cat="bancos" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Bancos & PIX</button>
                             <button data-srv-cat="varejo" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Varejo & PDV</button>
-                            <button data-srv-cat="outros" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Outros & Nuvem</button>
+                            <button data-srv-cat="outros" class="srv-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">ERP, SaaS & Outros</button>
                         </div>
                         <span id="srv-last-check" class="text-[11px] text-slate-400 font-medium">Aguardando verificação...</span>
                     </div>
@@ -919,8 +1086,8 @@
                                     <i class="fas fa-server text-sm"></i>
                                 </span>
                                 <div>
-                                    <h2 class="font-extrabold text-sm leading-tight">Incidentes Oficiais Cloud & Dev</h2>
-                                    <p class="text-[11px] text-slate-400">Telemetria pública (<code class="font-mono text-[10px]">upptime / statuspage API</code>)</p>
+                                    <h2 class="font-extrabold text-sm leading-tight">Incidentes Oficiais Cloud, Remoto & Dev</h2>
+                                    <p class="text-[11px] text-slate-400">Azure, GCP, TeamViewer, AnyDesk, GitHub, Cloudflare, OpenAI & Zoom</p>
                                 </div>
                             </div>
                             <button id="refresh-cloud-status-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
@@ -928,8 +1095,8 @@
                             </button>
                         </div>
 
-                        <div id="official-cloud-status-list" class="space-y-2">
-                            <div class="py-4 text-center text-xs text-slate-400">
+                        <div id="official-cloud-status-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="col-span-full py-4 text-center text-xs text-slate-400">
                                 <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando APIs de status oficiais...
                             </div>
                         </div>
@@ -1067,6 +1234,260 @@
                     </div>
                 </div>
             </section>
+
+            <!-- ==================== SEÇÃO PERFIL & PERSONALIZAÇÃO ==================== -->
+            <section id="profile-view" class="hidden space-y-5">
+                <!-- Cabeçalho do Perfil -->
+                <div id="profile-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-start gap-4 min-w-0 flex-1">
+                            <img id="profile-page-avatar" src="https://placehold.co/128x128/00A86B/FFFFFF?text=V" alt="Avatar do perfil" referrerpolicy="no-referrer" class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl object-cover shadow-md border-2 border-white dark:border-slate-800 shrink-0">
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 id="profile-page-name" class="text-xl font-extrabold tracking-tight truncate">Visitante</h1>
+                                    <span id="profile-page-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                        <i class="fas fa-check-circle text-[10px]"></i><span>Membro</span>
+                                    </span>
+                                    <span id="profile-page-own-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold accent-soft-bg accent-text">
+                                        Seu perfil
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                    <span id="profile-page-joined" class="inline-flex items-center gap-1.5"><i class="far fa-calendar-alt text-[11px]"></i><span>Ingressou recentemente</span></span>
+                                    <span id="profile-page-handle" class="hidden font-mono text-[11px] opacity-80"></span>
+                                </div>
+                                <p id="profile-page-bio-text" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pt-1"></p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="profile-page-back-own-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fas fa-user"></i><span>Meu Perfil</span>
+                            </button>
+                            <button id="profile-bio-toggle-btn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fas fa-pen text-[10px] accent-text"></i><span>Editar Bio</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Editor inline de Bio (apenas dono logado) -->
+                    <form id="profile-bio-form" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 space-y-2.5">
+                        <label for="profile-bio-input" class="block text-xs font-bold text-slate-600 dark:text-slate-300">Bio curta do perfil (máx. 240 caracteres)</label>
+                        <textarea id="profile-bio-input" rows="2" maxlength="240" placeholder="Conte um pouco sobre seus interesses em tecnologia, segurança, finanças..." class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring resize-none"></textarea>
+                        <div class="flex items-center justify-end gap-2">
+                            <button id="profile-bio-cancel-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">Cancelar</button>
+                            <button id="profile-bio-save-btn" type="submit" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold hover:brightness-110 transition">Salvar Bio</button>
+                        </div>
+                    </form>
+
+                    <!-- Contadores -->
+                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                            <div id="profile-stat-posts" class="text-lg font-extrabold">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Publicações</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                            <div id="profile-stat-likes" class="text-lg font-extrabold">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Curtidas Recebidas</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
+                            <div id="profile-stat-comments" class="text-lg font-extrabold">0</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400">Comentários</div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-abas do Perfil -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" data-profile-subtab="posts" class="profile-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold accent-bg text-white flex items-center gap-1.5 transition">
+                                <i class="fas fa-stream text-[11px]"></i><span>Publicações na Comunidade</span>
+                            </button>
+                            <button id="profile-prefs-subtab-btn" type="button" data-profile-subtab="preferences" class="profile-subtab-btn hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+                                <i class="fas fa-sliders-h text-[11px]"></i><span>Configurações & Personalização</span>
+                            </button>
+                        </div>
+                        <span id="prefs-save-status" class="hidden text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <i class="fas fa-cloud-check"></i><span>Sincronizado</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Aviso para Visitante não logado -->
+                <div id="profile-login-cta-box" class="hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1 max-w-md">
+                        <h3 class="text-sm font-bold flex items-center gap-2"><i class="fab fa-google accent-text"></i><span>Desbloqueie Temas, Wallpapers e Feed Personalizado</span></h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Faça login com sua conta Google para editar sua bio, escolher temas estilo macOS/Linux, aplicar papel de parede e sincronizar suas preferências entre dispositivos.</p>
+                    </div>
+                    <button id="profile-require-login-btn" type="button" class="px-4 py-2.5 rounded-xl accent-bg text-white text-xs font-bold hover:brightness-110 transition">
+                        Entrar com Google
+                    </button>
+                </div>
+
+                <!-- Painel 1: Histórico de Postagens do Perfil -->
+                <div id="profile-posts-panel" class="space-y-4">
+                    <div id="profile-posts-list" class="space-y-4"></div>
+                </div>
+
+                <!-- Painel 2: Configurações & Personalização (Apenas dono logado) -->
+                <div id="profile-prefs-panel" class="hidden space-y-5">
+                    <!-- Aparência & Seletor Visual de Temas -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold flex items-center gap-2"><i class="fas fa-desktop accent-text"></i><span>Aparência & Temas de Sistema</span></h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Inspirado em Linux Desktop & macOS — aplicado instantaneamente em toda a plataforma.</p>
+                            </div>
+                            <button id="prefs-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fas fa-undo text-[10px]"></i><span>Restaurar Padrões</span>
+                            </button>
+                        </div>
+
+                        <div id="profile-theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+                        <!-- Cor de Destaque -->
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold">Cor de Destaque (Accent Color)</span>
+                                <span id="profile-accent-hex" class="text-[11px] font-mono text-slate-400">#00A86B</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <button type="button" data-color="#00A86B" title="Verde Esmeralda (Padrão)" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#00A86B] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#007AFF" title="Azul macOS" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#E95420" title="Laranja Ubuntu" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#E95420] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#7C3AED" title="Roxo" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#7C3AED] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#EF4444" title="Vermelho" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#EF4444] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#EC4899" title="Rosa" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#EC4899] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <button type="button" data-color="#475569" title="Grafite" class="profile-accent-swatch w-8 h-8 rounded-full bg-[#475569] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                                <label class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer hover:scale-110 transition border border-slate-200 dark:border-slate-700" title="Cor personalizada">
+                                    <i class="fas fa-eyedropper text-xs text-slate-500"></i>
+                                    <input id="profile-custom-color-picker" type="color" value="#00A86B" class="sr-only">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Papel de Parede & Efeito Vidro -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold flex items-center gap-2"><i class="fas fa-image accent-text"></i><span>Papel de Parede & Efeito Vidro (Glassmorphism)</span></h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Escolha fontes públicas dinâmicas via proxy seguro ou use sua própria imagem.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            <button type="button" data-wp-source="none" class="wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 flex flex-col items-center gap-1 transition">
+                                <i class="fas fa-ban text-sm"></i><span>Padrão Tema</span>
+                            </button>
+                            <button type="button" data-wp-source="bing" class="wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 flex flex-col items-center gap-1 transition">
+                                <i class="fab fa-microsoft text-sm text-sky-500"></i><span>Bing do Dia</span>
+                            </button>
+                            <button type="button" data-wp-source="nasa" class="wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 flex flex-col items-center gap-1 transition">
+                                <i class="fas fa-rocket text-sm text-indigo-500"></i><span>NASA APOD</span>
+                            </button>
+                            <button type="button" data-wp-source="art" class="wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 flex flex-col items-center gap-1 transition">
+                                <i class="fas fa-palette text-sm text-amber-500"></i><span>Arte Aberta</span>
+                            </button>
+                            <button type="button" data-wp-source="custom" class="wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 flex flex-col items-center gap-1 transition">
+                                <i class="fas fa-link text-sm text-emerald-500"></i><span>URL Própria</span>
+                            </button>
+                        </div>
+
+                        <div id="wallpaper-custom-box" class="hidden flex items-center gap-2">
+                            <input id="wallpaper-custom-input" type="url" placeholder="https://exemplo.com/papel-de-parede.jpg" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
+                            <button id="wallpaper-custom-apply-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold hover:brightness-110 transition">Aplicar</button>
+                        </div>
+
+                        <div id="wallpaper-preview-meta" class="hidden text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+                            <span id="wallpaper-preview-title" class="truncate"></span>
+                            <button id="wallpaper-refresh-btn" type="button" class="text-[11px] font-semibold accent-text hover:underline shrink-0">Recarregar</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold">Opacidade da Sobreposição</span>
+                                    <span id="wallpaper-opacity-val" class="font-mono text-[11px] text-slate-400">45%</span>
+                                </div>
+                                <input id="wallpaper-opacity-slider" type="range" min="10" max="92" step="1" value="45" class="w-full accent-[var(--accent-color)] cursor-pointer">
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold">Desfoque Translúcido (Glass Blur)</span>
+                                    <span id="wallpaper-blur-val" class="font-mono text-[11px] text-slate-400">14px</span>
+                                </div>
+                                <input id="wallpaper-blur-slider" type="range" min="0" max="28" step="1" value="14" class="w-full accent-[var(--accent-color)] cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personalização do Feed Principal -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold flex items-center gap-2"><i class="fas fa-layer-group accent-text"></i><span>Personalização do Feed Principal</span></h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Ative, desative ou reordene as categorias exibidas na aba "Tudo" e nos filtros.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label for="pref-default-feed-category" class="text-[11px] font-semibold text-slate-500">Abertura padrão:</label>
+                                <select id="pref-default-feed-category" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none accent-ring"></select>
+                            </div>
+                        </div>
+
+                        <div id="pref-feed-categories-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Preferências Gerais & Idioma -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold flex items-center gap-2"><i class="fas fa-globe accent-text"></i><span>Preferências Gerais & Idioma</span></h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Controle de idioma para tradução automática, atualização do feed e notificações sonoras.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Idioma das Traduções</div>
+                                    <div class="text-[11px] text-slate-400">Notícias internacionais</div>
+                                </div>
+                                <select id="pref-language-select" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none accent-ring">
+                                    <option value="pt-BR">Português (PT-BR)</option>
+                                    <option value="en-US">English (EN)</option>
+                                    <option value="es-ES">Español (ES)</option>
+                                    <option value="fr-FR">Français (FR)</option>
+                                    <option value="de-DE">Deutsch (DE)</option>
+                                </select>
+                            </div>
+
+                            <label class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Tradução Automática</div>
+                                    <div class="text-[11px] text-slate-400">Traduzir títulos e resumos</div>
+                                </div>
+                                <input id="pref-autotranslate-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer">
+                            </label>
+
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+                                <label for="pref-autorefresh-toggle" class="min-w-0 cursor-pointer flex-1">
+                                    <div class="text-xs font-bold">Atualização Automática</div>
+                                    <div class="text-[11px] text-slate-400">Empurrar novas postagens</div>
+                                </label>
+                                <select id="pref-autorefresh-interval" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                                    <option value="10">10s</option>
+                                    <option value="30">30s</option>
+                                </select>
+                                <input id="pref-autorefresh-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer">
+                            </div>
+
+                            <label class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-3 cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold">Sons de Interação</div>
+                                    <div class="text-[11px] text-slate-400">Alertas suaves em curtidas/posts</div>
+                                </div>
+                                <input id="pref-notify-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
 
         <!-- SIDEBAR DIREITA -->
@@ -1078,8 +1499,8 @@
                     <div class="winamp-titlebar px-3.5 py-2 flex items-center gap-2 select-none">
                         <span id="deck-status-led" class="w-2 h-2 rounded-full accent-bg status-dot-pulse shrink-0"></span>
                         <div class="winamp-ridges"></div>
-                        <span id="deck-titlebar-label" class="text-[10px] font-black uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200 shrink-0">
-                            WINAMP · FM
+                        <span id="deck-titlebar-label" class="text-[10px] font-black tracking-[0.08em] text-slate-700 dark:text-slate-200 shrink-0">
+                            Société AMP
                         </span>
                         <div class="winamp-ridges"></div>
                         <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
@@ -1087,7 +1508,7 @@
                         </button>
                     </div>
 
-                    <!-- ==================== MODO RÁDIO / ÁUDIO (WINAMP CLÁSSICO) ==================== -->
+                    <!-- ==================== MODO RÁDIO / ÁUDIO (RETROAMP CLÁSSICO) ==================== -->
                     <div id="deck-radio-view" class="p-3.5 space-y-3">
                         <!-- Visor LCD Clássico -->
                         <div class="winamp-lcd rounded-2xl p-3 space-y-2.5 text-slate-100">
@@ -1104,8 +1525,8 @@
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Spectrum Analyzer Clássico -->
-                                <canvas id="winamp-eq-canvas" width="112" height="36" class="w-[112px] h-[36px] shrink-0 rounded-lg bg-slate-950/60 border border-white/5"></canvas>
+                                <!-- Spectrum Analyzer / Osciloscópio Clicável -->
+                                <canvas id="winamp-eq-canvas" width="112" height="36" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Osciloscópio · Espelho)" class="w-[112px] h-[36px] shrink-0 rounded-lg bg-slate-950/60 border border-white/10 hover:border-white/30 cursor-pointer transition"></canvas>
                             </div>
 
                             <!-- Faixa RDS (Radio Data System) -->
@@ -1284,6 +1705,14 @@
                             <span class="font-medium text-slate-600 dark:text-slate-300">PIX · Banco Central</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Monitorado</span>
                         </div>
+                        <div class="flex items-center justify-between py-1">
+                            <span class="font-medium text-slate-600 dark:text-slate-300">Microsoft Azure</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Monitorado</span>
+                        </div>
+                        <div class="flex items-center justify-between py-1">
+                            <span class="font-medium text-slate-600 dark:text-slate-300">TeamViewer</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Monitorado</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1392,14 +1821,16 @@
                 <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Cor de Destaque</h4>
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <button data-color="#007AFF" class="color-swatch w-7 h-7 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#7C3AED" class="color-swatch w-7 h-7 rounded-full bg-[#7C3AED] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#10B981" class="color-swatch w-7 h-7 rounded-full bg-[#10B981] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#F43F5E" class="color-swatch w-7 h-7 rounded-full bg-[#F43F5E] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#F59E0B" class="color-swatch w-7 h-7 rounded-full bg-[#F59E0B] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#00A86B" title="Verde Esmeralda (Padrão)" class="color-swatch w-7 h-7 rounded-full bg-[#00A86B] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#007AFF" title="Azul" class="color-swatch w-7 h-7 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#E95420" title="Laranja Ubuntu" class="color-swatch w-7 h-7 rounded-full bg-[#E95420] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#7C3AED" title="Roxo" class="color-swatch w-7 h-7 rounded-full bg-[#7C3AED] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#EF4444" title="Vermelho" class="color-swatch w-7 h-7 rounded-full bg-[#EF4444] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#EC4899" title="Rosa" class="color-swatch w-7 h-7 rounded-full bg-[#EC4899] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                        <button data-color="#475569" title="Grafite" class="color-swatch w-7 h-7 rounded-full bg-[#475569] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
                         <label class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer hover:scale-110 transition" title="Cor personalizada">
                             <i class="fas fa-eyedropper text-[10px] text-slate-500"></i>
-                            <input id="custom-color-picker" type="color" value="#007AFF" class="sr-only">
+                            <input id="custom-color-picker" type="color" value="#00A86B" class="sr-only">
                         </label>
                     </div>
                 </div>
@@ -1432,35 +1863,62 @@
         ===================================================================== */
 
         const DEFAULT_SERVICES = [
+            // Microsoft, Azure & Cloud
+            { id: 'azure', name: 'Microsoft Azure', desc: 'Cloud, VMs & Serviços Azure', category: 'cloud', url: 'https://azure.status.microsoft/', icon: 'fa-cloud', color: '#0078D4' },
+            { id: 'microsoft_365', name: 'Microsoft 365 & Entra', desc: 'Outlook, Auth & Office Online', category: 'cloud', url: 'https://status.cloud.microsoft/', icon: 'fa-cubes', color: '#2563EB' },
+            { id: 'microsoft_teams', name: 'Microsoft Teams', desc: 'Reuniões, Chat & Voz', category: 'cloud', url: 'https://teams.microsoft.com/', icon: 'fa-users', color: '#4F46E5' },
+            { id: 'onedrive', name: 'OneDrive & SharePoint', desc: 'Arquivos & Colaboração MS', category: 'cloud', url: 'https://onedrive.live.com/', icon: 'fa-folder-open', color: '#0284C7' },
+            { id: 'aws', name: 'Amazon AWS', desc: 'Infraestrutura & EC2/S3', category: 'cloud', url: 'https://health.aws.amazon.com/health/status', icon: 'fa-server', color: '#334155' },
+            { id: 'gcp', name: 'Google Cloud (GCP)', desc: 'Compute, BigQuery & Cloud', category: 'cloud', url: 'https://status.cloud.google.com/', icon: 'fa-cloud', color: '#EA4335' },
+            { id: 'oracle_cloud', name: 'Oracle Cloud (OCI)', desc: 'Cloud & Banco Oracle', category: 'cloud', url: 'https://ocistatus.oraclecloud.com/', icon: 'fa-database', color: '#C74634' },
+            { id: 'cloudflare', name: 'Cloudflare', desc: 'DNS, CDN & Zero Trust', category: 'cloud', url: 'https://www.cloudflarestatus.com/', icon: 'fa-shield', color: '#F97316' },
+            { id: 'vercel', name: 'Vercel', desc: 'Edge Network & Deploys', category: 'cloud', url: 'https://www.vercel-status.com/', icon: 'fa-bolt', color: '#0F172A' },
+            { id: 'github', name: 'GitHub', desc: 'Git, Actions & Pacotes', category: 'cloud', url: 'https://www.githubstatus.com/', icon: 'fa-code-branch', color: '#1E293B' },
+
+            // Suporte Remoto & Colaboração
+            { id: 'teamviewer', name: 'TeamViewer', desc: 'Acesso & Suporte Remoto', category: 'remote', url: 'https://status.teamviewer.com/', icon: 'fa-desktop', color: '#004680' },
+            { id: 'anydesk', name: 'AnyDesk', desc: 'Área de Trabalho Remota', category: 'remote', url: 'https://status.anydesk.com/', icon: 'fa-laptop-code', color: '#EF443B' },
+            { id: 'rustdesk', name: 'RustDesk', desc: 'Suporte Remoto Open Source', category: 'remote', url: 'https://rustdesk.com/', icon: 'fa-network-wired', color: '#0284C7' },
+            { id: 'chrome_rdp', name: 'Chrome Remote Desktop', desc: 'Acesso Remoto Google', category: 'remote', url: 'https://remotedesktop.google.com/', icon: 'fa-display', color: '#2563EB' },
+            { id: 'zoom', name: 'Zoom', desc: 'Videoconferência & Webinar', category: 'remote', url: 'https://status.zoom.us/', icon: 'fa-video', color: '#2D8CFF' },
+            { id: 'slack', name: 'Slack', desc: 'Mensagens & Equipes', category: 'remote', url: 'https://slack-status.com/', icon: 'fa-hashtag', color: '#4A154B' },
+            { id: 'discord', name: 'Discord', desc: 'Voz, Texto & Comunidades', category: 'remote', url: 'https://discordstatus.com/', icon: 'fa-headset', color: '#5865F2' },
+            { id: 'atlassian', name: 'Atlassian / Jira', desc: 'Jira, Confluence & Ops', category: 'remote', url: 'https://status.atlassian.com/', icon: 'fa-ticket', color: '#0052CC' },
+            { id: 'openai', name: 'OpenAI / ChatGPT', desc: 'APIs & Assistente IA', category: 'remote', url: 'https://status.openai.com/', icon: 'fa-robot', color: '#10A37F' },
+            { id: 'google_ws', name: 'Google Workspace', desc: 'Gmail, Drive, Meet & Docs', category: 'remote', url: 'https://www.google.com/appsstatus/dashboard/', icon: 'fa-envelope', color: '#1A73E8' },
+
+            // Governo & Fiscal
             { id: 'sefaz_nfe', name: 'Sefaz Nacional NF-e', desc: 'Portal Nacional NF-e', category: 'fiscal', url: 'https://www.nfe.fazenda.gov.br/', icon: 'fa-file-invoice', color: '#059669' },
             { id: 'sefaz_sp', name: 'Sefaz SP', desc: 'Fazenda São Paulo', category: 'fiscal', url: 'https://portal.fazenda.sp.gov.br/', icon: 'fa-landmark', color: '#047857' },
             { id: 'sefaz_rj', name: 'Sefaz RJ', desc: 'Fazenda Rio de Janeiro', category: 'fiscal', url: 'https://portal.fazenda.rj.gov.br/', icon: 'fa-landmark', color: '#0D9488' },
             { id: 'receita', name: 'Receita Federal', desc: 'Portal RFB & e-CAC', category: 'fiscal', url: 'https://www.gov.br/receitafederal/pt-br', icon: 'fa-building-columns', color: '#1D4ED8' },
             { id: 'govbr', name: 'Gov.br', desc: 'Autenticação e Serviços', category: 'fiscal', url: 'https://www.gov.br/', icon: 'fa-shield-halved', color: '#2563EB' },
 
+            // Bancos & PIX
             { id: 'pix_bcb', name: 'PIX · Banco Central', desc: 'Sistema de Pagamentos', category: 'bancos', url: 'https://www.bcb.gov.br/', icon: 'fa-bolt', color: '#0EA5E9' },
             { id: 'itau', name: 'Itaú', desc: 'Internet Banking & Empresas', category: 'bancos', url: 'https://www.itau.com.br/', icon: 'fa-university', color: '#EA580C' },
             { id: 'bradesco', name: 'Bradesco', desc: 'Net Empresa & Conta', category: 'bancos', url: 'https://banco.bradesco/', icon: 'fa-university', color: '#DC2626' },
             { id: 'bb', name: 'Banco do Brasil', desc: 'Portal BB & Cobrança', category: 'bancos', url: 'https://www.bb.com.br/', icon: 'fa-university', color: '#CA8A04' },
             { id: 'caixa', name: 'Caixa Econômica', desc: 'Portal Caixa & FGTS', category: 'bancos', url: 'https://www.caixa.gov.br/', icon: 'fa-university', color: '#1E40AF' },
-
             { id: 'nubank', name: 'Nubank', desc: 'Conta PJ & PF', category: 'bancos', url: 'https://nubank.com.br/', icon: 'fa-credit-card', color: '#7C3AED' },
             { id: 'santander', name: 'Santander', desc: 'Empresas & Pagamentos', category: 'bancos', url: 'https://www.santander.com.br/', icon: 'fa-university', color: '#B91C1C' },
+
+            // Varejo & PDV
             { id: 'stone', name: 'Stone', desc: 'Adquirência & PDV', category: 'varejo', url: 'https://www.stone.com.br/', icon: 'fa-cash-register', color: '#16A34A' },
             { id: 'cielo', name: 'Cielo', desc: 'Maquininhas & E-commerce', category: 'varejo', url: 'https://www.cielo.com.br/', icon: 'fa-cash-register', color: '#0284C7' },
             { id: 'pagbank', name: 'PagBank / PagSeguro', desc: 'Vendas & Conta Digital', category: 'varejo', url: 'https://pagbank.com.br/', icon: 'fa-wallet', color: '#15803D' },
-
             { id: 'ifood', name: 'iFood Parceiros', desc: 'Delivery & Gestão', category: 'varejo', url: 'https://portal.ifood.com.br/', icon: 'fa-utensils', color: '#E11D48' },
             { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Marketplace & Envios', category: 'varejo', url: 'https://www.mercadolivre.com.br/', icon: 'fa-shopping-bag', color: '#D97706' },
             { id: 'shopee', name: 'Shopee Brasil', desc: 'Central do Vendedor', category: 'varejo', url: 'https://shopee.com.br/', icon: 'fa-store', color: '#EA580C' },
             { id: 'bling', name: 'Bling ERP', desc: 'Estoque, Fiscal & PDV', category: 'varejo', url: 'https://www.bling.com.br/', icon: 'fa-boxes-stacked', color: '#059669' },
             { id: 'correios', name: 'Correios', desc: 'Rastreamento & Frete', category: 'varejo', url: 'https://www.correios.com.br/', icon: 'fa-truck-fast', color: '#EAB308' },
 
+            // ERP, SaaS & Comunicação
             { id: 'whatsapp', name: 'WhatsApp Web', desc: 'Atendimento & Vendas', category: 'outros', url: 'https://web.whatsapp.com/', icon: 'fa-comment-dots', color: '#16A34A' },
-            { id: 'google', name: 'Google Workspace', desc: 'Gmail, Drive & Docs', category: 'outros', url: 'https://www.google.com/', icon: 'fa-cloud', color: '#2563EB' },
-            { id: 'cloudflare', name: 'Cloudflare', desc: 'DNS, CDN & Segurança', category: 'outros', url: 'https://www.cloudflare.com/', icon: 'fa-shield', color: '#F97316' },
-            { id: 'aws', name: 'Amazon AWS', desc: 'Infraestrutura Cloud', category: 'outros', url: 'https://aws.amazon.com/', icon: 'fa-server', color: '#334155' },
-            { id: 'github', name: 'GitHub', desc: 'Código & Deploys', category: 'outros', url: 'https://github.com/', icon: 'fa-code-branch', color: '#0F172A' }
+            { id: 'totvs', name: 'TOTVS Cloud', desc: 'ERP & Fluig Corporativo', category: 'outros', url: 'https://status.totvs.com/', icon: 'fa-building', color: '#0097A7' },
+            { id: 'contaazul', name: 'Conta Azul', desc: 'Gestão Financeira & ERP', category: 'outros', url: 'https://status.contaazul.com/', icon: 'fa-calculator', color: '#0EA5E9' },
+            { id: 'rdstation', name: 'RD Station', desc: 'CRM & Automação Marketing', category: 'outros', url: 'https://status.rdstation.com/', icon: 'fa-bullhorn', color: '#0284C7' },
+            { id: 'twilio', name: 'Twilio / SendGrid', desc: 'Mensageria, SMS & E-mail', category: 'outros', url: 'https://status.twilio.com/', icon: 'fa-paper-plane', color: '#F22F46' }
         ];
 
         const GUN_RELAYS = [
@@ -1470,11 +1928,68 @@
             'https://gun-us.herokuapp.com/gun'
         ];
 
+        const DEFAULT_FEED_CATEGORIES = [
+            { id: 'news', label: 'Notícias', icon: 'fa-newspaper', iconClass: '' },
+            { id: 'security', label: 'Cibersegurança & CVEs', icon: 'fa-shield-virus', iconClass: 'text-rose-500' },
+            { id: 'tech', label: 'Tecnologia', icon: 'fa-microchip', iconClass: '' },
+            { id: 'entertainment', label: 'Entretenimento', icon: 'fa-film', iconClass: '' },
+            { id: 'football', label: 'Futebol', icon: 'fa-futbol', iconClass: '' },
+            { id: 'fashion', label: 'Moda', icon: 'fa-shirt', iconClass: '' },
+            { id: 'finance', label: 'Finanças', icon: 'fa-chart-line', iconClass: '' },
+            { id: 'videos', label: 'Vídeos', icon: 'fa-play-circle', iconClass: '' },
+            { id: 'community', label: 'Comunidade', icon: 'fa-users', iconClass: '' }
+        ];
+
+        const THEME_CATALOG = [
+            { id: 'light', name: 'Claro (Light)', desc: 'macOS Light / Adwaita', bg: '#f1f5f9', card: '#ffffff', bar: '#e2e8f0', text: '#0f172a', dot: '#00A86B' },
+            { id: 'dark', name: 'Escuro (Dark)', desc: 'Grafite / Breeze Dark', bg: '#020617', card: '#0f172a', bar: '#1e293b', text: '#f1f5f9', dot: '#38bdf8' },
+            { id: 'auto', name: 'Automático', desc: 'Sincroniza com OS', bg: 'linear-gradient(135deg,#f1f5f9 50%,#0f172a 50%)', card: '#ffffff', bar: '#64748b', text: '#0f172a', dot: '#10b981' },
+            { id: 'ubuntu', name: 'Ubuntu / Yaru', desc: 'Berinjela & Laranja', bg: '#1D1D1D', card: '#2C001E', bar: '#5E2750', text: '#F7F7F7', dot: '#E95420' },
+            { id: 'nord', name: 'Nord / Slate', desc: 'Ardósia Frio Fosco', bg: '#2E3440', card: '#3B4252', bar: '#434C5E', text: '#ECEFF4', dot: '#88C0D0' },
+            { id: 'dracula', name: 'Dracula / Cyber', desc: 'Roxo Profundo Neon', bg: '#282A36', card: '#303341', bar: '#44475A', text: '#F8F8F2', dot: '#BD93F9' },
+            { id: 'amoled', name: 'AMOLED Black', desc: 'Preto Puro OLED', bg: '#000000', card: '#09090B', bar: '#18181B', text: '#FAFAFA', dot: '#00A86B' },
+            { id: 'sepia', name: 'Sepia / Papel', desc: 'Creme Quente Leitura', bg: '#F4ECD8', card: '#FBF6EA', bar: '#EFE5CE', text: '#3B2F2F', dot: '#B45309' }
+        ];
+
+        const DEFAULT_USER_PREFS = {
+            theme: 'light',
+            accentColor: '#00A86B',
+            wallpaperSource: 'none',
+            wallpaperCustomUrl: '',
+            wallpaperOpacity: 0.45,
+            wallpaperBlur: 14,
+            enabledFeedCategories: DEFAULT_FEED_CATEGORIES.map(c => c.id),
+            feedCategoryOrder: DEFAULT_FEED_CATEGORIES.map(c => c.id),
+            defaultFeedCategory: 'all',
+            preferredLanguage: navigator.language || 'pt-BR',
+            autoTranslate: true,
+            autoRefreshFeed: true,
+            autoRefreshInterval: 10,
+            notifyInteractions: true
+        };
+
+        function loadStoredUserPrefs() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('societe_user_prefs') || 'null');
+                if (raw && typeof raw === 'object') {
+                    return { ...DEFAULT_USER_PREFS, ...raw };
+                }
+            } catch (_) {}
+            return { ...DEFAULT_USER_PREFS };
+        }
+
         const AppState = {
             username: localStorage.getItem('societe_username') || 'Visitante',
             userAvatar: '',
             theme: localStorage.getItem('societe_theme') || 'light',
-            accent: localStorage.getItem('societe_accent') || '#007AFF',
+            accent: localStorage.getItem('societe_accent') || '#00A86B',
+            userPrefs: loadStoredUserPrefs(),
+            userBio: '',
+            userJoinedAt: null,
+            userVerified: true,
+            profileViewTarget: null,
+            profileSubTab: 'posts',
+            wallpaperMeta: null,
             activeTab: 'home',
             homeSubFilter: 'all',
             mediaSubFilter: 'all',
@@ -1500,7 +2015,7 @@
             showOriginalIds: new Set(),
             freshPostIds: new Set(),
             liveCountdownId: null,
-            liveSecondsLeft: 10,
+            liveSecondsLeft: Number(loadStoredUserPrefs().autoRefreshInterval || 10),
             lastFeedViewKey: '',
             securityIntelInitialized: false,
             osintMode: 'rdap',
@@ -2245,13 +2760,51 @@
             }
         };
 
-        // ---------- TEMA, COR E PERFIL ----------
+        // ---------- TEMA, COR, PAPEL DE PAREDE & PERFIL ----------
+        const ThemeManager = {
+            mediaQuery: null,
+            listenerAttached: false,
+
+            isDarkTheme(resolved) {
+                return ['dark', 'ubuntu', 'nord', 'dracula', 'amoled'].includes(resolved);
+            },
+
+            resolveTheme(themeName) {
+                if (themeName === 'auto') {
+                    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    return prefersDark ? 'dark' : 'light';
+                }
+                return THEME_CATALOG.some(t => t.id === themeName) ? themeName : 'light';
+            },
+
+            ensureAutoListener() {
+                if (this.listenerAttached || !window.matchMedia) return;
+                this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+                const onChange = () => {
+                    if (AppState.theme === 'auto') applyTheme('auto');
+                };
+                if (this.mediaQuery.addEventListener) this.mediaQuery.addEventListener('change', onChange);
+                else if (this.mediaQuery.addListener) this.mediaQuery.addListener(onChange);
+                this.listenerAttached = true;
+            }
+        };
+
         function applyTheme(theme) {
-            AppState.theme = theme;
-            localStorage.setItem('societe_theme', theme);
-            document.documentElement.classList.toggle('dark', theme === 'dark');
+            ThemeManager.ensureAutoListener();
+            const selected = THEME_CATALOG.some(t => t.id === theme) ? theme : 'light';
+            const resolved = ThemeManager.resolveTheme(selected);
+            const isDark = ThemeManager.isDarkTheme(resolved);
+
+            AppState.theme = selected;
+            if (AppState.userPrefs) AppState.userPrefs.theme = selected;
+            localStorage.setItem('societe_theme', selected);
+
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.classList.toggle('dark', isDark);
+
             const icon = document.getElementById('theme-icon');
-            if (icon) icon.className = theme === 'dark' ? 'fas fa-sun text-sm text-amber-400' : 'fas fa-moon text-sm';
+            if (icon) icon.className = isDark ? 'fas fa-sun text-sm text-amber-400' : 'fas fa-moon text-sm';
+
             if (typeof GoogleAuth !== 'undefined' && GoogleAuth.clientId && !GoogleAuth.isLoggedIn()) {
                 GoogleAuth.renderButton();
             }
@@ -2259,16 +2812,589 @@
         }
 
         function applyAccent(hex) {
-            AppState.accent = hex;
-            localStorage.setItem('societe_accent', hex);
-            document.documentElement.style.setProperty('--accent', hex);
-            document.documentElement.style.setProperty('--accent-soft', `${hex}22`);
-            document.documentElement.style.setProperty('--accent-border', `${hex}48`);
-            document.documentElement.style.setProperty('--accent-glow', `${hex}66`);
+            const safeHex = /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim()) ? String(hex).trim().toUpperCase() : '#00A86B';
+            AppState.accent = safeHex;
+            if (AppState.userPrefs) AppState.userPrefs.accentColor = safeHex;
+            localStorage.setItem('societe_accent', safeHex);
+
+            document.documentElement.style.setProperty('--accent-color', safeHex);
+            document.documentElement.style.setProperty('--accent', safeHex);
+            document.documentElement.style.setProperty('--accent-soft', `${safeHex}24`);
+            document.documentElement.style.setProperty('--accent-border', `${safeHex}50`);
+            document.documentElement.style.setProperty('--accent-glow', `${safeHex}66`);
+
             const picker = document.getElementById('custom-color-picker');
-            if (picker) picker.value = hex;
+            if (picker) picker.value = safeHex;
+            const profPicker = document.getElementById('profile-custom-color-picker');
+            if (profPicker) profPicker.value = safeHex;
+            const hexLabel = document.getElementById('profile-accent-hex');
+            if (hexLabel) hexLabel.textContent = safeHex;
+
+            document.querySelectorAll('.color-swatch, .profile-accent-swatch').forEach(btn => {
+                const match = (btn.dataset.color || '').toUpperCase() === safeHex;
+                btn.classList.toggle('ring-slate-900', match);
+                btn.classList.toggle('dark:ring-white', match);
+                btn.classList.toggle('ring-transparent', !match);
+            });
+
             if (typeof MediaDeck !== 'undefined') MediaDeck.syncSliderFills();
         }
+
+        const WallpaperManager = {
+            cache: {},
+
+            applyGlassSettings(opacity, blur) {
+                const safeOp = Math.min(0.92, Math.max(0.1, Number(opacity ?? 0.45)));
+                const safeBlur = Math.min(28, Math.max(0, Math.round(Number(blur ?? 14))));
+                document.documentElement.style.setProperty('--wallpaper-overlay-opacity', String(safeOp));
+                document.documentElement.style.setProperty('--glass-blur', `${safeBlur}px`);
+
+                const opVal = document.getElementById('wallpaper-opacity-val');
+                const blurVal = document.getElementById('wallpaper-blur-val');
+                const opSlider = document.getElementById('wallpaper-opacity-slider');
+                const blurSlider = document.getElementById('wallpaper-blur-slider');
+                if (opVal) opVal.textContent = `${Math.round(safeOp * 100)}%`;
+                if (blurVal) blurVal.textContent = `${safeBlur}px`;
+                if (opSlider) opSlider.value = String(Math.round(safeOp * 100));
+                if (blurSlider) blurSlider.value = String(safeBlur);
+            },
+
+            async applyFromPrefs(prefs = AppState.userPrefs, forceRefresh = false) {
+                const source = prefs?.wallpaperSource || 'none';
+                this.applyGlassSettings(prefs?.wallpaperOpacity, prefs?.wallpaperBlur);
+
+                const backdrop = document.getElementById('wallpaper-backdrop');
+                const creditPill = document.getElementById('wallpaper-credit-pill');
+                const creditText = document.getElementById('wallpaper-credit-text');
+                const metaBox = document.getElementById('wallpaper-preview-meta');
+                const metaTitle = document.getElementById('wallpaper-preview-title');
+
+                if (source === 'none') {
+                    document.documentElement.classList.remove('has-wallpaper');
+                    if (backdrop) backdrop.style.backgroundImage = '';
+                    creditPill?.classList.add('hidden');
+                    metaBox?.classList.add('hidden');
+                    AppState.wallpaperMeta = null;
+                    return;
+                }
+
+                if (source === 'custom') {
+                    const customUrl = sanitizeUrl(prefs?.wallpaperCustomUrl || '', '');
+                    if (!customUrl) {
+                        document.documentElement.classList.remove('has-wallpaper');
+                        if (backdrop) backdrop.style.backgroundImage = '';
+                        creditPill?.classList.add('hidden');
+                        metaBox?.classList.add('hidden');
+                        return;
+                    }
+                    if (backdrop) backdrop.style.backgroundImage = `url("${customUrl.replace(/"/g, '%22')}")`;
+                    document.documentElement.classList.add('has-wallpaper');
+                    creditPill?.classList.add('hidden');
+                    if (metaBox && metaTitle) {
+                        metaTitle.textContent = 'Imagem customizada ativa';
+                        metaBox.classList.remove('hidden');
+                    }
+                    return;
+                }
+
+                try {
+                    let wp = !forceRefresh ? this.cache[source] : null;
+                    if (!wp) {
+                        const data = await fetchJsonWithTimeout(`/api/wallpaper?source=${encodeURIComponent(source)}${forceRefresh ? `&_=${Date.now()}` : ''}`, 8500);
+                        if (data?.ok && data.url) {
+                            wp = data;
+                            this.cache[source] = data;
+                        }
+                    }
+                    const safeWpUrl = sanitizeUrl(wp?.url || '', '');
+                    if (safeWpUrl && AppState.userPrefs?.wallpaperSource === source) {
+                        AppState.wallpaperMeta = wp;
+                        if (backdrop) backdrop.style.backgroundImage = `url("${safeWpUrl.replace(/"/g, '%22')}")`;
+                        document.documentElement.classList.add('has-wallpaper');
+
+                        const label = [wp.title, wp.credit].filter(Boolean).join(' · ') || `Wallpaper ${source.toUpperCase()}`;
+                        if (creditPill && creditText) {
+                            creditText.textContent = label;
+                            creditPill.href = sanitizeUrl(wp.link || safeWpUrl, '#');
+                            creditPill.classList.remove('hidden');
+                        }
+                        if (metaBox && metaTitle) {
+                            metaTitle.textContent = label;
+                            metaBox.classList.remove('hidden');
+                        }
+                    }
+                } catch (_) {
+                    if (metaBox && metaTitle) {
+                        metaTitle.textContent = 'Não foi possível carregar o papel de parede agora.';
+                        metaBox.classList.remove('hidden');
+                    }
+                }
+            }
+        };
+
+        const UserProfileManager = {
+            saveTimer: null,
+            audioCtx: null,
+
+            playInteractionSound() {
+                if (AppState.userPrefs && AppState.userPrefs.notifyInteractions === false) return;
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!this.audioCtx) this.audioCtx = new Ctx();
+                    if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, this.audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, this.audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.035, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.audioCtx.currentTime + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.15);
+                } catch (_) {}
+            },
+
+            setSaveStatus(state, text) {
+                const el = document.getElementById('prefs-save-status');
+                if (!el) return;
+                el.classList.remove('hidden', 'text-emerald-600', 'dark:text-emerald-400', 'text-amber-500', 'text-slate-400');
+                if (state === 'saving') {
+                    el.classList.add('text-amber-500');
+                    el.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i><span>${escapeHtml(text || 'Salvando...')}</span>`;
+                } else if (state === 'saved') {
+                    el.classList.add('text-emerald-600', 'dark:text-emerald-400');
+                    el.innerHTML = `<i class="fas fa-check-circle"></i><span>${escapeHtml(text || 'Salvo na nuvem')}</span>`;
+                } else {
+                    el.classList.add('text-slate-400');
+                    el.innerHTML = `<i class="fas fa-hdd"></i><span>${escapeHtml(text || 'Salvo localmente')}</span>`;
+                }
+            },
+
+            getOrderedCategories(prefs = AppState.userPrefs) {
+                const allIds = DEFAULT_FEED_CATEGORIES.map(c => c.id);
+                const rawOrder = Array.isArray(prefs?.feedCategoryOrder) ? prefs.feedCategoryOrder : allIds;
+                const seen = new Set();
+                const ordered = [];
+                rawOrder.forEach(id => {
+                    if (allIds.includes(id) && !seen.has(id)) {
+                        seen.add(id);
+                        ordered.push(id);
+                    }
+                });
+                allIds.forEach(id => {
+                    if (!seen.has(id)) ordered.push(id);
+                });
+                return ordered.map(id => DEFAULT_FEED_CATEGORIES.find(c => c.id === id)).filter(Boolean);
+            },
+
+            getEnabledCategorySet(prefs = AppState.userPrefs) {
+                if (typeof GoogleAuth !== 'undefined' && !GoogleAuth.isLoggedIn()) {
+                    return new Set(DEFAULT_FEED_CATEGORIES.map(c => c.id));
+                }
+                const list = Array.isArray(prefs?.enabledFeedCategories) && prefs.enabledFeedCategories.length
+                    ? prefs.enabledFeedCategories
+                    : DEFAULT_FEED_CATEGORIES.map(c => c.id);
+                return new Set(list);
+            },
+
+            applyPreferences(prefs, options = {}) {
+                const merged = { ...DEFAULT_USER_PREFS, ...(prefs || {}) };
+                AppState.userPrefs = merged;
+                try {
+                    localStorage.setItem('societe_user_prefs', JSON.stringify(merged));
+                } catch (_) {}
+
+                applyTheme(merged.theme || 'light');
+                applyAccent(merged.accentColor || '#00A86B');
+
+                AppState.autoTranslateEnabled = merged.autoTranslate !== false;
+                localStorage.setItem('societe_auto_translate', String(AppState.autoTranslateEnabled));
+                if (merged.preferredLanguage) {
+                    AppState.userLocale = merged.preferredLanguage;
+                    localStorage.setItem('societe_user_locale', merged.preferredLanguage);
+                    const locEl = document.getElementById('user-locale-label');
+                    if (locEl) locEl.textContent = `Idioma: ${merged.preferredLanguage}`;
+                }
+
+                // Sincroniza interruptor da sidebar
+                const trBtn = document.getElementById('toggle-auto-translate-btn');
+                const trKnob = document.getElementById('auto-translate-knob');
+                if (trBtn && trKnob) {
+                    trBtn.classList.toggle('accent-bg', AppState.autoTranslateEnabled);
+                    trBtn.classList.toggle('bg-slate-300', !AppState.autoTranslateEnabled);
+                    trKnob.classList.toggle('translate-x-4', AppState.autoTranslateEnabled);
+                    trKnob.classList.toggle('translate-x-0', !AppState.autoTranslateEnabled);
+                }
+
+                if (options.fetchWallpaper !== false) {
+                    WallpaperManager.applyFromPrefs(merged, false);
+                } else {
+                    WallpaperManager.applyGlassSettings(merged.wallpaperOpacity, merged.wallpaperBlur);
+                }
+
+                if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
+                if (options.applyDefaultCategory && merged.defaultFeedCategory) {
+                    const enabled = this.getEnabledCategorySet(merged);
+                    const targetCat = (merged.defaultFeedCategory === 'all' || enabled.has(merged.defaultFeedCategory))
+                        ? merged.defaultFeedCategory
+                        : 'all';
+                    if (AppState.activeTab === 'home' && AppState.homeSubFilter !== targetCat && typeof setHomeSubFilter === 'function') {
+                        setHomeSubFilter(targetCat);
+                    } else {
+                        AppState.homeSubFilter = targetCat;
+                    }
+                }
+                if (typeof LiveFeedUpdater !== 'undefined' && LiveFeedUpdater.syncConfig) {
+                    LiveFeedUpdater.syncConfig();
+                }
+                if (AppState.activeTab === 'home' && typeof renderFeed === 'function') renderFeed();
+                if (AppState.activeTab === 'profile') this.renderPreferencesPanel();
+            },
+
+            async loadFromServer(sub, isOwn = true) {
+                if (!sub) return null;
+                try {
+                    const headers = {};
+                    if (isOwn && GoogleAuth.credential) {
+                        headers['Authorization'] = `Bearer ${GoogleAuth.credential}`;
+                    }
+                    const res = await fetch(`/api/user/preferences?sub=${encodeURIComponent(sub)}&_=${Date.now()}`, {
+                        method: 'GET',
+                        headers,
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) return null;
+                    const json = await res.json();
+                    if (!json?.ok) return null;
+
+                    if (isOwn) {
+                        if (json.profile) {
+                            AppState.userBio = json.profile.bio || '';
+                            AppState.userJoinedAt = json.profile.joinedAt || AppState.userJoinedAt || Date.now();
+                            AppState.userVerified = json.profile.verified !== false;
+                        }
+                        if (json.preferences) {
+                            this.applyPreferences(json.preferences, { fetchWallpaper: true, applyDefaultCategory: true });
+                        }
+                        if (AppState.activeTab === 'profile') this.renderProfileView();
+                    }
+                    return json;
+                } catch (_) {
+                    return null;
+                }
+            },
+
+            scheduleSave(partialProfile = {}, immediate = false) {
+                try {
+                    localStorage.setItem('societe_user_prefs', JSON.stringify(AppState.userPrefs));
+                } catch (_) {}
+                if (!GoogleAuth.isLoggedIn()) return;
+
+                this.setSaveStatus('saving', 'Salvando...');
+                if (this.saveTimer) clearTimeout(this.saveTimer);
+                const run = async () => {
+                    try {
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (GoogleAuth.credential) {
+                            headers['Authorization'] = `Bearer ${GoogleAuth.credential}`;
+                        }
+                        const res = await fetch('/api/user/preferences', {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({
+                                sub: GoogleAuth.user.sub,
+                                profile: {
+                                    name: GoogleAuth.user.name,
+                                    email: GoogleAuth.user.email,
+                                    picture: GoogleAuth.user.picture,
+                                    bio: partialProfile.bio !== undefined ? partialProfile.bio : AppState.userBio,
+                                    joinedAt: AppState.userJoinedAt || GoogleAuth.user.joinedAt || Date.now()
+                                },
+                                preferences: AppState.userPrefs
+                            })
+                        });
+                        const json = await res.json().catch(() => null);
+                        if (res.ok && json?.ok) {
+                            this.setSaveStatus('saved', json.storage === 'vercel-blob' ? 'Sincronizado na nuvem' : 'Preferências salvas');
+                        } else {
+                            this.setSaveStatus('local', 'Salvo localmente');
+                        }
+                    } catch (_) {
+                        this.setSaveStatus('local', 'Salvo localmente');
+                    }
+                };
+                if (immediate) run();
+                else this.saveTimer = setTimeout(run, 420);
+            },
+
+            async open(target = null) {
+                if (target && (target.sub || target.name)) {
+                    const isSelf = GoogleAuth.isLoggedIn() && (
+                        (target.sub && target.sub === GoogleAuth.user.sub) ||
+                        (!target.sub && target.name === GoogleAuth.user.name)
+                    );
+                    if (isSelf) {
+                        AppState.profileViewTarget = null;
+                    } else {
+                        AppState.profileViewTarget = {
+                            sub: target.sub || '',
+                            name: target.name || 'Usuário',
+                            picture: target.picture || '',
+                            bio: target.bio || '',
+                            joinedAt: target.joinedAt || null,
+                            verified: true
+                        };
+                        AppState.profileSubTab = 'posts';
+                    }
+                } else {
+                    AppState.profileViewTarget = null;
+                }
+
+                switchTab('profile');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                const viewing = AppState.profileViewTarget;
+                const targetSub = viewing ? viewing.sub : (GoogleAuth.isLoggedIn() ? GoogleAuth.user.sub : '');
+                if (targetSub) {
+                    const data = await this.loadFromServer(targetSub, !viewing);
+                    if (viewing && data?.profile && AppState.profileViewTarget?.sub === targetSub) {
+                        AppState.profileViewTarget = {
+                            ...AppState.profileViewTarget,
+                            bio: data.profile.bio || '',
+                            joinedAt: data.profile.joinedAt || AppState.profileViewTarget.joinedAt,
+                            verified: data.profile.verified !== false,
+                            name: data.profile.name || AppState.profileViewTarget.name,
+                            picture: data.profile.picture || AppState.profileViewTarget.picture
+                        };
+                        if (AppState.activeTab === 'profile') this.renderProfileView();
+                    }
+                }
+            },
+
+            setSubTab(subtab) {
+                const isOwn = !AppState.profileViewTarget && GoogleAuth.isLoggedIn();
+                AppState.profileSubTab = (subtab === 'preferences' && isOwn) ? 'preferences' : 'posts';
+                document.querySelectorAll('.profile-subtab-btn').forEach(btn => {
+                    const active = btn.dataset.profileSubtab === AppState.profileSubTab;
+                    btn.className = `profile-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+                        active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`;
+                    if (btn.id === 'profile-prefs-subtab-btn' && !isOwn) btn.classList.add('hidden');
+                });
+                document.getElementById('profile-posts-panel')?.classList.toggle('hidden', AppState.profileSubTab !== 'posts');
+                document.getElementById('profile-prefs-panel')?.classList.toggle('hidden', AppState.profileSubTab !== 'preferences' || !isOwn);
+            },
+
+            getUserCommunityPosts(target) {
+                const isLogged = GoogleAuth.isLoggedIn();
+                const allCommunity = (AppState.userPosts || [])
+                    .map(p => ({ ...p, category: 'community' }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                if (!target) {
+                    if (!isLogged) return allCommunity;
+                    const u = GoogleAuth.user;
+                    return allCommunity.filter(p =>
+                        (p.authorSub && p.authorSub === u.sub) ||
+                        (p.authorEmail && u.email && p.authorEmail === u.email) ||
+                        p.author === u.name
+                    );
+                }
+                return allCommunity.filter(p =>
+                    (target.sub && p.authorSub && p.authorSub === target.sub) ||
+                    (target.name && p.author === target.name)
+                );
+            },
+
+            renderProfilePosts(posts) {
+                const listEl = document.getElementById('profile-posts-list');
+                if (!listEl) return;
+                if (!posts.length) {
+                    listEl.innerHTML = `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-8 text-center space-y-2 shadow-sm">
+                            <i class="fas fa-feather-alt text-2xl text-slate-300 dark:text-slate-600"></i>
+                            <div class="text-sm font-bold">Nenhuma publicação na Comunidade ainda</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Quando este perfil publicar na aba Comunidade, o histórico cronológico aparecerá aqui.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                listEl.innerHTML = posts.map(post => buildPostCardHtml(post, { animateFade: false })).join('');
+            },
+
+            renderPreferencesPanel() {
+                const themeGrid = document.getElementById('profile-theme-grid');
+                if (themeGrid) {
+                    const currentTheme = AppState.userPrefs?.theme || AppState.theme || 'light';
+                    themeGrid.innerHTML = THEME_CATALOG.map(t => {
+                        const active = currentTheme === t.id;
+                        return `
+                            <button type="button" data-select-theme="${escapeHtml(t.id)}"
+                                    class="theme-card-btn text-left p-2.5 rounded-2xl border-2 transition ${active ? 'border-[var(--accent-color)] bg-[var(--accent-soft)]' : 'border-slate-200/80 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-600'}">
+                                <div class="h-14 rounded-xl overflow-hidden border border-black/10 p-1.5 flex flex-col justify-between" style="background:${t.bg}">
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                    </div>
+                                    <div class="rounded-md p-1.5 flex items-center justify-between" style="background:${t.card}; border: 1px solid ${t.bar}">
+                                        <div class="w-8 h-1.5 rounded-full" style="background:${t.bar}"></div>
+                                        <div class="w-2.5 h-2.5 rounded-full" style="background:${t.dot}"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex items-center justify-between gap-1">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold truncate">${escapeHtml(t.name)}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(t.desc)}</div>
+                                    </div>
+                                    ${active ? '<i class="fas fa-check-circle text-xs accent-text shrink-0"></i>' : ''}
+                                </div>
+                            </button>
+                        `;
+                    }).join('');
+                }
+
+                // Swatches de cor
+                applyAccent(AppState.userPrefs?.accentColor || AppState.accent || '#00A86B');
+
+                // Wallpaper buttons & custom input
+                const wpSource = AppState.userPrefs?.wallpaperSource || 'none';
+                document.querySelectorAll('.wallpaper-source-btn').forEach(btn => {
+                    const active = btn.dataset.wpSource === wpSource;
+                    btn.className = `wallpaper-source-btn px-3 py-2.5 rounded-2xl text-xs font-semibold flex flex-col items-center gap-1 transition border-2 ${
+                        active ? 'border-[var(--accent-color)] accent-soft-bg accent-text' : 'border-transparent bg-slate-100 dark:bg-slate-800 hover:brightness-95'
+                    }`;
+                });
+                document.getElementById('wallpaper-custom-box')?.classList.toggle('hidden', wpSource !== 'custom');
+                const customInput = document.getElementById('wallpaper-custom-input');
+                if (customInput && AppState.userPrefs?.wallpaperCustomUrl && document.activeElement !== customInput) {
+                    customInput.value = AppState.userPrefs.wallpaperCustomUrl;
+                }
+                WallpaperManager.applyGlassSettings(AppState.userPrefs?.wallpaperOpacity, AppState.userPrefs?.wallpaperBlur);
+
+                // Categorias do Feed Principal
+                const ordered = this.getOrderedCategories(AppState.userPrefs);
+                const enabledSet = new Set(Array.isArray(AppState.userPrefs?.enabledFeedCategories) ? AppState.userPrefs.enabledFeedCategories : DEFAULT_FEED_CATEGORIES.map(c => c.id));
+                const catListEl = document.getElementById('pref-feed-categories-list');
+                if (catListEl) {
+                    catListEl.innerHTML = ordered.map((cat, idx) => {
+                        const enabled = enabledSet.has(cat.id);
+                        return `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                                <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                                    <input type="checkbox" class="pref-cat-toggle w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer" data-cat-id="${escapeHtml(cat.id)}" ${enabled ? 'checked' : ''}>
+                                    <i class="fas ${escapeHtml(cat.icon)} text-xs ${cat.iconClass || 'accent-text'} w-4 text-center"></i>
+                                    <span class="text-xs font-semibold truncate">${escapeHtml(cat.label)}</span>
+                                </label>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" data-cat-move="up" data-cat-id="${escapeHtml(cat.id)}" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] disabled:opacity-30 hover:brightness-95 transition" title="Mover para cima">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </button>
+                                    <button type="button" data-cat-move="down" data-cat-id="${escapeHtml(cat.id)}" ${idx === ordered.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] disabled:opacity-30 hover:brightness-95 transition" title="Mover para baixo">
+                                        <i class="fas fa-arrow-down"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const defaultSel = document.getElementById('pref-default-feed-category');
+                if (defaultSel) {
+                    const curDef = AppState.userPrefs?.defaultFeedCategory || 'all';
+                    defaultSel.innerHTML = [
+                        `<option value="all"${curDef === 'all' ? ' selected' : ''}>Tudo (Misto)</option>`,
+                        ...ordered.filter(c => enabledSet.has(c.id)).map(c =>
+                            `<option value="${escapeHtml(c.id)}"${curDef === c.id ? ' selected' : ''}>${escapeHtml(c.label)}</option>`
+                        )
+                    ].join('');
+                }
+
+                // Preferências gerais
+                const langSel = document.getElementById('pref-language-select');
+                if (langSel) langSel.value = AppState.userPrefs?.preferredLanguage || 'pt-BR';
+                const autoTrChk = document.getElementById('pref-autotranslate-toggle');
+                if (autoTrChk) autoTrChk.checked = AppState.userPrefs?.autoTranslate !== false;
+                const autoRefChk = document.getElementById('pref-autorefresh-toggle');
+                if (autoRefChk) autoRefChk.checked = AppState.userPrefs?.autoRefreshFeed !== false;
+                const autoRefInt = document.getElementById('pref-autorefresh-interval');
+                if (autoRefInt) autoRefInt.value = String(Number(AppState.userPrefs?.autoRefreshInterval) === 30 ? 30 : 10);
+                const notifyChk = document.getElementById('pref-notify-toggle');
+                if (notifyChk) notifyChk.checked = AppState.userPrefs?.notifyInteractions !== false;
+            },
+
+            renderProfileView() {
+                const target = AppState.profileViewTarget;
+                const isLogged = GoogleAuth.isLoggedIn();
+                const isOwn = !target && isLogged;
+                const name = target ? target.name : (isLogged ? GoogleAuth.user.name : 'Visitante');
+                const picture = target ? (target.picture || buildAvatarUrl(name, '00A86B')) : (isLogged ? (GoogleAuth.user.picture || buildAvatarUrl(name, '00A86B')) : buildAvatarUrl('V', '00A86B'));
+                const bio = target ? (target.bio || 'Membro da comunidade Société.') : (isLogged ? (AppState.userBio || 'Explorador de notícias, tecnologia e cultura digital na Société.') : 'Modo visitante: entre com sua conta Google para personalizar seu perfil, temas e feed.');
+                const joinedTs = target ? target.joinedAt : (isLogged ? (AppState.userJoinedAt || GoogleAuth.user.joinedAt) : null);
+                const posts = this.getUserCommunityPosts(target);
+                const likesTotal = posts.reduce((acc, p) => acc + Math.max(Number(AppState.likeCountsMap[p.id] || 0), AppState.likedIds.has(p.id) ? 1 : 0), 0);
+                const commentsTotal = posts.reduce((acc, p) => acc + ((AppState.commentsMap[p.id] || []).length), 0);
+
+                const avEl = document.getElementById('profile-page-avatar');
+                const nameEl = document.getElementById('profile-page-name');
+                const badgeEl = document.getElementById('profile-page-badge');
+                const joinedEl = document.getElementById('profile-page-joined');
+                const bioEl = document.getElementById('profile-page-bio-text');
+                const handleEl = document.getElementById('profile-page-handle');
+
+                if (avEl) avEl.src = picture;
+                if (nameEl) nameEl.textContent = name;
+                if (bioEl) bioEl.textContent = bio;
+                if (badgeEl) {
+                    const verified = target ? target.verified !== false : isLogged;
+                    badgeEl.innerHTML = verified
+                        ? '<i class="fas fa-check-circle text-[10px]"></i><span>Google Verificado</span>'
+                        : '<i class="fas fa-eye text-[10px]"></i><span>Visitante</span>';
+                }
+                if (joinedEl) {
+                    const joinedStr = joinedTs
+                        ? `Membro desde ${new Date(Number(joinedTs)).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })}`
+                        : 'Participante da rede';
+                    joinedEl.innerHTML = `<i class="far fa-calendar-alt text-[11px]"></i><span>${escapeHtml(joinedStr)}</span>`;
+                }
+                if (handleEl) {
+                    if (isOwn && GoogleAuth.user?.email) {
+                        handleEl.textContent = GoogleAuth.user.email;
+                        handleEl.classList.remove('hidden');
+                    } else {
+                        handleEl.classList.add('hidden');
+                    }
+                }
+
+                document.getElementById('profile-page-own-pill')?.classList.toggle('hidden', !isOwn);
+                document.getElementById('profile-page-back-own-btn')?.classList.toggle('hidden', !target);
+                document.getElementById('profile-bio-toggle-btn')?.classList.toggle('hidden', !isOwn);
+                document.getElementById('profile-prefs-subtab-btn')?.classList.toggle('hidden', !isOwn);
+                document.getElementById('profile-login-cta-box')?.classList.toggle('hidden', isLogged || Boolean(target));
+                if (!isOwn) document.getElementById('profile-bio-form')?.classList.add('hidden');
+
+                const pStat = document.getElementById('profile-stat-posts');
+                const lStat = document.getElementById('profile-stat-likes');
+                const cStat = document.getElementById('profile-stat-comments');
+                if (pStat) pStat.textContent = posts.length;
+                if (lStat) lStat.textContent = likesTotal;
+                if (cStat) cStat.textContent = commentsTotal;
+
+                this.renderProfilePosts(posts);
+                if (isOwn) this.renderPreferencesPanel();
+                this.setSubTab(isOwn ? AppState.profileSubTab : 'posts');
+            },
+
+            resetDefaults() {
+                const defaults = { ...DEFAULT_USER_PREFS };
+                this.applyPreferences(defaults, { fetchWallpaper: true, applyDefaultCategory: true });
+                this.scheduleSave({}, true);
+                showToast('Preferências restauradas para o padrão original.', 'info');
+            }
+        };
 
         function updateUserUI(name, photoUrl = '') {
             AppState.username = name;
@@ -2308,6 +3434,7 @@
             if (sEl) sEl.textContent = AppState.savedMap.size;
             if (bEl) bEl.textContent = AppState.savedMap.size;
             if (cEl) cEl.textContent = AppState.userPosts.length;
+            if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
         }
 
         function renderRecentVisitors() {
@@ -2323,11 +3450,15 @@
             }
 
             listEl.innerHTML = list.slice(0, 6).map(v => `
-                <div class="flex items-center justify-between gap-2.5">
+                <button type="button"
+                        class="profile-trigger w-full flex items-center justify-between gap-2.5 p-1.5 -mx-1.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/70 transition text-left cursor-pointer"
+                        data-profile-sub="${escapeHtml(v.sub || '')}"
+                        data-profile-name="${escapeHtml(v.name || 'Usuário')}"
+                        data-profile-picture="${escapeHtml(v.picture || '')}">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="relative shrink-0">
                             <img src="${escapeHtml(v.picture || buildAvatarUrl(v.name))}" alt="${escapeHtml(v.name)}" referrerpolicy="no-referrer"
-                                 onerror="this.src='https://placehold.co/64x64/007AFF/FFFFFF?text=U'"
+                                 onerror="this.src='https://placehold.co/64x64/00A86B/FFFFFF?text=U'"
                                  class="w-8 h-8 rounded-full object-cover bg-slate-100 dark:bg-slate-800">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 absolute bottom-0 right-0"></span>
                         </div>
@@ -2336,7 +3467,8 @@
                             <div class="text-[10px] text-slate-400 truncate">${escapeHtml(v.locale || 'pt-BR')} · ${formatRelativeTime(v.lastLogin)}</div>
                         </div>
                     </div>
-                </div>
+                    <i class="fas fa-chevron-right text-[10px] text-slate-300 dark:text-slate-600 shrink-0"></i>
+                </button>
             `).join('');
         }
 
@@ -2372,6 +3504,7 @@
         const GoogleAuth = {
             fallbackClientId: '774876495788-4r7mm098s5nt9j5jagenmpg65kj6e5nv.apps.googleusercontent.com',
             clientId: '',
+            credential: localStorage.getItem('societe_google_credential') || '',
             user: null,
 
             isLoggedIn() {
@@ -2398,11 +3531,13 @@
                         if (parsed && parsed.sub && parsed.name) {
                             this.user = parsed;
                             AppState.userAvatar = parsed.picture || '';
+                            AppState.userJoinedAt = parsed.joinedAt || Date.now();
                             if (parsed.locale) {
                                 AppState.userLocale = parsed.locale;
                                 localStorage.setItem('societe_user_locale', parsed.locale);
                             }
                             this.applyLoggedInUI(parsed);
+                            UserProfileManager.loadFromServer(parsed.sub, true);
                             return true;
                         }
                     }
@@ -2435,11 +3570,15 @@
 
                 SharedRealtimeStore.publishVisitor(profile);
                 this.closeLoginModal();
+                if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
                 renderFeed();
+                if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
             },
 
             applyLoggedOutUI() {
                 AppState.userAvatar = '';
+                AppState.userBio = '';
+                AppState.profileSubTab = 'posts';
                 const emailEl = document.getElementById('sidebar-user-email');
                 const dotEl = document.getElementById('sidebar-auth-dot');
                 if (emailEl) emailEl.textContent = 'Modo leitura · Entre para interagir';
@@ -2460,26 +3599,45 @@
                 document.getElementById('chat-login-lock')?.classList.remove('hidden');
 
                 updateUserUI('Visitante', '');
+                if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
                 renderFeed();
+                if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
             },
 
             handleCredentialResponse(response) {
                 try {
                     const payload = this.decodeJwtPayload(response.credential);
+                    let existingJoinedAt = Date.now();
+                    try {
+                        const prev = JSON.parse(localStorage.getItem('societe_google_user') || 'null');
+                        if (prev && prev.sub === payload.sub && prev.joinedAt) existingJoinedAt = prev.joinedAt;
+                    } catch (_) {}
+
                     const profile = {
                         sub: payload.sub,
                         name: payload.name || payload.given_name || 'Usuário Google',
                         email: payload.email || '',
                         picture: payload.picture || '',
-                        locale: payload.locale || navigator.language || 'pt-BR'
+                        locale: payload.locale || navigator.language || 'pt-BR',
+                        joinedAt: existingJoinedAt
                     };
+                    this.credential = response.credential || '';
                     this.user = profile;
                     AppState.userAvatar = profile.picture;
-                    AppState.userLocale = profile.locale;
+                    AppState.userJoinedAt = profile.joinedAt;
+                    if (!localStorage.getItem('societe_user_prefs')) {
+                        AppState.userLocale = profile.locale;
+                        localStorage.setItem('societe_user_locale', profile.locale);
+                    }
                     localStorage.setItem('societe_google_user', JSON.stringify(profile));
-                    localStorage.setItem('societe_user_locale', profile.locale);
+                    if (this.credential) localStorage.setItem('societe_google_credential', this.credential);
 
                     this.applyLoggedInUI(profile);
+                    UserProfileManager.loadFromServer(profile.sub, true).then(serverData => {
+                        if (!serverData?.profile?.updatedAt) {
+                            UserProfileManager.scheduleSave({}, true);
+                        }
+                    });
                     CloudSync.push(false);
                     showToast(`Bem-vindo(a), ${profile.name}!`, 'success');
                 } catch (_) {
@@ -2492,7 +3650,9 @@
                     try { google.accounts.id.disableAutoSelect(); } catch (_) {}
                 }
                 this.user = null;
+                this.credential = '';
                 localStorage.removeItem('societe_google_user');
+                localStorage.removeItem('societe_google_credential');
                 localStorage.setItem('societe_username', 'Visitante');
                 this.applyLoggedOutUI();
                 this.renderButton();
@@ -2526,7 +3686,8 @@
 
             renderButton() {
                 if (!this.clientId || !window.google?.accounts?.id) return;
-                const theme = AppState.theme === 'dark' ? 'filled_black' : 'outline';
+                const resolved = ThemeManager.resolveTheme(AppState.theme);
+                const theme = ThemeManager.isDarkTheme(resolved) ? 'filled_black' : 'outline';
 
                 const targets = [
                     { id: 'google-signin-btn', size: 'medium', text: 'signin_with', width: 220 },
@@ -2598,22 +3759,34 @@
                 return loc.split('-')[0] || 'pt';
             },
 
-            looksForeign(text, targetLang) {
-                if (!text || targetLang !== 'pt') return false;
-                const sample = text.toLowerCase();
+            detectSourceLang(text) {
+                const sample = ` ${String(text || '').toLowerCase()} `;
+                const ptHints = [' de ', ' para ', ' com ', ' que ', ' não ', ' uma ', ' dos ', ' das ', ' por ', ' mais ', ' sobre ', ' em '];
                 const enHints = [' the ', ' and ', ' for ', ' with ', ' vulnerability ', ' attack ', ' security ', ' flaw ', ' remote ', ' update ', ' users ', ' researchers ', ' critical ', ' exploit '];
-                let hits = 0;
-                enHints.forEach(w => { if (sample.includes(w)) hits++; });
-                return hits >= 2;
+                let ptHits = 0;
+                let enHits = 0;
+                ptHints.forEach(w => { if (sample.includes(w)) ptHits++; });
+                enHints.forEach(w => { if (sample.includes(w)) enHits++; });
+                if (enHits >= ptHits && enHits >= 2) return 'en';
+                if (ptHits > enHits && ptHits >= 2) return 'pt';
+                return null;
+            },
+
+            looksForeign(text, targetLang) {
+                if (!text) return false;
+                const detected = this.detectSourceLang(text);
+                return Boolean(detected && detected !== targetLang);
             },
 
             async translateText(text, targetLang) {
                 if (!text) return '';
-                const cacheKey = `${targetLang}:${hashString(text.slice(0, 480))}`;
+                const sourceLang = this.detectSourceLang(text) || (targetLang === 'en' ? 'pt' : 'en');
+                if (sourceLang === targetLang) return text;
+                const cacheKey = `${sourceLang}:${targetLang}:${hashString(text.slice(0, 480))}`;
                 if (AppState.translationsCache[cacheKey]) {
                     return AppState.translationsCache[cacheKey];
                 }
-                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=en|${encodeURIComponent(targetLang)}`;
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${encodeURIComponent(sourceLang)}|${encodeURIComponent(targetLang)}`;
                 const data = await fetchJsonWithTimeout(url, 7000);
                 const translated = data?.responseData?.translatedText;
                 if (translated && !translated.includes('MYMEMORY WARNING')) {
@@ -3749,7 +4922,8 @@
                 const topMixed = [...livePushed, ...communityPosts].sort(
                     (a, b) => (b.livePushedAt || b.createdAt || 0) - (a.livePushedAt || a.createdAt || 0)
                 );
-                const allHome = [...topMixed, ...regularHome];
+                const enabledCats = UserProfileManager.getEnabledCategorySet();
+                const allHome = [...topMixed, ...regularHome].filter(p => enabledCats.has(p.category || 'news'));
                 items = AppState.homeSubFilter === 'all' ? allHome : allHome.filter(p => p.category === AppState.homeSubFilter);
             } else if (AppState.activeTab === 'media') {
                 if (AppState.mediaSubFilter === 'tv') items = [];
@@ -4103,6 +5277,22 @@
             return `
                 <article class="mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
                     <div class="flex items-center justify-between gap-3">
+                        ${post.category === 'community' ? `
+                        <button type="button" class="profile-trigger flex items-center gap-3 min-w-0 text-left hover:opacity-85 transition cursor-pointer"
+                                data-profile-sub="${escapeHtml(post.authorSub || '')}"
+                                data-profile-name="${escapeHtml(post.author || 'Usuário')}"
+                                data-profile-picture="${escapeHtml(safeAvatarUrl)}">
+                            <img src="${escapeHtml(safeAvatarUrl)}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
+                                 onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
+                                 class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm truncate hover:underline">${escapeHtml(post.author)}</div>
+                                <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                                    <span>${escapeHtml(post.time)}</span>
+                                    ${post.edited ? '<span class="italic text-[10px]">· editado</span>' : ''}
+                                </div>
+                            </div>
+                        </button>` : `
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${escapeHtml(safeAvatarUrl)}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
@@ -4114,7 +5304,7 @@
                                     ${post.edited ? '<span class="italic text-[10px]">· editado</span>' : ''}
                                 </div>
                             </div>
-                        </div>
+                        </div>`}
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${isFresh ? '<span class="fresh-badge px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Novo</span>' : ''}
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
@@ -4336,13 +5526,31 @@
                 }
             },
 
+            syncConfig() {
+                const enabled = AppState.userPrefs ? AppState.userPrefs.autoRefreshFeed !== false : true;
+                const intervalSec = Number(AppState.userPrefs?.autoRefreshInterval) === 30 ? 30 : 10;
+                this.INTERVAL_SECONDS = intervalSec;
+                this.start();
+                if (!enabled) {
+                    const el = document.getElementById('live-feed-countdown');
+                    if (el) el.textContent = 'Pausado';
+                }
+            },
+
             start() {
-                if (AppState.liveCountdownId) clearInterval(AppState.liveCountdownId);
+                if (AppState.liveCountdownId) {
+                    clearInterval(AppState.liveCountdownId);
+                    AppState.liveCountdownId = null;
+                }
+                const enabled = AppState.userPrefs ? AppState.userPrefs.autoRefreshFeed !== false : true;
+                this.INTERVAL_SECONDS = Number(AppState.userPrefs?.autoRefreshInterval) === 30 ? 30 : 10;
                 AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
                 const elInit = document.getElementById('live-feed-countdown');
-                if (elInit) elInit.textContent = `Ao vivo · ${AppState.liveSecondsLeft}s`;
+                if (elInit) elInit.textContent = enabled ? `Ao vivo · ${AppState.liveSecondsLeft}s` : 'Pausado';
+                if (!enabled) return;
 
                 AppState.liveCountdownId = setInterval(() => {
+                    if (AppState.userPrefs && AppState.userPrefs.autoRefreshFeed === false) return;
                     if (document.hidden || AppState.activeTab !== 'home' || AppState.homeSubFilter === 'community' || AppState.searchQuery.trim()) return;
                     AppState.liveSecondsLeft--;
                     const el = document.getElementById('live-feed-countdown');
@@ -4363,6 +5571,7 @@
             },
 
             async pushNextPost() {
+                if (AppState.userPrefs && AppState.userPrefs.autoRefreshFeed === false) return;
                 if (AppState.loading || AppState.activeTab !== 'home' || AppState.homeSubFilter === 'community' || AppState.searchQuery.trim()) return;
                 const filterKey = AppState.homeSubFilter;
                 let queue = this.queuesByFilter[filterKey] || (this.queuesByFilter[filterKey] = []);
@@ -4414,7 +5623,14 @@
         // =====================================================================
         // MONITOR DE SERVIÇOS, STATUS CLOUD, BRASILAPI & DNS
         // =====================================================================
-        const SERVICE_CATEGORY_LABELS = { fiscal: 'Fiscal', bancos: 'Banco', varejo: 'Varejo', outros: 'Nuvem' };
+        const SERVICE_CATEGORY_LABELS = {
+            cloud: 'Cloud / MS',
+            remote: 'Remoto / TI',
+            fiscal: 'Fiscal',
+            bancos: 'Banco',
+            varejo: 'Varejo',
+            outros: 'SaaS / ERP'
+        };
 
         function getAllServices() {
             return [...DEFAULT_SERVICES, ...AppState.customServices];
@@ -4464,7 +5680,7 @@
         function updateSidebarQuickStatus() {
             const container = document.getElementById('sidebar-quick-status');
             if (!container) return;
-            const featuredIds = ['sefaz_nfe', 'receita', 'pix_bcb'];
+            const featuredIds = ['sefaz_nfe', 'receita', 'pix_bcb', 'azure', 'teamviewer'];
             const all = getAllServices();
 
             container.innerHTML = featuredIds.map(id => {
@@ -4614,20 +5830,53 @@
             if (icon) icon.classList.add('fa-spin');
 
             const providers = [
-                { name: 'GitHub', api: 'https://www.githubstatus.com/api/v2/status.json', page: 'https://www.githubstatus.com/' },
-                { name: 'Cloudflare', api: 'https://www.cloudflarestatus.com/api/v2/status.json', page: 'https://www.cloudflarestatus.com/' },
-                { name: 'Vercel', api: 'https://www.vercel-status.com/api/v2/status.json', page: 'https://www.vercel-status.com/' },
-                { name: 'Discord', api: 'https://discordstatus.com/api/v2/status.json', page: 'https://discordstatus.com/' }
+                { name: 'Microsoft Azure', type: 'azure-rss', api: `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://azure.status.microsoft/en-us/status/feed/')}`, page: 'https://azure.status.microsoft/' },
+                { name: 'Google Cloud', type: 'gcp', api: 'https://status.cloud.google.com/incidents.json', page: 'https://status.cloud.google.com/' },
+                { name: 'TeamViewer', type: 'statuspage', api: 'https://status.teamviewer.com/api/v2/status.json', page: 'https://status.teamviewer.com/' },
+                { name: 'AnyDesk', type: 'statuspage', api: 'https://status.anydesk.com/api/v2/status.json', page: 'https://status.anydesk.com/' },
+                { name: 'GitHub', type: 'statuspage', api: 'https://www.githubstatus.com/api/v2/status.json', page: 'https://www.githubstatus.com/' },
+                { name: 'Cloudflare', type: 'statuspage', api: 'https://www.cloudflarestatus.com/api/v2/status.json', page: 'https://www.cloudflarestatus.com/' },
+                { name: 'Vercel', type: 'statuspage', api: 'https://www.vercel-status.com/api/v2/status.json', page: 'https://www.vercel-status.com/' },
+                { name: 'OpenAI', type: 'statuspage', api: 'https://status.openai.com/api/v2/status.json', page: 'https://status.openai.com/' },
+                { name: 'Zoom', type: 'statuspage', api: 'https://status.zoom.us/api/v2/status.json', page: 'https://status.zoom.us/' },
+                { name: 'Slack', type: 'slack', api: 'https://slack-status.com/api/v2.0.0/current', page: 'https://slack-status.com/' },
+                { name: 'Atlassian / Jira', type: 'statuspage', api: 'https://status.atlassian.com/api/v2/status.json', page: 'https://status.atlassian.com/' },
+                { name: 'Discord', type: 'statuspage', api: 'https://discordstatus.com/api/v2/status.json', page: 'https://discordstatus.com/' }
             ];
 
             const results = await Promise.allSettled(
                 providers.map(async p => {
-                    const data = await fetchJsonWithTimeout(p.api, 7000);
-                    return {
-                        ...p,
-                        indicator: data?.status?.indicator || 'unknown',
-                        description: data?.status?.description || 'Status indisponível'
-                    };
+                    const data = await fetchJsonWithTimeout(p.api, 7500);
+                    if (p.type === 'azure-rss') {
+                        if (data?.status !== 'ok') throw new Error('Azure feed error');
+                        const items = Array.isArray(data.items) ? data.items : [];
+                        return {
+                            ...p,
+                            indicator: items.length ? 'minor' : 'none',
+                            description: items.length ? (items[0].title || 'Incidente ativo Azure') : 'Operacional'
+                        };
+                    }
+                    if (p.type === 'gcp') {
+                        const arr = Array.isArray(data) ? data : [];
+                        const active = arr.find(inc => inc && !inc.end);
+                        return {
+                            ...p,
+                            indicator: active ? 'minor' : 'none',
+                            description: active ? (active.external_desc || 'Incidente ativo GCP') : 'Operacional'
+                        };
+                    }
+                    if (p.type === 'slack') {
+                        const incidents = Array.isArray(data?.active_incidents) ? data.active_incidents : [];
+                        return {
+                            ...p,
+                            indicator: incidents.length ? 'minor' : 'none',
+                            description: incidents.length ? (incidents[0].title || 'Incidente Slack') : 'Operacional'
+                        };
+                    }
+                    const rawDesc = data?.status?.description || 'Status indisponível';
+                    const indicator = data?.status?.indicator || 'unknown';
+                    const friendlyDesc = indicator === 'none' ? 'Operacional' : rawDesc;
+                    return { ...p, indicator, description: friendlyDesc };
                 })
             );
 
@@ -4636,8 +5885,8 @@
                 if (res.status !== 'fulfilled') {
                     return `
                         <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-                            <a href="${escapeHtml(p.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline">${escapeHtml(p.name)}</a>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-500">Sem retorno</span>
+                            <a href="${escapeHtml(p.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline truncate">${escapeHtml(p.name)}</a>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 shrink-0">Sem retorno</span>
                         </div>
                     `;
                 }
@@ -4649,11 +5898,11 @@
                         : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
                 return `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-                        <a href="${escapeHtml(item.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline flex items-center gap-1.5">
-                            <span>${escapeHtml(item.name)}</span>
-                            <i class="fas fa-external-link-alt text-[9px] text-slate-400"></i>
+                        <a href="${escapeHtml(item.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline flex items-center gap-1.5 min-w-0">
+                            <span class="truncate">${escapeHtml(item.name)}</span>
+                            <i class="fas fa-external-link-alt text-[9px] text-slate-400 shrink-0"></i>
                         </a>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass} truncate max-w-[65%]">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass} truncate max-w-[52%] shrink-0" title="${escapeHtml(item.description)}">
                             ${escapeHtml(item.description)}
                         </span>
                     </div>
@@ -4932,6 +6181,23 @@
                 }
             },
 
+            eqModes: ['bars', 'oscilloscope', 'mirror'],
+            eqMode: localStorage.getItem('societe_eq_mode') || 'bars',
+            eqLabelUntil: 0,
+            eqPhase: 0,
+
+            cycleVisualizerMode() {
+                const idx = this.eqModes.indexOf(this.eqMode);
+                this.eqMode = this.eqModes[(idx + 1) % this.eqModes.length];
+                try {
+                    localStorage.setItem('societe_eq_mode', this.eqMode);
+                } catch (_) {}
+                this.eqLabelUntil = Date.now() + 1400;
+                if (!this.eqRafId) {
+                    this.startVisualizer();
+                }
+            },
+
             startVisualizer() {
                 this.stopVisualizer();
                 const canvas = document.getElementById('winamp-eq-canvas');
@@ -4939,7 +6205,8 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                let phase = 0;
+                const modeLabels = { bars: 'BARRAS', oscilloscope: 'ONDA', mirror: 'ESPELHO' };
+
                 const draw = () => {
                     if (AppState.mediaDeckMode !== 'radio') {
                         this.eqRafId = null;
@@ -4952,48 +6219,117 @@
 
                     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || AppState.accent || '#007AFF';
                     const isPlaying = Boolean(globalAudio && !globalAudio.paused && !globalAudio.ended);
-                    const count = this.eqBars.length;
-                    const gap = 2;
-                    const barW = Math.floor((w - (count + 1) * gap) / count);
-                    phase += 0.14;
+                    this.eqPhase += isPlaying ? 0.14 : 0.04;
+                    const phase = this.eqPhase;
 
-                    for (let i = 0; i < count; i++) {
-                        let target = 2;
-                        if (isPlaying) {
-                            const wave = Math.sin(phase + i * 0.55) * 0.45 + Math.cos(phase * 1.4 - i * 0.35) * 0.35;
-                            const centerWeight = 1 - Math.abs((i - (count - 1) / 2) / (count / 1.55)) * 0.38;
-                            const jitter = Math.random() * 0.42;
-                            const norm = Math.max(0.08, Math.min(1, (0.45 + wave * 0.4 + jitter) * centerWeight));
-                            target = Math.max(4, Math.round(norm * (h - 5)));
+                    if (this.eqMode === 'oscilloscope') {
+                        // Grade central sutil
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(0, h / 2);
+                        ctx.lineTo(w, h / 2);
+                        ctx.stroke();
+
+                        // Forma de onda clássica (Osciloscópio RetroAmp)
+                        ctx.save();
+                        ctx.beginPath();
+                        const amp = isPlaying ? (h * 0.36) : 1.5;
+                        for (let x = 0; x <= w; x += 2) {
+                            const t = x / w;
+                            const env = Math.sin(t * Math.PI);
+                            const yOffset = isPlaying
+                                ? (Math.sin(t * 14 + phase * 1.6) * 0.55 +
+                                   Math.sin(t * 27 - phase * 2.1) * 0.3 +
+                                   (Math.random() - 0.5) * 0.28) * amp * (0.35 + env * 0.65)
+                                : Math.sin(t * 8 + phase) * 1.2;
+                            const y = h / 2 + yOffset;
+                            if (x === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
                         }
+                        ctx.strokeStyle = accent;
+                        ctx.lineWidth = 2;
+                        ctx.shadowColor = accent;
+                        ctx.shadowBlur = isPlaying ? 8 : 2;
+                        ctx.stroke();
 
-                        this.eqBars[i] += (target - this.eqBars[i]) * (isPlaying ? 0.34 : 0.18);
-                        if (this.eqBars[i] >= this.eqPeaks[i]) {
-                            this.eqPeaks[i] = this.eqBars[i];
-                        } else {
-                            this.eqPeaks[i] = Math.max(2, this.eqPeaks[i] - 0.55);
+                        // Linha de brilho central
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                        ctx.lineWidth = 0.8;
+                        ctx.stroke();
+                        ctx.restore();
+                    } else {
+                        const count = this.eqBars.length;
+                        const gap = 2;
+                        const barW = Math.floor((w - (count + 1) * gap) / count);
+
+                        for (let i = 0; i < count; i++) {
+                            let target = 2;
+                            if (isPlaying) {
+                                const wave = Math.sin(phase + i * 0.55) * 0.45 + Math.cos(phase * 1.4 - i * 0.35) * 0.35;
+                                const centerWeight = 1 - Math.abs((i - (count - 1) / 2) / (count / 1.55)) * 0.38;
+                                const jitter = Math.random() * 0.42;
+                                const norm = Math.max(0.08, Math.min(1, (0.45 + wave * 0.4 + jitter) * centerWeight));
+                                target = Math.max(4, Math.round(norm * (h - 5)));
+                            }
+
+                            this.eqBars[i] += (target - this.eqBars[i]) * (isPlaying ? 0.34 : 0.18);
+                            if (this.eqBars[i] >= this.eqPeaks[i]) {
+                                this.eqPeaks[i] = this.eqBars[i];
+                            } else {
+                                this.eqPeaks[i] = Math.max(2, this.eqPeaks[i] - 0.55);
+                            }
+
+                            const x = gap + i * (barW + gap);
+                            const barH = Math.max(2, Math.round(this.eqBars[i]));
+
+                            if (this.eqMode === 'mirror') {
+                                // Barras simétricas a partir do eixo central
+                                const halfH = Math.max(2, Math.round(barH * 0.48));
+                                const midY = Math.floor(h / 2);
+                                ctx.fillStyle = accent;
+                                ctx.globalAlpha = 0.9;
+                                ctx.fillRect(x, midY - halfH, barW, halfH - 1);
+                                ctx.globalAlpha = 0.6;
+                                ctx.fillRect(x, midY + 1, barW, halfH - 1);
+                                ctx.globalAlpha = 0.95;
+                                ctx.fillStyle = '#e2e8f0';
+                                ctx.fillRect(x, Math.max(1, midY - halfH - 2), barW, 1.5);
+                                ctx.fillRect(x, Math.min(h - 2, midY + halfH + 1), barW, 1.5);
+                            } else {
+                                // Barras segmentadas clássicas na cor do tema
+                                const y = h - barH;
+                                const segH = 3;
+                                const segGap = 1;
+                                for (let sy = h - segH; sy >= y; sy -= (segH + segGap)) {
+                                    const ratio = 1 - (sy / h);
+                                    ctx.fillStyle = accent;
+                                    ctx.globalAlpha = 0.45 + ratio * 0.55;
+                                    ctx.fillRect(x, sy, barW, segH);
+                                }
+
+                                // Peak cap luminoso no topo de cada barra
+                                ctx.globalAlpha = isPlaying ? 0.95 : 0.35;
+                                ctx.fillStyle = '#e2e8f0';
+                                const peakY = Math.max(1, h - Math.round(this.eqPeaks[i]) - 2);
+                                ctx.fillRect(x, peakY, barW, 2);
+                            }
                         }
-
-                        const x = gap + i * (barW + gap);
-                        const barH = Math.max(2, Math.round(this.eqBars[i]));
-                        const y = h - barH;
-
-                        // Barras segmentadas clássicas estilo Winamp na cor do tema
-                        const segH = 3;
-                        const segGap = 1;
-                        for (let sy = h - segH; sy >= y; sy -= (segH + segGap)) {
-                            const ratio = 1 - (sy / h);
-                            ctx.fillStyle = accent;
-                            ctx.globalAlpha = 0.45 + ratio * 0.55;
-                            ctx.fillRect(x, sy, barW, segH);
-                        }
-
-                        // Peak cap luminoso no topo de cada barra
-                        ctx.globalAlpha = isPlaying ? 0.95 : 0.35;
-                        ctx.fillStyle = '#e2e8f0';
-                        const peakY = Math.max(1, h - Math.round(this.eqPeaks[i]) - 2);
-                        ctx.fillRect(x, peakY, barW, 2);
                     }
+
+                    if (Date.now() < this.eqLabelUntil) {
+                        const label = modeLabels[this.eqMode] || 'BARRAS';
+                        ctx.globalAlpha = 0.92;
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                        ctx.fillRect(w - 50, 2, 48, 12);
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 8px ui-monospace, monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(label, w - 26, 10.5);
+                        ctx.textAlign = 'left';
+                    }
+
                     ctx.globalAlpha = 1;
                     this.eqRafId = requestAnimationFrame(draw);
                 };
@@ -5087,7 +6423,7 @@
                 document.getElementById('deck-radio-view')?.classList.remove('hidden');
                 document.getElementById('deck-tv-view')?.classList.add('hidden');
                 const titlebar = document.getElementById('deck-titlebar-label');
-                if (titlebar) titlebar.textContent = track.isLive === false ? 'WINAMP · AUDIO' : 'WINAMP · FM';
+                if (titlebar) titlebar.textContent = 'Société AMP';
 
                 const coverEl = document.getElementById('deck-radio-cover');
                 const stationEl = document.getElementById('deck-radio-station');
@@ -5188,7 +6524,7 @@
                 document.getElementById('deck-radio-view')?.classList.add('hidden');
                 document.getElementById('deck-tv-view')?.classList.remove('hidden');
                 const titlebar = document.getElementById('deck-titlebar-label');
-                if (titlebar) titlebar.textContent = 'SOCIÉTÉ · TV';
+                if (titlebar) titlebar.textContent = 'Société TV';
                 document.getElementById('deck-status-led')?.classList.add('status-dot-pulse');
 
                 const deckName = document.getElementById('deck-tv-name');
@@ -5402,6 +6738,42 @@
             CloudSync.pull(false);
         }
 
+        function renderHomeSubfilters() {
+            const container = document.getElementById('home-subfilters');
+            if (!container) return;
+            const ordered = UserProfileManager.getOrderedCategories(AppState.userPrefs);
+            const enabled = UserProfileManager.getEnabledCategorySet(AppState.userPrefs);
+            const visibleCats = ordered.filter(c => enabled.has(c.id));
+
+            if (AppState.homeSubFilter !== 'all' && !enabled.has(AppState.homeSubFilter)) {
+                AppState.homeSubFilter = 'all';
+            }
+
+            const makeCls = (isActive) => `home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+                isActive ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }`;
+
+            const buttonsHtml = [
+                `<button data-home-filter="all" class="${makeCls(AppState.homeSubFilter === 'all')}">
+                    <i class="fas fa-stream text-[10px]"></i><span>Tudo</span>
+                </button>`,
+                ...visibleCats.map(cat => {
+                    const countBadge = cat.id === 'community'
+                        ? `<span id="community-posts-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">${AppState.userPosts.length}</span>`
+                        : '';
+                    return `
+                        <button data-home-filter="${escapeHtml(cat.id)}" class="${makeCls(AppState.homeSubFilter === cat.id)}">
+                            <i class="fas ${escapeHtml(cat.icon)} text-[10px] ${AppState.homeSubFilter === cat.id ? '' : (cat.iconClass || '')}"></i>
+                            <span>${escapeHtml(cat.label)}</span>
+                            ${countBadge}
+                        </button>
+                    `;
+                })
+            ].join('');
+
+            container.innerHTML = buttonsHtml;
+        }
+
         function setHomeSubFilter(filterKey) {
             AppState.homeSubFilter = filterKey;
             document.querySelectorAll('.home-filter-btn').forEach(b => {
@@ -5433,9 +6805,20 @@
 
             MediaDeck.syncSidebarLayout();
 
-            document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat');
+            document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat' || tab === 'profile');
             document.getElementById('services-view')?.classList.toggle('hidden', tab !== 'services');
             document.getElementById('chat-view')?.classList.toggle('hidden', tab !== 'chat');
+            document.getElementById('profile-view')?.classList.toggle('hidden', tab !== 'profile');
+
+            if (tab !== 'profile') {
+                const pList = document.getElementById('profile-posts-list');
+                if (pList) pList.innerHTML = '';
+            }
+
+            if (tab === 'profile') {
+                UserProfileManager.renderProfileView();
+                return;
+            }
 
             if (tab === 'services') {
                 updateServiceStats();
@@ -5494,9 +6877,14 @@
 
         function bindEvents() {
             document.querySelectorAll('[data-tab]').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.tab === 'profile') UserProfileManager.open(null);
+                    else switchTab(btn.dataset.tab);
+                });
             });
             document.getElementById('logo-btn')?.addEventListener('click', () => switchTab('home'));
+            document.getElementById('nav-user-pill')?.addEventListener('click', () => UserProfileManager.open(null));
+            document.getElementById('sidebar-open-profile-btn')?.addEventListener('click', () => UserProfileManager.open(null));
 
             document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -5507,8 +6895,11 @@
                 });
             });
 
-            document.querySelectorAll('.home-filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => setHomeSubFilter(btn.dataset.homeFilter));
+            document.getElementById('home-subfilters')?.addEventListener('click', e => {
+                const btn = e.target.closest('.home-filter-btn');
+                if (btn && btn.dataset.homeFilter) {
+                    setHomeSubFilter(btn.dataset.homeFilter);
+                }
             });
 
             document.querySelectorAll('.media-filter-btn').forEach(btn => {
@@ -5564,6 +6955,7 @@
             // Toggle tradução automática
             document.getElementById('toggle-auto-translate-btn')?.addEventListener('click', () => {
                 AppState.autoTranslateEnabled = !AppState.autoTranslateEnabled;
+                AppState.userPrefs.autoTranslate = AppState.autoTranslateEnabled;
                 localStorage.setItem('societe_auto_translate', String(AppState.autoTranslateEnabled));
                 const btn = document.getElementById('toggle-auto-translate-btn');
                 const knob = document.getElementById('auto-translate-knob');
@@ -5572,14 +6964,203 @@
                 knob.classList.toggle('translate-x-4', AppState.autoTranslateEnabled);
                 knob.classList.toggle('translate-x-0', !AppState.autoTranslateEnabled);
                 if (AppState.autoTranslateEnabled) AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+                UserProfileManager.scheduleSave();
+                if (AppState.activeTab === 'profile') UserProfileManager.renderPreferencesPanel();
             });
 
             // Tema & Cor
-            document.getElementById('theme-toggle-btn')?.addEventListener('click', () => applyTheme(AppState.theme === 'dark' ? 'light' : 'dark'));
-            document.querySelectorAll('.color-swatch').forEach(btn => {
-                btn.addEventListener('click', () => { applyAccent(btn.dataset.color); updateUserUI(AppState.username); });
+            document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+                const resolved = ThemeManager.resolveTheme(AppState.theme);
+                const nextTheme = ThemeManager.isDarkTheme(resolved) ? 'light' : 'dark';
+                applyTheme(nextTheme);
+                UserProfileManager.scheduleSave();
+                if (AppState.activeTab === 'profile') UserProfileManager.renderPreferencesPanel();
             });
-            document.getElementById('custom-color-picker')?.addEventListener('input', e => { applyAccent(e.target.value); updateUserUI(AppState.username); });
+            document.querySelectorAll('.color-swatch, .profile-accent-swatch').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applyAccent(btn.dataset.color);
+                    updateUserUI(AppState.username);
+                    UserProfileManager.scheduleSave();
+                });
+            });
+            const handleCustomColor = (e) => {
+                applyAccent(e.target.value);
+                updateUserUI(AppState.username);
+                UserProfileManager.scheduleSave();
+            };
+            document.getElementById('custom-color-picker')?.addEventListener('input', handleCustomColor);
+            document.getElementById('profile-custom-color-picker')?.addEventListener('input', handleCustomColor);
+
+            // Global click trigger para abrir perfil público (Últimos Visitantes e autores na Comunidade)
+            document.addEventListener('click', e => {
+                const trigger = e.target.closest('.profile-trigger');
+                if (!trigger) return;
+                UserProfileManager.open({
+                    sub: trigger.dataset.profileSub || '',
+                    name: trigger.dataset.profileName || 'Usuário',
+                    picture: trigger.dataset.profilePicture || ''
+                });
+            });
+
+            // Eventos da página de Perfil & Configurações
+            document.getElementById('profile-page-back-own-btn')?.addEventListener('click', () => UserProfileManager.open(null));
+            document.getElementById('profile-require-login-btn')?.addEventListener('click', () => {
+                GoogleAuth.openLoginModal('Entre com sua conta Google para personalizar seu perfil, temas e feed.');
+            });
+            document.querySelectorAll('.profile-subtab-btn').forEach(btn => {
+                btn.addEventListener('click', () => UserProfileManager.setSubTab(btn.dataset.profileSubtab));
+            });
+
+            // Editor de Bio
+            document.getElementById('profile-bio-toggle-btn')?.addEventListener('click', () => {
+                const form = document.getElementById('profile-bio-form');
+                const input = document.getElementById('profile-bio-input');
+                if (!form || !input) return;
+                input.value = AppState.userBio || '';
+                form.classList.toggle('hidden');
+                if (!form.classList.contains('hidden')) input.focus();
+            });
+            document.getElementById('profile-bio-cancel-btn')?.addEventListener('click', () => {
+                document.getElementById('profile-bio-form')?.classList.add('hidden');
+            });
+            document.getElementById('profile-bio-form')?.addEventListener('submit', e => {
+                e.preventDefault();
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para editar sua bio.')) return;
+                const bio = (document.getElementById('profile-bio-input')?.value || '').trim().slice(0, 240);
+                AppState.userBio = bio;
+                document.getElementById('profile-bio-form')?.classList.add('hidden');
+                UserProfileManager.renderProfileView();
+                UserProfileManager.scheduleSave({ bio }, true);
+                showToast('Bio atualizada!', 'success');
+            });
+
+            // Seletor visual de temas Linux / macOS
+            document.getElementById('profile-theme-grid')?.addEventListener('click', e => {
+                const btn = e.target.closest('[data-select-theme]');
+                if (!btn) return;
+                const selectedTheme = btn.dataset.selectTheme;
+                applyTheme(selectedTheme);
+                UserProfileManager.renderPreferencesPanel();
+                UserProfileManager.scheduleSave();
+            });
+
+            // Papel de Parede & Glassmorphism
+            document.querySelectorAll('.wallpaper-source-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const src = btn.dataset.wpSource || 'none';
+                    AppState.userPrefs.wallpaperSource = src;
+                    UserProfileManager.renderPreferencesPanel();
+                    WallpaperManager.applyFromPrefs(AppState.userPrefs, false);
+                    UserProfileManager.scheduleSave();
+                });
+            });
+            document.getElementById('wallpaper-custom-apply-btn')?.addEventListener('click', () => {
+                const rawUrl = (document.getElementById('wallpaper-custom-input')?.value || '').trim();
+                const safeUrl = sanitizeUrl(rawUrl, '');
+                if (!safeUrl) {
+                    showToast('Informe uma URL HTTP/HTTPS válida para a imagem.', 'error');
+                    return;
+                }
+                AppState.userPrefs.wallpaperSource = 'custom';
+                AppState.userPrefs.wallpaperCustomUrl = safeUrl;
+                WallpaperManager.applyFromPrefs(AppState.userPrefs, false);
+                UserProfileManager.scheduleSave({}, true);
+                showToast('Papel de parede personalizado aplicado!', 'success');
+            });
+            document.getElementById('wallpaper-refresh-btn')?.addEventListener('click', () => {
+                WallpaperManager.applyFromPrefs(AppState.userPrefs, true);
+            });
+            document.getElementById('wallpaper-opacity-slider')?.addEventListener('input', e => {
+                const op = Math.min(0.92, Math.max(0.1, Number(e.target.value) / 100));
+                AppState.userPrefs.wallpaperOpacity = op;
+                WallpaperManager.applyGlassSettings(op, AppState.userPrefs.wallpaperBlur);
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('wallpaper-blur-slider')?.addEventListener('input', e => {
+                const blur = Math.min(28, Math.max(0, Number(e.target.value)));
+                AppState.userPrefs.wallpaperBlur = blur;
+                WallpaperManager.applyGlassSettings(AppState.userPrefs.wallpaperOpacity, blur);
+                UserProfileManager.scheduleSave();
+            });
+
+            // Personalização do Feed Principal (toggle & ordem)
+            document.getElementById('pref-feed-categories-list')?.addEventListener('change', e => {
+                const chk = e.target.closest('.pref-cat-toggle');
+                if (!chk) return;
+                const catId = chk.dataset.catId;
+                const current = new Set(UserProfileManager.getEnabledCategorySet(AppState.userPrefs));
+                if (chk.checked) current.add(catId);
+                else {
+                    if (current.size <= 1) {
+                        chk.checked = true;
+                        showToast('Mantenha pelo menos uma categoria ativa no feed.', 'info');
+                        return;
+                    }
+                    current.delete(catId);
+                }
+                AppState.userPrefs.enabledFeedCategories = [...current];
+                if (AppState.userPrefs.defaultFeedCategory !== 'all' && !current.has(AppState.userPrefs.defaultFeedCategory)) {
+                    AppState.userPrefs.defaultFeedCategory = 'all';
+                }
+                renderHomeSubfilters();
+                UserProfileManager.renderPreferencesPanel();
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-feed-categories-list')?.addEventListener('click', e => {
+                const moveBtn = e.target.closest('[data-cat-move]');
+                if (!moveBtn) return;
+                const catId = moveBtn.dataset.catId;
+                const dir = moveBtn.dataset.catMove;
+                const order = UserProfileManager.getOrderedCategories(AppState.userPrefs).map(c => c.id);
+                const idx = order.indexOf(catId);
+                if (idx === -1) return;
+                const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
+                if (swapIdx < 0 || swapIdx >= order.length) return;
+                [order[idx], order[swapIdx]] = [order[swapIdx], order[idx]];
+                AppState.userPrefs.feedCategoryOrder = order;
+                renderHomeSubfilters();
+                UserProfileManager.renderPreferencesPanel();
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-default-feed-category')?.addEventListener('change', e => {
+                AppState.userPrefs.defaultFeedCategory = e.target.value || 'all';
+                UserProfileManager.scheduleSave();
+            });
+
+            // Preferências Gerais & Idioma + Restaurar Padrões
+            document.getElementById('pref-language-select')?.addEventListener('change', e => {
+                const lang = e.target.value || 'pt-BR';
+                AppState.userPrefs.preferredLanguage = lang;
+                AppState.userLocale = lang;
+                localStorage.setItem('societe_user_locale', lang);
+                const locEl = document.getElementById('user-locale-label');
+                if (locEl) locEl.textContent = `Idioma: ${lang}`;
+                UserProfileManager.scheduleSave();
+                if (AppState.autoTranslateEnabled) AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+            });
+            document.getElementById('pref-autotranslate-toggle')?.addEventListener('change', e => {
+                AppState.userPrefs.autoTranslate = e.target.checked;
+                UserProfileManager.applyPreferences(AppState.userPrefs, { fetchWallpaper: false });
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-autorefresh-toggle')?.addEventListener('change', e => {
+                AppState.userPrefs.autoRefreshFeed = e.target.checked;
+                LiveFeedUpdater.syncConfig();
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-autorefresh-interval')?.addEventListener('change', e => {
+                AppState.userPrefs.autoRefreshInterval = Number(e.target.value) === 30 ? 30 : 10;
+                LiveFeedUpdater.syncConfig();
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-notify-toggle')?.addEventListener('change', e => {
+                AppState.userPrefs.notifyInteractions = e.target.checked;
+                if (e.target.checked) UserProfileManager.playInteractionSound();
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('prefs-reset-btn')?.addEventListener('click', () => {
+                UserProfileManager.resetDefaults();
+            });
 
             // Busca global
             const searchInput = document.getElementById('global-search-input');
@@ -5655,6 +7236,8 @@
                         SharedRealtimeStore.publishPost(AppState.userPosts[idx]);
                         closeComposerModal();
                         renderFeed();
+                        if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
+                        UserProfileManager.playInteractionSound();
                         showToast('Publicação atualizada!', 'success');
                     }
                     return;
@@ -5685,6 +7268,7 @@
                 AppState.freshPostIds.add(newPost.id);
                 persistState(true);
                 SharedRealtimeStore.publishPost(newPost);
+                UserProfileManager.playInteractionSound();
                 e.target.reset();
                 closeComposerModal();
                 if (AppState.activeTab === 'home') {
@@ -5704,8 +7288,10 @@
                 showToast('Publicação enviada para a comunidade!', 'success');
             });
 
-            // Eventos nos cards do Feed
-            document.getElementById('feed-list')?.addEventListener('click', e => {
+            // Eventos nos cards do Feed e do Histórico no Perfil
+            const handlePostContainerClick = e => {
+                if (e.target.closest('.profile-trigger')) return;
+
                 const loginReqBtn = e.target.closest('.require-login-btn');
                 if (loginReqBtn) {
                     GoogleAuth.openLoginModal('Faça login com sua conta Google para comentar.');
@@ -5731,6 +7317,7 @@
                         persistState(true);
                         SharedRealtimeStore.deletePost(id);
                         renderFeed();
+                        if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                         showToast('Publicação excluída.');
                     }
                     return;
@@ -5739,14 +7326,17 @@
                 const translateBtn = e.target.closest('.translate-post-btn');
                 if (translateBtn) {
                     const id = translateBtn.dataset.id;
-                    const post = getCurrentFeedItems().find(p => p.id === id);
+                    const post = getCurrentFeedItems().find(p => p.id === id) || AppState.userPosts.find(p => p.id === id);
                     if (!post) return;
                     if (post.translatedTitle || post.translatedBody) {
                         if (AppState.showOriginalIds.has(id)) AppState.showOriginalIds.delete(id);
                         else AppState.showOriginalIds.add(id);
                         renderFeed();
+                        if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                     } else {
-                        AutoTranslator.translatePost(post, false);
+                        AutoTranslator.translatePost(post, false).then(() => {
+                            if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
+                        });
                     }
                     return;
                 }
@@ -5789,12 +7379,14 @@
                     } else {
                         AppState.likedIds.add(id);
                         nextCount = current + 1;
+                        UserProfileManager.playInteractionSound();
                     }
                     AppState.likeCountsMap[id] = nextCount;
                     localStorage.setItem('societe_like_counts', JSON.stringify(AppState.likeCountsMap));
                     persistState(true);
                     SharedRealtimeStore.publishLikeCount(id, nextCount);
                     renderFeed();
+                    if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                     return;
                 }
 
@@ -5807,30 +7399,31 @@
                         AppState.savedMap.delete(id);
                         showToast('Removido dos salvos.');
                     } else {
-                        const post = getCurrentFeedItems().find(p => p.id === id);
+                        const post = getCurrentFeedItems().find(p => p.id === id) || AppState.userPosts.find(p => p.id === id);
                         if (post) {
                             AppState.savedMap.set(id, post);
+                            UserProfileManager.playInteractionSound();
                             showToast('Salvo na sua coleção!', 'success');
                         }
                     }
                     persistState();
                     renderFeed();
+                    if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                     return;
                 }
 
                 const commentToggle = e.target.closest('.comment-toggle-btn');
                 if (commentToggle) {
-                    const box = document.getElementById(`comments-${commentToggle.dataset.id}`);
+                    const box = commentToggle.closest('article')?.querySelector('.comments-box');
                     if (box) box.classList.toggle('hidden');
                     return;
                 }
 
                 const copyBtn = e.target.closest('.copy-link-btn');
                 if (copyBtn) copyTextToClipboard(copyBtn.dataset.link);
-            });
+            };
 
-            // Envio de comentário (somente logados)
-            document.getElementById('feed-list')?.addEventListener('submit', e => {
+            const handlePostContainerSubmit = e => {
                 const form = e.target.closest('.comment-form');
                 if (!form) return;
                 e.preventDefault();
@@ -5851,8 +7444,17 @@
                 AppState.commentsMap[id].push(commentObj);
                 persistState(true);
                 SharedRealtimeStore.publishComment(id, commentObj);
+                UserProfileManager.playInteractionSound();
                 renderFeed();
-                document.getElementById(`comments-${id}`)?.classList.remove('hidden');
+                if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
+                const containerSelector = AppState.activeTab === 'profile' ? '#profile-posts-list' : '#feed-list';
+                document.querySelector(`${containerSelector} article[data-post-id="${CSS.escape(id)}"] .comments-box`)?.classList.remove('hidden');
+            };
+
+            ['feed-list', 'profile-posts-list'].forEach(listId => {
+                const el = document.getElementById(listId);
+                el?.addEventListener('click', handlePostContainerClick);
+                el?.addEventListener('submit', handlePostContainerSubmit);
             });
 
             // Threat Intel, CVE & OSINT
@@ -5916,7 +7518,7 @@
                 MediaHub.renderOnThisDayEvent();
             });
 
-            // Reprodutor Clássico Lateral (Rádio Winamp & TV ao Vivo)
+            // Reprodutor Clássico Lateral (RetroAmp FM & TV ao Vivo)
             document.getElementById('deck-close-btn')?.addEventListener('click', () => MediaDeck.close());
             document.getElementById('deck-prev-btn')?.addEventListener('click', () => MediaDeck.stepRadio(-1));
             document.getElementById('deck-play-btn')?.addEventListener('click', () => MediaDeck.resumeRadio());
@@ -5924,6 +7526,14 @@
             document.getElementById('deck-stop-btn')?.addEventListener('click', () => MediaDeck.stopRadio());
             document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.stepRadio(1));
             document.getElementById('deck-rds-refresh-btn')?.addEventListener('click', () => MediaDeck.fetchRdsMetadata(true));
+            const eqCanvasEl = document.getElementById('winamp-eq-canvas');
+            eqCanvasEl?.addEventListener('click', () => MediaDeck.cycleVisualizerMode());
+            eqCanvasEl?.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    MediaDeck.cycleVisualizerMode();
+                }
+            });
 
             document.getElementById('deck-radio-volume')?.addEventListener('input', e => {
                 const val = Number(e.target.value);
@@ -6227,23 +7837,19 @@
 
         // Inicialização
         window.addEventListener('DOMContentLoaded', () => {
-            applyTheme(AppState.theme);
-            applyAccent(AppState.accent);
-
-            // Sincroniza estado visual do interruptor de tradução automática
-            const trBtn = document.getElementById('toggle-auto-translate-btn');
-            const trKnob = document.getElementById('auto-translate-knob');
-            if (trBtn && trKnob) {
-                trBtn.classList.toggle('accent-bg', AppState.autoTranslateEnabled);
-                trBtn.classList.toggle('bg-slate-300', !AppState.autoTranslateEnabled);
-                trKnob.classList.toggle('translate-x-4', AppState.autoTranslateEnabled);
-                trKnob.classList.toggle('translate-x-0', !AppState.autoTranslateEnabled);
+            if (!localStorage.getItem('societe_user_prefs')) {
+                AppState.userPrefs.theme = AppState.theme;
+                AppState.userPrefs.accentColor = AppState.accent;
+                AppState.userPrefs.autoTranslate = AppState.autoTranslateEnabled;
+                AppState.userPrefs.preferredLanguage = AppState.userLocale;
             }
+            UserProfileManager.applyPreferences(AppState.userPrefs, { fetchWallpaper: true, applyDefaultCategory: true });
 
             updateUserUI(AppState.username);
             updateProfileStats();
             updateServiceStats();
             renderRecentVisitors();
+            renderHomeSubfilters();
             MediaDeck.setVolume(AppState.playerVolume, false);
             bindEvents();
             switchTab('home');

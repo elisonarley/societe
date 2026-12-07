@@ -649,11 +649,15 @@
                 <div id="tv-embedded-block" class="hidden space-y-4">
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
                         <div class="relative bg-black aspect-video w-full">
-                            <video id="hls-video" controls playsinline class="w-full h-full object-contain"></video>
-                            <div id="tv-status-overlay" class="hidden absolute inset-0 bg-black/75 flex flex-col items-center justify-center text-white p-6 text-center">
+                            <video id="hls-video" controls playsinline muted class="w-full h-full object-contain"></video>
+                            <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                            <div id="tv-status-overlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white p-6 text-center">
                                 <i class="fas fa-satellite-dish text-3xl mb-3 text-amber-400"></i>
                                 <p id="tv-status-text" class="text-sm font-semibold">Conectando ao sinal...</p>
-                                <button id="tv-retry-btn" type="button" class="mt-3 px-4 py-1.5 rounded-xl accent-bg text-xs font-semibold">Tentar novamente</button>
+                                <div class="mt-3 flex items-center gap-2">
+                                    <button id="tv-retry-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-xs font-semibold hover:brightness-110 transition">Tentar novamente</button>
+                                    <button id="tv-next-btn" type="button" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Próximo canal</button>
+                                </div>
                             </div>
                         </div>
                         <div class="p-5 flex flex-wrap items-center justify-between gap-3">
@@ -1691,12 +1695,16 @@
 
             startAutoSync() {
                 if (this.pollTimer) clearInterval(this.pollTimer);
+                // Atualiza a cada 5 segundos para manter Chat, Comunidade e Visitantes sincronizados entre contas
                 this.pollTimer = setInterval(() => {
                     if (!document.hidden) this.pull(false);
-                }, 10000);
+                }, 5000);
 
                 document.addEventListener('visibilitychange', () => {
                     if (!document.hidden) this.pull(false);
+                });
+                window.addEventListener('focus', () => {
+                    this.pull(false);
                 });
             },
 
@@ -1797,7 +1805,11 @@
                 this.syncing = true;
                 this.setIndicator('syncing', 'Sincronizando...');
                 try {
-                    const res = await fetch('/api/sync', { method: 'GET', cache: 'no-store' });
+                    const res = await fetch(`/api/sync?_=${Date.now()}`, {
+                        method: 'GET',
+                        cache: 'no-store',
+                        headers: { 'Cache-Control': 'no-cache' }
+                    });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const json = await res.json();
                     if (!json.ok || !json.data) throw new Error('Resposta inválida');
@@ -2757,23 +2769,93 @@
             },
 
             async fetchArtInstitute(page = 1) {
-                const url = `https://api.artic.edu/api/v1/artworks?page=${page}&limit=5&fields=id,title,artist_display,date_display,image_id,medium_display`;
-                const data = await fetchJsonWithTimeout(url, 10000);
-                return (data.data || []).filter(a => a.image_id).map(a => ({
-                    id: `art_${a.id}`,
-                    category: 'art',
-                    source: 'Art Institute',
-                    badgeClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
-                    author: (a.artist_display || 'Artista Clássico').split('\n')[0],
-                    avatar: buildAvatarUrl('AR', '4F46E5'),
-                    time: a.date_display || 'Acervo',
-                    title: a.title,
-                    body: a.medium_display || 'Obra do acervo público do Art Institute of Chicago.',
-                    mediaType: 'image',
-                    mediaUrl: `https://www.artic.edu/iiif/2/${a.image_id}/full/843,/0/default.jpg`,
-                    link: `https://www.artic.edu/artworks/${a.id}`,
-                    likes: 0
-                }));
+                // Substituído pela Open Access API do Metropolitan Museum of Art (CORS aberto e imagens confiáveis)
+                const curatedMetIds = [
+                    436535, 436121, 437133, 459123, 436524, 436532, 437853, 436105,
+                    436965, 436840, 438817, 436528, 437329, 435809, 437430, 435882
+                ];
+                const start = ((page - 1) * 4) % curatedMetIds.length;
+                const batch = curatedMetIds.slice(start, start + 4);
+
+                const resolved = await Promise.allSettled(
+                    batch.map(id => fetchJsonWithTimeout(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`, 8500))
+                );
+
+                const works = [];
+                resolved.forEach(r => {
+                    if (r.status !== 'fulfilled' || !r.value) return;
+                    const a = r.value;
+                    const img = a.primaryImageSmall || a.primaryImage || '';
+                    if (!img) return;
+                    works.push({
+                        id: `met_${a.objectID}`,
+                        category: 'art',
+                        source: 'The Met · Arte',
+                        badgeClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+                        author: a.artistDisplayName || a.culture || 'Acervo The Met',
+                        avatar: buildAvatarUrl('MT', '4F46E5'),
+                        time: a.objectDate || 'Acervo Histórico',
+                        title: a.title || 'Obra do Metropolitan Museum',
+                        body: [a.medium, a.department, a.artistDisplayBio].filter(Boolean).join(' · ') || 'Obra de domínio público do Metropolitan Museum of Art (Nova York).',
+                        mediaType: 'image',
+                        mediaUrl: img,
+                        link: a.objectURL || `https://www.metmuseum.org/art/collection/search/${a.objectID}`,
+                        likes: 0
+                    });
+                });
+                return works;
+            },
+
+            async fetchWikipediaHistoryCards() {
+                const now = new Date();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                try {
+                    const data = await fetchJsonWithTimeout(`https://pt.wikipedia.org/api/rest_v1/feed/onthisday/selected/${mm}/${dd}`, 9000);
+                    const list = (data.selected || []).slice(0, 4);
+                    return list.map((ev, idx) => {
+                        const page = ev.pages?.[0] || {};
+                        const thumb = page.thumbnail?.source || '';
+                        return {
+                            id: `wiki_hist_${mm}_${dd}_${ev.year}_${idx}`,
+                            category: 'art',
+                            source: 'História · Wikipédia',
+                            badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                            author: `Efeméride · Ano ${ev.year}`,
+                            avatar: buildAvatarUrl('WK', 'D97706'),
+                            time: String(ev.year),
+                            title: page.titles?.normalized || `Aconteceu em ${ev.year}`,
+                            body: ev.text || page.extract || 'Fato histórico registrado nesta data.',
+                            mediaType: thumb ? 'image' : 'none',
+                            mediaUrl: thumb,
+                            link: page.content_urls?.desktop?.page || 'https://pt.wikipedia.org/',
+                            likes: 0
+                        };
+                    });
+                } catch (_) {
+                    // Fallback garantido com origin=* da MediaWiki API
+                    try {
+                        const qData = await fetchJsonWithTimeout('https://pt.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=4&prop=extracts|pageimages|info&inprop=url&exintro=1&explaintext=1&exchars=220&piprop=thumbnail&pithumbsize=640&format=json&origin=*', 9000);
+                        const pages = Object.values(qData.query?.pages || {});
+                        return pages.map(p => ({
+                            id: `wiki_rnd_${p.pageid}`,
+                            category: 'art',
+                            source: 'Cultura · Wikipédia',
+                            badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                            author: 'Wikipédia PT',
+                            avatar: buildAvatarUrl('WK', 'D97706'),
+                            time: 'Acervo',
+                            title: p.title,
+                            body: p.extract || 'Artigo enciclopédico da Wikipédia em português.',
+                            mediaType: p.thumbnail?.source ? 'image' : 'none',
+                            mediaUrl: p.thumbnail?.source || '',
+                            link: p.fullurl || `https://pt.wikipedia.org/?curid=${p.pageid}`,
+                            likes: 0
+                        }));
+                    } catch (_) {
+                        return [];
+                    }
+                }
             },
 
             async fetchNasaImages(page = 1) {
@@ -3039,14 +3121,47 @@
                 const now = new Date();
                 const mm = String(now.getMonth() + 1).padStart(2, '0');
                 const dd = String(now.getDate()).padStart(2, '0');
-                try {
-                    const data = await fetchJsonWithTimeout(`https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`, 9000);
-                    AppState.onThisDayEvents = data.events || [];
-                    AppState.onThisDayIndex = 0;
-                    this.renderOnThisDayEvent();
-                } catch (_) {
-                    box.innerHTML = `<div class="text-xs text-slate-400">Não foi possível carregar os eventos históricos de hoje.</div>`;
+                const dateSub = document.getElementById('onthisday-date-subtitle');
+                if (dateSub) {
+                    const fmtDate = now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' });
+                    dateSub.innerHTML = `Fatos históricos de <strong>${escapeHtml(fmtDate)}</strong> (<code class="font-mono text-[10px]">Wikimedia REST API</code>)`;
                 }
+
+                // Tenta /selected (curado) e depois /events; por fim fallback via MediaWiki origin=*
+                const endpoints = [
+                    { url: `https://pt.wikipedia.org/api/rest_v1/feed/onthisday/selected/${mm}/${dd}`, key: 'selected' },
+                    { url: `https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`, key: 'events' }
+                ];
+
+                for (const ep of endpoints) {
+                    try {
+                        const data = await fetchJsonWithTimeout(ep.url, 9000);
+                        const arr = data[ep.key] || [];
+                        if (arr.length) {
+                            AppState.onThisDayEvents = arr;
+                            AppState.onThisDayIndex = 0;
+                            this.renderOnThisDayEvent();
+                            return;
+                        }
+                    } catch (_) {}
+                }
+
+                try {
+                    const qData = await fetchJsonWithTimeout('https://pt.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=6&prop=extracts|pageimages|info&inprop=url&exintro=1&explaintext=1&exchars=240&piprop=thumbnail&pithumbsize=320&format=json&origin=*', 9000);
+                    const pages = Object.values(qData.query?.pages || {});
+                    if (pages.length) {
+                        AppState.onThisDayEvents = pages.map(p => ({
+                            year: 'Acervo',
+                            text: `${p.title}: ${p.extract || 'Leia o artigo completo na Wikipédia.'}`,
+                            pages: [{ thumbnail: p.thumbnail, content_urls: { desktop: { page: p.fullurl || `https://pt.wikipedia.org/?curid=${p.pageid}` } } }]
+                        }));
+                        AppState.onThisDayIndex = 0;
+                        this.renderOnThisDayEvent();
+                        return;
+                    }
+                } catch (_) {}
+
+                box.innerHTML = `<div class="text-xs text-slate-400">Não foi possível carregar os eventos históricos no momento.</div>`;
             },
 
             renderOnThisDayEvent() {
@@ -3179,6 +3294,7 @@
                     ContentProviders.fetchBrazilRadios(page),
                     ContentProviders.fetchItunesMusic(page),
                     ContentProviders.fetchArtInstitute(page),
+                    ContentProviders.fetchWikipediaHistoryCards(),
                     ContentProviders.fetchNasaImages(page)
                 ];
             } else if (tab === 'archive') {
@@ -3250,20 +3366,27 @@
             const tvBlock = document.getElementById('tv-embedded-block');
             const secHub = document.getElementById('security-intel-hub');
             const mediaHub = document.getElementById('media-hub-panels');
+            const radioExplorer = document.getElementById('radio-browser-explorer');
+            const wikiCard = document.getElementById('wikimedia-onthisday-card');
             if (!listEl) return;
 
             const showSecHub = AppState.activeTab === 'home' && AppState.homeSubFilter === 'security';
             if (secHub) secHub.classList.toggle('hidden', !showSecHub);
             if (showSecHub) SecurityIntelHub.init();
 
-            const showMediaHub = AppState.activeTab === 'media';
-            if (mediaHub) mediaHub.classList.toggle('hidden', !showMediaHub);
-            if (showMediaHub) MediaHub.init();
+            const isMediaTab = AppState.activeTab === 'media';
+            const showRadioExplorer = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'music');
+            const showWikiCard = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'art');
+            const showTv = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'tv');
 
-            const showTv = AppState.activeTab === 'media' && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'tv');
+            if (mediaHub) mediaHub.classList.toggle('hidden', !(showRadioExplorer || showWikiCard));
+            if (radioExplorer) radioExplorer.classList.toggle('hidden', !showRadioExplorer);
+            if (wikiCard) wikiCard.classList.toggle('hidden', !showWikiCard);
+            if (isMediaTab) MediaHub.init();
+
             if (tvBlock) tvBlock.classList.toggle('hidden', !showTv);
 
-            if (AppState.activeTab === 'media' && AppState.mediaSubFilter === 'tv') {
+            if (isMediaTab && AppState.mediaSubFilter === 'tv') {
                 listEl.innerHTML = '';
                 document.getElementById('load-more-wrap')?.classList.add('hidden');
                 return;
@@ -3788,11 +3911,13 @@
         }
 
         const FEATURED_CHANNELS = [
-            { name: 'NASA TV Public', category: 'Ciência & Espaço', url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-TV-Public/master.m3u8' },
-            { name: 'Red Bull TV', category: 'Esportes & Aventura', url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
-            { name: 'DW News English', category: 'Notícias Mundiais', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8' },
-            { name: 'Al Jazeera English', category: 'Notícias Mundiais', url: 'https://live-hls-web-aje.getaj.net/AJE/03.m3u8' },
-            { name: 'France 24 English', category: 'Notícias', url: 'https://static.france24.com/live/F24_EN_HI_HLS/live_web.m3u8' }
+            { name: 'CNN Brasil · Ao Vivo', category: 'Notícias BR · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCvdwhh_fDyWccR42-rReZLw&autoplay=1&mute=1' },
+            { name: 'NASA Live · Terra da ISS (HD)', category: 'Ciência & Espaço · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=1' },
+            { name: 'France 24 English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8' },
+            { name: 'DW News English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8' },
+            { name: 'Al Jazeera English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live-hls-web-aje.getaj.net/AJE/01.m3u8' },
+            { name: 'Euronews English · Ao Vivo', category: 'Notícias Europa · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCSrZ3UV4jOidv8ppoVuvW9Q&autoplay=1&mute=1' },
+            { name: 'Mux Demo Stream 4K/HD (HLS)', category: 'Teste Técnico HLS', type: 'hls', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' }
         ];
 
         const IPTV_PLAYLISTS = {
@@ -3805,7 +3930,7 @@
             if (type === 'featured') {
                 AppState.tvChannels = [...FEATURED_CHANNELS];
                 renderTvChannels();
-                if (!AppState.currentChannel && AppState.tvChannels.length) playTvChannel(AppState.tvChannels[0], false);
+                if (!AppState.currentChannel && AppState.tvChannels.length) playTvChannel(AppState.tvChannels[0], true);
                 return;
             }
             const grid = document.getElementById('tv-channels-grid');
@@ -3819,13 +3944,17 @@
                     if (lines[i].startsWith('#EXTINF')) {
                         const name = (lines[i].split(',')[1] || 'Canal').trim();
                         const url = (lines[i + 1] || '').trim();
-                        if (url.startsWith('https://') && url.includes('.m3u8')) parsed.push({ name, category: type.toUpperCase(), url });
+                        if (url.startsWith('https://') && url.includes('.m3u8')) {
+                            parsed.push({ name, category: `${type.toUpperCase()} · HLS`, type: 'hls', url });
+                        }
                     }
                     if (parsed.length >= 50) break;
                 }
                 AppState.tvChannels = parsed.length ? parsed : [...FEATURED_CHANNELS];
                 renderTvChannels();
+                if (AppState.tvChannels.length) playTvChannel(AppState.tvChannels[0], true);
             } catch (_) {
+                showToast('Lista IPTV indisponível no momento. Exibindo canais em destaque.', 'info');
                 AppState.tvChannels = [...FEATURED_CHANNELS];
                 renderTvChannels();
             }
@@ -3839,7 +3968,7 @@
             grid.innerHTML = list.map(ch => {
                 const active = AppState.currentChannel && AppState.currentChannel.url === ch.url;
                 return `
-                    <button type="button" data-ch-url="${escapeHtml(ch.url)}" data-ch-name="${escapeHtml(ch.name)}" data-ch-cat="${escapeHtml(ch.category)}"
+                    <button type="button" data-ch-url="${escapeHtml(ch.url)}" data-ch-name="${escapeHtml(ch.name)}" data-ch-cat="${escapeHtml(ch.category)}" data-ch-type="${escapeHtml(ch.type || 'hls')}"
                             class="tv-ch-btn flex items-center gap-3 p-3 rounded-2xl border text-left transition ${active ? 'border-accent bg-slate-50 dark:bg-slate-800' : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
                         <div class="w-9 h-9 rounded-xl ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center shrink-0"><i class="fas fa-tv text-xs"></i></div>
                         <div class="min-w-0 flex-1">
@@ -3856,25 +3985,54 @@
             document.getElementById('tv-channel-title').textContent = channel.name;
             document.getElementById('tv-channel-cat').textContent = channel.category;
             const video = document.getElementById('hls-video');
+            const iframe = document.getElementById('tv-iframe-player');
             const overlay = document.getElementById('tv-status-overlay');
             overlay?.classList.add('hidden');
 
             if (AppState.hls) { AppState.hls.destroy(); AppState.hls = null; }
+
+            // Modo YouTube / Embed Ao Vivo (sem bloqueio CORS no navegador)
+            if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
+                if (video) {
+                    video.pause();
+                    video.removeAttribute('src');
+                    video.classList.add('hidden');
+                }
+                if (iframe) {
+                    iframe.classList.remove('hidden');
+                    iframe.src = channel.url;
+                }
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                return;
+            }
+
+            // Modo HLS (.m3u8)
+            if (iframe) {
+                iframe.src = 'about:blank';
+                iframe.classList.add('hidden');
+            }
+            if (video) video.classList.remove('hidden');
+
             if (window.Hls && Hls.isSupported()) {
-                const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+                const hls = new Hls({ enableWorker: true, lowLatencyMode: true, maxLoadingDelay: 6 });
                 AppState.hls = hls;
                 hls.loadSource(channel.url);
                 hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => { if (autoPlay) video.play().catch(() => {}); });
+                hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    if (autoPlay) video.play().catch(() => {});
+                });
                 hls.on(Hls.Events.ERROR, (_, data) => {
                     if (data.fatal && overlay) {
-                        document.getElementById('tv-status-text').textContent = `Sinal indisponível para "${channel.name}".`;
+                        document.getElementById('tv-status-text').textContent = `Sinal HLS bloqueado ou offline para "${channel.name}".`;
                         overlay.classList.remove('hidden');
                     }
                 });
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
                 video.src = channel.url;
                 if (autoPlay) video.play().catch(() => {});
+            } else if (overlay) {
+                document.getElementById('tv-status-text').textContent = 'Seu navegador não suporta reprodução HLS direta.';
+                overlay.classList.remove('hidden');
             }
             renderTvChannels(document.getElementById('tv-search-input')?.value || '');
         }
@@ -3888,6 +4046,7 @@
             if (label) label.textContent = `#${roomName}`;
             SharedRealtimeStore.subscribeChatRoom(roomName);
             renderChatMessages(roomName);
+            CloudSync.pull(false);
         }
 
         function setHomeSubFilter(filterKey) {
@@ -3896,6 +4055,9 @@
                 const active = b.dataset.homeFilter === filterKey;
                 b.className = `home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
             });
+            if (filterKey === 'community') {
+                CloudSync.pull(false);
+            }
             loadHomeTopic(filterKey);
         }
 
@@ -3904,8 +4066,9 @@
 
             document.querySelectorAll('[data-tab]').forEach(btn => {
                 const isActive = btn.dataset.tab === tab;
-                if (btn.classList.contains('nav-pill')) btn.classList.toggle('active', isActive);
-                else if (btn.classList.contains('mobile-nav-btn')) {
+                if (btn.classList.contains('nav-pill')) {
+                    btn.classList.toggle('active', isActive);
+                } else if (btn.classList.contains('mobile-nav-btn')) {
                     btn.classList.toggle('accent-text', isActive);
                     btn.classList.toggle('text-slate-500', !isActive);
                 } else if (btn.classList.contains('sidebar-nav-btn')) {
@@ -3915,9 +4078,17 @@
                 }
             });
 
-            if (tab !== 'media' && AppState.hls) {
-                AppState.hls.stopLoad();
-                document.getElementById('hls-video')?.pause();
+            if (tab !== 'media') {
+                if (AppState.hls) {
+                    AppState.hls.stopLoad();
+                    document.getElementById('hls-video')?.pause();
+                }
+                const tvIframe = document.getElementById('tv-iframe-player');
+                if (tvIframe && !tvIframe.classList.contains('hidden')) {
+                    tvIframe.src = 'about:blank';
+                }
+            } else if (AppState.currentChannel) {
+                playTvChannel(AppState.currentChannel, true);
             }
 
             const mainCol = document.getElementById('main-column');
@@ -4011,12 +4182,36 @@
             });
 
             document.querySelectorAll('.media-filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', async () => {
                     AppState.mediaSubFilter = btn.dataset.mediaFilter;
                     document.querySelectorAll('.media-filter-btn').forEach(b => {
                         const active = b === btn;
                         b.className = `media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
                     });
+                    if (AppState.mediaSubFilter === 'tv' && AppState.currentChannel) {
+                        playTvChannel(AppState.currentChannel, true);
+                    }
+                    if (AppState.mediaSubFilter === 'art') {
+                        const hasArt = AppState.feeds.media.some(p => p.category === 'art');
+                        if (!hasArt) {
+                            const [met, wiki, nasa] = await Promise.allSettled([
+                                ContentProviders.fetchArtInstitute(1),
+                                ContentProviders.fetchWikipediaHistoryCards(),
+                                ContentProviders.fetchNasaImages(1)
+                            ]);
+                            const existing = new Set(AppState.feeds.media.map(p => p.id));
+                            [met, wiki, nasa].forEach(r => {
+                                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                                    r.value.forEach(item => {
+                                        if (!existing.has(item.id)) {
+                                            AppState.feeds.media.push(item);
+                                            existing.add(item.id);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    }
                     renderFeed();
                 });
             });
@@ -4378,10 +4573,16 @@
             document.getElementById('tv-search-input')?.addEventListener('input', e => renderTvChannels(e.target.value));
             document.getElementById('tv-channels-grid')?.addEventListener('click', e => {
                 const btn = e.target.closest('.tv-ch-btn');
-                if (btn) playTvChannel({ name: btn.dataset.chName, category: btn.dataset.chCat, url: btn.dataset.chUrl }, true);
+                if (btn) playTvChannel({ name: btn.dataset.chName, category: btn.dataset.chCat, url: btn.dataset.chUrl, type: btn.dataset.chType || 'hls' }, true);
             });
             document.getElementById('tv-retry-btn')?.addEventListener('click', () => {
                 if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
+            });
+            document.getElementById('tv-next-btn')?.addEventListener('click', () => {
+                if (!AppState.tvChannels.length) return;
+                const idx = AppState.tvChannels.findIndex(c => AppState.currentChannel && c.url === AppState.currentChannel.url);
+                const next = AppState.tvChannels[(idx + 1) % AppState.tvChannels.length];
+                if (next) playTvChannel(next, true);
             });
 
             // Monitor de Serviços, BrasilAPI & DNS

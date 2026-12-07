@@ -477,7 +477,27 @@
             backdrop-filter: blur(var(--glass-blur, 14px));
             -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
         }
-        html.has-wallpaper :is(aside > div > div, main section > div, article, .sidebar-secondary-card, #profile-auth-card, #feed-header-card, .glass-surface) {
+        html.has-wallpaper :is(
+            aside#left-sidebar > div > div,
+            aside#right-sidebar > div > div,
+            #profile-auth-card,
+            #feed-header-card,
+            #security-intel-hub > div,
+            #media-hub-panels > div,
+            #tv-embedded-block > div,
+            #feed-loader > div,
+            #load-more-btn,
+            #feed-list > article,
+            #profile-header-card,
+            #profile-login-cta-box,
+            #profile-posts-list > article,
+            #profile-prefs-panel > div,
+            #services-view > .bg-white,
+            #services-grid > div,
+            #chat-view > div,
+            .sidebar-secondary-card,
+            .glass-surface
+        ) {
             backdrop-filter: blur(var(--glass-blur, 14px));
             -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
             background-color: color-mix(in srgb, var(--theme-surface) 84%, transparent) !important;
@@ -495,13 +515,17 @@
             aside#right-sidebar > div > div,
             #profile-auth-card,
             #feed-header-card,
-            #quick-composer-box,
-            #feed-view > div,
+            #security-intel-hub > div,
+            #media-hub-panels > div,
+            #tv-embedded-block > div,
+            #feed-loader > div,
+            #load-more-btn,
             #feed-list > article,
             #profile-header-card,
+            #profile-login-cta-box,
             #profile-posts-list > article,
             #profile-prefs-panel > div,
-            #services-view > div,
+            #services-view > .bg-white,
             #services-grid > div,
             #chat-view > div,
             #composer-modal > div,
@@ -515,6 +539,19 @@
             backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
             -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+        html.translucent-header #quick-composer-box,
+        html.has-wallpaper #quick-composer-box {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+            border-color: color-mix(in srgb, var(--theme-border) 55%, transparent) !important;
+        }
+        html.translucent-header #quick-composer-trigger,
+        html.has-wallpaper #quick-composer-trigger {
+            background-color: color-mix(in srgb, var(--theme-muted) 68%, transparent) !important;
+            border: 1px solid color-mix(in srgb, var(--theme-border) 50%, transparent);
         }
         html:not(.translucent-header) header#top-navbar {
             background-color: var(--theme-surface) !important;
@@ -1137,12 +1174,47 @@
 
                         <div class="flex flex-wrap gap-1.5" id="radio-genre-pills">
                             <button type="button" data-radio-tag="" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Top Estações</button>
+                            <button type="button" data-radio-tag="__local__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-map-marker-alt text-[10px]"></i><span>Rádios Locais</span></button>
+                            <button type="button" data-radio-tag="gospel" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-dove text-[10px]"></i><span>Rádios Gospel</span></button>
                             <button type="button" data-radio-tag="mpb" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">MPB & Bossa</button>
                             <button type="button" data-radio-tag="rock" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Rock</button>
                             <button type="button" data-radio-tag="jazz" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Jazz</button>
                             <button type="button" data-radio-tag="lofi" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Lo-Fi & Chill</button>
                             <button type="button" data-radio-tag="news" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Notícias</button>
                             <button type="button" data-radio-tag="electronic" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Eletrônica</button>
+                        </div>
+
+                        <div id="radio-local-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-pink-500/5 border border-pink-500/20">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fas fa-location-crosshairs text-pink-500 text-xs shrink-0"></i>
+                                <span id="radio-local-detected" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">Selecione seu estado/região ou detecte automaticamente</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <select id="radio-state-select" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold focus:outline-none accent-ring">
+                                    <option value="">Minha região (Auto)</option>
+                                    <option value="São Paulo">São Paulo (SP)</option>
+                                    <option value="Rio de Janeiro">Rio de Janeiro (RJ)</option>
+                                    <option value="Minas Gerais">Minas Gerais (MG)</option>
+                                    <option value="Bahia">Bahia (BA)</option>
+                                    <option value="Paraná">Paraná (PR)</option>
+                                    <option value="Rio Grande do Sul">Rio Grande do Sul (RS)</option>
+                                    <option value="Pernambuco">Pernambuco (PE)</option>
+                                    <option value="Ceará">Ceará (CE)</option>
+                                    <option value="Distrito Federal">Distrito Federal (DF)</option>
+                                    <option value="Goiás">Goiás (GO)</option>
+                                    <option value="Santa Catarina">Santa Catarina (SC)</option>
+                                    <option value="Pará">Pará (PA)</option>
+                                    <option value="Espírito Santo">Espírito Santo (ES)</option>
+                                    <option value="Amazonas">Amazonas (AM)</option>
+                                    <option value="Maranhão">Maranhão (MA)</option>
+                                    <option value="Paraíba">Paraíba (PB)</option>
+                                    <option value="Rio Grande do Norte">Rio Grande do Norte (RN)</option>
+                                    <option value="Mato Grosso">Mato Grosso (MT)</option>
+                                </select>
+                                <button id="radio-detect-local-btn" type="button" class="px-2.5 py-1 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-bold transition flex items-center gap-1">
+                                    <i class="fas fa-crosshairs text-[10px]"></i><span>Detectar</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
@@ -1186,17 +1258,25 @@
                                 <button data-iptv="featured" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white">Destaques</button>
                                 <button data-iptv="br" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Brasil</button>
                                 <button data-iptv="news" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Notícias</button>
+                                <button data-iptv="sports" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Esportes</button>
+                                <button data-iptv="science" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Ciência & Docs</button>
                                 <button data-iptv="music" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Música</button>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                             <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2">
                                 <i class="fas fa-tv text-red-500"></i><span>Canais Disponíveis</span>
+                                <span id="tv-channels-summary" class="text-[10px] font-semibold normal-case tracking-normal text-slate-400"></span>
                             </h3>
-                            <input id="tv-search-input" type="text" placeholder="Filtrar canal..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-44 focus:outline-none accent-ring">
+                            <div class="flex items-center gap-2">
+                                <button id="tv-validate-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1.5 transition">
+                                    <i id="tv-validate-icon" class="fas fa-check-circle text-[10px]"></i><span>Validar Sinais</span>
+                                </button>
+                                <input id="tv-search-input" type="text" placeholder="Filtrar canal..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-40 sm:w-44 focus:outline-none accent-ring">
+                            </div>
                         </div>
-                        <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto pr-1"></div>
+                        <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
 
@@ -2235,6 +2315,8 @@
             radioCountry: 'BR',
             radioTag: '',
             radioQuery: '',
+            radioLocalState: '',
+            radioGeo: null,
             radioPlaylist: [],
             currentAudioTrack: null,
             mediaDeckMode: null,
@@ -5214,19 +5296,145 @@
                 this.loadOnThisDay();
             },
 
+            async detectLocalGeo(force = false) {
+                if (AppState.radioGeo && !force) return AppState.radioGeo;
+                let geo = null;
+                try {
+                    const data = await fetchJsonWithTimeout('https://get.geojs.io/v1/ip/geo.json', 4000);
+                    if (data && (data.city || data.region || data.country_code)) {
+                        geo = {
+                            city: String(data.city || '').trim(),
+                            region: String(data.region || '').trim(),
+                            countryCode: String(data.country_code || 'BR').toUpperCase(),
+                            country: String(data.country || '').trim()
+                        };
+                    }
+                } catch (_) {}
+
+                if (!geo) {
+                    try {
+                        const data = await fetchJsonWithTimeout('https://ipwho.is/', 4000);
+                        if (data && data.success !== false) {
+                            geo = {
+                                city: String(data.city || '').trim(),
+                                region: String(data.region || '').trim(),
+                                countryCode: String(data.country_code || 'BR').toUpperCase(),
+                                country: String(data.country || '').trim()
+                            };
+                        }
+                    } catch (_) {}
+                }
+
+                if (!geo) {
+                    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                    const tzBrMap = {
+                        'America/Sao_Paulo': 'São Paulo',
+                        'America/Bahia': 'Bahia',
+                        'America/Fortaleza': 'Ceará',
+                        'America/Recife': 'Pernambuco',
+                        'America/Manaus': 'Amazonas',
+                        'America/Belem': 'Pará',
+                        'America/Cuiaba': 'Mato Grosso'
+                    };
+                    geo = {
+                        city: '',
+                        region: tzBrMap[tz] || 'São Paulo',
+                        countryCode: tz.startsWith('America/') && tzBrMap[tz] ? 'BR' : (AppState.radioCountry !== 'WORLD' ? AppState.radioCountry : 'BR'),
+                        country: 'Brasil'
+                    };
+                }
+
+                AppState.radioGeo = geo;
+                return geo;
+            },
+
             async searchRadios() {
                 const grid = document.getElementById('radio-explorer-results');
                 if (!grid) return;
+                const localBar = document.getElementById('radio-local-bar');
+                const isLocal = AppState.radioTag === '__local__';
+                if (localBar) localBar.classList.toggle('hidden', !isLocal);
+
                 grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5"></i>Buscando estações ao vivo...</div>`;
 
                 try {
-                    const params = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
-                    if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') params.set('countrycode', AppState.radioCountry);
-                    if (AppState.radioTag) params.set('tag', AppState.radioTag);
-                    if (AppState.radioQuery) params.set('name', AppState.radioQuery);
+                    let stations = [];
+                    const seenUrls = new Set();
+                    const pushUnique = (list) => {
+                        (Array.isArray(list) ? list : []).forEach(s => {
+                            if (s && s.url_resolved && s.url_resolved.startsWith('https://') && !seenUrls.has(s.url_resolved)) {
+                                seenUrls.add(s.url_resolved);
+                                stations.push(s);
+                            }
+                        });
+                    };
 
-                    const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`, 9500);
-                    const stations = (Array.isArray(data) ? data : []).filter(s => s.url_resolved && s.url_resolved.startsWith('https://'));
+                    if (isLocal) {
+                        const geo = (!AppState.radioLocalState) ? await this.detectLocalGeo() : AppState.radioGeo;
+                        const targetState = AppState.radioLocalState || geo?.region || '';
+                        const targetCity = !AppState.radioLocalState ? (geo?.city || '') : '';
+                        const cc = AppState.radioLocalState
+                            ? 'BR'
+                            : (AppState.radioCountry && AppState.radioCountry !== 'WORLD'
+                                ? AppState.radioCountry
+                                : (geo?.countryCode || 'BR'));
+
+                        const statusEl = document.getElementById('radio-local-detected');
+                        if (statusEl) {
+                            const locLabel = [targetCity, targetState, cc].filter(Boolean).join(', ');
+                            statusEl.textContent = locLabel
+                                ? `Rádios locais: ${locLabel}`
+                                : 'Exibindo rádios locais da sua região';
+                        }
+
+                        const fetchState = async (stateQuery) => {
+                            const p = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                            if (cc && cc !== 'WORLD') p.set('countrycode', cc);
+                            if (stateQuery) p.set('state', stateQuery);
+                            if (AppState.radioQuery) p.set('name', AppState.radioQuery);
+                            return fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${p.toString()}`, 9500);
+                        };
+
+                        if (targetState) {
+                            pushUnique(await fetchState(targetState));
+                            const unaccented = targetState.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+                            if (stations.length < 10 && unaccented !== targetState) {
+                                pushUnique(await fetchState(unaccented));
+                            }
+                        }
+                        if (stations.length < 8 && targetCity) {
+                            const pCity = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true', name: targetCity });
+                            if (cc && cc !== 'WORLD') pCity.set('countrycode', cc);
+                            pushUnique(await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${pCity.toString()}`, 9500));
+                        }
+                        if (stations.length < 6) {
+                            const pFallback = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                            if (cc && cc !== 'WORLD') pFallback.set('countrycode', cc);
+                            if (AppState.radioQuery) pFallback.set('name', AppState.radioQuery);
+                            pushUnique(await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${pFallback.toString()}`, 9500));
+                        }
+                        stations = stations.slice(0, 14);
+                    } else if (AppState.radioTag === 'gospel') {
+                        const fetchByTag = async (tagVal) => {
+                            const p = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true', tag: tagVal });
+                            if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') p.set('countrycode', AppState.radioCountry);
+                            if (AppState.radioQuery) p.set('name', AppState.radioQuery);
+                            return fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${p.toString()}`, 9500);
+                        };
+                        pushUnique(await fetchByTag('gospel'));
+                        if (stations.length < 10) {
+                            pushUnique(await fetchByTag('christian'));
+                        }
+                        stations = stations.slice(0, 14);
+                    } else {
+                        const params = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                        if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') params.set('countrycode', AppState.radioCountry);
+                        if (AppState.radioTag) params.set('tag', AppState.radioTag);
+                        if (AppState.radioQuery) params.set('name', AppState.radioQuery);
+
+                        const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`, 9500);
+                        pushUnique(data);
+                    }
 
                     if (!stations.length) {
                         grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhuma estação encontrada com esse filtro.</div>`;
@@ -5236,7 +5444,7 @@
                     AppState.radioPlaylist = stations.map(s => ({
                         url: s.url_resolved,
                         title: s.name.trim(),
-                        artist: s.country || s.state || 'Radio Browser',
+                        artist: s.state ? `${s.state} · ${s.countrycode || s.country || ''}`.replace(/ · $/, '') : (s.country || 'Radio Browser'),
                         cover: s.favicon || '',
                         isLive: true,
                         bitrate: s.bitrate || 128,
@@ -5251,14 +5459,14 @@
                                 <img src="${escapeHtml(s.favicon || buildAvatarUrl('FM', 'DB2777'))}" alt="" onerror="this.src='https://placehold.co/64x64/DB2777/FFFFFF?text=FM'" class="w-9 h-9 rounded-xl object-cover shrink-0">
                                 <div class="min-w-0">
                                     <div class="text-xs font-bold truncate">${escapeHtml(s.name.trim())}</div>
-                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.countrycode || '')} · ${escapeHtml((s.tags || 'Rádio').split(',').slice(0, 2).join(', '))}${s.bitrate ? ` · ${s.bitrate}k` : ''}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.state || s.countrycode || '')} · ${escapeHtml((s.tags || 'Rádio').split(',').slice(0, 2).join(', '))}${s.bitrate ? ` · ${s.bitrate}k` : ''}</div>
                                 </div>
                             </div>
                             <button type="button" class="play-explorer-radio-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
                                     data-playlist-idx="${idx}"
                                     data-url="${escapeHtml(s.url_resolved)}"
                                     data-title="${escapeHtml(s.name.trim())}"
-                                    data-artist="${escapeHtml(s.country || 'Radio Browser')}"
+                                    data-artist="${escapeHtml(s.state || s.country || 'Radio Browser')}"
                                     data-cover="${escapeHtml(s.favicon || '')}"
                                     data-bitrate="${escapeHtml(String(s.bitrate || 128))}"
                                     data-codec="${escapeHtml((s.codec || 'MP3').toUpperCase())}"
@@ -5355,6 +5563,258 @@
             saved: { title: 'Meus Salvos', subtitle: 'Conteúdos que você guardou para ver ou ouvir depois.' }
         };
 
+        // =====================================================================
+        // DEDUPLICAÇÃO INTELIGENTE & ANTI-REPETIÇÃO DO FEED
+        // =====================================================================
+        const FeedDeduplicator = (() => {
+            const STOPWORDS = new Set([
+                'de', 'da', 'do', 'das', 'dos', 'em', 'na', 'no', 'nas', 'nos', 'para', 'por', 'com', 'sem',
+                'sobre', 'entre', 'como', 'mais', 'menos', 'muito', 'muita', 'muitos', 'muitas', 'uma', 'uns',
+                'umas', 'que', 'quem', 'qual', 'quais', 'quando', 'onde', 'porque', 'pois', 'mas',
+                'tambem', 'apenas', 'ainda', 'agora', 'hoje', 'ontem', 'apos', 'antes', 'depois', 'contra',
+                'novo', 'nova', 'novos', 'novas', 'pode', 'podem', 'deve', 'devem', 'tem', 'tera', 'foi',
+                'sao', 'sera', 'ser', 'esta', 'estao', 'este', 'isso', 'isto', 'esse', 'essa', 'seu',
+                'sua', 'seus', 'suas', 'pelo', 'pela', 'pelos', 'pelas', 'num', 'numa', 'ao', 'aos', 'as', 'os',
+                'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'over', 'after', 'before',
+                'new', 'now', 'how', 'why', 'what', 'when', 'where', 'who', 'are', 'was', 'were', 'has',
+                'have', 'had', 'can', 'will', 'its', 'via', 'you', 'your', 'not', 'but', 'all', 'out', 'off',
+                'about', 'more', 'most', 'some', 'such', 'than', 'then', 'there', 'here', 'just', 'only',
+                'say', 'says', 'said', 'make', 'makes', 'made', 'using', 'used', 'uses', 'update', 'updates'
+            ]);
+            const TRACKING_PARAMS = new Set([
+                'fbclid', 'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid', 'ref', 'referer', 'source',
+                'src', 'cmp', 'cid', 'ito', 'taid', 'ncid', 's', 'share', 'spm', 'igshid', 'si'
+            ]);
+            const sigCache = new WeakMap();
+            const seenKeys = new Set();
+
+            function rememberKey(key) {
+                if (!key) return;
+                if (seenKeys.size > 4000) {
+                    const first = seenKeys.values().next().value;
+                    if (first !== undefined) seenKeys.delete(first);
+                }
+                seenKeys.add(key);
+            }
+
+            function stripOutletSuffix(title) {
+                return String(title || '')
+                    .replace(/\s+(?:\||—|–|-)\s+[^|—–-]{2,40}$/u, '')
+                    .trim();
+            }
+
+            function normalizeText(str) {
+                return String(str || '')
+                    .replace(/<[^>]*>/g, ' ')
+                    .normalize('NFKD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function canonicalUrl(rawUrl) {
+                if (!rawUrl || typeof rawUrl !== 'string') return '';
+                try {
+                    const u = new URL(rawUrl.trim());
+                    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+                    const path = u.pathname.replace(/\/+$/, '') || '/';
+                    const kept = [];
+                    u.searchParams.forEach((val, key) => {
+                        const lk = key.toLowerCase();
+                        if (!lk.startsWith('utm_') && !TRACKING_PARAMS.has(lk)) {
+                            kept.push([lk, val]);
+                        }
+                    });
+                    kept.sort((a, b) => a[0].localeCompare(b[0]));
+                    const qs = kept.map(([k, v]) => `${k}=${v}`).join('&');
+                    if (path === '/' && !qs) return '';
+                    return `${host}${path}${qs ? '?' + qs : ''}`;
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            function extractCves(text) {
+                const matches = String(text || '').toUpperCase().match(/\bCVE-\d{4}-\d{4,7}\b/g);
+                if (!matches) return [];
+                return [...new Set(matches)].sort();
+            }
+
+            function tokenize(normalizedTitle) {
+                if (!normalizedTitle) return new Set();
+                const words = normalizedTitle.split(' ');
+                const tokens = new Set();
+                for (const w of words) {
+                    if (!w || STOPWORDS.has(w)) continue;
+                    if (w.length >= 4 || /^\d{4,}$/.test(w)) {
+                        tokens.add(w);
+                    }
+                }
+                return tokens;
+            }
+
+            function computeSignature(item) {
+                if (!item || typeof item !== 'object') return null;
+                if (sigCache.has(item)) return sigCache.get(item);
+
+                const rawTitle = stripOutletSuffix(item.title || '');
+                const normTitle = normalizeText(rawTitle);
+                const tokens = tokenize(normTitle);
+                const urlKey = canonicalUrl(item.link || '');
+                const cves = extractCves(`${item.title || ''} ${item.body || ''}`);
+                const sig = {
+                    id: item.id ? String(item.id) : '',
+                    urlKey,
+                    normTitle,
+                    tokens,
+                    cves,
+                    category: item.category || 'news',
+                    isCommunity: Boolean(item.isCommunity) || item.category === 'community'
+                };
+                sigCache.set(item, sig);
+                return sig;
+            }
+
+            function tokenSimilarity(tokensA, tokensB) {
+                if (!tokensA || !tokensB || tokensA.size < 4 || tokensB.size < 4) {
+                    return { overlap: 0, jaccard: 0, containment: 0 };
+                }
+                let overlap = 0;
+                const [smaller, larger] = tokensA.size <= tokensB.size ? [tokensA, tokensB] : [tokensB, tokensA];
+                for (const t of smaller) {
+                    if (larger.has(t)) overlap++;
+                }
+                if (overlap === 0) return { overlap: 0, jaccard: 0, containment: 0 };
+                const union = tokensA.size + tokensB.size - overlap;
+                const jaccard = union > 0 ? overlap / union : 0;
+                const containment = overlap / smaller.size;
+                return { overlap, jaccard, containment };
+            }
+
+            function createIndex(existingItems = []) {
+                const ids = new Set();
+                const urls = new Set();
+                const titles = new Set();
+                const cvesByCat = new Map();
+                const entries = [];
+
+                function add(item) {
+                    const sig = computeSignature(item);
+                    if (!sig) return;
+                    if (sig.id) ids.add(sig.id);
+                    if (sig.urlKey) urls.add(sig.urlKey);
+                    if (!sig.isCommunity) {
+                        if (sig.normTitle && sig.normTitle.length >= 16) titles.add(sig.normTitle);
+                        if (sig.cves.length > 0 && (sig.category === 'security' || sig.category === 'tech')) {
+                            let set = cvesByCat.get(sig.category);
+                            if (!set) {
+                                set = new Set();
+                                cvesByCat.set(sig.category, set);
+                            }
+                            sig.cves.forEach(c => set.add(c));
+                        }
+                        if (sig.tokens.size >= 4) entries.push(sig);
+                    }
+                }
+
+                existingItems.forEach(add);
+                return { ids, urls, titles, cvesByCat, entries, add };
+            }
+
+            function isDuplicateAgainst(item, index) {
+                const sig = computeSignature(item);
+                if (!sig) return true;
+                if (sig.id && index.ids.has(sig.id)) return true;
+                if (sig.urlKey && index.urls.has(sig.urlKey)) return true;
+                if (sig.isCommunity) return false;
+
+                if (sig.normTitle && sig.normTitle.length >= 16 && index.titles.has(sig.normTitle)) {
+                    return true;
+                }
+
+                if (sig.cves.length > 0 && (sig.category === 'security' || sig.category === 'tech')) {
+                    const catCves = index.cvesByCat.get(sig.category);
+                    if (catCves && sig.cves.some(c => catCves.has(c))) return true;
+                }
+
+                if (sig.tokens.size >= 4) {
+                    for (let i = 0; i < index.entries.length; i++) {
+                        const existing = index.entries[i];
+                        const { overlap, jaccard, containment } = tokenSimilarity(sig.tokens, existing.tokens);
+                        if (jaccard >= 0.56 || (overlap >= 4 && containment >= 0.72)) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            function dedupeList(items = [], existingItems = []) {
+                const index = createIndex(existingItems);
+                const out = [];
+                for (const item of items) {
+                    if (!item || !item.id) continue;
+                    if (!isDuplicateAgainst(item, index)) {
+                        index.add(item);
+                        out.push(item);
+                    }
+                }
+                return out;
+            }
+
+            function markSeen(items = []) {
+                for (const item of items) {
+                    const sig = computeSignature(item);
+                    if (!sig) continue;
+                    if (sig.id) rememberKey(`id:${sig.id}`);
+                    if (sig.urlKey) rememberKey(`url:${sig.urlKey}`);
+                    if (!sig.isCommunity && sig.normTitle.length >= 16) rememberKey(`title:${sig.normTitle}`);
+                }
+            }
+
+            function isPreviouslySeen(item) {
+                const sig = computeSignature(item);
+                if (!sig) return false;
+                if (sig.id && seenKeys.has(`id:${sig.id}`)) return true;
+                if (sig.urlKey && seenKeys.has(`url:${sig.urlKey}`)) return true;
+                if (!sig.isCommunity && sig.normTitle.length >= 16 && seenKeys.has(`title:${sig.normTitle}`)) return true;
+                return false;
+            }
+
+            function spreadConsecutiveSources(items = [], maxLookahead = 4) {
+                const list = [...items];
+                for (let i = 1; i < list.length; i++) {
+                    const prevSrc = (list[i - 1].source || '').trim().toLowerCase();
+                    const curSrc = (list[i].source || '').trim().toLowerCase();
+                    if (!prevSrc || curSrc !== prevSrc) continue;
+                    for (let j = i + 1; j < list.length && j <= i + maxLookahead; j++) {
+                        const candSrc = (list[j].source || '').trim().toLowerCase();
+                        if (candSrc !== prevSrc) {
+                            const tmp = list[i];
+                            list[i] = list[j];
+                            list[j] = tmp;
+                            break;
+                        }
+                    }
+                }
+                return list;
+            }
+
+            return {
+                normalizeText,
+                canonicalUrl,
+                extractCves,
+                createIndex,
+                isDuplicateAgainst,
+                dedupeList,
+                markSeen,
+                isPreviouslySeen,
+                spreadConsecutiveSources
+            };
+        })();
+
         function getTopicPromises(topic, page = 1) {
             switch (topic) {
                 case 'news':
@@ -5404,17 +5864,17 @@
             document.getElementById('feed-loader')?.classList.remove('hidden');
 
             const results = await Promise.allSettled(getTopicPromises(topic, 1));
-            const existingIds = new Set(AppState.feeds.home.map(p => p.id));
+            const rawIncoming = [];
             results.forEach(r => {
                 if (r.status === 'fulfilled' && Array.isArray(r.value)) {
                     r.value.forEach(item => {
-                        if (!existingIds.has(item.id)) {
-                            AppState.feeds.home.push(item);
-                            existingIds.add(item.id);
-                        }
+                        if (item && item.id) rawIncoming.push(item);
                     });
                 }
             });
+            const uniqueIncoming = FeedDeduplicator.dedupeList(rawIncoming, AppState.feeds.home);
+            AppState.feeds.home.push(...uniqueIncoming);
+            FeedDeduplicator.markSeen(uniqueIncoming);
 
             AppState.loadedHomeTopics.add(topic);
             AppState.loading = false;
@@ -5435,11 +5895,15 @@
             document.getElementById('feed-loader')?.classList.remove('hidden');
             document.getElementById('load-more-wrap')?.classList.add('hidden');
 
+            const hadPreviousHome = tab === 'home' && !append && AppState.feeds.home.length > 0;
             const page = append ? AppState.pages[tab] + 1 : 1;
             if (!append) {
                 AppState.feeds[tab] = [];
                 AppState.pages[tab] = 1;
-                if (tab === 'home') AppState.loadedHomeTopics.clear();
+                if (tab === 'home') {
+                    AppState.loadedHomeTopics.clear();
+                    if (typeof LiveFeedUpdater !== 'undefined') LiveFeedUpdater.queuesByFilter = {};
+                }
             } else {
                 AppState.pages[tab] = page;
             }
@@ -5473,13 +5937,29 @@
                 merged.sort(() => Math.random() - 0.5);
             }
 
-            const existingIds = new Set(AppState.feeds[tab].map(p => p.id));
-            merged.forEach(item => {
-                if (!existingIds.has(item.id)) {
-                    AppState.feeds[tab].push(item);
-                    existingIds.add(item.id);
+            if (tab === 'home') {
+                let uniqueNew = FeedDeduplicator.dedupeList(merged, AppState.feeds.home);
+                if (hadPreviousHome) {
+                    const unseen = [];
+                    const seen = [];
+                    uniqueNew.forEach(item => {
+                        if (FeedDeduplicator.isPreviouslySeen(item)) seen.push(item);
+                        else unseen.push(item);
+                    });
+                    uniqueNew = [...unseen, ...seen];
                 }
-            });
+                const balanced = FeedDeduplicator.spreadConsecutiveSources(uniqueNew);
+                AppState.feeds.home.push(...balanced);
+                FeedDeduplicator.markSeen(balanced);
+            } else {
+                const existingIds = new Set(AppState.feeds[tab].map(p => p.id));
+                merged.forEach(item => {
+                    if (!existingIds.has(item.id)) {
+                        AppState.feeds[tab].push(item);
+                        existingIds.add(item.id);
+                    }
+                });
+            }
 
             if (tab === 'home' && AppState.homeSubFilter !== 'all') {
                 AppState.loadedHomeTopics.add(AppState.homeSubFilter);
@@ -5504,7 +5984,12 @@
                 );
                 const enabledCats = UserProfileManager.getEnabledCategorySet();
                 const allHome = [...topMixed, ...regularHome].filter(p => enabledCats.has(p.category || 'news'));
-                items = AppState.homeSubFilter === 'all' ? allHome : allHome.filter(p => p.category === AppState.homeSubFilter);
+                const uniqueHome = FeedDeduplicator.dedupeList(allHome);
+                const topCount = Math.min(topMixed.length, uniqueHome.length);
+                const head = uniqueHome.slice(0, topCount);
+                const tail = FeedDeduplicator.spreadConsecutiveSources(uniqueHome.slice(topCount));
+                const balancedHome = [...head, ...tail];
+                items = AppState.homeSubFilter === 'all' ? balancedHome : balancedHome.filter(p => p.category === AppState.homeSubFilter);
             } else if (AppState.activeTab === 'media') {
                 if (AppState.mediaSubFilter === 'tv') items = [];
                 else if (AppState.mediaSubFilter === 'all') items = [...AppState.feeds.media];
@@ -6117,16 +6602,18 @@
                     this.cursorByFilter[filterKey] = cursor;
 
                     const results = await Promise.allSettled(batch);
-                    const existingIds = new Set([
-                        ...AppState.feeds.home.map(p => p.id),
-                        ...queue.map(p => p.id)
-                    ]);
+                    const dedupIndex = FeedDeduplicator.createIndex([...AppState.feeds.home, ...queue]);
 
                     results.forEach(r => {
                         if (r.status === 'fulfilled' && Array.isArray(r.value)) {
                             r.value.forEach(item => {
-                                if (item && item.id && !existingIds.has(item.id)) {
-                                    existingIds.add(item.id);
+                                if (
+                                    item &&
+                                    item.id &&
+                                    !FeedDeduplicator.isPreviouslySeen(item) &&
+                                    !FeedDeduplicator.isDuplicateAgainst(item, dedupIndex)
+                                ) {
+                                    dedupIndex.add(item);
                                     queue.push(item);
                                 }
                             });
@@ -6193,15 +6680,33 @@
                 }
                 if (!queue.length) return;
 
-                const existingIds = new Set(AppState.feeds.home.map(p => p.id));
+                const dedupIndex = FeedDeduplicator.createIndex(AppState.feeds.home);
+                const topSrc = (AppState.feeds.home[0]?.source || '').trim().toLowerCase();
                 let nextPost = null;
+                let fallbackSameSrc = null;
+                const remaining = [];
+
                 while (queue.length) {
                     const candidate = queue.shift();
-                    if (candidate && !existingIds.has(candidate.id)) {
+                    if (!candidate || !candidate.id) continue;
+                    if (FeedDeduplicator.isPreviouslySeen(candidate) || FeedDeduplicator.isDuplicateAgainst(candidate, dedupIndex)) {
+                        continue;
+                    }
+                    const candSrc = (candidate.source || '').trim().toLowerCase();
+                    if (!nextPost && (!topSrc || candSrc !== topSrc)) {
                         nextPost = candidate;
-                        break;
+                    } else if (!fallbackSameSrc && !nextPost) {
+                        fallbackSameSrc = candidate;
+                    } else {
+                        remaining.push(candidate);
                     }
                 }
+                if (!nextPost && fallbackSameSrc) {
+                    nextPost = fallbackSameSrc;
+                } else if (fallbackSameSrc) {
+                    remaining.unshift(fallbackSameSrc);
+                }
+                this.queuesByFilter[filterKey] = remaining;
                 if (!nextPost) return;
 
                 const stampedPost = {
@@ -6210,6 +6715,7 @@
                     livePushedAt: Date.now()
                 };
 
+                FeedDeduplicator.markSeen([stampedPost]);
                 AppState.freshPostIds.add(stampedPost.id);
                 AppState.feeds.home.unshift(stampedPost);
                 if (AppState.feeds.home.length > 180) {
@@ -7125,10 +7631,11 @@
                 if (nextTrack) this.playRadio(nextTrack);
             },
 
-            playTv(channel, autoPlay = true) {
+            async playTv(channel, autoPlay = true) {
                 if (!channel || !channel.url) return;
                 this.stopRadioOnly();
 
+                const playToken = (this._playToken = (this._playToken || 0) + 1);
                 AppState.mediaDeckMode = 'tv';
                 AppState.currentChannel = channel;
 
@@ -7159,24 +7666,43 @@
 
                 if (AppState.hls) { AppState.hls.destroy(); AppState.hls = null; }
 
-                // Modo YouTube / Embed Ao Vivo
+                // Modo YouTube / Embed Ao Vivo (com resolução dinâmica de live_stream -> videoId real)
                 if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
                     if (video) {
                         video.pause();
                         video.removeAttribute('src');
                         video.classList.add('hidden');
                     }
-                    if (iframe) {
-                        iframe.classList.remove('hidden');
-                        iframe.src = channel.url;
-                    }
                     volRow?.classList.add('hidden');
                     if (playIcon) playIcon.className = 'fas fa-sync-alt text-[11px]';
+
+                    let resolvedEmbedUrl = channel.url.includes('mute=0')
+                        ? channel.url.replace('mute=0', 'mute=1')
+                        : channel.url;
+
+                    if (channel.ytHandle || channel.ytChannelId) {
+                        try {
+                            const params = new URLSearchParams({ action: 'resolve-yt' });
+                            if (channel.ytHandle) params.set('handle', channel.ytHandle);
+                            if (channel.ytChannelId) params.set('channelId', channel.ytChannelId);
+                            const r = await fetch(`/api/live-tv?${params.toString()}`, { signal: AbortSignal.timeout(4500) });
+                            if (r.ok) {
+                                const data = await r.json();
+                                if (data?.ok && data.embedUrl) resolvedEmbedUrl = data.embedUrl;
+                            }
+                        } catch (_) {}
+                    }
+
+                    if (this._playToken !== playToken) return;
+                    if (iframe) {
+                        iframe.classList.remove('hidden');
+                        iframe.src = resolvedEmbedUrl;
+                    }
                     renderTvChannels(document.getElementById('tv-search-input')?.value || '');
                     return;
                 }
 
-                // Modo HLS (.m3u8)
+                // Modo HLS (.m3u8) com failover automático para fallbackUrl ou YouTube Live
                 volRow?.classList.remove('hidden');
                 if (iframe) {
                     iframe.src = 'about:blank';
@@ -7187,12 +7713,57 @@
                     this.setVolume(AppState.playerVolume, AppState.playerMuted);
                 }
 
+                const tryFallbackOrShowError = () => {
+                    if (this._playToken !== playToken) return;
+                    if (!channel._triedFallback && channel.fallbackUrl) {
+                        channel.status = 'online';
+                        this.playTv({
+                            ...channel,
+                            url: channel.fallbackUrl,
+                            type: 'hls',
+                            category: `${channel.category} · Backup`,
+                            _triedFallback: true
+                        }, true);
+                        return;
+                    }
+                    if (!channel._triedFallback && (channel.fallbackYtHandle || channel.fallbackYtChannel)) {
+                        this.playTv({
+                            ...channel,
+                            type: 'youtube',
+                            ytHandle: channel.fallbackYtHandle || '',
+                            ytChannelId: channel.fallbackYtChannel || '',
+                            url: channel.fallbackYtChannel
+                                ? `https://www.youtube.com/embed/live_stream?channel=${channel.fallbackYtChannel}&autoplay=1&mute=1`
+                                : channel.url,
+                            category: `${channel.category} · YouTube Live`,
+                            _triedFallback: true
+                        }, true);
+                        return;
+                    }
+                    channel.status = 'offline';
+                    renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                    if (overlay) {
+                        const statusText = document.getElementById('tv-status-text');
+                        if (statusText) statusText.textContent = `Sinal indisponível ou bloqueado por CORS para "${channel.name}". Clique em Próximo para outro canal.`;
+                        overlay.classList.remove('hidden');
+                    }
+                };
+
                 if (window.Hls && Hls.isSupported()) {
-                    const hls = new Hls({ enableWorker: true, lowLatencyMode: true, maxLoadingDelay: 6 });
+                    const hls = new Hls({
+                        enableWorker: true,
+                        lowLatencyMode: true,
+                        maxLoadingDelay: 6,
+                        manifestLoadingTimeOut: 9000,
+                        fragLoadingTimeOut: 10000
+                    });
                     AppState.hls = hls;
                     hls.loadSource(channel.url);
                     hls.attachMedia(video);
                     hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        if (this._playToken !== playToken) return;
+                        channel.status = 'online';
+                        renderTvChannels(document.getElementById('tv-search-input')?.value || '');
                         if (autoPlay) {
                             video.play()
                                 .then(() => { if (playIcon) playIcon.className = 'fas fa-pause text-[11px]'; })
@@ -7200,16 +7771,18 @@
                         }
                     });
                     hls.on(Hls.Events.ERROR, (_, data) => {
-                        if (data.fatal && overlay) {
-                            document.getElementById('tv-status-text').textContent = `Sinal HLS bloqueado ou offline para "${channel.name}".`;
-                            overlay.classList.remove('hidden');
+                        if (data.fatal) {
+                            try { hls.destroy(); } catch (_) {}
+                            if (AppState.hls === hls) AppState.hls = null;
+                            tryFallbackOrShowError();
                         }
                     });
                 } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
                     video.src = channel.url;
                     if (autoPlay) video.play().catch(() => {});
                 } else if (overlay) {
-                    document.getElementById('tv-status-text').textContent = 'Seu navegador não suporta reprodução HLS direta.';
+                    const statusText = document.getElementById('tv-status-text');
+                    if (statusText) statusText.textContent = 'Seu navegador não suporta reprodução HLS direta.';
                     overlay.classList.remove('hidden');
                 }
                 renderTvChannels(document.getElementById('tv-search-input')?.value || '');
@@ -7266,50 +7839,365 @@
         }
 
         const FEATURED_CHANNELS = [
-            { name: 'CNN Brasil · Ao Vivo', category: 'Notícias BR · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCvdwhh_fDyWccR42-rReZLw&autoplay=1&mute=0' },
-            { name: 'NASA Live · Terra da ISS (HD)', category: 'Ciência & Espaço · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=0' },
-            { name: 'France 24 English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8' },
-            { name: 'DW News English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8' },
-            { name: 'Al Jazeera English (HLS)', category: 'Notícias Mundiais · HLS', type: 'hls', url: 'https://live-hls-web-aje.getaj.net/AJE/01.m3u8' },
-            { name: 'Euronews English · Ao Vivo', category: 'Notícias Europa · Ao Vivo', type: 'youtube', url: 'https://www.youtube.com/embed/live_stream?channel=UCSrZ3UV4jOidv8ppoVuvW9Q&autoplay=1&mute=0' },
-            { name: 'Mux Demo Stream 4K/HD (HLS)', category: 'Teste Técnico HLS', type: 'hls', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' }
+            // Notícias & TV Brasil (HLS Direto Validado + Backup YouTube Live)
+            {
+                name: 'CNN Brasil · Ao Vivo',
+                category: 'Notícias BR · 1080p HLS',
+                type: 'hls',
+                url: 'https://d25usgadhphvwi.cloudfront.net/hls/main.m3u8',
+                fallbackYtHandle: '@CNNbrasil',
+                fallbackYtChannel: 'UCvdwhh_fDyWccR42-rReZLw',
+                status: 'online'
+            },
+            {
+                name: 'SBT News · Ao Vivo',
+                category: 'Notícias BR · 720p HLS',
+                type: 'hls',
+                url: 'https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8',
+                fallbackYtHandle: '@SBTNews',
+                status: 'online'
+            },
+            {
+                name: 'SBT Nacional · Ao Vivo',
+                category: 'TV Aberta BR · 1080p HLS',
+                type: 'hls',
+                url: 'https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'TV Cultura · Cultura Fast',
+                category: 'Educação & Cultura BR · 720p HLS',
+                type: 'hls',
+                url: 'https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Times Brasil · CNBC',
+                category: 'Economia & Negócios BR · 720p HLS',
+                type: 'hls',
+                url: 'https://ssai2-ads.api.leiniao.com/global-adinsertion-api/hls/live/v2/21fdb6dd7491406bba86497a24390a25/playlist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'TV Câmara · Brasil',
+                category: 'Institucional BR · 1080p HLS',
+                type: 'hls',
+                url: 'https://stream3.camara.gov.br/tv1/manifest.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Jovem Pan News · Ao Vivo',
+                category: 'Notícias BR · YouTube Live',
+                type: 'youtube',
+                ytHandle: '@jovempannews',
+                ytChannelId: 'UCP391YRAjSOdM_bwievgaZA',
+                url: 'https://www.youtube.com/embed/live_stream?channel=UCP391YRAjSOdM_bwievgaZA&autoplay=1&mute=1',
+                status: 'online'
+            },
+            {
+                name: 'Record News · Ao Vivo',
+                category: 'Notícias BR · YouTube Live',
+                type: 'youtube',
+                ytHandle: '@recordnews',
+                ytChannelId: 'UCuiLR4p6wQ3xLEm15pEn1Xw',
+                url: 'https://www.youtube.com/embed/live_stream?channel=UCuiLR4p6wQ3xLEm15pEn1Xw&autoplay=1&mute=1',
+                status: 'online'
+            },
+            {
+                name: 'Band Jornalismo · Ao Vivo',
+                category: 'Notícias BR · YouTube Live',
+                type: 'youtube',
+                ytHandle: '@bandjornalismo',
+                url: 'https://www.youtube.com/embed/VO2evKriytk?autoplay=1&mute=1',
+                status: 'online'
+            },
+            {
+                name: 'Canal UOL · Ao Vivo',
+                category: 'Notícias & Debates BR · YouTube Live',
+                type: 'youtube',
+                ytHandle: '@uol',
+                url: 'https://www.youtube.com/embed/j4NVIU2ARw8?autoplay=1&mute=1',
+                status: 'online'
+            },
+            // Esportes & Música Brasil
+            {
+                name: 'FIFA+ Português',
+                category: 'Esportes · 720p HLS',
+                type: 'hls',
+                url: 'https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Red Bull TV Brasil',
+                category: 'Esportes & Ação · 1080p HLS',
+                type: 'hls',
+                url: 'https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Trace Brazuca HD',
+                category: 'Música & Cultura Urbana BR · 1080p HLS',
+                type: 'hls',
+                url: 'https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01131-tracetv-tracebrazuca-samsungbr/playlist.m3u8',
+                status: 'online'
+            },
+            // Notícias Internacionais, Economia & Ciência
+            {
+                name: 'CNN International',
+                category: 'Notícias Mundiais · 1080p HLS',
+                type: 'hls',
+                url: 'https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8',
+                fallbackUrl: 'https://tvsen6.aynaott.com/cnn/index.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Bloomberg Originals',
+                category: 'Finanças & Mercados · 1080p HLS',
+                type: 'hls',
+                url: 'https://bloomberg.com/media-manifest/streams/qt.m3u8',
+                fallbackYtHandle: '@markets',
+                status: 'online'
+            },
+            {
+                name: 'Reuters TV',
+                category: 'Notícias Mundiais · 1080p HLS',
+                type: 'hls',
+                url: 'https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-rakutenuk/playlist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'ABC News Live',
+                category: 'Notícias EUA · 1080p HLS',
+                type: 'hls',
+                url: 'https://abcnews-livestreams.akamaized.net/out/v1/d2152c41f0834ad585e5157619b5887b/abcn-live-02-cmaf-manifest/abcn-live-02-index.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'NBC News NOW',
+                category: 'Notícias EUA · 1080p HLS',
+                type: 'hls',
+                url: 'https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001',
+                status: 'online'
+            },
+            {
+                name: 'CBS News 24/7',
+                category: 'Notícias EUA · 720p HLS',
+                type: 'hls',
+                url: 'https://cbsn-ny.cbsnstream.cbsnews.com/out/v1/ec3897d58a9b45129a77d67aa247d136/master.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Sky News HD',
+                category: 'Reino Unido · HLS',
+                type: 'hls',
+                url: 'https://dash4.antik.sk/live/test_skynews/playlist.m3u8',
+                fallbackYtHandle: '@SkyNews',
+                status: 'online'
+            },
+            {
+                name: 'CNBC UK',
+                category: 'Mercados Europa · 1080p HLS',
+                type: 'hls',
+                url: 'https://amg01079-nbcuuk-amg01079c2-samsung-gb-1258.playouts.now.amagi.tv/playlist.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'France 24 English',
+                category: 'Notícias França · HLS',
+                type: 'hls',
+                url: 'https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'DW News English',
+                category: 'Alemanha · 1080p HLS',
+                type: 'hls',
+                url: 'https://amg01644-amg01644c1-amgplt0343.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg01644-amg01644c1-amgplt0343/playlist.m3u8',
+                fallbackUrl: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8',
+                fallbackYtHandle: '@dwnews',
+                status: 'online'
+            },
+            {
+                name: 'Al Jazeera English',
+                category: 'Notícias Mundiais · 1080p HLS',
+                type: 'hls',
+                url: 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8',
+                fallbackYtHandle: '@aljazeeraenglish',
+                status: 'online'
+            },
+            {
+                name: 'Euronews English',
+                category: 'Notícias Europa · HLS',
+                type: 'hls',
+                url: 'https://dash4.antik.sk/live/test_euronews/playlist.m3u8',
+                fallbackYtChannel: 'UCSrZ3UV4jOidv8ppoVuvW9Q',
+                status: 'online'
+            },
+            {
+                name: 'NHK World-Japan',
+                category: 'Ásia & Tecnologia · 1080p HLS',
+                type: 'hls',
+                url: 'https://cdn.pishow.tv/ott/live/455/master.m3u8',
+                fallbackUrl: 'https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'NASA Live · Terra da ISS (HD)',
+                category: 'Ciência & Espaço · YouTube Live',
+                type: 'youtube',
+                ytHandle: '@NASA',
+                ytChannelId: 'UCLA_DiR1FfKNvjuUpBHmylQ',
+                url: 'https://www.youtube.com/embed/live_stream?channel=UCLA_DiR1FfKNvjuUpBHmylQ&autoplay=1&mute=1',
+                status: 'online'
+            },
+            // Música 24/7 (HLS 1080p)
+            {
+                name: "Vevo '80s Classics",
+                category: 'Música · 1080p HLS',
+                type: 'hls',
+                url: 'https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8',
+                status: 'online'
+            },
+            {
+                name: "Vevo '90s Hits",
+                category: 'Música · 1080p HLS',
+                type: 'hls',
+                url: 'https://d29u7uq3k6xqk0.cloudfront.net/Vevo_90s.m3u8',
+                status: 'online'
+            },
+            {
+                name: 'Vevo Retro Rock',
+                category: 'Rock Clássico · 1080p HLS',
+                type: 'hls',
+                url: 'https://d2hdqrshyzxswl.cloudfront.net/Vevo_Retro_Rock.m3u8',
+                status: 'online'
+            }
         ];
 
         const IPTV_PLAYLISTS = {
             br: 'https://iptv-org.github.io/iptv/countries/br.m3u',
             news: 'https://iptv-org.github.io/iptv/categories/news.m3u',
+            sports: 'https://iptv-org.github.io/iptv/categories/sports.m3u',
+            science: 'https://iptv-org.github.io/iptv/categories/science.m3u',
             music: 'https://iptv-org.github.io/iptv/categories/music.m3u'
         };
 
         async function loadTvPlaylist(type = 'featured') {
             if (type === 'featured') {
-                AppState.tvChannels = [...FEATURED_CHANNELS];
-                renderTvChannels();
+                AppState.tvChannels = FEATURED_CHANNELS.map(c => ({ ...c }));
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
                 return;
             }
             const grid = document.getElementById('tv-channels-grid');
-            if (grid) grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5"></i>Carregando lista IPTV-org...</div>`;
+            if (grid) {
+                grid.innerHTML = `<div class="col-span-full py-6 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5"></i>Validando sinais ao vivo de ${escapeHtml(type.toUpperCase())}...</div>`;
+            }
+
+            // Tenta primeiro via proxy /api/live-tv (curado e pré-validado quanto a CORS e HTTP 200)
+            try {
+                const apiRes = await fetch(`/api/live-tv?action=playlist&list=${encodeURIComponent(type)}`, {
+                    signal: AbortSignal.timeout(12000)
+                });
+                if (apiRes.ok) {
+                    const data = await apiRes.json();
+                    if (data?.ok && Array.isArray(data.channels) && data.channels.length) {
+                        AppState.tvChannels = data.channels;
+                        renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            // Fallback direto para iptv-org caso a API não responda
             try {
                 const res = await fetch(IPTV_PLAYLISTS[type]);
                 const text = await res.text();
                 const lines = text.split('\n');
+                const priorityKw = ['cnn', 'sbt', 'cultura', 'record', 'camara', 'fifa', 'red bull', 'bloomberg', 'reuters', 'al jazeera', 'france 24', 'dw ', 'euronews', 'abc news', 'nbc news', 'cbs news', 'vevo', 'nhk'];
                 const parsed = [];
+                const seenUrls = new Set();
                 for (let i = 0; i < lines.length; i++) {
                     if (lines[i].startsWith('#EXTINF')) {
-                        const name = (lines[i].split(',')[1] || 'Canal').trim();
+                        const rawName = (lines[i].split(',').pop() || 'Canal').trim();
+                        const name = rawName.replace(/\s*\[Not 24\/7\]/i, '').trim();
                         const url = (lines[i + 1] || '').trim();
-                        if (url.startsWith('https://') && url.includes('.m3u8')) {
-                            parsed.push({ name, category: `${type.toUpperCase()} · HLS`, type: 'hls', url });
+                        if (url.startsWith('https://') && url.includes('.m3u8') && !seenUrls.has(url) && !/\[Geo-blocked\]/i.test(rawName)) {
+                            seenUrls.add(url);
+                            const prio = priorityKw.findIndex(k => name.toLowerCase().includes(k));
+                            parsed.push({ name, category: `${type.toUpperCase()} · HLS`, type: 'hls', url, prio: prio === -1 ? 999 : prio });
                         }
                     }
-                    if (parsed.length >= 50) break;
                 }
-                AppState.tvChannels = parsed.length ? parsed : [...FEATURED_CHANNELS];
-                renderTvChannels();
+                parsed.sort((a, b) => (a.prio - b.prio) || a.name.localeCompare(b.name));
+                AppState.tvChannels = parsed.length ? parsed.slice(0, 48) : FEATURED_CHANNELS.map(c => ({ ...c }));
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
             } catch (_) {
                 showToast('Lista IPTV indisponível no momento. Exibindo canais em destaque.', 'info');
-                AppState.tvChannels = [...FEATURED_CHANNELS];
-                renderTvChannels();
+                AppState.tvChannels = FEATURED_CHANNELS.map(c => ({ ...c }));
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+            }
+        }
+
+        async function validateVisibleTvChannels() {
+            const btn = document.getElementById('tv-validate-btn');
+            const icon = document.getElementById('tv-validate-icon');
+            if (btn) btn.disabled = true;
+            if (icon) icon.className = 'fas fa-circle-notch fa-spin text-[10px]';
+
+            try {
+                const hlsChannels = AppState.tvChannels.filter(c => c.type !== 'youtube' && !c.url.includes('youtube.com/embed'));
+                const ytChannels = AppState.tvChannels.filter(c => c.type === 'youtube' || c.url.includes('youtube.com/embed'));
+
+                // Valida streams HLS em lote no servidor
+                if (hlsChannels.length) {
+                    try {
+                        const res = await fetch('/api/live-tv?action=check', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ urls: hlsChannels.map(c => c.url) }),
+                            signal: AbortSignal.timeout(15000)
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const statusByUrl = new Map((data?.results || []).map(r => [r.url, r]));
+                            hlsChannels.forEach(ch => {
+                                const chk = statusByUrl.get(ch.url);
+                                if (chk) {
+                                    ch.status = chk.ok ? 'online' : 'offline';
+                                    ch.statusReason = chk.reason;
+                                }
+                            });
+                        }
+                    } catch (_) {}
+                }
+
+                // Valida status ao vivo de canais YouTube em paralelo
+                await Promise.allSettled(ytChannels.map(async ch => {
+                    try {
+                        const params = new URLSearchParams({ action: 'resolve-yt' });
+                        if (ch.ytHandle) params.set('handle', ch.ytHandle);
+                        if (ch.ytChannelId) params.set('channelId', ch.ytChannelId);
+                        const r = await fetch(`/api/live-tv?${params.toString()}`, { signal: AbortSignal.timeout(6000) });
+                        if (r.ok) {
+                            const d = await r.json();
+                            ch.status = d?.isLive && d?.playableInEmbed ? 'online' : 'offline';
+                            if (d?.embedUrl) ch.url = d.embedUrl;
+                        }
+                    } catch (_) {}
+                }));
+
+                // Ordena canais online no topo
+                AppState.tvChannels.sort((a, b) => {
+                    const rank = s => (s === 'online' ? 0 : s === 'offline' ? 2 : 1);
+                    return rank(a.status) - rank(b.status);
+                });
+
+                renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                const onlineCount = AppState.tvChannels.filter(c => c.status === 'online').length;
+                showToast(`Validação concluída: ${onlineCount}/${AppState.tvChannels.length} canais ativos.`, 'success');
+            } finally {
+                if (btn) btn.disabled = false;
+                if (icon) icon.className = 'fas fa-check-circle text-[10px]';
             }
         }
 
@@ -7317,15 +8205,32 @@
             const grid = document.getElementById('tv-channels-grid');
             if (!grid) return;
             const q = filter.trim().toLowerCase();
-            const list = q ? AppState.tvChannels.filter(c => c.name.toLowerCase().includes(q)) : AppState.tvChannels;
-            grid.innerHTML = list.map(ch => {
+            const indexed = AppState.tvChannels
+                .map((ch, idx) => ({ ch, idx }))
+                .filter(({ ch }) => !q || ch.name.toLowerCase().includes(q) || (ch.category || '').toLowerCase().includes(q));
+
+            const summaryEl = document.getElementById('tv-channels-summary');
+            if (summaryEl) {
+                const onlineCount = indexed.filter(({ ch }) => ch.status === 'online').length;
+                summaryEl.textContent = onlineCount ? `(${indexed.length} · ${onlineCount} online)` : `(${indexed.length})`;
+            }
+
+            grid.innerHTML = indexed.map(({ ch, idx }) => {
                 const active = AppState.mediaDeckMode === 'tv' && AppState.currentChannel && AppState.currentChannel.url === ch.url;
+                const badge = ch.status === 'online'
+                    ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Live</span>`
+                    : ch.status === 'offline'
+                        ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold text-rose-500 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Offline</span>`
+                        : '';
                 return `
-                    <button type="button" data-ch-url="${escapeHtml(ch.url)}" data-ch-name="${escapeHtml(ch.name)}" data-ch-cat="${escapeHtml(ch.category)}" data-ch-type="${escapeHtml(ch.type || 'hls')}"
-                            class="tv-ch-btn flex items-center gap-3 p-3 rounded-2xl border text-left transition ${active ? 'border-accent bg-slate-50 dark:bg-slate-800' : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                        <div class="w-9 h-9 rounded-xl ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center shrink-0"><i class="fas ${active ? 'fa-broadcast-tower' : 'fa-tv'} text-xs"></i></div>
+                    <button type="button" data-ch-idx="${idx}" data-ch-url="${escapeHtml(ch.url)}" data-ch-name="${escapeHtml(ch.name)}" data-ch-cat="${escapeHtml(ch.category)}" data-ch-type="${escapeHtml(ch.type || 'hls')}"
+                            class="tv-ch-btn flex items-center gap-3 p-3 rounded-2xl border text-left transition ${active ? 'border-accent bg-slate-50 dark:bg-slate-800' : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'} ${ch.status === 'offline' ? 'opacity-65' : ''}">
+                        <div class="w-9 h-9 rounded-xl ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center shrink-0"><i class="fas ${active ? 'fa-broadcast-tower' : (ch.type === 'youtube' ? 'fa-play-circle' : 'fa-tv')} text-xs"></i></div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold truncate">${escapeHtml(ch.name)}</div>
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="text-xs font-bold truncate">${escapeHtml(ch.name)}</span>
+                                ${badge}
+                            </div>
                             <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ch.category)}</div>
                         </div>
                     </button>
@@ -8172,12 +9077,29 @@
                 AppState.radioQuery = document.getElementById('radio-search-input').value.trim();
                 MediaHub.searchRadios();
             });
+            document.getElementById('radio-state-select')?.addEventListener('change', e => {
+                AppState.radioLocalState = e.target.value;
+                if (AppState.radioLocalState) {
+                    AppState.radioCountry = 'BR';
+                    const ccSel = document.getElementById('radio-country-select');
+                    if (ccSel) ccSel.value = 'BR';
+                }
+                MediaHub.searchRadios();
+            });
+            document.getElementById('radio-detect-local-btn')?.addEventListener('click', async () => {
+                AppState.radioLocalState = '';
+                const stSel = document.getElementById('radio-state-select');
+                if (stSel) stSel.value = '';
+                await MediaHub.detectLocalGeo(true);
+                MediaHub.searchRadios();
+            });
             document.querySelectorAll('.radio-genre-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.radioTag = btn.dataset.radioTag;
                     document.querySelectorAll('.radio-genre-btn').forEach(b => {
                         const active = b === btn;
-                        b.className = `radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold transition ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+                        const hasIcon = Boolean(b.querySelector('i'));
+                        b.className = `radio-genre-btn px-3 py-1 rounded-xl text-[11px] ${hasIcon ? 'inline-flex items-center gap-1 ' : ''}${active ? 'font-bold accent-bg text-white' : 'font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'} transition`;
                     });
                     MediaHub.searchRadios();
                 });
@@ -8298,13 +9220,19 @@
                     loadTvPlaylist(btn.dataset.iptv);
                 });
             });
+            document.getElementById('tv-validate-btn')?.addEventListener('click', () => validateVisibleTvChannels());
             document.getElementById('tv-search-input')?.addEventListener('input', e => renderTvChannels(e.target.value));
             document.getElementById('tv-channels-grid')?.addEventListener('click', e => {
                 const btn = e.target.closest('.tv-ch-btn');
-                if (btn) playTvChannel({ name: btn.dataset.chName, category: btn.dataset.chCat, url: btn.dataset.chUrl, type: btn.dataset.chType || 'hls' }, true);
+                if (!btn) return;
+                const idx = Number(btn.dataset.chIdx);
+                const fullChannel = Number.isInteger(idx) && AppState.tvChannels[idx]
+                    ? { ...AppState.tvChannels[idx], _triedFallback: false }
+                    : { name: btn.dataset.chName, category: btn.dataset.chCat, url: btn.dataset.chUrl, type: btn.dataset.chType || 'hls' };
+                playTvChannel(fullChannel, true);
             });
             document.getElementById('tv-retry-btn')?.addEventListener('click', () => {
-                if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
+                if (AppState.currentChannel) playTvChannel({ ...AppState.currentChannel, _triedFallback: false }, true);
             });
             document.getElementById('tv-next-btn')?.addEventListener('click', () => MediaDeck.stepTv(1));
 

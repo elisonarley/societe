@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Société</title>
+    <link rel="icon" type="image/png" href="/assets/societe-logo.png">
+    <link rel="apple-touch-icon" href="/assets/societe-logo.png">
 
     <!-- Fontes & Ícones -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,7 +264,7 @@
             cursor: pointer;
         }
 
-        /* ==================== MULTI-TEMA LINUX / MACOS & GLASSMORPHISM ==================== */
+        /* ==================== MULTI-TEMA, MATERIAL & VIDRO FOSCO ==================== */
         html[data-theme="light"] {
             --theme-bg: #f1f5f9;
             --theme-surface: #ffffff;
@@ -326,37 +328,119 @@
             --theme-text-muted: #7C6A58;
             --theme-header: rgba(244, 236, 216, 0.9);
         }
+        html[data-theme="material-light"] {
+            --theme-bg: #EEF3FA;
+            --theme-surface: #FFFFFF;
+            --theme-surface-muted: #E4ECF7;
+            --theme-border: rgba(194, 211, 235, 0.85);
+            --theme-text: #1F1F1F;
+            --theme-text-muted: #5F6368;
+            --theme-header: rgba(255, 255, 255, 0.86);
+        }
+        html[data-theme="material-dark"] {
+            --theme-bg: #131314;
+            --theme-surface: #1E1F20;
+            --theme-surface-muted: #282A2C;
+            --theme-border: rgba(68, 71, 70, 0.72);
+            --theme-text: #E3E3E3;
+            --theme-text-muted: #9AA0A6;
+            --theme-header: rgba(30, 31, 32, 0.86);
+        }
+        html[data-theme="adwaita-dark"] {
+            --theme-bg: #1E1E1E;
+            --theme-surface: #2B2B2B;
+            --theme-surface-muted: #363636;
+            --theme-border: rgba(75, 75, 75, 0.75);
+            --theme-text: #FFFFFF;
+            --theme-text-muted: #AEAEAE;
+            --theme-header: rgba(43, 43, 43, 0.88);
+        }
+        html[data-theme="tokyo-night"] {
+            --theme-bg: #1A1B26;
+            --theme-surface: #24283B;
+            --theme-surface-muted: #2F3549;
+            --theme-border: rgba(65, 72, 104, 0.75);
+            --theme-text: #C0CAF5;
+            --theme-text-muted: #7AA2F7;
+            --theme-header: rgba(26, 27, 38, 0.88);
+        }
+        html[data-theme="catppuccin"] {
+            --theme-bg: #1E1E2E;
+            --theme-surface: #26263A;
+            --theme-surface-muted: #313244;
+            --theme-border: rgba(88, 91, 112, 0.7);
+            --theme-text: #CDD6F4;
+            --theme-text-muted: #A6ADC8;
+            --theme-header: rgba(30, 30, 46, 0.88);
+        }
+        html[data-theme="gruvbox"] {
+            --theme-bg: #1D2021;
+            --theme-surface: #282828;
+            --theme-surface-muted: #3C3836;
+            --theme-border: rgba(102, 92, 84, 0.7);
+            --theme-text: #EBDBB2;
+            --theme-text-muted: #BDAE93;
+            --theme-header: rgba(40, 40, 40, 0.88);
+        }
+        html[data-theme="everforest"] {
+            --theme-bg: #272E33;
+            --theme-surface: #2E383C;
+            --theme-surface-muted: #374145;
+            --theme-border: rgba(79, 91, 88, 0.75);
+            --theme-text: #D3C6AA;
+            --theme-text-muted: #A7C080;
+            --theme-header: rgba(39, 46, 51, 0.88);
+        }
+        html[data-theme="solarized-light"] {
+            --theme-bg: #FDF6E3;
+            --theme-surface: #FAF2DB;
+            --theme-surface-muted: #EEE8D5;
+            --theme-border: rgba(147, 161, 161, 0.45);
+            --theme-text: #073642;
+            --theme-text-muted: #586E75;
+            --theme-header: rgba(253, 246, 227, 0.9);
+        }
 
         body {
             background-color: var(--theme-bg) !important;
             color: var(--theme-text) !important;
         }
 
-        /* Semantic theme surface overrides for non-default OS themes & wallpaper glassmorphism */
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) header {
+        /* Semantic theme surface overrides for non-default OS & libre themes */
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) header {
             background-color: var(--theme-header) !important;
             border-color: var(--theme-border) !important;
         }
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.bg-white, .dark\:bg-slate-900) {
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) :is(.bg-white, .dark\:bg-slate-900) {
             background-color: var(--theme-surface) !important;
         }
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.bg-slate-100, .bg-slate-50, .dark\:bg-slate-950, .dark\:bg-slate-800) {
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) :is(.bg-slate-100, .bg-slate-50, .dark\:bg-slate-950, .dark\:bg-slate-800) {
             background-color: var(--theme-surface-muted) !important;
         }
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.border-slate-200, .border-slate-200\/80, .border-slate-100, .dark\:border-slate-800, .dark\:border-slate-700) {
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) :is(.border-slate-200, .border-slate-200\/80, .border-slate-100, .dark\:border-slate-800, .dark\:border-slate-700) {
             border-color: var(--theme-border) !important;
         }
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.text-slate-900, .text-slate-800, .dark\:text-slate-100, .dark\:text-slate-200) {
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) :is(.text-slate-900, .text-slate-800, .dark\:text-slate-100, .dark\:text-slate-200) {
             color: var(--theme-text) !important;
         }
-        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"]) :is(.text-slate-500, .text-slate-400, .dark\:text-slate-400) {
+        html:is([data-theme="ubuntu"], [data-theme="nord"], [data-theme="dracula"], [data-theme="amoled"], [data-theme="sepia"], [data-theme="material-light"], [data-theme="material-dark"], [data-theme="adwaita-dark"], [data-theme="tokyo-night"], [data-theme="catppuccin"], [data-theme="gruvbox"], [data-theme="everforest"], [data-theme="solarized-light"]) :is(.text-slate-500, .text-slate-400, .dark\:text-slate-400) {
             color: var(--theme-text-muted) !important;
         }
-        html[data-theme="sepia"] .text-slate-600 {
-            color: #5C4B3B !important;
+        html:is([data-theme="sepia"], [data-theme="solarized-light"], [data-theme="material-light"]) .text-slate-600 {
+            color: color-mix(in srgb, var(--theme-text) 80%, transparent) !important;
         }
         html[data-theme="ubuntu"] body {
             background-image: radial-gradient(circle at top right, rgba(233, 84, 32, 0.14), transparent 45%), radial-gradient(circle at bottom left, rgba(119, 33, 111, 0.28), transparent 50%);
+        }
+        html[data-theme="material-light"] body {
+            background-image: radial-gradient(circle at top right, rgba(26, 115, 232, 0.12), transparent 48%), radial-gradient(circle at bottom left, rgba(0, 168, 107, 0.08), transparent 50%);
+        }
+        html[data-theme="material-dark"] body {
+            background-image: radial-gradient(circle at top right, rgba(138, 180, 248, 0.12), transparent 48%), radial-gradient(circle at bottom left, rgba(129, 201, 149, 0.08), transparent 50%);
+        }
+        html.translucent-header:not(.has-wallpaper) body {
+            background-image: radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--accent-color) 16%, transparent), transparent 45%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--accent-color) 11%, transparent), transparent 50%);
+            background-attachment: fixed;
         }
 
         /* Wallpaper & Glassmorphism */
@@ -397,6 +481,45 @@
             backdrop-filter: blur(var(--glass-blur, 14px));
             -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
             background-color: color-mix(in srgb, var(--theme-surface) 84%, transparent) !important;
+        }
+
+        /* Transparência & Vidro Fosco Replicada (Barra Superior, Cards, Sidebars & Modais) */
+        html.translucent-header header#top-navbar {
+            background-color: color-mix(in srgb, var(--theme-surface) var(--header-opacity-pct, 68%), transparent) !important;
+            backdrop-filter: blur(22px) saturate(185%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+        }
+        html.translucent-header :is(
+            aside#left-sidebar > div > div,
+            aside#right-sidebar > div > div,
+            #profile-auth-card,
+            #feed-header-card,
+            #quick-composer-box,
+            #feed-view > div,
+            #feed-list > article,
+            #profile-header-card,
+            #profile-posts-list > article,
+            #profile-prefs-panel > div,
+            #services-view > div,
+            #services-grid > div,
+            #chat-view > div,
+            #composer-modal > div,
+            #service-modal > div,
+            #login-required-modal > div,
+            #drive-picker-modal > div,
+            nav.lg\:hidden.fixed.bottom-0,
+            .glass-surface
+        ) {
+            background-color: color-mix(in srgb, var(--theme-surface) var(--surface-opacity-pct, 76%), transparent) !important;
+            backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
+            -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(175%) !important;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        }
+        html:not(.translucent-header) header#top-navbar {
+            background-color: var(--theme-surface) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
     </style>
 </head>
@@ -467,11 +590,86 @@
                         <input id="composer-link" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
                     </div>
                 </div>
+
+                <!-- Anexos Google Drive & Upload do Desktop -->
+                <input type="hidden" id="composer-attachment-json" value="">
+                <input id="composer-desktop-file-input" type="file" accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.csv,.json,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="sr-only">
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold flex items-center gap-1.5">
+                            <i class="fab fa-google-drive text-emerald-500"></i>
+                            <span>Anexar Arquivo (Google Drive)</span>
+                        </span>
+                        <span class="text-[10px] text-slate-400">Pasta: Société Uploads</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="composer-pick-drive-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:brightness-95 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fab fa-google-drive text-sky-500"></i><span>Importar do Google Drive</span>
+                        </button>
+                        <button id="composer-upload-desktop-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:brightness-95 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fas fa-desktop accent-text"></i><span>Subir do Desktop (Drive)</span>
+                        </button>
+                    </div>
+                    <p id="composer-drive-status" class="hidden text-[11px] font-medium text-sky-600 dark:text-sky-400 flex items-center gap-1.5"></p>
+                    <div id="composer-attachment-preview" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/30 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i id="composer-attachment-icon" class="fas fa-file accent-text text-sm shrink-0"></i>
+                            <div class="min-w-0">
+                                <div id="composer-attachment-name" class="font-bold truncate"></div>
+                                <div id="composer-attachment-meta" class="text-[10px] text-slate-400 truncate"></div>
+                            </div>
+                        </div>
+                        <button id="composer-remove-attachment-btn" type="button" class="w-7 h-7 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 flex items-center justify-center transition shrink-0" title="Remover anexo">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" id="cancel-composer-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
                     <button type="submit" id="composer-submit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white accent-bg hover:brightness-110 transition">Publicar</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL SELETOR DE ARQUIVOS GOOGLE DRIVE ==================== -->
+    <div id="drive-picker-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden fade-in flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                        <i class="fab fa-google-drive"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">Importar do Google Drive</h3>
+                        <p class="text-[11px] text-slate-400">Escolha um arquivo do seu Drive ou da pasta Société Uploads</p>
+                    </div>
+                </div>
+                <button id="close-drive-modal-btn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 space-y-3 shrink-0">
+                <div class="flex flex-wrap gap-2">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="drive-search-input" type="text" placeholder="Buscar no seu Google Drive..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
+                    </div>
+                    <button id="drive-refresh-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fas fa-sync-alt text-[10px]"></i><span>Atualizar</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-drive-filter="all" class="drive-filter-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Todos</button>
+                    <button type="button" data-drive-filter="image" class="drive-filter-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Imagens</button>
+                    <button type="button" data-drive-filter="docs" class="drive-filter-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">PDF & Documentos</button>
+                    <button type="button" data-drive-filter="societe" class="drive-filter-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Pasta Société</button>
+                </div>
+            </div>
+
+            <div id="drive-files-list" class="p-4 overflow-y-auto space-y-2 flex-1 min-h-[240px]"></div>
         </div>
     </div>
 
@@ -519,12 +717,10 @@
     </div>
 
     <!-- ==================== HEADER / NAVBAR ==================== -->
-    <header class="sticky top-0 z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
+    <header id="top-navbar" class="sticky top-0 z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-200">
         <div class="max-w-[1440px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <button id="logo-btn" type="button" class="flex items-center gap-2.5 shrink-0 group">
-                <div class="w-9 h-9 rounded-2xl accent-bg text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
-                    <i class="fas fa-globe-americas text-lg"></i>
-                </div>
+            <button id="logo-btn" type="button" class="flex items-center gap-2 shrink-0 group">
+                <img src="/assets/societe-logo.png" alt="Société" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm group-hover:scale-105 transition">
                 <div class="text-left hidden sm:block">
                     <div class="font-extrabold text-base tracking-tight leading-none">Société</div>
                 </div>
@@ -545,10 +741,10 @@
 
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
                 <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-layer-group"></i><span>Feed (Notícias · Cyber · Temas)</span>
+                    <i class="fas fa-layer-group"></i><span>Feed</span>
                 </button>
                 <button data-tab="media" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-broadcast-tower"></i><span>Rádio · Arte · TV</span>
+                    <i class="fas fa-broadcast-tower"></i><span>Multimídia</span>
                 </button>
                 <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-heartbeat"></i><span>Monitor de Serviços</span>
@@ -1095,7 +1291,7 @@
                             </button>
                         </div>
 
-                        <div id="official-cloud-status-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div id="official-cloud-status-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2">
                             <div class="col-span-full py-4 text-center text-xs text-slate-400">
                                 <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando APIs de status oficiais...
                             </div>
@@ -1179,7 +1375,7 @@
                     </div>
                 </div>
 
-                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5"></div>
+                <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
             </section>
 
             <!-- ==================== SEÇÃO CHAT GLOBAL ==================== -->
@@ -1417,6 +1613,27 @@
                                 <input id="wallpaper-blur-slider" type="range" min="0" max="28" step="1" value="14" class="w-full accent-[var(--accent-color)] cursor-pointer">
                             </div>
                         </div>
+
+                        <!-- Transparência Global & Vidro Fosco -->
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                            <label class="flex items-center justify-between gap-3 cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold flex items-center gap-1.5">
+                                        <i class="fas fa-window-maximize accent-text text-[11px]"></i>
+                                        <span>Transparência & Vidro Fosco (Barra Superior e Cards)</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400">Replica o efeito translúcido fluido na barra superior, painéis, feed e modais</div>
+                                </div>
+                                <input id="pref-translucent-header-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer">
+                            </label>
+                            <div id="header-opacity-control" class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-semibold">Opacidade Translúcida (Barra & Superfícies)</span>
+                                    <span id="header-opacity-val" class="font-mono text-[11px] text-slate-400">68%</span>
+                                </div>
+                                <input id="header-opacity-slider" type="range" min="25" max="95" step="1" value="68" class="w-full accent-[var(--accent-color)] cursor-pointer">
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Personalização do Feed Principal -->
@@ -1484,6 +1701,110 @@
                                 </div>
                                 <input id="pref-notify-toggle" type="checkbox" checked class="w-4 h-4 accent-[var(--accent-color)] rounded cursor-pointer">
                             </label>
+                        </div>
+                    </div>
+
+                    <!-- Fontes Integradas (80+ Fontes) -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                        <div>
+                            <h3 class="text-sm font-extrabold flex items-center gap-2"><i class="fas fa-rss accent-text"></i><span>Fontes Integradas (80+)</span></h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Atalho rápido para explorar qualquer provedor de notícias, cibersegurança, finanças e mídia diretamente no feed.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold max-h-[340px] overflow-y-auto pr-1">
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Abuse.ch ThreatFox</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">RDAP & crt.sh</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">GitHub TI Feeds</button>
+                            <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 hover:brightness-95 transition">BrasilAPI</button>
+                            <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">Google DoH DNS</button>
+                            <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
+                            <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
+                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">SecurityWeek</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">Dark Reading</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Infosecurity Mag</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Help Net Security</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-600/15 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Cybersecurity Dive</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">CSO Online</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-600/15 text-violet-700 dark:text-violet-400 hover:brightness-95 transition">Security Boulevard</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-600/15 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">Cyber Press</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Krebs on Security</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Record</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">CyberScoop</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">DataBreaches.net</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">The CyberWire</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Security Newspaper</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">CySecurity News</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Daily Security Review</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">SC Media</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-700/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Register Sec</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">SecurityOnline</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CVE / CISA KEV</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-700/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">NIST NVD</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-700/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Exploit-DB</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-700/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Zero Day Initiative</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-700/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Google Project Zero</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-700/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">Vulners</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-700/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">OpenCVE</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-700/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Full Disclosure</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Rapid7 Blog</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Malwarebytes Labs</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Kaspersky Securelist</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">ESET WeLiveSecurity</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Cisco Talos</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Palo Alto Unit 42</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Microsoft Security</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CrowdStrike</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">SentinelOne Labs</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Fortinet Research</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Sophos News</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">The Daily Swig</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Schneier on Security</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-zinc-600/15 text-zinc-700 dark:text-zinc-300 hover:brightness-95 transition">Darknet</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">OffSec Blog</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">SANS ISC</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">The DFIR Report</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">Trend Micro</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Proofpoint</button>
+                            <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Elastic Security</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition">IBGE Notícias</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">UOL Notícias</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">CNN Brasil</button>
+                            <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Agência Brasil</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">TabNews BR</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:brightness-95 transition">Tecnoblog</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">TecMundo</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Canaltech</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:brightness-95 transition">Hacker News</button>
+                            <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:brightness-95 transition">Spaceflight</button>
+                            <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:brightness-95 transition">Pop & Arte</button>
+                            <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:brightness-95 transition">Cinema & TV</button>
+                            <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Omelete</button>
+                            <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rolling Stone BR</button>
+                            <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:brightness-95 transition">ge Futebol</button>
+                            <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-700 dark:text-lime-400 hover:brightness-95 transition">ESPN Futebol</button>
+                            <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Gazeta Esportiva</button>
+                            <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Trivela</button>
+                            <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Vogue / Moda BR</button>
+                            <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">Steal The Look</button>
+                            <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">FFW Moda</button>
+                            <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">ELLE Brasil</button>
+                            <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:brightness-95 transition">InfoMoney</button>
+                            <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">G1 Economia</button>
+                            <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Investing BR</button>
+                            <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Valor Investe</button>
+                            <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
+                            <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
+                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
+                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
+                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
+                            <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
+                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">IPTV-org HLS</button>
                         </div>
                     </div>
                 </div>
@@ -1715,125 +2036,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Fontes Integradas (80+ Fontes) -->
-                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (80+)</h4>
-                    <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold max-h-[340px] overflow-y-auto pr-1">
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Abuse.ch ThreatFox</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">RDAP & crt.sh</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">GitHub TI Feeds</button>
-                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 hover:brightness-95 transition">BrasilAPI</button>
-                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">Google DoH DNS</button>
-                        <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
-                        <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">SecurityWeek</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">Dark Reading</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Infosecurity Mag</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Help Net Security</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-600/15 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Cybersecurity Dive</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">CSO Online</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-600/15 text-violet-700 dark:text-violet-400 hover:brightness-95 transition">Security Boulevard</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-600/15 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">Cyber Press</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Krebs on Security</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Record</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">CyberScoop</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">DataBreaches.net</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">The CyberWire</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Security Newspaper</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">CySecurity News</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Daily Security Review</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">SC Media</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-700/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Register Sec</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">SecurityOnline</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CVE / CISA KEV</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-700/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">NIST NVD</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-700/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Exploit-DB</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-700/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Zero Day Initiative</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-700/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Google Project Zero</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-700/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">Vulners</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-700/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">OpenCVE</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-700/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Full Disclosure</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Rapid7 Blog</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Malwarebytes Labs</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Kaspersky Securelist</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">ESET WeLiveSecurity</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Cisco Talos</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Palo Alto Unit 42</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Microsoft Security</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CrowdStrike</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">SentinelOne Labs</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Fortinet Research</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Sophos News</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">The Daily Swig</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Schneier on Security</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-zinc-600/15 text-zinc-700 dark:text-zinc-300 hover:brightness-95 transition">Darknet</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">OffSec Blog</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">SANS ISC</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">The DFIR Report</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">Trend Micro</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Proofpoint</button>
-                        <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Elastic Security</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition">IBGE Notícias</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">UOL Notícias</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">CNN Brasil</button>
-                        <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Agência Brasil</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">TabNews BR</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:brightness-95 transition">Tecnoblog</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">TecMundo</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Canaltech</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:brightness-95 transition">Hacker News</button>
-                        <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:brightness-95 transition">Spaceflight</button>
-                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:brightness-95 transition">Pop & Arte</button>
-                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:brightness-95 transition">Cinema & TV</button>
-                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Omelete</button>
-                        <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rolling Stone BR</button>
-                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:brightness-95 transition">ge Futebol</button>
-                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-700 dark:text-lime-400 hover:brightness-95 transition">ESPN Futebol</button>
-                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Gazeta Esportiva</button>
-                        <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Trivela</button>
-                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Vogue / Moda BR</button>
-                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">Steal The Look</button>
-                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">FFW Moda</button>
-                        <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">ELLE Brasil</button>
-                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:brightness-95 transition">InfoMoney</button>
-                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">G1 Economia</button>
-                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Investing BR</button>
-                        <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Valor Investe</button>
-                        <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
-                        <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
-                        <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
-                        <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">IPTV-org HLS</button>
-                    </div>
-                </div>
-
-                <!-- Personalização de Cor -->
-                <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Cor de Destaque</h4>
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <button data-color="#00A86B" title="Verde Esmeralda (Padrão)" class="color-swatch w-7 h-7 rounded-full bg-[#00A86B] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#007AFF" title="Azul" class="color-swatch w-7 h-7 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#E95420" title="Laranja Ubuntu" class="color-swatch w-7 h-7 rounded-full bg-[#E95420] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#7C3AED" title="Roxo" class="color-swatch w-7 h-7 rounded-full bg-[#7C3AED] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#EF4444" title="Vermelho" class="color-swatch w-7 h-7 rounded-full bg-[#EF4444] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#EC4899" title="Rosa" class="color-swatch w-7 h-7 rounded-full bg-[#EC4899] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <button data-color="#475569" title="Grafite" class="color-swatch w-7 h-7 rounded-full bg-[#475569] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
-                        <label class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer hover:scale-110 transition" title="Cor personalizada">
-                            <i class="fas fa-eyedropper text-[10px] text-slate-500"></i>
-                            <input id="custom-color-picker" type="color" value="#00A86B" class="sr-only">
-                        </label>
-                    </div>
-                </div>
             </div>
         </aside>
     </div>
@@ -1941,13 +2143,21 @@
         ];
 
         const THEME_CATALOG = [
-            { id: 'light', name: 'Claro (Light)', desc: 'macOS Light / Adwaita', bg: '#f1f5f9', card: '#ffffff', bar: '#e2e8f0', text: '#0f172a', dot: '#00A86B' },
+            { id: 'light', name: 'Claro (Light)', desc: 'Clássico Claro / Adwaita', bg: '#f1f5f9', card: '#ffffff', bar: '#e2e8f0', text: '#0f172a', dot: '#00A86B' },
             { id: 'dark', name: 'Escuro (Dark)', desc: 'Grafite / Breeze Dark', bg: '#020617', card: '#0f172a', bar: '#1e293b', text: '#f1f5f9', dot: '#38bdf8' },
             { id: 'auto', name: 'Automático', desc: 'Sincroniza com OS', bg: 'linear-gradient(135deg,#f1f5f9 50%,#0f172a 50%)', card: '#ffffff', bar: '#64748b', text: '#0f172a', dot: '#10b981' },
+            { id: 'material-light', name: 'Google Material Claro', desc: 'Material You Tonal', bg: '#EEF3FA', card: '#FFFFFF', bar: '#D3E3FD', text: '#1F1F1F', dot: '#1A73E8' },
+            { id: 'material-dark', name: 'Google Material Escuro', desc: 'Material You Dark', bg: '#131314', card: '#1E1F20', bar: '#282A2C', text: '#E3E3E3', dot: '#8AB4F8' },
             { id: 'ubuntu', name: 'Ubuntu / Yaru', desc: 'Berinjela & Laranja', bg: '#1D1D1D', card: '#2C001E', bar: '#5E2750', text: '#F7F7F7', dot: '#E95420' },
+            { id: 'adwaita-dark', name: 'GNOME Adwaita Dark', desc: 'Desktop GTK Livre', bg: '#1E1E1E', card: '#2B2B2B', bar: '#363636', text: '#FFFFFF', dot: '#3584E4' },
             { id: 'nord', name: 'Nord / Slate', desc: 'Ardósia Frio Fosco', bg: '#2E3440', card: '#3B4252', bar: '#434C5E', text: '#ECEFF4', dot: '#88C0D0' },
             { id: 'dracula', name: 'Dracula / Cyber', desc: 'Roxo Profundo Neon', bg: '#282A36', card: '#303341', bar: '#44475A', text: '#F8F8F2', dot: '#BD93F9' },
+            { id: 'tokyo-night', name: 'Tokyo Night', desc: 'Índigo Noturno Livre', bg: '#1A1B26', card: '#24283B', bar: '#2F3549', text: '#C0CAF5', dot: '#7AA2F7' },
+            { id: 'catppuccin', name: 'Catppuccin Mocha', desc: 'Pastel Open-Source', bg: '#1E1E2E', card: '#26263A', bar: '#313244', text: '#CDD6F4', dot: '#CBA6F7' },
+            { id: 'gruvbox', name: 'Gruvbox Warm', desc: 'Terroso Retrô Livre', bg: '#1D2021', card: '#282828', bar: '#3C3836', text: '#EBDBB2', dot: '#FE8019' },
+            { id: 'everforest', name: 'Everforest Mint', desc: 'Verde Sálvia Suave', bg: '#272E33', card: '#2E383C', bar: '#374145', text: '#D3C6AA', dot: '#A7C080' },
             { id: 'amoled', name: 'AMOLED Black', desc: 'Preto Puro OLED', bg: '#000000', card: '#09090B', bar: '#18181B', text: '#FAFAFA', dot: '#00A86B' },
+            { id: 'solarized-light', name: 'Solarized Light', desc: 'Papel Quente Livre', bg: '#FDF6E3', card: '#FAF2DB', bar: '#EEE8D5', text: '#073642', dot: '#268BD2' },
             { id: 'sepia', name: 'Sepia / Papel', desc: 'Creme Quente Leitura', bg: '#F4ECD8', card: '#FBF6EA', bar: '#EFE5CE', text: '#3B2F2F', dot: '#B45309' }
         ];
 
@@ -1958,6 +2168,8 @@
             wallpaperCustomUrl: '',
             wallpaperOpacity: 0.45,
             wallpaperBlur: 14,
+            translucentHeader: true,
+            headerOpacity: 0.68,
             enabledFeedCategories: DEFAULT_FEED_CATEGORIES.map(c => c.id),
             feedCategoryOrder: DEFAULT_FEED_CATEGORIES.map(c => c.id),
             defaultFeedCategory: 'all',
@@ -2766,7 +2978,11 @@
             listenerAttached: false,
 
             isDarkTheme(resolved) {
-                return ['dark', 'ubuntu', 'nord', 'dracula', 'amoled'].includes(resolved);
+                return [
+                    'dark', 'ubuntu', 'nord', 'dracula', 'amoled',
+                    'material-dark', 'adwaita-dark', 'tokyo-night',
+                    'catppuccin', 'gruvbox', 'everforest'
+                ].includes(resolved);
             },
 
             resolveTheme(themeName) {
@@ -2843,7 +3059,27 @@
         const WallpaperManager = {
             cache: {},
 
-            applyGlassSettings(opacity, blur) {
+            applyHeaderTranslucency(enabled = true, headerOpacity = 0.68) {
+                const isTranslucent = enabled !== false;
+                const safeOp = Math.min(0.95, Math.max(0.25, Number(headerOpacity ?? 0.68)));
+                const pct = Math.round(safeOp * 100);
+                const surfacePct = Math.min(94, Math.max(38, pct + 10));
+                document.documentElement.classList.toggle('translucent-header', isTranslucent);
+                document.documentElement.style.setProperty('--header-opacity-pct', `${pct}%`);
+                document.documentElement.style.setProperty('--surface-opacity-pct', `${surfacePct}%`);
+
+                const chk = document.getElementById('pref-translucent-header-toggle');
+                const slider = document.getElementById('header-opacity-slider');
+                const valEl = document.getElementById('header-opacity-val');
+                const ctrlWrap = document.getElementById('header-opacity-control');
+                if (chk) chk.checked = isTranslucent;
+                if (slider) slider.value = String(pct);
+                if (valEl) valEl.textContent = `${pct}%`;
+                if (ctrlWrap) ctrlWrap.classList.toggle('opacity-45', !isTranslucent);
+                if (slider) slider.disabled = !isTranslucent;
+            },
+
+            applyGlassSettings(opacity, blur, translucentHeader, headerOpacity) {
                 const safeOp = Math.min(0.92, Math.max(0.1, Number(opacity ?? 0.45)));
                 const safeBlur = Math.min(28, Math.max(0, Math.round(Number(blur ?? 14))));
                 document.documentElement.style.setProperty('--wallpaper-overlay-opacity', String(safeOp));
@@ -2857,11 +3093,16 @@
                 if (blurVal) blurVal.textContent = `${safeBlur}px`;
                 if (opSlider) opSlider.value = String(Math.round(safeOp * 100));
                 if (blurSlider) blurSlider.value = String(safeBlur);
+
+                this.applyHeaderTranslucency(
+                    translucentHeader !== undefined ? translucentHeader : AppState.userPrefs?.translucentHeader,
+                    headerOpacity !== undefined ? headerOpacity : AppState.userPrefs?.headerOpacity
+                );
             },
 
             async applyFromPrefs(prefs = AppState.userPrefs, forceRefresh = false) {
                 const source = prefs?.wallpaperSource || 'none';
-                this.applyGlassSettings(prefs?.wallpaperOpacity, prefs?.wallpaperBlur);
+                this.applyGlassSettings(prefs?.wallpaperOpacity, prefs?.wallpaperBlur, prefs?.translucentHeader, prefs?.headerOpacity);
 
                 const backdrop = document.getElementById('wallpaper-backdrop');
                 const creditPill = document.getElementById('wallpaper-credit-pill');
@@ -3032,7 +3273,7 @@
                 if (options.fetchWallpaper !== false) {
                     WallpaperManager.applyFromPrefs(merged, false);
                 } else {
-                    WallpaperManager.applyGlassSettings(merged.wallpaperOpacity, merged.wallpaperBlur);
+                    WallpaperManager.applyGlassSettings(merged.wallpaperOpacity, merged.wallpaperBlur, merged.translucentHeader, merged.headerOpacity);
                 }
 
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
@@ -3273,7 +3514,7 @@
                 if (customInput && AppState.userPrefs?.wallpaperCustomUrl && document.activeElement !== customInput) {
                     customInput.value = AppState.userPrefs.wallpaperCustomUrl;
                 }
-                WallpaperManager.applyGlassSettings(AppState.userPrefs?.wallpaperOpacity, AppState.userPrefs?.wallpaperBlur);
+                WallpaperManager.applyGlassSettings(AppState.userPrefs?.wallpaperOpacity, AppState.userPrefs?.wallpaperBlur, AppState.userPrefs?.translucentHeader, AppState.userPrefs?.headerOpacity);
 
                 // Categorias do Feed Principal
                 const ordered = this.getOrderedCategories(AppState.userPrefs);
@@ -3649,6 +3890,7 @@
                 if (window.google?.accounts?.id) {
                     try { google.accounts.id.disableAutoSelect(); } catch (_) {}
                 }
+                if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.clearSession();
                 this.user = null;
                 this.credential = '';
                 localStorage.removeItem('societe_google_user');
@@ -3747,6 +3989,344 @@
                         clearInterval(waitGsi);
                     }
                 }, 150);
+            }
+        };
+
+        // =====================================================================
+        // GOOGLE DRIVE (IMPORTAÇÃO & UPLOAD DO DESKTOP PARA PASTA DA PÁGINA)
+        // =====================================================================
+        const GoogleDriveManager = {
+            FOLDER_NAME: 'Société Uploads',
+            SCOPE: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+            accessToken: '',
+            expiresAt: 0,
+            folderId: '',
+            filterMode: 'all',
+            searchQuery: '',
+            loadedFiles: [],
+
+            clearSession() {
+                this.accessToken = '';
+                this.expiresAt = 0;
+                this.folderId = '';
+                this.loadedFiles = [];
+            },
+
+            formatBytes(bytes) {
+                const n = Number(bytes);
+                if (!Number.isFinite(n) || n <= 0) return 'Drive';
+                if (n < 1024) return `${n} B`;
+                if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+                return `${(n / 1048576).toFixed(1)} MB`;
+            },
+
+            getFileIcon(mime) {
+                const m = String(mime || '').toLowerCase();
+                if (m.startsWith('image/')) return 'fa-file-image text-emerald-500';
+                if (m.startsWith('video/')) return 'fa-file-video text-violet-500';
+                if (m.startsWith('audio/')) return 'fa-file-audio text-pink-500';
+                if (m.includes('pdf')) return 'fa-file-pdf text-rose-500';
+                if (m.includes('spreadsheet') || m.includes('excel') || m.includes('csv')) return 'fa-file-excel text-emerald-600';
+                if (m.includes('presentation') || m.includes('powerpoint')) return 'fa-file-powerpoint text-amber-500';
+                if (m.includes('document') || m.includes('word') || m.includes('text')) return 'fa-file-alt text-sky-500';
+                if (m.includes('zip') || m.includes('compressed')) return 'fa-file-archive text-amber-600';
+                return 'fa-file accent-text';
+            },
+
+            setComposerStatus(msg = '', isError = false) {
+                const el = document.getElementById('composer-drive-status');
+                if (!el) return;
+                if (!msg) {
+                    el.classList.add('hidden');
+                    el.innerHTML = '';
+                    return;
+                }
+                el.classList.remove('hidden', 'text-sky-600', 'dark:text-sky-400', 'text-rose-500');
+                el.classList.add(isError ? 'text-rose-500' : 'text-sky-600');
+                if (!isError) el.classList.add('dark:text-sky-400');
+                el.innerHTML = isError
+                    ? `<i class="fas fa-exclamation-circle"></i><span>${escapeHtml(msg)}</span>`
+                    : `<i class="fas fa-circle-notch fa-spin"></i><span>${escapeHtml(msg)}</span>`;
+            },
+
+            async ensureToken() {
+                if (!GoogleAuth.requireAuth('Faça login com o Google para conectar ao seu Google Drive.')) {
+                    throw new Error('Autenticação necessária.');
+                }
+                if (this.accessToken && Date.now() < this.expiresAt - 60000) {
+                    return this.accessToken;
+                }
+                const clientId = GoogleAuth.clientId || await GoogleAuth.resolveClientId();
+                if (!clientId || !window.google?.accounts?.oauth2) {
+                    throw new Error('Google OAuth2 indisponível no navegador.');
+                }
+
+                return new Promise((resolve, reject) => {
+                    try {
+                        const tokenClient = google.accounts.oauth2.initTokenClient({
+                            client_id: clientId,
+                            scope: this.SCOPE,
+                            hint: GoogleAuth.user?.email || undefined,
+                            callback: (resp) => {
+                                if (resp && resp.access_token) {
+                                    this.accessToken = resp.access_token;
+                                    this.expiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000);
+                                    resolve(this.accessToken);
+                                } else {
+                                    reject(new Error(resp?.error_description || resp?.error || 'Permissão do Google Drive negada.'));
+                                }
+                            },
+                            error_callback: (err) => {
+                                reject(new Error(err?.message || 'Janela de permissão do Google Drive cancelada ou bloqueada.'));
+                            }
+                        });
+                        tokenClient.requestAccessToken({ prompt: this.accessToken ? '' : 'consent' });
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            },
+
+            async driveFetch(url, options = {}) {
+                const token = await this.ensureToken();
+                const res = await fetch(url, {
+                    ...options,
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        ...(options.headers || {})
+                    }
+                });
+                if (res.status === 401) {
+                    this.accessToken = '';
+                    this.expiresAt = 0;
+                    throw new Error('Sessão do Google Drive expirou. Tente novamente.');
+                }
+                return res;
+            },
+
+            async getOrCreateAppFolder() {
+                if (this.folderId) return this.folderId;
+                const q = `name = '${this.FOLDER_NAME.replace(/'/g, "\\'")}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+                const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=5`;
+                const res = await this.driveFetch(searchUrl);
+                if (!res.ok) throw new Error('Falha ao localizar pasta no Google Drive.');
+                const data = await res.json();
+                if (Array.isArray(data.files) && data.files.length) {
+                    this.folderId = data.files[0].id;
+                    return this.folderId;
+                }
+
+                const createRes = await this.driveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: this.FOLDER_NAME,
+                        mimeType: 'application/vnd.google-apps.folder'
+                    })
+                });
+                if (!createRes.ok) throw new Error('Não foi possível criar a pasta da página no Google Drive.');
+                const created = await createRes.json();
+                this.folderId = created.id;
+                return this.folderId;
+            },
+
+            async makeFilePublicReadable(fileId) {
+                try {
+                    await this.driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ role: 'reader', type: 'anyone' })
+                    });
+                } catch (_) {}
+            },
+
+            setAttachment(att) {
+                const jsonInput = document.getElementById('composer-attachment-json');
+                const preview = document.getElementById('composer-attachment-preview');
+                const iconEl = document.getElementById('composer-attachment-icon');
+                const nameEl = document.getElementById('composer-attachment-name');
+                const metaEl = document.getElementById('composer-attachment-meta');
+
+                if (!att) {
+                    if (jsonInput) jsonInput.value = '';
+                    preview?.classList.add('hidden');
+                    return;
+                }
+
+                if (jsonInput) jsonInput.value = JSON.stringify(att);
+                if (iconEl) iconEl.className = `fas ${this.getFileIcon(att.mimeType)} text-sm shrink-0`;
+                if (nameEl) nameEl.textContent = att.name || 'Arquivo do Google Drive';
+                if (metaEl) {
+                    const folderLabel = att.uploadedToAppFolder ? `Salvo em ${this.FOLDER_NAME}` : 'Importado do Google Drive';
+                    metaEl.textContent = `${folderLabel} · ${this.formatBytes(att.size)}`;
+                }
+                preview?.classList.remove('hidden');
+
+                const imgInput = document.getElementById('composer-image');
+                if (imgInput && String(att.mimeType || '').startsWith('image/') && att.imageUrl) {
+                    imgInput.value = att.imageUrl;
+                }
+            },
+
+            attachDriveFile(file, uploadedToAppFolder = false) {
+                if (!file || !file.id) return;
+                const isImage = String(file.mimeType || '').startsWith('image/');
+                const imageUrl = isImage ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(file.id)}&sz=w1200` : '';
+                const webViewLink = sanitizeUrl(file.webViewLink || `https://drive.google.com/file/d/${encodeURIComponent(file.id)}/view`, '#');
+                const att = {
+                    provider: 'google-drive',
+                    id: file.id,
+                    name: file.name || 'Arquivo',
+                    mimeType: file.mimeType || 'application/octet-stream',
+                    size: Number(file.size || 0),
+                    webViewLink,
+                    imageUrl,
+                    uploadedToAppFolder: Boolean(uploadedToAppFolder)
+                };
+                this.setAttachment(att);
+            },
+
+            async uploadDesktopFile(file) {
+                if (!file) return;
+                if (file.size > 50 * 1024 * 1024) {
+                    showToast('Selecione um arquivo de até 50 MB.', 'error');
+                    return;
+                }
+                try {
+                    this.setComposerStatus(`Conectando ao Google Drive para salvar "${file.name}"...`);
+                    const folderId = await this.getOrCreateAppFolder();
+                    this.setComposerStatus(`Enviando "${file.name}" para a pasta ${this.FOLDER_NAME}...`);
+
+                    const metadata = {
+                        name: file.name,
+                        parents: [folderId]
+                    };
+                    const boundary = `societe_${Date.now().toString(36)}`;
+                    const metaPart = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`;
+                    const fileHeader = `--${boundary}\r\nContent-Type: ${file.type || 'application/octet-stream'}\r\n\r\n`;
+                    const footer = `\r\n--${boundary}--`;
+                    const multipartBody = new Blob([metaPart, fileHeader, file, footer], {
+                        type: `multipart/related; boundary=${boundary}`
+                    });
+
+                    const res = await this.driveFetch(
+                        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink,thumbnailLink',
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+                            body: multipartBody
+                        }
+                    );
+                    if (!res.ok) {
+                        const errTxt = await res.text().catch(() => '');
+                        throw new Error(`Erro no upload (${res.status}): ${errTxt.slice(0, 120)}`);
+                    }
+                    const uploaded = await res.json();
+                    await this.makeFilePublicReadable(uploaded.id);
+                    this.attachDriveFile(uploaded, true);
+                    this.setComposerStatus('');
+                    showToast(`"${uploaded.name}" salvo no seu Google Drive (${this.FOLDER_NAME})!`, 'success');
+                } catch (err) {
+                    this.setComposerStatus(err?.message || 'Erro ao enviar arquivo para o Google Drive.', true);
+                    showToast(err?.message || 'Não foi possível salvar o arquivo no Google Drive.', 'error');
+                }
+            },
+
+            async openPickerModal() {
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para importar arquivos do Drive.')) return;
+                const modal = document.getElementById('drive-picker-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                await this.loadFiles();
+            },
+
+            closePickerModal() {
+                const modal = document.getElementById('drive-picker-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            },
+
+            async loadFiles() {
+                const listEl = document.getElementById('drive-files-list');
+                if (!listEl) return;
+                listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin text-lg accent-text mb-2 block"></i>Carregando arquivos do Google Drive...</div>`;
+
+                try {
+                    const parts = ["trashed = false", "mimeType != 'application/vnd.google-apps.folder'"];
+                    if (this.filterMode === 'image') {
+                        parts.push("mimeType contains 'image/'");
+                    } else if (this.filterMode === 'docs') {
+                        parts.push("(mimeType contains 'pdf' or mimeType contains 'document' or mimeType contains 'spreadsheet' or mimeType contains 'presentation' or mimeType contains 'text/')");
+                    } else if (this.filterMode === 'societe') {
+                        const fid = await this.getOrCreateAppFolder();
+                        parts.push(`'${fid.replace(/'/g, "\\'")}' in parents`);
+                    }
+                    if (this.searchQuery.trim()) {
+                        const safeQ = this.searchQuery.trim().replace(/'/g, "\\'");
+                        parts.push(`name contains '${safeQ}'`);
+                    }
+
+                    const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(parts.join(' and '))}&orderBy=modifiedTime desc&pageSize=30&fields=files(id,name,mimeType,size,modifiedTime,webViewLink,thumbnailLink)`;
+                    const res = await this.driveFetch(url);
+                    if (!res.ok) throw new Error(`Falha ao listar arquivos (HTTP ${res.status}).`);
+                    const data = await res.json();
+                    this.loadedFiles = Array.isArray(data.files) ? data.files : [];
+
+                    if (!this.loadedFiles.length) {
+                        listEl.innerHTML = `
+                            <div class="py-10 text-center text-xs text-slate-400 space-y-1">
+                                <i class="fab fa-google-drive text-2xl opacity-40 block mb-2"></i>
+                                <div class="font-bold text-slate-500 dark:text-slate-300">Nenhum arquivo encontrado</div>
+                                <p>Tente outro filtro ou envie um arquivo do seu desktop para a pasta ${escapeHtml(this.FOLDER_NAME)}.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    listEl.innerHTML = this.loadedFiles.map(f => {
+                        const thumb = sanitizeUrl(f.thumbnailLink || '', '');
+                        const isImg = String(f.mimeType || '').startsWith('image/');
+                        return `
+                            <button type="button" data-drive-file-id="${escapeHtml(f.id)}"
+                                    class="drive-pick-item w-full flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:brightness-95 border border-slate-200/70 dark:border-slate-700/70 transition text-left">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    ${isImg && thumb ? `
+                                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(f.name)}" referrerpolicy="no-referrer" class="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-200 dark:bg-slate-700">
+                                    ` : `
+                                        <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center shrink-0 border border-slate-200/60 dark:border-slate-700">
+                                            <i class="fas ${this.getFileIcon(f.mimeType)} text-base"></i>
+                                        </div>
+                                    `}
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold truncate">${escapeHtml(f.name)}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(this.formatBytes(f.size))} · ${f.modifiedTime ? formatRelativeTime(f.modifiedTime) : 'Google Drive'}</div>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-xl accent-soft-bg accent-text text-[11px] font-bold shrink-0">Anexar</span>
+                            </button>
+                        `;
+                    }).join('');
+                } catch (err) {
+                    listEl.innerHTML = `
+                        <div class="p-4 rounded-2xl bg-rose-500/10 text-rose-500 text-xs text-center space-y-2">
+                            <p class="font-semibold">${escapeHtml(err?.message || 'Erro ao acessar o Google Drive.')}</p>
+                            <button type="button" id="drive-retry-btn" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-[11px] font-bold">Tentar novamente</button>
+                        </div>
+                    `;
+                }
+            },
+
+            async selectFileById(fileId) {
+                const file = this.loadedFiles.find(f => f.id === fileId);
+                if (!file) return;
+                await this.makeFilePublicReadable(file.id);
+                this.attachDriveFile(file, this.filterMode === 'societe');
+                this.closePickerModal();
+                showToast(`"${file.name}" importado do Google Drive!`, 'success');
             }
         };
 
@@ -4961,6 +5541,7 @@
                 comments.length ? comments[comments.length - 1].id || comments[comments.length - 1].time : 0,
                 canComment, owner, isFresh, showOriginal, isTranslating, hasTr,
                 post.updatedAt || 0, post.edited ? 1 : 0,
+                post.attachment?.id || '',
                 post.translatedTitle ? post.translatedTitle.length : 0,
                 post.translatedBody ? post.translatedBody.length : 0
             ].join('|');
@@ -5248,6 +5829,35 @@
                 `;
             }
 
+            let attachmentHtml = '';
+            if (post.attachment && post.attachment.id) {
+                const att = post.attachment;
+                const safeAttUrl = sanitizeUrl(att.webViewLink || `https://drive.google.com/file/d/${encodeURIComponent(att.id)}/view`, '#');
+                const iconCls = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.getFileIcon(att.mimeType) : 'fa-file accent-text';
+                const sizeText = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.formatBytes(att.size) : 'Drive';
+                const originBadge = att.uploadedToAppFolder ? 'Pasta Société Uploads' : 'Google Drive';
+                attachmentHtml = `
+                    <div class="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0">
+                                <i class="fas ${escapeHtml(iconCls)} text-base"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${escapeHtml(att.name || 'Arquivo anexo')}</div>
+                                <div class="text-[10px] text-slate-400 truncate flex items-center gap-1.5">
+                                    <i class="fab fa-google-drive text-emerald-500"></i>
+                                    <span>${escapeHtml(originBadge)} · ${escapeHtml(sizeText)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="${escapeHtml(safeAttUrl)}" target="_blank" rel="noopener noreferrer"
+                           class="px-3 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110 transition shrink-0 flex items-center gap-1.5">
+                            <span>Abrir</span><i class="fas fa-external-link-alt text-[9px]"></i>
+                        </a>
+                    </div>
+                `;
+            }
+
             const commentsHtml = comments.map(c => `
                 <div class="flex items-start gap-2 text-xs bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 py-2">
                     <span class="font-bold shrink-0">${escapeHtml(c.author)}:</span>
@@ -5333,6 +5943,7 @@
                     </div>
 
                     ${mediaHtml}
+                    ${attachmentHtml}
 
                     <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 sm:gap-2">
@@ -5799,8 +6410,8 @@
                             </div>
 
                             <div class="mt-3">
-                                <h3 class="font-bold text-xs sm:text-sm leading-tight truncate" title="${escapeHtml(srv.name)}">${escapeHtml(srv.name)}</h3>
-                                <p class="text-[11px] text-slate-400 truncate mt-0.5" title="${escapeHtml(srv.desc)}">${escapeHtml(srv.desc || 'Serviço monitorado')}</p>
+                                <h3 class="font-bold text-xs sm:text-sm leading-snug break-words" title="${escapeHtml(srv.name)}">${escapeHtml(srv.name)}</h3>
+                                <p class="text-[11px] text-slate-400 leading-snug mt-0.5" title="${escapeHtml(srv.desc)}">${escapeHtml(srv.desc || 'Serviço monitorado')}</p>
                             </div>
                         </div>
 
@@ -5885,7 +6496,7 @@
                 if (res.status !== 'fulfilled') {
                     return `
                         <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-                            <a href="${escapeHtml(p.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline truncate">${escapeHtml(p.name)}</a>
+                            <a href="${escapeHtml(p.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline whitespace-nowrap">${escapeHtml(p.name)}</a>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-500 shrink-0">Sem retorno</span>
                         </div>
                     `;
@@ -5898,11 +6509,11 @@
                         : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
                 return `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
-                        <a href="${escapeHtml(item.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline flex items-center gap-1.5 min-w-0">
-                            <span class="truncate">${escapeHtml(item.name)}</span>
+                        <a href="${escapeHtml(item.page)}" target="_blank" rel="noopener noreferrer" class="font-bold hover:underline flex items-center gap-1.5 min-w-0 shrink-0">
+                            <span>${escapeHtml(item.name)}</span>
                             <i class="fas fa-external-link-alt text-[9px] text-slate-400 shrink-0"></i>
                         </a>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass} truncate max-w-[52%] shrink-0" title="${escapeHtml(item.description)}">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeClass} truncate max-w-[46%]" title="${escapeHtml(item.description)}">
                             ${escapeHtml(item.description)}
                         </span>
                     </div>
@@ -6865,6 +7476,8 @@
             document.getElementById('composer-body').value = editPost ? (editPost.body || '') : '';
             document.getElementById('composer-image').value = editPost ? (editPost.mediaUrl || '') : '';
             document.getElementById('composer-link').value = editPost && editPost.link !== '#' ? (editPost.link || '') : '';
+            GoogleDriveManager.setComposerStatus('');
+            GoogleDriveManager.setAttachment(editPost?.attachment || null);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -7073,13 +7686,24 @@
             document.getElementById('wallpaper-opacity-slider')?.addEventListener('input', e => {
                 const op = Math.min(0.92, Math.max(0.1, Number(e.target.value) / 100));
                 AppState.userPrefs.wallpaperOpacity = op;
-                WallpaperManager.applyGlassSettings(op, AppState.userPrefs.wallpaperBlur);
+                WallpaperManager.applyGlassSettings(op, AppState.userPrefs.wallpaperBlur, AppState.userPrefs.translucentHeader, AppState.userPrefs.headerOpacity);
                 UserProfileManager.scheduleSave();
             });
             document.getElementById('wallpaper-blur-slider')?.addEventListener('input', e => {
                 const blur = Math.min(28, Math.max(0, Number(e.target.value)));
                 AppState.userPrefs.wallpaperBlur = blur;
-                WallpaperManager.applyGlassSettings(AppState.userPrefs.wallpaperOpacity, blur);
+                WallpaperManager.applyGlassSettings(AppState.userPrefs.wallpaperOpacity, blur, AppState.userPrefs.translucentHeader, AppState.userPrefs.headerOpacity);
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('pref-translucent-header-toggle')?.addEventListener('change', e => {
+                AppState.userPrefs.translucentHeader = e.target.checked;
+                WallpaperManager.applyHeaderTranslucency(AppState.userPrefs.translucentHeader, AppState.userPrefs.headerOpacity);
+                UserProfileManager.scheduleSave();
+            });
+            document.getElementById('header-opacity-slider')?.addEventListener('input', e => {
+                const op = Math.min(0.95, Math.max(0.25, Number(e.target.value) / 100));
+                AppState.userPrefs.headerOpacity = op;
+                WallpaperManager.applyHeaderTranslucency(AppState.userPrefs.translucentHeader, op);
                 UserProfileManager.scheduleSave();
             });
 
@@ -7199,12 +7823,59 @@
                 });
             });
 
-            // Composer (Criar / Editar Publicação)
+            // Composer (Criar / Editar Publicação) & Google Drive
             document.getElementById('open-composer-btn')?.addEventListener('click', () => openComposerModal(null));
             document.getElementById('quick-composer-trigger')?.addEventListener('click', () => openComposerModal(null));
             document.getElementById('close-composer-btn')?.addEventListener('click', closeComposerModal);
             document.getElementById('cancel-composer-btn')?.addEventListener('click', closeComposerModal);
             document.getElementById('composer-modal')?.addEventListener('click', e => { if (e.target.id === 'composer-modal') closeComposerModal(); });
+
+            document.getElementById('composer-pick-drive-btn')?.addEventListener('click', () => GoogleDriveManager.openPickerModal());
+            document.getElementById('composer-upload-desktop-btn')?.addEventListener('click', () => {
+                if (!GoogleAuth.requireAuth('Faça login com o Google para enviar arquivos para o seu Google Drive.')) return;
+                document.getElementById('composer-desktop-file-input')?.click();
+            });
+            document.getElementById('composer-desktop-file-input')?.addEventListener('change', async e => {
+                const file = e.target.files?.[0];
+                if (file) await GoogleDriveManager.uploadDesktopFile(file);
+                e.target.value = '';
+            });
+            document.getElementById('composer-remove-attachment-btn')?.addEventListener('click', () => {
+                GoogleDriveManager.setAttachment(null);
+            });
+            document.getElementById('close-drive-modal-btn')?.addEventListener('click', () => GoogleDriveManager.closePickerModal());
+            document.getElementById('drive-picker-modal')?.addEventListener('click', e => {
+                if (e.target.id === 'drive-picker-modal') GoogleDriveManager.closePickerModal();
+            });
+            document.getElementById('drive-refresh-btn')?.addEventListener('click', () => GoogleDriveManager.loadFiles());
+            document.getElementById('drive-search-input')?.addEventListener('input', e => {
+                GoogleDriveManager.searchQuery = e.target.value || '';
+                clearTimeout(GoogleDriveManager._searchTimer);
+                GoogleDriveManager._searchTimer = setTimeout(() => GoogleDriveManager.loadFiles(), 320);
+            });
+            document.querySelectorAll('.drive-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    GoogleDriveManager.filterMode = btn.dataset.driveFilter || 'all';
+                    document.querySelectorAll('.drive-filter-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `drive-filter-btn px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+                            active ? 'accent-bg text-white font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        }`;
+                    });
+                    GoogleDriveManager.loadFiles();
+                });
+            });
+            document.getElementById('drive-files-list')?.addEventListener('click', e => {
+                const retryBtn = e.target.closest('#drive-retry-btn');
+                if (retryBtn) {
+                    GoogleDriveManager.loadFiles();
+                    return;
+                }
+                const itemBtn = e.target.closest('[data-drive-file-id]');
+                if (itemBtn) {
+                    GoogleDriveManager.selectFileById(itemBtn.dataset.driveFileId);
+                }
+            });
 
             document.getElementById('composer-form')?.addEventListener('submit', e => {
                 e.preventDefault();
@@ -7215,6 +7886,11 @@
                 const body = document.getElementById('composer-body').value.trim();
                 const rawImg = document.getElementById('composer-image').value.trim();
                 const rawLink = document.getElementById('composer-link').value.trim();
+                const rawAtt = document.getElementById('composer-attachment-json')?.value || '';
+                let attachment = null;
+                if (rawAtt) {
+                    try { attachment = JSON.parse(rawAtt); } catch (_) { attachment = null; }
+                }
                 const img = sanitizeUrl(rawImg, '');
                 const link = sanitizeUrl(rawLink, '#');
                 if (!body) return;
@@ -7228,6 +7904,7 @@
                             body,
                             mediaType: img ? 'image' : 'none',
                             mediaUrl: img,
+                            attachment,
                             link,
                             edited: true,
                             updatedAt: Date.now()
@@ -7235,6 +7912,7 @@
                         persistState(true);
                         SharedRealtimeStore.publishPost(AppState.userPosts[idx]);
                         closeComposerModal();
+                        GoogleDriveManager.setAttachment(null);
                         renderFeed();
                         if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                         UserProfileManager.playInteractionSound();
@@ -7260,6 +7938,7 @@
                     body,
                     mediaType: img ? 'image' : 'none',
                     mediaUrl: img,
+                    attachment,
                     link,
                     likes: 0
                 };
@@ -7270,6 +7949,7 @@
                 SharedRealtimeStore.publishPost(newPost);
                 UserProfileManager.playInteractionSound();
                 e.target.reset();
+                GoogleDriveManager.setAttachment(null);
                 closeComposerModal();
                 if (AppState.activeTab === 'home') {
                     renderFeed({ animateNewIds: new Set([newPost.id]) });

@@ -16,7 +16,11 @@ const DEFAULT_FEED_CATEGORIES = [
   { key: 'community', enabled: true }
 ];
 
-const VALID_THEMES = new Set(['light', 'dark', 'auto', 'ubuntu', 'nord', 'dracula', 'amoled', 'sepia']);
+const VALID_THEMES = new Set([
+  'light', 'dark', 'auto', 'ubuntu', 'nord', 'dracula', 'amoled', 'sepia',
+  'material-light', 'material-dark', 'adwaita-dark', 'tokyo-night',
+  'catppuccin', 'gruvbox', 'everforest', 'solarized-light'
+]);
 const VALID_WALLPAPERS = new Set(['none', 'bing', 'nasa', 'art', 'custom']);
 const VALID_CATEGORY_KEYS = new Set(DEFAULT_FEED_CATEGORIES.map((c) => c.key));
 
@@ -29,6 +33,8 @@ export const DEFAULT_PREFERENCES = {
   overlayOpacity: 0.45,
   wallpaperBlur: 14,
   glassBlur: 14,
+  translucentHeader: true,
+  headerOpacity: 0.68,
   feedCategories: DEFAULT_FEED_CATEGORIES,
   enabledFeedCategories: DEFAULT_FEED_CATEGORIES.map((c) => c.key),
   feedCategoryOrder: DEFAULT_FEED_CATEGORIES.map((c) => c.key),
@@ -124,6 +130,7 @@ function sanitizePreferences(raw) {
 
   const opacityNum = Number(src.wallpaperOpacity ?? src.overlayOpacity);
   const blurNum = Number(src.wallpaperBlur ?? src.glassBlur);
+  const headerOpacityNum = Number(src.headerOpacity);
   const intervalNum = Number(src.autoRefreshInterval);
   const wallpaperOpacity = Number.isFinite(opacityNum)
     ? Math.min(0.95, Math.max(0, opacityNum))
@@ -131,6 +138,9 @@ function sanitizePreferences(raw) {
   const wallpaperBlur = Number.isFinite(blurNum)
     ? Math.min(32, Math.max(0, Math.round(blurNum)))
     : DEFAULT_PREFERENCES.wallpaperBlur;
+  const headerOpacity = Number.isFinite(headerOpacityNum)
+    ? Math.min(0.98, Math.max(0.2, headerOpacityNum))
+    : DEFAULT_PREFERENCES.headerOpacity;
   const preferredLanguage = clampStr(src.preferredLanguage || src.language || DEFAULT_PREFERENCES.preferredLanguage, 16) || DEFAULT_PREFERENCES.preferredLanguage;
 
   return {
@@ -142,6 +152,8 @@ function sanitizePreferences(raw) {
     overlayOpacity: wallpaperOpacity,
     wallpaperBlur,
     glassBlur: wallpaperBlur,
+    translucentHeader: src.translucentHeader !== false,
+    headerOpacity,
     feedCategories,
     enabledFeedCategories,
     feedCategoryOrder,

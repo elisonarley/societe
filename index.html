@@ -1538,6 +1538,29 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function sanitizeUrl(url, fallback = '#') {
+            if (!url || typeof url !== 'string') return fallback;
+            const trimmed = url.trim();
+            if (!trimmed || trimmed === '#') return fallback;
+            try {
+                const parsed = new URL(trimmed, window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.toString();
+                }
+            } catch (_) {}
+            return fallback;
+        }
+
+        function hashString(str) {
+            const input = String(str || '');
+            let h = 2166136261;
+            for (let i = 0; i < input.length; i++) {
+                h ^= input.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36);
+        }
+
         function stripHtml(html) {
             if (!html) return '';
             return String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1656,12 +1679,21 @@
             initialized: false,
             subscribedChatRooms: new Set(),
             renderDebounceTimer: null,
+            bc: null,
+
+            getBroadcastChannel() {
+                if (!this.bc && typeof BroadcastChannel !== 'undefined') {
+                    try {
+                        this.bc = new BroadcastChannel('societe_realtime_bc');
+                        this.bc.onmessage = (ev) => this.applyIncomingPacket(ev.data);
+                    } catch (_) {}
+                }
+                return this.bc;
+            },
 
             broadcastLocal(packet) {
                 try {
-                    const bc = new BroadcastChannel('societe_realtime_bc');
-                    bc.postMessage(packet);
-                    bc.close();
+                    this.getBroadcastChannel()?.postMessage(packet);
                 } catch (_) {}
             },
 
@@ -1746,10 +1778,7 @@
                 if (this.initialized) return;
                 this.initialized = true;
 
-                try {
-                    const bc = new BroadcastChannel('societe_realtime_bc');
-                    bc.onmessage = (ev) => this.applyIncomingPacket(ev.data);
-                } catch (_) {}
+                this.getBroadcastChannel();
 
                 window.addEventListener('storage', (ev) => {
                     if (!ev.key || !ev.key.startsWith('societe_')) return;
@@ -1790,6 +1819,7 @@
                     }
                     if (AppState.deletedPostIds.has(id) || !node.body) return;
 
+                    const safeMediaUrl = sanitizeUrl(node.mediaUrl || '', '');
                     const postObj = {
                         id,
                         category: 'community',
@@ -1798,15 +1828,15 @@
                         author: node.author || 'Usuário',
                         authorSub: node.authorSub || '',
                         authorEmail: node.authorEmail || '',
-                        avatar: node.avatar || buildAvatarUrl(node.author || 'U'),
+                        avatar: sanitizeUrl(node.avatar || '', '') || buildAvatarUrl(node.author || 'U'),
                         createdAt: Number(node.createdAt) || Date.now(),
                         updatedAt: Number(node.updatedAt) || Number(node.createdAt) || Date.now(),
                         time: formatRelativeTime(Number(node.createdAt) || Date.now()),
                         title: node.title || '',
                         body: node.body || '',
-                        mediaType: node.mediaUrl ? 'image' : 'none',
-                        mediaUrl: node.mediaUrl || '',
-                        link: node.link || '#',
+                        mediaType: safeMediaUrl ? 'image' : 'none',
+                        mediaUrl: safeMediaUrl,
+                        link: sanitizeUrl(node.link || '#', '#'),
                         edited: Boolean(node.edited),
                         likes: 0
                     };
@@ -2521,15 +2551,11 @@
             },
 
             async resolveClientId() {
-                if (this.fallbackClientId) return this.fallbackClientId;
                 try {
-                    const res = await fetch('/api/auth-config', { cache: 'no-store' });
-                    if (res.ok) {
-                        const json = await res.json();
-                        if (json.googleClientId) return json.googleClientId;
-                    }
+                    const json = await fetchJsonWithTimeout(`/api/auth-config?_=${Date.now()}`, 2500);
+                    if (json && json.googleClientId) return json.googleClientId;
                 } catch (_) {}
-                return '';
+                return this.fallbackClientId || '';
             },
 
             async init() {
@@ -2583,7 +2609,7 @@
 
             async translateText(text, targetLang) {
                 if (!text) return '';
-                const cacheKey = `${targetLang}:${text.slice(0, 120)}`;
+                const cacheKey = `${targetLang}:${hashString(text.slice(0, 480))}`;
                 if (AppState.translationsCache[cacheKey]) {
                     return AppState.translationsCache[cacheKey];
                 }
@@ -2591,8 +2617,14 @@
                 const data = await fetchJsonWithTimeout(url, 7000);
                 const translated = data?.responseData?.translatedText;
                 if (translated && !translated.includes('MYMEMORY WARNING')) {
+                    const keys = Object.keys(AppState.translationsCache);
+                    if (keys.length >= 200) {
+                        delete AppState.translationsCache[keys[0]];
+                    }
                     AppState.translationsCache[cacheKey] = translated;
-                    localStorage.setItem('societe_translations_cache', JSON.stringify(AppState.translationsCache));
+                    try {
+                        localStorage.setItem('societe_translations_cache', JSON.stringify(AppState.translationsCache));
+                    } catch (_) {}
                     return translated;
                 }
                 return text;
@@ -2650,9 +2682,10 @@
                         if (match && match[1]) img = match[1];
                     }
                     if (img && img.startsWith('http://')) img = img.replace('http://', 'https://');
+                    img = sanitizeUrl(img, '');
 
                     const cleanBody = stripHtml(item.description || item.content || '').slice(0, 210);
-                    const hashId = (item.guid || item.link || `${idx}`).replace(/[^a-zA-Z0-9]/g, '').slice(-18);
+                    const hashId = hashString(item.guid || item.link || item.title || `${rssUrl}_${idx}`);
 
                     return {
                         id: `${idPrefix}_${hashId}`,
@@ -2666,7 +2699,7 @@
                         body: cleanBody,
                         mediaType: img ? 'image' : 'none',
                         mediaUrl: img,
-                        link: item.link || '#',
+                        link: sanitizeUrl(item.link || '#', '#'),
                         likes: 0
                     };
                 });
@@ -3971,28 +4004,35 @@
             const displayBody = (!showOriginal && post.translatedBody) ? post.translatedBody : post.body;
             const isTranslating = AppState.translatingIds.has(post.id);
 
+            const safeMediaUrl = sanitizeUrl(post.mediaUrl || '', '');
+            const safePosterUrl = sanitizeUrl(post.posterUrl || '', '');
+            const safeEmbedUrl = sanitizeUrl(post.embedUrl || '', '');
+            const safeAudioUrl = sanitizeUrl(post.audioUrl || '', '');
+            const safeAvatarUrl = sanitizeUrl(post.avatar || '', '') || buildAvatarUrl(post.author);
+            const safeLink = sanitizeUrl(post.link || '#', '#');
+
             let mediaHtml = '';
-            if (post.mediaType === 'image' && post.mediaUrl) {
+            if (post.mediaType === 'image' && safeMediaUrl) {
                 mediaHtml = `
                     <div class="mt-3 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-100 dark:border-slate-800">
-                        <img src="${escapeHtml(post.mediaUrl)}" alt="${escapeHtml(displayTitle)}" loading="lazy"
+                        <img src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(displayTitle)}" loading="lazy"
                              onerror="this.parentElement.style.display='none'"
                              class="w-full max-h-[440px] object-cover">
                     </div>
                 `;
-            } else if (post.mediaType === 'video' && post.mediaUrl) {
+            } else if (post.mediaType === 'video' && safeMediaUrl) {
                 mediaHtml = `
                     <div class="mt-3 rounded-2xl overflow-hidden bg-black aspect-video">
-                        <video controls playsinline preload="metadata" poster="${escapeHtml(post.posterUrl || '')}" class="w-full h-full object-contain">
-                            <source src="${escapeHtml(post.mediaUrl)}" type="video/mp4">
+                        <video controls playsinline preload="metadata" poster="${escapeHtml(safePosterUrl)}" class="w-full h-full object-contain">
+                            <source src="${escapeHtml(safeMediaUrl)}" type="video/mp4">
                         </video>
                     </div>
                 `;
-            } else if (post.mediaType === 'embed' && post.embedUrl) {
+            } else if (post.mediaType === 'embed' && safeEmbedUrl) {
                 mediaHtml = `
                     <div class="mt-3 rounded-2xl overflow-hidden bg-slate-900 aspect-video relative group cursor-pointer embed-facade"
-                         data-embed-url="${escapeHtml(post.embedUrl)}">
-                        <img src="${escapeHtml(post.posterUrl || 'https://placehold.co/800x450/0f172a/94a3b8?text=Societe+Player')}"
+                         data-embed-url="${escapeHtml(safeEmbedUrl)}">
+                        <img src="${escapeHtml(safePosterUrl || 'https://placehold.co/800x450/0f172a/94a3b8?text=Societe+Player')}"
                              alt="${escapeHtml(displayTitle)}" loading="lazy"
                              onerror="this.src='https://placehold.co/800x450/0f172a/94a3b8?text=Player'"
                              class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300">
@@ -4006,12 +4046,12 @@
                         </div>
                     </div>
                 `;
-            } else if (post.mediaType === 'audio' && post.audioUrl) {
+            } else if (post.mediaType === 'audio' && safeAudioUrl) {
                 const aMeta = post.audioMeta || {};
                 const isLiveAudio = aMeta.isLive !== undefined ? aMeta.isLive : String(post.id || '').startsWith('radio_');
                 mediaHtml = `
                     <div class="mt-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-3.5">
-                        <img src="${escapeHtml(post.posterUrl || buildAvatarUrl('♪', 'DB2777'))}" alt="Capa"
+                        <img src="${escapeHtml(safePosterUrl || buildAvatarUrl('♪', 'DB2777'))}" alt="Capa"
                              onerror="this.src='https://placehold.co/80x80/DB2777/FFFFFF?text=♪'"
                              class="w-14 h-14 rounded-xl object-cover shrink-0 shadow-sm">
                         <div class="min-w-0 flex-1">
@@ -4020,10 +4060,10 @@
                         </div>
                         <button type="button"
                                 class="play-audio-btn px-4 py-2 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shrink-0"
-                                data-audio-url="${escapeHtml(post.audioUrl)}"
+                                data-audio-url="${escapeHtml(safeAudioUrl)}"
                                 data-audio-title="${escapeHtml(displayTitle)}"
                                 data-audio-artist="${escapeHtml(post.author)}"
-                                data-audio-cover="${escapeHtml(post.posterUrl || '')}"
+                                data-audio-cover="${escapeHtml(safePosterUrl)}"
                                 data-audio-bitrate="${escapeHtml(String(aMeta.bitrate || (isLiveAudio ? 128 : 256)))}"
                                 data-audio-codec="${escapeHtml(aMeta.codec || (isLiveAudio ? 'MP3' : 'AAC'))}"
                                 data-audio-tags="${escapeHtml(aMeta.tags || '')}"
@@ -4064,7 +4104,7 @@
                 <article class="mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <img src="${escapeHtml(post.avatar || buildAvatarUrl(post.author))}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
+                            <img src="${escapeHtml(safeAvatarUrl)}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
                                  class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">
                             <div class="min-w-0">
@@ -4117,11 +4157,11 @@
                             </button>
                         </div>
                         <div class="flex items-center gap-1">
-                            ${post.link && post.link !== '#' ? `
-                                <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(post.link)}">
+                            ${safeLink && safeLink !== '#' ? `
+                                <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(safeLink)}">
                                     <i class="fas fa-share-alt"></i>
                                 </button>
-                                <a href="${escapeHtml(post.link)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
                                     <span>Abrir</span><i class="fas fa-external-link-alt text-[10px]"></i>
                                 </a>
                             ` : ''}
@@ -4380,9 +4420,9 @@
             return [...DEFAULT_SERVICES, ...AppState.customServices];
         }
 
-        async function checkSingleService(service) {
+        async function checkSingleService(service, skipRender = false) {
             AppState.serviceStatusMap[service.id] = { status: 'checking', latency: null };
-            renderServicesGrid();
+            if (!skipRender) renderServicesGrid();
             const start = performance.now();
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 7500);
@@ -4395,8 +4435,10 @@
             } finally {
                 clearTimeout(timeout);
             }
-            updateServiceStats();
-            renderServicesGrid();
+            if (!skipRender) {
+                updateServiceStats();
+                renderServicesGrid();
+            }
         }
 
         async function checkAllServices() {
@@ -4407,7 +4449,9 @@
             renderServicesGrid();
 
             for (let i = 0; i < list.length; i += 5) {
-                await Promise.allSettled(list.slice(i, i + 5).map(s => checkSingleService(s)));
+                await Promise.allSettled(list.slice(i, i + 5).map(s => checkSingleService(s, true)));
+                updateServiceStats();
+                renderServicesGrid();
             }
 
             if (icon) icon.classList.remove('fa-spin');
@@ -4826,6 +4870,7 @@
                     }
                     if (json.streamTitle) {
                         this.setRdsText(`${json.streamTitle}  ·  ${track.title}`, true);
+                        this.syncMediaSession(json.streamTitle);
                     } else {
                         const stationRds = [json.stationName || track.title, json.genre || track.tags, track.artist]
                             .filter(Boolean)
@@ -5000,8 +5045,31 @@
                 renderTvChannels(document.getElementById('tv-search-input')?.value || '');
             },
 
+            syncMediaSession(rdsTitle = '') {
+                if (!('mediaSession' in navigator) || !AppState.currentAudioTrack) return;
+                try {
+                    const track = AppState.currentAudioTrack;
+                    const title = rdsTitle || track.title || 'Société Radio';
+                    const artist = rdsTitle ? track.title : (track.artist || 'Société');
+                    const artwork = track.cover ? [{ src: track.cover, sizes: '192x192', type: 'image/png' }] : [];
+                    navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: 'Société FM', artwork });
+                    navigator.mediaSession.setActionHandler('play', () => this.resumeRadio());
+                    navigator.mediaSession.setActionHandler('pause', () => this.pauseRadio());
+                    navigator.mediaSession.setActionHandler('stop', () => this.stopRadio());
+                    navigator.mediaSession.setActionHandler('previoustrack', () => this.stepRadio(-1));
+                    navigator.mediaSession.setActionHandler('nexttrack', () => this.stepRadio(1));
+                } catch (_) {}
+            },
+
             playRadio(track) {
                 if (!track || !track.url) return;
+                const safeUrl = sanitizeUrl(track.url, '');
+                if (!safeUrl) {
+                    showToast('URL de transmissão inválida.', 'error');
+                    return;
+                }
+                track = { ...track, url: safeUrl, cover: sanitizeUrl(track.cover || '', '') };
+
                 this.stopTvOnly();
                 this.stopRdsPolling();
                 this.stopClock();
@@ -5045,6 +5113,7 @@
                 this.setVolume(AppState.playerVolume, AppState.playerMuted);
                 this.updateTransportButtons('loading');
                 this.setRdsText(this.buildFallbackRdsText(track), track.isLive === false);
+                this.syncMediaSession();
 
                 globalAudio.src = track.url;
                 globalAudio.play()
@@ -5563,8 +5632,10 @@
                 const editId = document.getElementById('composer-edit-id').value.trim();
                 const title = document.getElementById('composer-title').value.trim();
                 const body = document.getElementById('composer-body').value.trim();
-                const img = document.getElementById('composer-image').value.trim();
-                const link = document.getElementById('composer-link').value.trim();
+                const rawImg = document.getElementById('composer-image').value.trim();
+                const rawLink = document.getElementById('composer-link').value.trim();
+                const img = sanitizeUrl(rawImg, '');
+                const link = sanitizeUrl(rawLink, '#');
                 if (!body) return;
 
                 if (editId) {
@@ -5576,7 +5647,7 @@
                             body,
                             mediaType: img ? 'image' : 'none',
                             mediaUrl: img,
-                            link: link || '#',
+                            link,
                             edited: true,
                             updatedAt: Date.now()
                         };
@@ -5606,7 +5677,7 @@
                     body,
                     mediaType: img ? 'image' : 'none',
                     mediaUrl: img,
-                    link: link || '#',
+                    link,
                     likes: 0
                 };
 
@@ -5682,7 +5753,8 @@
 
                 const facade = e.target.closest('.embed-facade');
                 if (facade) {
-                    const url = facade.dataset.embedUrl;
+                    const url = sanitizeUrl(facade.dataset.embedUrl, '');
+                    if (!url) return;
                     facade.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
                     facade.classList.remove('cursor-pointer', 'embed-facade');
                     return;
@@ -5872,8 +5944,24 @@
             globalAudio?.addEventListener('playing', () => {
                 if (AppState.mediaDeckMode === 'radio') MediaDeck.updateTransportButtons('playing');
             });
+            globalAudio?.addEventListener('pause', () => {
+                if (AppState.mediaDeckMode === 'radio' && globalAudio.currentSrc) {
+                    MediaDeck.updateTransportButtons('paused');
+                }
+            });
             globalAudio?.addEventListener('waiting', () => {
                 if (AppState.mediaDeckMode === 'radio') MediaDeck.updateTransportButtons('loading');
+            });
+            globalAudio?.addEventListener('stalled', () => {
+                if (AppState.mediaDeckMode === 'radio' && !globalAudio.paused) {
+                    MediaDeck.updateTransportButtons('loading');
+                }
+            });
+            globalAudio?.addEventListener('error', () => {
+                if (AppState.mediaDeckMode === 'radio' && globalAudio.currentSrc) {
+                    MediaDeck.updateTransportButtons('stopped');
+                    showToast('Falha no sinal da estação selecionada.', 'error');
+                }
             });
             globalAudio?.addEventListener('ended', () => {
                 if (AppState.mediaDeckMode === 'radio') {
@@ -5956,10 +6044,13 @@
                 e.preventDefault();
                 if (!GoogleAuth.requireAuth('Faça login com sua conta Google para adicionar sites.')) return;
                 const name = document.getElementById('srv-name').value.trim();
-                const url = document.getElementById('srv-url').value.trim();
+                const url = sanitizeUrl(document.getElementById('srv-url').value.trim(), '');
                 const category = document.getElementById('srv-category').value;
                 const desc = document.getElementById('srv-desc').value.trim() || 'Monitoramento personalizado';
-                if (!name || !url) return;
+                if (!name || !url) {
+                    showToast('Informe um nome e uma URL HTTP/HTTPS válida.', 'error');
+                    return;
+                }
                 const newSrv = { id: `custom_${Date.now()}`, name, desc, category, url, icon: 'fa-globe', color: AppState.accent };
                 AppState.customServices.push(newSrv);
                 persistState(true);

@@ -1,30 +1,61 @@
 // Serverless endpoint para leitura de metadados ICY (RDS) de streams de rádio online
 import net from 'node:net';
+import dns from 'node:dns/promises';
 
-function isBlockedHostname(hostname) {
-  const host = (hostname || '').toLowerCase().trim();
-  if (!host) return true;
-  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return true;
-
-  if (net.isIP(host)) {
-    // Bloqueia faixas privadas/loopback/link-local (SSRF)
-    if (
-      host.startsWith('127.') ||
-      host.startsWith('10.') ||
-      host.startsWith('169.254.') ||
-      host.startsWith('0.') ||
-      host === '::1' ||
-      host.startsWith('fc') ||
-      host.startsWith('fd') ||
-      host.startsWith('fe80:')
-    ) {
-      return true;
+function isBlockedIp(ip) {
+  let clean = (ip || '').toLowerCase().trim();
+  if (!clean) return true;
+  if (clean.startsWith('::ffff:')) {
+    const rest = clean.slice(7);
+    const hexMatch = rest.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hexMatch) {
+      const hi = parseInt(hexMatch[1], 16);
+      const lo = parseInt(hexMatch[2], 16);
+      clean = `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+    } else {
+      clean = rest;
     }
-    const m172 = host.match(/^172\.(\d+)\./);
-    if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
-    if (host.startsWith('192.168.')) return true;
+  }
+  const ipType = net.isIP(clean);
+  if (!ipType) return true;
+
+  if (ipType === 4) {
+    const parts = clean.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    if (a >= 224) return true; // Multicast / reserved
+    return false;
+  }
+
+  // IPv6 loopback, unspecified, ULA, link-local
+  if (clean === '::' || clean === '::1') return true;
+  if (clean.startsWith('fc') || clean.startsWith('fd') || clean.startsWith('fe80:') || clean.startsWith('ff')) {
+    return true;
   }
   return false;
+}
+
+async function isBlockedHostOrResolvedIp(hostname) {
+  const host = (hostname || '').toLowerCase().trim().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.localhost')) {
+    return true;
+  }
+  if (net.isIP(host)) {
+    return isBlockedIp(host);
+  }
+  try {
+    const records = await dns.lookup(host, { all: true });
+    if (!records || !records.length) return true;
+    return records.some((rec) => isBlockedIp(rec.address));
+  } catch {
+    return true;
+  }
 }
 
 function parseStreamTitle(rawMeta) {
@@ -32,7 +63,6 @@ function parseStreamTitle(rawMeta) {
   const match = rawMeta.match(/StreamTitle='([\s\S]*?)';/i) || rawMeta.match(/StreamTitle='([^']*)'/i);
   if (!match) return '';
   const cleaned = match[1].replace(/\0/g, '').trim();
-  // Ignora placeholders comuns vazios ou genéricos
   if (!cleaned || cleaned === '-' || cleaned === ' - ') return '';
   return cleaned;
 }
@@ -41,6 +71,50 @@ function decodeMetaBuffer(buf) {
   const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buf);
   if (!utf8.includes('\uFFFD')) return utf8;
   return new TextDecoder('latin1').decode(buf);
+}
+
+async function fetchStreamFollowingSafeRedirects(startUrl, signal, maxRedirects = 4) {
+  let currentUrl = startUrl;
+  for (let i = 0; i <= maxRedirects; i++) {
+    let parsed;
+    try {
+      parsed = new URL(currentUrl);
+    } catch {
+      throw new Error('URL inválida');
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      throw new Error('Protocolo não permitido');
+    }
+    if (await isBlockedHostOrResolvedIp(parsed.hostname)) {
+      throw new Error('Host não permitido');
+    }
+
+    const res = await fetch(parsed.toString(), {
+      method: 'GET',
+      redirect: 'manual',
+      signal,
+      headers: {
+        'Icy-MetaData': '1',
+        'User-Agent': 'WinampMPEG/5.55',
+        Accept: '*/*'
+      }
+    });
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('location');
+      if (res.body) {
+        try {
+          await res.body.cancel();
+        } catch {}
+      }
+      if (!location) throw new Error('Redirecionamento inválido');
+      currentUrl = new URL(location, parsed).toString();
+      continue;
+    }
+
+    return res;
+  }
+  throw new Error('Limite de redirecionamentos atingido');
 }
 
 export default async function handler(req, res) {
@@ -69,7 +143,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'URL inválida' });
   }
 
-  if (!['http:', 'https:'].includes(parsedUrl.protocol) || isBlockedHostname(parsedUrl.hostname)) {
+  if (!['http:', 'https:'].includes(parsedUrl.protocol) || (await isBlockedHostOrResolvedIp(parsedUrl.hostname))) {
     return res.status(400).json({ ok: false, error: 'Protocolo ou host não permitido' });
   }
 
@@ -78,16 +152,7 @@ export default async function handler(req, res) {
 
   let reader = null;
   try {
-    const upstream = await fetch(parsedUrl.toString(), {
-      method: 'GET',
-      redirect: 'follow',
-      signal: controller.signal,
-      headers: {
-        'Icy-MetaData': '1',
-        'User-Agent': 'WinampMPEG/5.55',
-        Accept: '*/*'
-      }
-    });
+    const upstream = await fetchStreamFollowingSafeRedirects(parsedUrl.toString(), controller.signal);
 
     const metaint = Number(upstream.headers.get('icy-metaint') || 0);
     const stationName = (upstream.headers.get('icy-name') || '').trim();

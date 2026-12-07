@@ -12,25 +12,70 @@ let memoryStore = {
   chatHistoryMap: {}
 };
 
+// Lembra qual modo de acesso funcionou no Vercel Blob ('private' vs 'public') para evitar falhas repetidas
+let preferredBlobAccess = 'private';
+
+function clampStr(val, maxLen = 500) {
+  if (typeof val !== 'string') return '';
+  return val.trim().slice(0, maxLen);
+}
+
+function safeHttpUrl(val, fallback = '#') {
+  const s = clampStr(val, 1000);
+  if (!s || s === '#') return fallback;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+  } catch {}
+  return fallback;
+}
+
 // Faz merge seguro entre o estado salvo e os novos dados recebidos
 function mergeStates(base, incoming) {
   const safeBase = base && typeof base === 'object' ? base : {};
   const safeIncoming = incoming && typeof incoming === 'object' ? incoming : {};
 
-  const deletedSet = new Set([
-    ...(Array.isArray(safeBase.deletedPostIds) ? safeBase.deletedPostIds : []),
-    ...(Array.isArray(safeIncoming.deletedPostIds) ? safeIncoming.deletedPostIds : [])
-  ]);
+  const deletedSet = new Set(
+    [
+      ...(Array.isArray(safeBase.deletedPostIds) ? safeBase.deletedPostIds : []),
+      ...(Array.isArray(safeIncoming.deletedPostIds) ? safeIncoming.deletedPostIds : [])
+    ]
+      .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 120)
+      .slice(-1000)
+  );
 
   const postMap = new Map();
   [
     ...(Array.isArray(safeBase.userPosts) ? safeBase.userPosts : []),
     ...(Array.isArray(safeIncoming.userPosts) ? safeIncoming.userPosts : [])
   ].forEach((p) => {
-    if (!p || !p.id || deletedSet.has(p.id)) return;
-    const prev = postMap.get(p.id);
-    if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) {
-      postMap.set(p.id, p);
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || deletedSet.has(p.id)) return;
+    const sanitized = {
+      id: clampStr(p.id, 120),
+      category: 'community',
+      source: clampStr(p.source || 'Comunidade', 40) || 'Comunidade',
+      badgeClass: clampStr(p.badgeClass || 'bg-sky-500/15 text-sky-600 dark:text-sky-400', 120),
+      author: clampStr(p.author || 'Usuário', 80) || 'Usuário',
+      authorSub: clampStr(p.authorSub || '', 120),
+      authorEmail: clampStr(p.authorEmail || '', 160),
+      avatar: safeHttpUrl(p.avatar, ''),
+      createdAt: Number(p.createdAt) || Date.now(),
+      updatedAt: Number(p.updatedAt) || Number(p.createdAt) || Date.now(),
+      time: clampStr(p.time || 'Agora', 32) || 'Agora',
+      title: clampStr(p.title || '', 140),
+      body: clampStr(p.body || '', 4000),
+      mediaType: p.mediaType === 'image' && safeHttpUrl(p.mediaUrl, '') ? 'image' : 'none',
+      mediaUrl: safeHttpUrl(p.mediaUrl, ''),
+      link: safeHttpUrl(p.link, '#'),
+      edited: Boolean(p.edited),
+      likes: 0
+    };
+    if (!sanitized.body) return;
+    const prev = postMap.get(sanitized.id);
+    if (!prev || sanitized.updatedAt >= (prev.updatedAt || 0)) {
+      postMap.set(sanitized.id, sanitized);
     }
   });
 
@@ -39,69 +84,105 @@ function mergeStates(base, incoming) {
     ...(Array.isArray(safeBase.recentVisitors) ? safeBase.recentVisitors : []),
     ...(Array.isArray(safeIncoming.recentVisitors) ? safeIncoming.recentVisitors : [])
   ].forEach((v) => {
-    if (!v || !v.sub) return;
-    const prev = visitorMap.get(v.sub);
-    if (!prev || (v.lastLogin || 0) > (prev.lastLogin || 0)) {
-      visitorMap.set(v.sub, v);
+    if (!v || typeof v !== 'object' || typeof v.sub !== 'string' || !v.sub) return;
+    const sanitized = {
+      sub: clampStr(v.sub, 120),
+      name: clampStr(v.name || 'Usuário', 80) || 'Usuário',
+      picture: safeHttpUrl(v.picture, ''),
+      locale: clampStr(v.locale || 'pt-BR', 24) || 'pt-BR',
+      lastLogin: Number(v.lastLogin) || Date.now()
+    };
+    const prev = visitorMap.get(sanitized.sub);
+    if (!prev || sanitized.lastLogin > (prev.lastLogin || 0)) {
+      visitorMap.set(sanitized.sub, sanitized);
     }
   });
 
-  const likeCountsMap = { ...(safeBase.likeCountsMap || {}) };
-  Object.entries(safeIncoming.likeCountsMap || {}).forEach(([k, v]) => {
-    const nextVal = Math.max(0, Number(v) || 0);
-    const prevVal = Math.max(0, Number(likeCountsMap[k]) || 0);
-    likeCountsMap[k] = Math.max(prevVal, nextVal);
-  });
-
-  const commentsMap = { ...(safeBase.commentsMap || {}) };
-  Object.entries(safeIncoming.commentsMap || {}).forEach(([postId, listItems]) => {
-    if (!Array.isArray(listItems)) return;
-    const existing = Array.isArray(commentsMap[postId]) ? commentsMap[postId] : [];
-    const seen = new Set();
-    const merged = [];
-    [...existing, ...listItems].forEach((c) => {
-      if (!c || !c.text) return;
-      const key = c.id || `${c.author}|${c.time}|${c.text}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        merged.push(c);
-      }
+  const likeCountsMap = { ...(safeBase.likeCountsMap && typeof safeBase.likeCountsMap === 'object' ? safeBase.likeCountsMap : {}) };
+  if (safeIncoming.likeCountsMap && typeof safeIncoming.likeCountsMap === 'object') {
+    Object.entries(safeIncoming.likeCountsMap).forEach(([k, v]) => {
+      if (typeof k !== 'string' || !k || k.length > 120) return;
+      const nextVal = Math.max(0, Math.min(1000000, Math.floor(Number(v) || 0)));
+      const prevVal = Math.max(0, Math.floor(Number(likeCountsMap[k]) || 0));
+      likeCountsMap[k] = Math.max(prevVal, nextVal);
     });
-    merged.sort((a, b) => (a.time || 0) - (b.time || 0));
-    commentsMap[postId] = merged;
-  });
+  }
 
-  const chatHistoryMap = { ...(safeBase.chatHistoryMap || {}) };
-  Object.entries(safeIncoming.chatHistoryMap || {}).forEach(([room, msgs]) => {
-    if (!Array.isArray(msgs)) return;
-    const existing = Array.isArray(chatHistoryMap[room]) ? chatHistoryMap[room] : [];
-    const seen = new Set();
-    const merged = [];
-    [...existing, ...msgs].forEach((m) => {
-      if (!m || !m.text) return;
-      const key = m.id || `${m.author}|${m.time}|${m.text}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        merged.push(m);
-      }
+  const commentsMap = { ...(safeBase.commentsMap && typeof safeBase.commentsMap === 'object' ? safeBase.commentsMap : {}) };
+  if (safeIncoming.commentsMap && typeof safeIncoming.commentsMap === 'object') {
+    Object.entries(safeIncoming.commentsMap).forEach(([postId, listItems]) => {
+      if (typeof postId !== 'string' || !postId || postId.length > 120 || !Array.isArray(listItems)) return;
+      const existing = Array.isArray(commentsMap[postId]) ? commentsMap[postId] : [];
+      const seen = new Set();
+      const merged = [];
+      [...existing, ...listItems].forEach((c) => {
+        if (!c || typeof c !== 'object' || typeof c.text !== 'string') return;
+        const text = clampStr(c.text, 500);
+        if (!text) return;
+        const author = clampStr(c.author || 'Usuário', 80) || 'Usuário';
+        const time = Number(c.time) || Date.now();
+        const id = clampStr(c.id || `${postId}_${time}`, 140);
+        const key = id || `${author}|${time}|${text}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push({ id, author, text, time });
+        }
+      });
+      merged.sort((a, b) => (a.time || 0) - (b.time || 0));
+      commentsMap[postId] = merged.slice(-100);
     });
-    merged.sort((a, b) => (a.time || 0) - (b.time || 0));
-    chatHistoryMap[room] = merged.slice(-200);
-  });
+  }
+
+  const chatHistoryMap = { ...(safeBase.chatHistoryMap && typeof safeBase.chatHistoryMap === 'object' ? safeBase.chatHistoryMap : {}) };
+  if (safeIncoming.chatHistoryMap && typeof safeIncoming.chatHistoryMap === 'object') {
+    Object.entries(safeIncoming.chatHistoryMap).forEach(([room, msgs]) => {
+      if (typeof room !== 'string' || !room || room.length > 40 || !Array.isArray(msgs)) return;
+      const existing = Array.isArray(chatHistoryMap[room]) ? chatHistoryMap[room] : [];
+      const seen = new Set();
+      const merged = [];
+      [...existing, ...msgs].forEach((m) => {
+        if (!m || typeof m !== 'object' || typeof m.text !== 'string') return;
+        const text = clampStr(m.text, 400);
+        if (!text) return;
+        const author = clampStr(m.author || 'Usuário', 80) || 'Usuário';
+        const time = Number(m.time) || Date.now();
+        const id = clampStr(m.id || `msg_${time}`, 140);
+        const avatar = safeHttpUrl(m.avatar, '');
+        const key = id || `${author}|${time}|${text}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push({ id, author, avatar, text, time });
+        }
+      });
+      merged.sort((a, b) => (a.time || 0) - (b.time || 0));
+      chatHistoryMap[room] = merged.slice(-200);
+    });
+  }
 
   const srvMap = new Map();
   [
     ...(Array.isArray(safeBase.customServices) ? safeBase.customServices : []),
     ...(Array.isArray(safeIncoming.customServices) ? safeIncoming.customServices : [])
   ].forEach((s) => {
-    if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !s.id) return;
+    const url = safeHttpUrl(s.url, '');
+    if (!url || srvMap.has(s.id)) return;
+    srvMap.set(s.id, {
+      id: clampStr(s.id, 100),
+      name: clampStr(s.name || 'Serviço', 60) || 'Serviço',
+      desc: clampStr(s.desc || '', 80),
+      category: clampStr(s.category || 'outros', 24) || 'outros',
+      url,
+      icon: clampStr(s.icon || 'fa-globe', 40) || 'fa-globe',
+      color: clampStr(s.color || '#007AFF', 20) || '#007AFF'
+    });
   });
 
   return {
-    userPosts: [...postMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+    userPosts: [...postMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 300),
     deletedPostIds: [...deletedSet],
     commentsMap,
-    customServices: [...srvMap.values()],
+    customServices: [...srvMap.values()].slice(0, 100),
     likeCountsMap,
     recentVisitors: [...visitorMap.values()]
       .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
@@ -124,20 +205,16 @@ async function readCloudState() {
     const sep = latest.url.includes('?') ? '&' : '?';
     const freshUrl = `${latest.url}${sep}t=${Date.now()}`;
 
-    let res = await fetch(freshUrl, {
-      cache: 'no-store',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Cache-Control': 'no-cache, no-store'
-      }
-    });
-    if (!res.ok) {
-      res = await fetch(freshUrl, {
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache, no-store' }
-      });
+    const attemptHeaders = preferredBlobAccess === 'public'
+      ? [{ 'Cache-Control': 'no-cache, no-store' }, { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }]
+      : [{ Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }, { 'Cache-Control': 'no-cache, no-store' }];
+
+    let res = null;
+    for (const headers of attemptHeaders) {
+      res = await fetch(freshUrl, { cache: 'no-store', headers });
+      if (res.ok) break;
     }
-    if (!res.ok) return { data: memoryStore, storage: 'memory' };
+    if (!res || !res.ok) return { data: memoryStore, storage: 'memory' };
 
     const data = await res.json();
     memoryStore = mergeStates(memoryStore, data);
@@ -161,12 +238,16 @@ async function writeCloudState(nextState) {
     contentType: 'application/json',
     token
   };
+  const primary = preferredBlobAccess;
+  const fallback = primary === 'private' ? 'public' : 'private';
+
   try {
-    await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: 'private' });
+    await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: primary });
     return 'vercel-blob';
   } catch {
     try {
-      await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: 'public' });
+      await put(BLOB_PATH, JSON.stringify(nextState), { ...commonOpts, access: fallback });
+      preferredBlobAccess = fallback;
       return 'vercel-blob';
     } catch {
       return 'memory';
@@ -192,8 +273,17 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    let incoming;
     try {
-      const incoming = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      incoming = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
+        return res.status(400).json({ ok: false, error: 'Payload inválido' });
+      }
+    } catch {
+      return res.status(400).json({ ok: false, error: 'JSON inválido' });
+    }
+
+    try {
       const { data: current } = await readCloudState();
       const merged = mergeStates(current, incoming);
       const storage = await writeCloudState(merged);

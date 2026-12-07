@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Societe Universal 2.0</title>
+    <title>Société</title>
 
     <!-- Fontes & Ícones -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +27,7 @@
         };
     </script>
 
-    <!-- HLS.js (TV ao Vivo) & Gun.js (Chat P2P) -->
+    <!-- HLS.js (TV ao Vivo) & Gun.js (Sincronização P2P & Chat Global) -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
     <!-- Google Identity Services (Login com 1 clique) -->
@@ -44,7 +44,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Scrollbar moderna */
         ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
@@ -86,14 +85,6 @@
         }
         .status-dot-pulse {
             animation: statusPulse 2.2s infinite ease-in-out;
-        }
-
-        @keyframes authHighlight {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0); }
-            50% { box-shadow: 0 0 0 4px var(--accent-soft); }
-        }
-        .auth-highlight {
-            animation: authHighlight 0.8s ease-in-out 2;
         }
     </style>
 </head>
@@ -209,18 +200,15 @@
     <!-- ==================== HEADER / NAVBAR ==================== -->
     <header class="sticky top-0 z-50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="max-w-[1440px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
-            <!-- Logo -->
             <button id="logo-btn" type="button" class="flex items-center gap-2.5 shrink-0 group">
                 <div class="w-9 h-9 rounded-2xl accent-bg text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
                     <i class="fas fa-globe-americas text-lg"></i>
                 </div>
                 <div class="text-left hidden sm:block">
-                    <div class="font-extrabold text-base tracking-tight leading-none">Societe</div>
-                    <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Universal 2.0</div>
+                    <div class="font-extrabold text-base tracking-tight leading-none">Société</div>
                 </div>
             </button>
 
-            <!-- Barra de Busca Global -->
             <div class="flex-1 max-w-md relative">
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input
@@ -234,7 +222,6 @@
                 </button>
             </div>
 
-            <!-- Navegação Desktop -->
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
                 <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-layer-group"></i><span>Feed (Notícias · Cyber · Temas)</span>
@@ -253,7 +240,6 @@
                 </button>
             </nav>
 
-            <!-- Ações à Direita -->
             <div class="flex items-center gap-2 shrink-0">
                 <button id="open-composer-btn" type="button" title="Nova Publicação (Requer Login)" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
                     <i class="fas fa-plus"></i><span class="hidden md:inline">Publicar</span>
@@ -275,7 +261,6 @@
         <!-- SIDEBAR ESQUERDA -->
         <aside id="left-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-22 space-y-5">
-                <!-- Card de Perfil & Login Google -->
                 <div id="profile-auth-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition">
                     <div class="flex items-center gap-3.5">
                         <img id="sidebar-avatar" src="https://placehold.co/96x96/007AFF/FFFFFF?text=V" alt="Perfil" referrerpolicy="no-referrer" class="w-14 h-14 rounded-2xl object-cover shadow-sm">
@@ -288,7 +273,6 @@
                         </div>
                     </div>
 
-                    <!-- Login com Google -->
                     <div id="google-auth-box" class="mt-4">
                         <div id="google-signin-btn" class="flex justify-center min-h-[40px]"></div>
                         <p id="google-config-hint" class="hidden text-[11px] text-slate-400 text-center bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2">
@@ -299,13 +283,11 @@
                         </button>
                     </div>
 
-                    <!-- Aviso de bloqueio para visitantes -->
                     <div id="visitor-lock-notice" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
                         <i class="fas fa-lock shrink-0"></i>
                         <span>Faça login com o Google para publicar, comentar ou usar o chat (curtidas liberadas!).</span>
                     </div>
 
-                    <!-- Estatísticas -->
                     <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
                         <div>
                             <div id="stat-posts" class="font-bold text-sm">0</div>
@@ -321,18 +303,16 @@
                         </div>
                     </div>
 
-                    <!-- Status de Sincronização Vercel Blob -->
                     <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-                            <span id="cloud-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Conectando nuvem...</span>
+                            <span id="cloud-status-text" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">Sincronizando rede...</span>
                         </div>
-                        <button id="cloud-sync-btn" type="button" title="Sincronizar com Vercel Blob" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 transition">
+                        <button id="cloud-sync-btn" type="button" title="Sincronizar comunidade e chat agora" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 shrink-0 transition">
                             <i id="cloud-sync-icon" class="fas fa-cloud-upload-alt"></i><span>Sync</span>
                         </button>
                     </div>
 
-                    <!-- Controle de Tradução Automática pelo Idioma do Perfil -->
                     <div id="auto-translate-box" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
@@ -385,10 +365,9 @@
             </div>
         </aside>
 
-        <!-- COLUNA CENTRAL (FEEDS, MÍDIA/TV, SERVIÇOS, CHAT) -->
+        <!-- COLUNA CENTRAL -->
         <main class="lg:col-span-6 space-y-5 min-w-0 transition-all duration-200" id="main-column">
 
-            <!-- Barra de Tabs Rápidas (Tablet / Mobile Horizontal) -->
             <div class="flex xl:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-tab="home" class="nav-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Feed Principal</button>
                 <button data-tab="media" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Rádio · Arte · TV</button>
@@ -398,7 +377,6 @@
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
 
-            <!-- Banner compacto de Login Google no Mobile -->
             <div id="mobile-auth-banner" class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <i class="fab fa-google text-sm accent-text"></i>
@@ -410,7 +388,6 @@
 
             <!-- ==================== SEÇÃO DE FEED ==================== -->
             <section id="feed-view" class="space-y-5">
-                <!-- Cabeçalho contextual da aba -->
                 <div id="feed-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -428,7 +405,6 @@
                         </button>
                     </div>
 
-                    <!-- Sub-filtros expandidos do Feed Principal -->
                     <div id="home-subfilters" class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
                         <button data-home-filter="all" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
                             <i class="fas fa-stream text-[10px]"></i><span>Tudo</span>
@@ -459,10 +435,10 @@
                         </button>
                         <button data-home-filter="community" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                             <i class="fas fa-users text-[10px]"></i><span>Comunidade</span>
+                            <span id="community-posts-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">0</span>
                         </button>
                     </div>
 
-                    <!-- Sub-filtros da Central Mídia & Arte -->
                     <div id="media-subfilters" class="hidden mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
                         <button data-media-filter="all" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
                             <i class="fas fa-th-large text-[11px]"></i><span>Tudo (TV + Rádio + Arte)</span>
@@ -478,7 +454,6 @@
                         </button>
                     </div>
 
-                    <!-- Caixa rápida de publicação -->
                     <div id="quick-composer-box" class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <img id="composer-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Você" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover shrink-0">
                         <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition flex items-center justify-between gap-2">
@@ -487,7 +462,6 @@
                         </button>
                     </div>
 
-                    <!-- Controles exclusivos do Internet Archive -->
                     <div id="archive-controls" class="hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
                         <form id="archive-search-form" class="flex gap-2">
                             <input
@@ -511,9 +485,8 @@
                     </div>
                 </div>
 
-                <!-- ==================== PAINEL INTERATIVO: THREAT INTELLIGENCE & CVE SEARCH (GITHUB) ==================== -->
+                <!-- ==================== PAINEL INTERATIVO: THREAT INTELLIGENCE & CVE SEARCH ==================== -->
                 <div id="security-intel-hub" class="hidden space-y-4 fade-in">
-                    <!-- 1. CIRCL CVE Search + NVD NIST Lookup -->
                     <div class="bg-white dark:bg-slate-900 border border-rose-500/25 dark:border-rose-500/20 rounded-3xl p-5 shadow-sm space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -545,7 +518,6 @@
                         <div id="cve-results-box" class="space-y-2.5"></div>
                     </div>
 
-                    <!-- 2. Abuse.ch ThreatFox & Feodo Tracker (IOCs Ativos) -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -557,11 +529,9 @@
                                     <p class="text-[11px] text-slate-400">C2 Botnets, Hashes e URLs maliciosas (<code class="font-mono text-[10px]">ThreatFox · Feodo · URLhaus</code>)</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <button id="refresh-iocs-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
-                                    <i id="refresh-iocs-icon" class="fas fa-sync-alt text-[10px]"></i><span>Atualizar IOCs</span>
-                                </button>
-                            </div>
+                            <button id="refresh-iocs-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
+                                <i id="refresh-iocs-icon" class="fas fa-sync-alt text-[10px]"></i><span>Atualizar IOCs</span>
+                            </button>
                         </div>
 
                         <div id="threatfox-iocs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1">
@@ -571,7 +541,6 @@
                         </div>
                     </div>
 
-                    <!-- 3. Inspector OSINT: RDAP Lookup & Certificate Transparency (crt.sh) -->
                     <div class="bg-white dark:bg-slate-900 border border-sky-500/25 rounded-3xl p-5 shadow-sm space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -605,9 +574,8 @@
                     </div>
                 </div>
 
-                <!-- ==================== PAINEL INTERATIVO: MÍDIA, RÁDIO GLOBAL & CULTURA (GITHUB) ==================== -->
+                <!-- ==================== PAINEL INTERATIVO: MÍDIA, RÁDIO GLOBAL & CULTURA ==================== -->
                 <div id="media-hub-panels" class="hidden space-y-4 fade-in">
-                    <!-- 1. Radio Browser Explorer (segler-alex/radiobrowser-api-rust) -->
                     <div id="radio-browser-explorer" class="bg-white dark:bg-slate-900 border border-pink-500/20 rounded-3xl p-5 shadow-sm space-y-3.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -654,7 +622,6 @@
                         <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- 2. Wikimedia "On This Day" API (Hoje na História em Português) -->
                     <div id="wikimedia-onthisday-card" class="bg-white dark:bg-slate-900 border border-indigo-500/20 rounded-3xl p-5 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -706,7 +673,6 @@
                         </div>
                     </div>
 
-                    <!-- Guia de Canais -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <h3 class="font-bold text-sm flex items-center gap-2">
@@ -790,9 +756,7 @@
                     </div>
                 </div>
 
-                <!-- ==================== INTEGRAÇÕES GITHUB: UPPTIME / CLOUD STATUS + BRASILAPI ==================== -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                    <!-- 1. Telemetria Oficial de Infraestrutura (OpenStatus / Upptime / Statuspage API) -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -816,7 +780,6 @@
                         </div>
                     </div>
 
-                    <!-- 2. Utilitário Rápido BrasilAPI (Consulta CNPJ & Bancos / ISPB / PIX) -->
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
@@ -854,7 +817,6 @@
                     </div>
                 </div>
 
-                <!-- 3. Diagnóstico de DNS & Segurança de E-mail (Google DNS-over-HTTPS) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
@@ -895,7 +857,6 @@
                     </div>
                 </div>
 
-                <!-- Grid de 5 cards na horizontal -->
                 <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5"></div>
             </section>
 
@@ -904,8 +865,9 @@
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden flex flex-col h-[72vh] min-h-[480px]">
                     <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
                             <h2 class="font-bold text-sm">Chat Global <span id="chat-room-label" class="accent-text">#geral</span></h2>
+                            <span id="chat-history-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0 msgs</span>
                         </div>
                         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="chat-rooms">
                             <button data-room="geral" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold accent-bg text-white">#geral</button>
@@ -929,7 +891,6 @@
                         <button type="button" class="emoji-pick hover:scale-125 transition">🚀</button>
                     </div>
 
-                    <!-- Formulário para usuários autenticados -->
                     <form id="chat-form" class="hidden p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
                         <button id="chat-emoji-toggle" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                             <i class="far fa-smile text-lg"></i>
@@ -940,7 +901,6 @@
                         </button>
                     </form>
 
-                    <!-- Bloqueio do chat para visitantes não autenticados -->
                     <div id="chat-login-lock" class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
                             <i class="fas fa-lock text-amber-500"></i>
@@ -957,7 +917,7 @@
         <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-22 space-y-5">
-                <!-- Card: Últimos Visitantes (Perfis que fizeram login) -->
+                <!-- Card: Últimos Visitantes -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -971,7 +931,7 @@
                     </div>
                 </div>
 
-                <!-- Cotações Rápidas + Taxas Selic/CDI (BrasilAPI) -->
+                <!-- Cotações Rápidas + Taxas Selic/CDI -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mercado & Taxas BR</h4>
@@ -1010,11 +970,10 @@
                     </div>
                 </div>
 
-                <!-- Fontes Integradas (80+ Fontes + GitHub Threat Intel & BrasilAPI) -->
+                <!-- Fontes Integradas (80+ Fontes) -->
                 <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fontes Integradas (80+)</h4>
                     <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold max-h-[340px] overflow-y-auto pr-1">
-                        <!-- Integrações GitHub -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-700 dark:text-rose-300 hover:brightness-95 transition">CIRCL CVE Search</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Abuse.ch ThreatFox</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">RDAP & crt.sh</button>
@@ -1024,7 +983,6 @@
                         <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
                         <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
                         <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
-                        <!-- 1. Notícias de Cibersegurança -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
@@ -1036,7 +994,6 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">CSO Online</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-600/15 text-violet-700 dark:text-violet-400 hover:brightness-95 transition">Security Boulevard</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-600/15 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">Cyber Press</button>
-                        <!-- 2. Hackers, Ataques e Ameaças -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Krebs on Security</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Record</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">CyberScoop</button>
@@ -1048,7 +1005,6 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">SC Media</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-700/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">The Register Sec</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">SecurityOnline</button>
-                        <!-- 3. Vulnerabilidades, CVEs e Exploits -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">CVE / CISA KEV</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-700/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">NIST NVD</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-700/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Exploit-DB</button>
@@ -1058,7 +1014,6 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-700/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">OpenCVE</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-700/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Full Disclosure</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-600/15 text-orange-700 dark:text-orange-400 hover:brightness-95 transition">Rapid7 Blog</button>
-                        <!-- 4. Threat Intelligence & Malware -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Malwarebytes Labs</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Kaspersky Securelist</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">ESET WeLiveSecurity</button>
@@ -1069,7 +1024,6 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-600/15 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">SentinelOne Labs</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-600/15 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">Fortinet Research</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Sophos News</button>
-                        <!-- 5. Segurança Ofensiva & Pesquisa Técnica -->
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">The Daily Swig</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-600/15 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">Schneier on Security</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-zinc-600/15 text-zinc-700 dark:text-zinc-300 hover:brightness-95 transition">Darknet</button>
@@ -1079,41 +1033,34 @@
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-600/15 text-red-700 dark:text-red-400 hover:brightness-95 transition">Trend Micro</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Proofpoint</button>
                         <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-600/15 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Elastic Security</button>
-                        <!-- Notícias -->
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">G1 Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:brightness-95 transition">BBC Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition">IBGE Notícias</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">UOL Notícias</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">CNN Brasil</button>
                         <button type="button" data-jump-filter="news" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-400 hover:brightness-95 transition">Agência Brasil</button>
-                        <!-- Tecnologia -->
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-slate-500/10 text-slate-700 dark:text-slate-300 hover:brightness-95 transition">TabNews BR</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:brightness-95 transition">Tecnoblog</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">TecMundo</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 hover:brightness-95 transition">Canaltech</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:brightness-95 transition">Hacker News</button>
                         <button type="button" data-jump-filter="tech" class="source-jump-btn px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:brightness-95 transition">Spaceflight</button>
-                        <!-- Entretenimento -->
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:brightness-95 transition">Pop & Arte</button>
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 hover:brightness-95 transition">Cinema & TV</button>
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Omelete</button>
                         <button type="button" data-jump-filter="entertainment" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Rolling Stone BR</button>
-                        <!-- Futebol -->
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:brightness-95 transition">ge Futebol</button>
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-700 dark:text-lime-400 hover:brightness-95 transition">ESPN Futebol</button>
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Gazeta Esportiva</button>
                         <button type="button" data-jump-filter="football" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-400 hover:brightness-95 transition">Trivela</button>
-                        <!-- Moda -->
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Vogue / Moda BR</button>
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">Steal The Look</button>
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 hover:brightness-95 transition">FFW Moda</button>
                         <button type="button" data-jump-filter="fashion" class="source-jump-btn px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-400 hover:brightness-95 transition">ELLE Brasil</button>
-                        <!-- Finanças -->
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 hover:brightness-95 transition">InfoMoney</button>
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">G1 Economia</button>
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:brightness-95 transition">Investing BR</button>
                         <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Valor Investe</button>
-                        <!-- Vídeos & Mídia -->
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
                         <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
                         <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
@@ -1183,37 +1130,31 @@
            SOCIETE UNIVERSAL 2.0 - ARQUITETURA PRINCIPAL
         ===================================================================== */
 
-        // ---------- CATÁLOGO INICIAL DE 25 SERVIÇOS (5 COLUNAS x 5 LINHAS) ----------
         const DEFAULT_SERVICES = [
-            // Linha 1: Governo & Fiscal
             { id: 'sefaz_nfe', name: 'Sefaz Nacional NF-e', desc: 'Portal Nacional NF-e', category: 'fiscal', url: 'https://www.nfe.fazenda.gov.br/', icon: 'fa-file-invoice', color: '#059669' },
             { id: 'sefaz_sp', name: 'Sefaz SP', desc: 'Fazenda São Paulo', category: 'fiscal', url: 'https://portal.fazenda.sp.gov.br/', icon: 'fa-landmark', color: '#047857' },
             { id: 'sefaz_rj', name: 'Sefaz RJ', desc: 'Fazenda Rio de Janeiro', category: 'fiscal', url: 'https://portal.fazenda.rj.gov.br/', icon: 'fa-landmark', color: '#0D9488' },
             { id: 'receita', name: 'Receita Federal', desc: 'Portal RFB & e-CAC', category: 'fiscal', url: 'https://www.gov.br/receitafederal/pt-br', icon: 'fa-building-columns', color: '#1D4ED8' },
             { id: 'govbr', name: 'Gov.br', desc: 'Autenticação e Serviços', category: 'fiscal', url: 'https://www.gov.br/', icon: 'fa-shield-halved', color: '#2563EB' },
 
-            // Linha 2: Bancos & PIX
             { id: 'pix_bcb', name: 'PIX · Banco Central', desc: 'Sistema de Pagamentos', category: 'bancos', url: 'https://www.bcb.gov.br/', icon: 'fa-bolt', color: '#0EA5E9' },
             { id: 'itau', name: 'Itaú', desc: 'Internet Banking & Empresas', category: 'bancos', url: 'https://www.itau.com.br/', icon: 'fa-university', color: '#EA580C' },
             { id: 'bradesco', name: 'Bradesco', desc: 'Net Empresa & Conta', category: 'bancos', url: 'https://banco.bradesco/', icon: 'fa-university', color: '#DC2626' },
             { id: 'bb', name: 'Banco do Brasil', desc: 'Portal BB & Cobrança', category: 'bancos', url: 'https://www.bb.com.br/', icon: 'fa-university', color: '#CA8A04' },
             { id: 'caixa', name: 'Caixa Econômica', desc: 'Portal Caixa & FGTS', category: 'bancos', url: 'https://www.caixa.gov.br/', icon: 'fa-university', color: '#1E40AF' },
 
-            // Linha 3: Bancos Digitais & Maquininhas
             { id: 'nubank', name: 'Nubank', desc: 'Conta PJ & PF', category: 'bancos', url: 'https://nubank.com.br/', icon: 'fa-credit-card', color: '#7C3AED' },
             { id: 'santander', name: 'Santander', desc: 'Empresas & Pagamentos', category: 'bancos', url: 'https://www.santander.com.br/', icon: 'fa-university', color: '#B91C1C' },
             { id: 'stone', name: 'Stone', desc: 'Adquirência & PDV', category: 'varejo', url: 'https://www.stone.com.br/', icon: 'fa-cash-register', color: '#16A34A' },
             { id: 'cielo', name: 'Cielo', desc: 'Maquininhas & E-commerce', category: 'varejo', url: 'https://www.cielo.com.br/', icon: 'fa-cash-register', color: '#0284C7' },
             { id: 'pagbank', name: 'PagBank / PagSeguro', desc: 'Vendas & Conta Digital', category: 'varejo', url: 'https://pagbank.com.br/', icon: 'fa-wallet', color: '#15803D' },
 
-            // Linha 4: Varejo, Marketplaces & ERP
             { id: 'ifood', name: 'iFood Parceiros', desc: 'Delivery & Gestão', category: 'varejo', url: 'https://portal.ifood.com.br/', icon: 'fa-utensils', color: '#E11D48' },
             { id: 'mercadolivre', name: 'Mercado Livre', desc: 'Marketplace & Envios', category: 'varejo', url: 'https://www.mercadolivre.com.br/', icon: 'fa-shopping-bag', color: '#D97706' },
             { id: 'shopee', name: 'Shopee Brasil', desc: 'Central do Vendedor', category: 'varejo', url: 'https://shopee.com.br/', icon: 'fa-store', color: '#EA580C' },
             { id: 'bling', name: 'Bling ERP', desc: 'Estoque, Fiscal & PDV', category: 'varejo', url: 'https://www.bling.com.br/', icon: 'fa-boxes-stacked', color: '#059669' },
             { id: 'correios', name: 'Correios', desc: 'Rastreamento & Frete', category: 'varejo', url: 'https://www.correios.com.br/', icon: 'fa-truck-fast', color: '#EAB308' },
 
-            // Linha 5: Comunicação, Nuvem & Infraestrutura
             { id: 'whatsapp', name: 'WhatsApp Web', desc: 'Atendimento & Vendas', category: 'outros', url: 'https://web.whatsapp.com/', icon: 'fa-comment-dots', color: '#16A34A' },
             { id: 'google', name: 'Google Workspace', desc: 'Gmail, Drive & Docs', category: 'outros', url: 'https://www.google.com/', icon: 'fa-cloud', color: '#2563EB' },
             { id: 'cloudflare', name: 'Cloudflare', desc: 'DNS, CDN & Segurança', category: 'outros', url: 'https://www.cloudflare.com/', icon: 'fa-shield', color: '#F97316' },
@@ -1221,7 +1162,13 @@
             { id: 'github', name: 'GitHub', desc: 'Código & Deploys', category: 'outros', url: 'https://github.com/', icon: 'fa-code-branch', color: '#0F172A' }
         ];
 
-        // ---------- ESTADO GLOBAL ----------
+        const GUN_RELAYS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://peer.wallie.io/gun',
+            'https://gundb-relay-mlccl.ondigitalocean.app/gun',
+            'https://gun-us.herokuapp.com/gun'
+        ];
+
         const AppState = {
             username: localStorage.getItem('societe_username') || 'Visitante',
             userAvatar: '',
@@ -1238,6 +1185,7 @@
             feeds: { home: [], media: [], archive: [] },
             loading: false,
             userPosts: JSON.parse(localStorage.getItem('societe_user_posts') || '[]'),
+            deletedPostIds: new Set(JSON.parse(localStorage.getItem('societe_deleted_posts') || '[]')),
             likedIds: new Set(JSON.parse(localStorage.getItem('societe_likes') || '[]')),
             likeCountsMap: JSON.parse(localStorage.getItem('societe_like_counts') || '{}'),
             savedMap: new Map(JSON.parse(localStorage.getItem('societe_saved') || '[]')),
@@ -1250,7 +1198,6 @@
             translatingIds: new Set(),
             showOriginalIds: new Set(),
             freshPostIds: new Set(),
-            liveIntervalId: null,
             liveCountdownId: null,
             liveSecondsLeft: 30,
             securityIntelInitialized: false,
@@ -1269,8 +1216,8 @@
             currentChannel: null,
             tvChannels: [],
             chatRoom: 'geral',
-            chatGun: null,
-            chatSeenIds: new Set()
+            gun: null,
+            chatHistoryMap: JSON.parse(localStorage.getItem('societe_chat_history') || '{}')
         };
 
         // ---------- UTILITÁRIOS ----------
@@ -1368,17 +1315,444 @@
 
         function persistState(syncCloud = false) {
             localStorage.setItem('societe_user_posts', JSON.stringify(AppState.userPosts));
+            localStorage.setItem('societe_deleted_posts', JSON.stringify([...AppState.deletedPostIds]));
             localStorage.setItem('societe_likes', JSON.stringify([...AppState.likedIds]));
             localStorage.setItem('societe_like_counts', JSON.stringify(AppState.likeCountsMap));
             localStorage.setItem('societe_saved', JSON.stringify([...AppState.savedMap.entries()]));
             localStorage.setItem('societe_comments', JSON.stringify(AppState.commentsMap));
             localStorage.setItem('societe_custom_services', JSON.stringify(AppState.customServices));
             localStorage.setItem('societe_recent_visitors', JSON.stringify(AppState.recentVisitors));
+            localStorage.setItem('societe_chat_history', JSON.stringify(AppState.chatHistoryMap));
             updateProfileStats();
             if (syncCloud) {
                 CloudSync.push(false);
             }
         }
+
+        // =====================================================================
+        // SINCRONIZAÇÃO EM TEMPO REAL (GUN.JS P2P + API VERCEL BLOB)
+        // Garante que posts da comunidade, edições/exclusões, comentários,
+        // curtidas, visitantes e histórico do chat apareçam em qualquer conta!
+        // =====================================================================
+        const SharedRealtimeStore = {
+            initialized: false,
+            subscribedChatRooms: new Set(),
+            renderDebounceTimer: null,
+
+            getGun() {
+                if (!AppState.gun && typeof Gun !== 'undefined') {
+                    try {
+                        AppState.gun = Gun({ peers: GUN_RELAYS, localStorage: true });
+                    } catch (_) {}
+                }
+                return AppState.gun;
+            },
+
+            scheduleFeedRender() {
+                clearTimeout(this.renderDebounceTimer);
+                this.renderDebounceTimer = setTimeout(() => {
+                    updateProfileStats();
+                    if (AppState.activeTab === 'home' || AppState.activeTab === 'saved') {
+                        renderFeed();
+                    }
+                }, 180);
+            },
+
+            init() {
+                if (this.initialized) return;
+                this.initialized = true;
+                const gun = this.getGun();
+                if (!gun) return;
+
+                const root = gun.get('societe_universal_v2_shared_v1');
+
+                // 1. Escutar Publicações da Comunidade (criação, edição e exclusão)
+                root.get('community_posts').map().on((node, id) => {
+                    if (!node || !id) return;
+
+                    if (node.deleted === true) {
+                        AppState.deletedPostIds.add(id);
+                        const before = AppState.userPosts.length;
+                        AppState.userPosts = AppState.userPosts.filter(p => p.id !== id);
+                        AppState.savedMap.delete(id);
+                        if (AppState.userPosts.length !== before) {
+                            persistState(false);
+                            this.scheduleFeedRender();
+                        }
+                        return;
+                    }
+
+                    if (AppState.deletedPostIds.has(id) || !node.body) return;
+
+                    const postObj = {
+                        id,
+                        category: 'community',
+                        source: 'Comunidade',
+                        badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                        author: node.author || 'Usuário',
+                        authorSub: node.authorSub || '',
+                        authorEmail: node.authorEmail || '',
+                        avatar: node.avatar || buildAvatarUrl(node.author || 'U'),
+                        createdAt: Number(node.createdAt) || Date.now(),
+                        updatedAt: Number(node.updatedAt) || Number(node.createdAt) || Date.now(),
+                        time: formatRelativeTime(Number(node.createdAt) || Date.now()),
+                        title: node.title || '',
+                        body: node.body || '',
+                        mediaType: node.mediaUrl ? 'image' : 'none',
+                        mediaUrl: node.mediaUrl || '',
+                        link: node.link || '#',
+                        edited: Boolean(node.edited),
+                        likes: 0
+                    };
+
+                    const idx = AppState.userPosts.findIndex(p => p.id === id);
+                    if (idx === -1) {
+                        AppState.userPosts.unshift(postObj);
+                        AppState.userPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        persistState(false);
+                        this.scheduleFeedRender();
+                    } else {
+                        const existing = AppState.userPosts[idx];
+                        if ((postObj.updatedAt || 0) >= (existing.updatedAt || 0) &&
+                            (existing.body !== postObj.body || existing.title !== postObj.title || existing.edited !== postObj.edited)) {
+                            AppState.userPosts[idx] = postObj;
+                            persistState(false);
+                            this.scheduleFeedRender();
+                        }
+                    }
+                });
+
+                // 2. Escutar Comentários Compartilhados
+                root.get('comments').map().on((node, cId) => {
+                    if (!node || !node.postId || !node.text || !cId) return;
+                    const list = AppState.commentsMap[node.postId] || [];
+                    if (list.some(c => c.id === cId || (c.author === node.author && c.text === node.text && Math.abs((c.time || 0) - (node.time || 0)) < 2000))) {
+                        return;
+                    }
+                    list.push({
+                        id: cId,
+                        author: node.author || 'Usuário',
+                        text: node.text,
+                        time: Number(node.time) || Date.now()
+                    });
+                    list.sort((a, b) => (a.time || 0) - (b.time || 0));
+                    AppState.commentsMap[node.postId] = list;
+                    persistState(false);
+                    this.scheduleFeedRender();
+                });
+
+                // 3. Escutar Curtidas Reais Compartilhadas
+                root.get('likes').map().on((node, postId) => {
+                    if (!node || !postId || typeof node.count !== 'number') return;
+                    const current = AppState.likeCountsMap[postId] || 0;
+                    if (node.count !== current) {
+                        AppState.likeCountsMap[postId] = Math.max(0, node.count);
+                        persistState(false);
+                        this.scheduleFeedRender();
+                    }
+                });
+
+                // 4. Escutar Últimos Visitantes Autenticados
+                root.get('visitors').map().on((node, sub) => {
+                    if (!node || !sub || !node.name) return;
+                    const entry = {
+                        sub,
+                        name: node.name,
+                        picture: node.picture || buildAvatarUrl(node.name),
+                        locale: node.locale || 'pt-BR',
+                        lastLogin: Number(node.lastLogin) || Date.now()
+                    };
+                    const idx = AppState.recentVisitors.findIndex(v => v.sub === sub);
+                    if (idx === -1 || (entry.lastLogin > (AppState.recentVisitors[idx].lastLogin || 0))) {
+                        const filtered = AppState.recentVisitors.filter(v => v.sub !== sub);
+                        AppState.recentVisitors = [entry, ...filtered]
+                            .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
+                            .slice(0, 8);
+                        localStorage.setItem('societe_recent_visitors', JSON.stringify(AppState.recentVisitors));
+                        renderRecentVisitors();
+                    }
+                });
+            },
+
+            publishPost(post) {
+                const gun = this.getGun();
+                if (!gun || !post || !post.id) return;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get('community_posts')
+                    .get(post.id)
+                    .put({
+                        author: post.author || '',
+                        authorSub: post.authorSub || '',
+                        authorEmail: post.authorEmail || '',
+                        avatar: post.avatar || '',
+                        createdAt: post.createdAt || Date.now(),
+                        updatedAt: post.updatedAt || Date.now(),
+                        title: post.title || '',
+                        body: post.body || '',
+                        mediaUrl: post.mediaUrl || '',
+                        link: post.link || '#',
+                        edited: Boolean(post.edited),
+                        deleted: false
+                    });
+            },
+
+            deletePost(postId) {
+                const gun = this.getGun();
+                if (!gun || !postId) return;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get('community_posts')
+                    .get(postId)
+                    .put({ deleted: true, updatedAt: Date.now() });
+            },
+
+            publishComment(postId, commentObj) {
+                const gun = this.getGun();
+                if (!gun || !postId || !commentObj) return;
+                const cId = commentObj.id || `${postId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get('comments')
+                    .get(cId)
+                    .put({
+                        postId,
+                        author: commentObj.author,
+                        text: commentObj.text,
+                        time: commentObj.time || Date.now()
+                    });
+            },
+
+            publishLikeCount(postId, count) {
+                const gun = this.getGun();
+                if (!gun || !postId) return;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get('likes')
+                    .get(postId)
+                    .put({ count: Math.max(0, Number(count) || 0), updatedAt: Date.now() });
+            },
+
+            publishVisitor(profile) {
+                const gun = this.getGun();
+                if (!gun || !profile || !profile.sub) return;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get('visitors')
+                    .get(profile.sub)
+                    .put({
+                        name: profile.name || 'Usuário',
+                        picture: profile.picture || '',
+                        locale: profile.locale || 'pt-BR',
+                        lastLogin: Date.now()
+                    });
+            },
+
+            subscribeChatRoom(roomName) {
+                const gun = this.getGun();
+                if (!gun || this.subscribedChatRooms.has(roomName)) return;
+                this.subscribedChatRooms.add(roomName);
+
+                gun.get('societe_universal_v2_shared_v1')
+                    .get(`chat_room_${roomName}`)
+                    .map()
+                    .on((msg, msgId) => {
+                        if (!msg || !msg.text || !msgId) return;
+                        const list = AppState.chatHistoryMap[roomName] || [];
+                        if (list.some(m => m.id === msgId)) return;
+
+                        list.push({
+                            id: msgId,
+                            author: msg.author || 'Usuário',
+                            avatar: msg.avatar || '',
+                            text: msg.text,
+                            time: Number(msg.time) || Date.now()
+                        });
+                        list.sort((a, b) => (a.time || 0) - (b.time || 0));
+                        AppState.chatHistoryMap[roomName] = list.slice(-150);
+                        localStorage.setItem('societe_chat_history', JSON.stringify(AppState.chatHistoryMap));
+
+                        if (AppState.activeTab === 'chat' && AppState.chatRoom === roomName) {
+                            renderChatMessages(roomName);
+                        }
+                    });
+            },
+
+            sendChatMessage(roomName, msgObj) {
+                const gun = this.getGun();
+                if (!gun || !roomName || !msgObj) return;
+                gun.get('societe_universal_v2_shared_v1')
+                    .get(`chat_room_${roomName}`)
+                    .get(msgObj.id)
+                    .put({
+                        author: msgObj.author,
+                        avatar: msgObj.avatar || '',
+                        text: msgObj.text,
+                        time: msgObj.time || Date.now()
+                    });
+            }
+        };
+
+        // =====================================================================
+        // SINCRONIZAÇÃO COM API SERVERLESS / VERCEL BLOB (/api/sync)
+        // =====================================================================
+        const CloudSync = {
+            enabled: false,
+            syncing: false,
+
+            setIndicator(state, text) {
+                const dot = document.getElementById('cloud-status-dot');
+                const label = document.getElementById('cloud-status-text');
+                const icon = document.getElementById('cloud-sync-icon');
+                if (!dot || !label) return;
+
+                const colors = {
+                    online: 'bg-emerald-500',
+                    syncing: 'bg-sky-500 animate-ping',
+                    local: 'bg-emerald-500',
+                    error: 'bg-rose-500'
+                };
+                dot.className = `w-2 h-2 rounded-full shrink-0 ${colors[state] || 'bg-slate-400'}`;
+                label.textContent = text;
+                if (icon) icon.classList.toggle('fa-spin', state === 'syncing');
+            },
+
+            async pull(showNotification = false) {
+                if (this.syncing) return;
+                this.syncing = true;
+                this.setIndicator('syncing', 'Sincronizando...');
+                try {
+                    const res = await fetch('/api/sync', { method: 'GET', cache: 'no-store' });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    if (!json.ok || !json.data) throw new Error('Resposta inválida');
+
+                    this.enabled = true;
+                    const {
+                        userPosts = [],
+                        deletedPostIds = [],
+                        commentsMap = {},
+                        customServices = [],
+                        likeCountsMap = {},
+                        recentVisitors = [],
+                        chatHistoryMap = {}
+                    } = json.data;
+
+                    (Array.isArray(deletedPostIds) ? deletedPostIds : []).forEach(id => AppState.deletedPostIds.add(id));
+
+                    const postMap = new Map();
+                    [...userPosts, ...AppState.userPosts].forEach(p => {
+                        if (!p || !p.id || AppState.deletedPostIds.has(p.id)) return;
+                        const existing = postMap.get(p.id);
+                        if (!existing || (p.updatedAt || 0) >= (existing.updatedAt || 0)) {
+                            postMap.set(p.id, p);
+                        }
+                    });
+                    AppState.userPosts = [...postMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                    if (Array.isArray(recentVisitors) && recentVisitors.length) {
+                        const visitorMap = new Map();
+                        [...AppState.recentVisitors, ...recentVisitors].forEach(v => {
+                            if (!v || !v.sub) return;
+                            const existing = visitorMap.get(v.sub);
+                            if (!existing || (v.lastLogin || 0) > (existing.lastLogin || 0)) {
+                                visitorMap.set(v.sub, v);
+                            }
+                        });
+                        AppState.recentVisitors = [...visitorMap.values()]
+                            .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
+                            .slice(0, 8);
+                        renderRecentVisitors();
+                    }
+
+                    if (likeCountsMap && typeof likeCountsMap === 'object') {
+                        Object.entries(likeCountsMap).forEach(([postId, count]) => {
+                            const num = Number(count) || 0;
+                            AppState.likeCountsMap[postId] = Math.max(AppState.likeCountsMap[postId] || 0, num);
+                        });
+                    }
+
+                    Object.entries(commentsMap).forEach(([postId, list]) => {
+                        if (!Array.isArray(list)) return;
+                        const existing = AppState.commentsMap[postId] || [];
+                        const seen = new Set();
+                        const merged = [];
+                        [...existing, ...list].forEach(c => {
+                            const key = c.id || `${c.author}|${c.time}|${c.text}`;
+                            if (!seen.has(key)) { seen.add(key); merged.push(c); }
+                        });
+                        merged.sort((a, b) => (a.time || 0) - (b.time || 0));
+                        AppState.commentsMap[postId] = merged;
+                    });
+
+                    if (chatHistoryMap && typeof chatHistoryMap === 'object') {
+                        Object.entries(chatHistoryMap).forEach(([room, msgs]) => {
+                            if (!Array.isArray(msgs)) return;
+                            const existing = AppState.chatHistoryMap[room] || [];
+                            const seen = new Set();
+                            const merged = [];
+                            [...existing, ...msgs].forEach(m => {
+                                const key = m.id || `${m.author}|${m.time}|${m.text}`;
+                                if (!seen.has(key)) { seen.add(key); merged.push(m); }
+                            });
+                            merged.sort((a, b) => (a.time || 0) - (b.time || 0));
+                            AppState.chatHistoryMap[room] = merged.slice(-150);
+                        });
+                        if (AppState.activeTab === 'chat') {
+                            renderChatMessages(AppState.chatRoom);
+                        }
+                    }
+
+                    const srvMap = new Map();
+                    [...customServices, ...AppState.customServices].forEach(s => {
+                        if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
+                    });
+                    AppState.customServices = [...srvMap.values()];
+
+                    persistState(false);
+                    renderFeed();
+                    updateServiceStats();
+                    if (AppState.activeTab === 'services') renderServicesGrid();
+
+                    this.setIndicator('online', 'Nuvem + P2P: Online');
+                    if (showNotification) showToast('Comunidade e chat sincronizados!', 'success');
+                } catch (_) {
+                    this.enabled = false;
+                    this.setIndicator('local', 'Rede P2P: Ativa');
+                } finally {
+                    this.syncing = false;
+                }
+            },
+
+            async push(showNotification = false) {
+                if (this.syncing) return;
+                this.syncing = true;
+                this.setIndicator('syncing', 'Sincronizando...');
+                try {
+                    const payload = {
+                        userPosts: AppState.userPosts,
+                        deletedPostIds: [...AppState.deletedPostIds],
+                        commentsMap: AppState.commentsMap,
+                        customServices: AppState.customServices,
+                        likeCountsMap: AppState.likeCountsMap,
+                        recentVisitors: AppState.recentVisitors,
+                        chatHistoryMap: AppState.chatHistoryMap
+                    };
+                    const res = await fetch('/api/sync', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    if (!json.ok) throw new Error(json.error || 'Erro ao salvar');
+
+                    this.enabled = true;
+                    this.setIndicator('online', 'Nuvem + P2P: Salvo');
+                    if (showNotification) showToast('Alterações sincronizadas na nuvem!', 'success');
+                } catch (_) {
+                    this.setIndicator('local', 'Rede P2P: Sincronizado');
+                    if (showNotification) showToast('Sincronizado via rede P2P!', 'info');
+                } finally {
+                    this.syncing = false;
+                }
+            }
+        };
 
         // =====================================================================
         // MÓDULO GITHUB 1: THREAT INTELLIGENCE (CIRCL CVE SEARCH + ABUSE.CH IOCs)
@@ -1551,7 +1925,6 @@
 
                 let iocs = [];
 
-                // Fonte 1: Feodo Tracker Recommended IP Blocklist (leve ~3KB)
                 try {
                     const feodoTxt = await fetchTextMultiProxy('https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.json');
                     const feodo = JSON.parse(feodoTxt);
@@ -1567,7 +1940,6 @@
                     }
                 } catch (_) {}
 
-                // Fonte 2: URLhaus Text/CSV Feed (leve e direto)
                 if (!iocs.length) {
                     try {
                         const urlhausTxt = await fetchTextMultiProxy('https://urlhaus.abuse.ch/downloads/text_online/');
@@ -1588,7 +1960,6 @@
                     } catch (_) {}
                 }
 
-                // Fonte 3: ThreatFox Hostfile / Domínios Maliciosos (Abuse.ch)
                 if (!iocs.length) {
                     try {
                         const tfHostTxt = await fetchTextMultiProxy('https://threatfox.abuse.ch/downloads/hostfile/');
@@ -1611,7 +1982,6 @@
                     } catch (_) {}
                 }
 
-                // Fonte 4: Fallback via rss2json (URLhaus RSS público)
                 if (!iocs.length) {
                     try {
                         const rssData = await fetchJsonWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://urlhaus.abuse.ch/feeds/rss/')}`, 8500);
@@ -1793,7 +2163,7 @@
         };
 
         // =====================================================================
-        // MÓDULO GITHUB 2: MONITOR DE SERVIÇOS & INFRAESTRUTURA (UPPTIME + BRASILAPI)
+        // MÓDULO GITHUB 2: MONITOR DE SERVIÇOS & INFRAESTRUTURA
         // =====================================================================
         const InfraMonitorHub = {
             OFFICIAL_STATUS_ENDPOINTS: [
@@ -2024,7 +2394,7 @@
         };
 
         // =====================================================================
-        // MÓDULO GITHUB 4: MÍDIA, RÁDIO GLOBAL & CULTURA (RADIO BROWSER + WIKIMEDIA)
+        // MÓDULO GITHUB 4: MÍDIA, RÁDIO GLOBAL & CULTURA
         // =====================================================================
         const MediaCultureHub = {
             async searchRadioStations() {
@@ -2212,6 +2582,7 @@
             const filtered = AppState.recentVisitors.filter(v => v.sub !== entry.sub);
             AppState.recentVisitors = [entry, ...filtered].slice(0, 8);
             renderRecentVisitors();
+            SharedRealtimeStore.publishVisitor(entry);
         }
 
         function renderRecentVisitors() {
@@ -2340,137 +2711,6 @@
             }
         };
 
-        // =====================================================================
-        // SINCRONIZAÇÃO COM VERCEL BLOB PRIVADO (/api/sync)
-        // =====================================================================
-        const CloudSync = {
-            enabled: false,
-            syncing: false,
-
-            setIndicator(state, text) {
-                const dot = document.getElementById('cloud-status-dot');
-                const label = document.getElementById('cloud-status-text');
-                const icon = document.getElementById('cloud-sync-icon');
-                if (!dot || !label) return;
-
-                const colors = {
-                    online: 'bg-emerald-500',
-                    syncing: 'bg-sky-500 animate-ping',
-                    local: 'bg-amber-400',
-                    error: 'bg-rose-500'
-                };
-                dot.className = `w-2 h-2 rounded-full shrink-0 ${colors[state] || 'bg-slate-400'}`;
-                label.textContent = text;
-                if (icon) icon.classList.toggle('fa-spin', state === 'syncing');
-            },
-
-            async pull(showNotification = false) {
-                if (this.syncing) return;
-                this.syncing = true;
-                this.setIndicator('syncing', 'Sincronizando...');
-                try {
-                    const res = await fetch('/api/sync', { method: 'GET', cache: 'no-store' });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const json = await res.json();
-                    if (!json.ok || !json.data) throw new Error('Resposta inválida');
-
-                    this.enabled = true;
-                    const { userPosts = [], commentsMap = {}, customServices = [], likeCountsMap = {}, recentVisitors = [] } = json.data;
-
-                    const postMap = new Map();
-                    [...userPosts, ...AppState.userPosts].forEach(p => {
-                        if (p && p.id && !postMap.has(p.id)) postMap.set(p.id, p);
-                    });
-                    AppState.userPosts = [...postMap.values()];
-
-                    if (Array.isArray(recentVisitors) && recentVisitors.length) {
-                        const visitorMap = new Map();
-                        [...AppState.recentVisitors, ...recentVisitors].forEach(v => {
-                            if (!v || !v.sub) return;
-                            const existing = visitorMap.get(v.sub);
-                            if (!existing || (v.lastLogin || 0) > (existing.lastLogin || 0)) {
-                                visitorMap.set(v.sub, v);
-                            }
-                        });
-                        AppState.recentVisitors = [...visitorMap.values()]
-                            .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
-                            .slice(0, 8);
-                        renderRecentVisitors();
-                    }
-
-                    if (likeCountsMap && typeof likeCountsMap === 'object') {
-                        Object.entries(likeCountsMap).forEach(([postId, count]) => {
-                            const num = Number(count) || 0;
-                            AppState.likeCountsMap[postId] = Math.max(AppState.likeCountsMap[postId] || 0, num);
-                        });
-                    }
-
-                    Object.entries(commentsMap).forEach(([postId, list]) => {
-                        if (!Array.isArray(list)) return;
-                        const existing = AppState.commentsMap[postId] || [];
-                        const seen = new Set();
-                        const merged = [];
-                        [...existing, ...list].forEach(c => {
-                            const key = `${c.author}|${c.time}|${c.text}`;
-                            if (!seen.has(key)) { seen.add(key); merged.push(c); }
-                        });
-                        AppState.commentsMap[postId] = merged;
-                    });
-
-                    const srvMap = new Map();
-                    [...customServices, ...AppState.customServices].forEach(s => {
-                        if (s && s.id && !srvMap.has(s.id)) srvMap.set(s.id, s);
-                    });
-                    AppState.customServices = [...srvMap.values()];
-
-                    persistState(false);
-                    renderFeed();
-                    updateServiceStats();
-                    if (AppState.activeTab === 'services') renderServicesGrid();
-
-                    this.setIndicator('online', 'Vercel Blob: Online');
-                    if (showNotification) showToast('Dados sincronizados com a nuvem!', 'success');
-                } catch (_) {
-                    this.enabled = false;
-                    this.setIndicator('local', 'Modo Local (sem API)');
-                } finally {
-                    this.syncing = false;
-                }
-            },
-
-            async push(showNotification = false) {
-                if (this.syncing) return;
-                this.syncing = true;
-                this.setIndicator('syncing', 'Salvando na nuvem...');
-                try {
-                    const payload = {
-                        userPosts: AppState.userPosts,
-                        commentsMap: AppState.commentsMap,
-                        customServices: AppState.customServices,
-                        likeCountsMap: AppState.likeCountsMap,
-                        recentVisitors: AppState.recentVisitors
-                    };
-                    const res = await fetch('/api/sync', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const json = await res.json();
-                    if (!json.ok) throw new Error(json.error || 'Erro ao salvar');
-
-                    this.enabled = true;
-                    this.setIndicator('online', 'Vercel Blob: Salvo');
-                    if (showNotification) showToast('Alterações salvas no Vercel Blob!', 'success');
-                } catch (_) {
-                    this.setIndicator('local', 'Salvo localmente');
-                    if (showNotification) showToast('API /api/sync indisponível. Dados mantidos localmente.', 'info');
-                } finally {
-                    this.syncing = false;
-                }
-            }
-        };
-
         // ---------- TEMA, COR E PERFIL ----------
         function applyTheme(theme) {
             AppState.theme = theme;
@@ -2514,14 +2754,18 @@
 
         function updateProfileStats() {
             const logged = GoogleAuth.isLoggedIn();
-            document.getElementById('stat-posts').textContent = AppState.userPosts.length;
+            const visibleCommunityPosts = AppState.userPosts.filter(p => !AppState.deletedPostIds.has(p.id));
+            document.getElementById('stat-posts').textContent = visibleCommunityPosts.length;
             document.getElementById('stat-likes').textContent = AppState.likedIds.size;
             document.getElementById('stat-saved').textContent = logged ? AppState.savedMap.size : 0;
             document.getElementById('saved-badge').textContent = logged ? AppState.savedMap.size : 0;
+
+            const commBadge = document.getElementById('community-posts-count');
+            if (commBadge) commBadge.textContent = visibleCommunityPosts.length;
         }
 
         // =====================================================================
-        // LOGIN DIRETO COM GOOGLE (OBRIGATÓRIO PARA TODAS AS INTERAÇÕES)
+        // LOGIN DIRETO COM GOOGLE
         // =====================================================================
         const GoogleAuth = {
             fallbackClientId: '774876495788-4r7mm098s5nt9j5jagenmpg65kj6e5nv.apps.googleusercontent.com',
@@ -2629,6 +2873,9 @@
                 this.closeLoginModal();
                 updateProfileStats();
                 renderFeed();
+                if (AppState.activeTab === 'chat') {
+                    renderChatMessages(AppState.chatRoom);
+                }
                 PostTranslator.autoTranslateBatch(getCurrentFeedItems());
             },
 
@@ -2658,6 +2905,9 @@
                 updateUserUI('Visitante', '');
                 updateProfileStats();
                 renderFeed();
+                if (AppState.activeTab === 'chat') {
+                    renderChatMessages(AppState.chatRoom);
+                }
             },
 
             handleCredentialResponse(response) {
@@ -2823,118 +3073,30 @@
                 });
             },
 
-            // ---------- 1. CIBERSEGURANÇA, THREAT INTEL & VULNERABILIDADES ----------
             async fetchTheHackerNews() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://feeds.feedburner.com/TheHackersNews',
-                    idPrefix: 'thn',
-                    category: 'security',
-                    source: 'The Hacker News',
-                    badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
-                    authorFallback: '@TheHackersNews',
-                    avatarCode: 'HN',
-                    avatarBg: 'BE123C',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://feeds.feedburner.com/TheHackersNews', idPrefix: 'thn', category: 'security', source: 'The Hacker News', badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400', authorFallback: '@TheHackersNews', avatarCode: 'HN', avatarBg: 'BE123C', limit: 4 });
             },
-
             async fetchBleepingComputer() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.bleepingcomputer.com/feed/',
-                    idPrefix: 'bleep',
-                    category: 'security',
-                    source: 'BleepingComputer',
-                    badgeClass: 'bg-amber-600/15 text-amber-700 dark:text-amber-400',
-                    authorFallback: 'BleepingComputer',
-                    avatarCode: 'BC',
-                    avatarBg: 'B45309',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.bleepingcomputer.com/feed/', idPrefix: 'bleep', category: 'security', source: 'BleepingComputer', badgeClass: 'bg-amber-600/15 text-amber-700 dark:text-amber-400', authorFallback: 'BleepingComputer', avatarCode: 'BC', avatarBg: 'B45309', limit: 4 });
             },
-
             async fetchCyberSecurityNews() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://cybersecuritynews.com/feed/',
-                    idPrefix: 'csn',
-                    category: 'security',
-                    source: 'Cyber Security News',
-                    badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400',
-                    authorFallback: '@The_Cyber_News',
-                    avatarCode: 'CS',
-                    avatarBg: '4338CA',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://cybersecuritynews.com/feed/', idPrefix: 'csn', category: 'security', source: 'Cyber Security News', badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400', authorFallback: '@The_Cyber_News', avatarCode: 'CS', avatarBg: '4338CA', limit: 4 });
             },
-
             async fetchSecurityOnline() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://securityonline.info/feed/',
-                    idPrefix: 'secon',
-                    category: 'security',
-                    source: 'SecurityOnline',
-                    badgeClass: 'bg-slate-600/15 text-slate-700 dark:text-slate-300',
-                    authorFallback: 'SecurityOnline.info',
-                    avatarCode: 'SO',
-                    avatarBg: '334155',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://securityonline.info/feed/', idPrefix: 'secon', category: 'security', source: 'SecurityOnline', badgeClass: 'bg-slate-600/15 text-slate-700 dark:text-slate-300', authorFallback: 'SecurityOnline.info', avatarCode: 'SO', avatarBg: '334155', limit: 4 });
             },
-
             async fetchDarkReading() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.darkreading.com/rss.xml',
-                    idPrefix: 'darkr',
-                    category: 'security',
-                    source: 'Dark Reading',
-                    badgeClass: 'bg-purple-600/15 text-purple-700 dark:text-purple-400',
-                    authorFallback: 'Dark Reading',
-                    avatarCode: 'DR',
-                    avatarBg: '6B21A8',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.darkreading.com/rss.xml', idPrefix: 'darkr', category: 'security', source: 'Dark Reading', badgeClass: 'bg-purple-600/15 text-purple-700 dark:text-purple-400', authorFallback: 'Dark Reading', avatarCode: 'DR', avatarBg: '6B21A8', limit: 4 });
             },
-
             async fetchKrebsOnSecurity() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://krebsonsecurity.com/feed/',
-                    idPrefix: 'krebs',
-                    category: 'security',
-                    source: 'Krebs on Security',
-                    badgeClass: 'bg-rose-600/15 text-rose-700 dark:text-rose-400',
-                    authorFallback: 'Brian Krebs',
-                    avatarCode: 'KS',
-                    avatarBg: '9F1239',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://krebsonsecurity.com/feed/', idPrefix: 'krebs', category: 'security', source: 'Krebs on Security', badgeClass: 'bg-rose-600/15 text-rose-700 dark:text-rose-400', authorFallback: 'Brian Krebs', avatarCode: 'KS', avatarBg: '9F1239', limit: 4 });
             },
-
             async fetchGithubThreatIntelFeeds() {
                 return Promise.allSettled([
-                    this.fetchRssFeed({
-                        rssUrl: 'https://www.us-cert.gov/ncas/alerts.xml',
-                        idPrefix: 'certus',
-                        category: 'security',
-                        source: 'CISA CERT Alerts · TI Feed',
-                        badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400',
-                        authorFallback: 'CERT Advisory',
-                        avatarCode: 'TI',
-                        avatarBg: '4338CA',
-                        limit: 3
-                    }),
-                    this.fetchRssFeed({
-                        rssUrl: 'https://www.cert.br/rss/certbr-rss.xml',
-                        idPrefix: 'certbr',
-                        category: 'security',
-                        source: 'CERT.br · Brasil TI',
-                        badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400',
-                        authorFallback: 'CERT.br NIC.br',
-                        avatarCode: 'CB',
-                        avatarBg: '059669',
-                        limit: 3
-                    })
+                    this.fetchRssFeed({ rssUrl: 'https://www.us-cert.gov/ncas/alerts.xml', idPrefix: 'certus', category: 'security', source: 'CISA CERT Alerts · TI Feed', badgeClass: 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-400', authorFallback: 'CERT Advisory', avatarCode: 'TI', avatarBg: '4338CA', limit: 3 }),
+                    this.fetchRssFeed({ rssUrl: 'https://www.cert.br/rss/certbr-rss.xml', idPrefix: 'certbr', category: 'security', source: 'CERT.br · Brasil TI', badgeClass: 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400', authorFallback: 'CERT.br NIC.br', avatarCode: 'CB', avatarBg: '059669', limit: 3 })
                 ]).then(res => res.flatMap(r => r.status === 'fulfilled' ? r.value : []));
             },
-
             async fetchCveAdvisories() {
                 try {
                     const data = await fetchJsonWithTimeout('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 9500);
@@ -2954,20 +3116,9 @@
                         likes: 0
                     }));
                 } catch (_) {
-                    return this.fetchRssFeed({
-                        rssUrl: 'https://news.google.com/rss/search?q=CVE+vulnerability+critical+exploit+patch&hl=en-US&gl=US&ceid=US:en',
-                        idPrefix: 'cve_rss',
-                        category: 'security',
-                        source: 'CVE · Alertas',
-                        badgeClass: 'bg-red-600/15 text-red-700 dark:text-red-400',
-                        authorFallback: 'CVE Watch',
-                        avatarCode: 'CV',
-                        avatarBg: 'DC2626',
-                        limit: 4
-                    });
+                    return this.fetchRssFeed({ rssUrl: 'https://news.google.com/rss/search?q=CVE+vulnerability+critical+exploit+patch&hl=en-US&gl=US&ceid=US:en', idPrefix: 'cve_rss', category: 'security', source: 'CVE · Alertas', badgeClass: 'bg-red-600/15 text-red-700 dark:text-red-400', authorFallback: 'CVE Watch', avatarCode: 'CV', avatarBg: 'DC2626', limit: 4 });
                 }
             },
-
             getExtendedSecurityFeedSpecs() {
                 return [
                     { rssUrl: 'https://feeds.feedburner.com/securityweek', idPrefix: 'secwk', source: 'SecurityWeek', badgeClass: 'bg-blue-600/15 text-blue-700 dark:text-blue-400', avatarCode: 'SW', avatarBg: '1D4ED8' },
@@ -3016,7 +3167,6 @@
                     { rssUrl: 'https://www.elastic.co/security-labs/rss/feed.xml', idPrefix: 'elastic', source: 'Elastic Security Labs', badgeClass: 'bg-teal-600/15 text-teal-700 dark:text-teal-400', avatarCode: 'EL', avatarBg: '0D9488' }
                 ];
             },
-
             fetchSecurityBatch(page = 1) {
                 const specs = this.getExtendedSecurityFeedSpecs();
                 const batchSize = 11;
@@ -3037,7 +3187,6 @@
                 }));
             },
 
-            // ---------- 2. NOTÍCIAS (EXPANDIDO) ----------
             async fetchIbgeNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://servicodados.ibge.gov.br/api/v3/noticias/?qtd=4&page=${page}`, 9000);
                 return (data.items || []).map(item => {
@@ -3063,78 +3212,22 @@
                     };
                 });
             },
-
             async fetchG1News() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://g1.globo.com/rss/g1/',
-                    idPrefix: 'g1',
-                    category: 'news',
-                    source: 'G1 Brasil',
-                    badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-400',
-                    authorFallback: 'G1 Redação',
-                    avatarCode: 'G1',
-                    avatarBg: 'DC2626',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://g1.globo.com/rss/g1/', idPrefix: 'g1', category: 'news', source: 'G1 Brasil', badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-400', authorFallback: 'G1 Redação', avatarCode: 'G1', avatarBg: 'DC2626', limit: 5 });
             },
-
             async fetchBbcBrasil() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://feeds.bbci.co.uk/portuguese/rss.xml',
-                    idPrefix: 'bbc',
-                    category: 'news',
-                    source: 'BBC Brasil',
-                    badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-400',
-                    authorFallback: 'BBC News Brasil',
-                    avatarCode: 'BB',
-                    avatarBg: '9F1239',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://feeds.bbci.co.uk/portuguese/rss.xml', idPrefix: 'bbc', category: 'news', source: 'BBC Brasil', badgeClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-400', authorFallback: 'BBC News Brasil', avatarCode: 'BB', avatarBg: '9F1239', limit: 5 });
             },
-
             async fetchUolNoticias() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://rss.uol.com.br/feed/noticias.xml',
-                    idPrefix: 'uol',
-                    category: 'news',
-                    source: 'UOL Notícias',
-                    badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-                    authorFallback: 'UOL Redação',
-                    avatarCode: 'UL',
-                    avatarBg: 'D97706',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://rss.uol.com.br/feed/noticias.xml', idPrefix: 'uol', category: 'news', source: 'UOL Notícias', badgeClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-400', authorFallback: 'UOL Redação', avatarCode: 'UL', avatarBg: 'D97706', limit: 5 });
             },
-
             async fetchCnnBrasil() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.cnnbrasil.com.br/feed/',
-                    idPrefix: 'cnn',
-                    category: 'news',
-                    source: 'CNN Brasil',
-                    badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
-                    authorFallback: 'CNN Brasil',
-                    avatarCode: 'CN',
-                    avatarBg: 'B91C1C',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.cnnbrasil.com.br/feed/', idPrefix: 'cnn', category: 'news', source: 'CNN Brasil', badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400', authorFallback: 'CNN Brasil', avatarCode: 'CN', avatarBg: 'B91C1C', limit: 5 });
             },
-
             async fetchAgenciaBrasil() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml',
-                    idPrefix: 'agbr',
-                    category: 'news',
-                    source: 'Agência Brasil',
-                    badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
-                    authorFallback: 'Agência Brasil EBC',
-                    avatarCode: 'AB',
-                    avatarBg: '1D4ED8',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml', idPrefix: 'agbr', category: 'news', source: 'Agência Brasil', badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400', authorFallback: 'Agência Brasil EBC', avatarCode: 'AB', avatarBg: '1D4ED8', limit: 5 });
             },
 
-            // ---------- 3. TECNOLOGIA (EXPANDIDO) ----------
             async fetchTabNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://www.tabnews.com.br/api/v1/contents?page=${page}&per_page=5&strategy=relevant`, 9000);
                 return (Array.isArray(data) ? data : []).map(item => ({
@@ -3152,49 +3245,15 @@
                     likes: 0
                 }));
             },
-
             async fetchTecnoblog() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://tecnoblog.net/feed/',
-                    idPrefix: 'tb',
-                    category: 'tech',
-                    source: 'Tecnoblog',
-                    badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
-                    authorFallback: 'Tecnoblog BR',
-                    avatarCode: 'TB',
-                    avatarBg: '0284C7',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://tecnoblog.net/feed/', idPrefix: 'tb', category: 'tech', source: 'Tecnoblog', badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400', authorFallback: 'Tecnoblog BR', avatarCode: 'TB', avatarBg: '0284C7', limit: 5 });
             },
-
             async fetchTecMundo() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://rss.tecmundo.com.br/feed',
-                    idPrefix: 'tecm',
-                    category: 'tech',
-                    source: 'TecMundo',
-                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-                    authorFallback: 'TecMundo',
-                    avatarCode: 'TM',
-                    avatarBg: '059669',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://rss.tecmundo.com.br/feed', idPrefix: 'tecm', category: 'tech', source: 'TecMundo', badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400', authorFallback: 'TecMundo', avatarCode: 'TM', avatarBg: '059669', limit: 5 });
             },
-
             async fetchCanaltech() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://canaltech.com.br/rss/',
-                    idPrefix: 'ctech',
-                    category: 'tech',
-                    source: 'Canaltech',
-                    badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400',
-                    authorFallback: 'Canaltech',
-                    avatarCode: 'CT',
-                    avatarBg: '0891B2',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://canaltech.com.br/rss/', idPrefix: 'ctech', category: 'tech', source: 'Canaltech', badgeClass: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400', authorFallback: 'Canaltech', avatarCode: 'CT', avatarBg: '0891B2', limit: 5 });
             },
-
             async fetchSpaceNews(page = 1) {
                 const offset = (page - 1) * 4;
                 const data = await fetchJsonWithTimeout(`https://api.spaceflightnewsapi.net/v4/articles/?limit=4&offset=${offset}`, 9000);
@@ -3214,7 +3273,6 @@
                     likes: 0
                 }));
             },
-
             async fetchHackerNews(page = 1) {
                 const data = await fetchJsonWithTimeout(`https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=4&page=${page - 1}`, 9000);
                 return (data.hits || []).map(h => ({
@@ -3233,78 +3291,22 @@
                 }));
             },
 
-            // ---------- 4. ENTRETENIMENTO (EXPANDIDO) ----------
             async fetchPopArte() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://g1.globo.com/rss/g1/pop-arte/',
-                    idPrefix: 'pop',
-                    category: 'entertainment',
-                    source: 'G1 Pop & Arte',
-                    badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400',
-                    authorFallback: 'Pop & Arte',
-                    avatarCode: 'PA',
-                    avatarBg: '9333EA',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://g1.globo.com/rss/g1/pop-arte/', idPrefix: 'pop', category: 'entertainment', source: 'G1 Pop & Arte', badgeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400', authorFallback: 'Pop & Arte', avatarCode: 'PA', avatarBg: '9333EA', limit: 5 });
             },
-
             async fetchCinemaTv() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://news.google.com/rss/search?q=cinema+series+entretenimento+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
-                    idPrefix: 'ent',
-                    category: 'entertainment',
-                    source: 'Cinema & TV',
-                    badgeClass: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400',
-                    authorFallback: 'Radar Cultura',
-                    avatarCode: 'CT',
-                    avatarBg: 'C026D3',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://news.google.com/rss/search?q=cinema+series+entretenimento+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419', idPrefix: 'ent', category: 'entertainment', source: 'Cinema & TV', badgeClass: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400', authorFallback: 'Radar Cultura', avatarCode: 'CT', avatarBg: 'C026D3', limit: 5 });
             },
-
             async fetchOmelete() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.omelete.com.br/rss',
-                    idPrefix: 'ome',
-                    category: 'entertainment',
-                    source: 'Omelete',
-                    badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
-                    authorFallback: 'Omelete Cultura Pop',
-                    avatarCode: 'OM',
-                    avatarBg: '7C3AED',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.omelete.com.br/rss', idPrefix: 'ome', category: 'entertainment', source: 'Omelete', badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400', authorFallback: 'Omelete Cultura Pop', avatarCode: 'OM', avatarBg: '7C3AED', limit: 5 });
             },
-
             async fetchRollingStoneBr() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://rollingstone.com.br/feed/',
-                    idPrefix: 'rsbr',
-                    category: 'entertainment',
-                    source: 'Rolling Stone BR',
-                    badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400',
-                    authorFallback: 'Rolling Stone Brasil',
-                    avatarCode: 'RS',
-                    avatarBg: 'BE185D',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://rollingstone.com.br/feed/', idPrefix: 'rsbr', category: 'entertainment', source: 'Rolling Stone BR', badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400', authorFallback: 'Rolling Stone Brasil', avatarCode: 'RS', avatarBg: 'BE185D', limit: 4 });
             },
 
-            // ---------- 5. FUTEBOL (EXPANDIDO) ----------
             async fetchGeFutebol() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://ge.globo.com/rss/ge/futebol/',
-                    idPrefix: 'ge',
-                    category: 'football',
-                    source: 'ge Futebol',
-                    badgeClass: 'bg-green-500/15 text-green-600 dark:text-green-400',
-                    authorFallback: 'ge.globo',
-                    avatarCode: 'GE',
-                    avatarBg: '16A34A',
-                    limit: 6
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://ge.globo.com/rss/ge/futebol/', idPrefix: 'ge', category: 'football', source: 'ge Futebol', badgeClass: 'bg-green-500/15 text-green-600 dark:text-green-400', authorFallback: 'ge.globo', avatarCode: 'GE', avatarBg: '16A34A', limit: 6 });
             },
-
             async fetchEspnFutebol() {
                 const data = await fetchJsonWithTimeout('https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1/news?limit=6', 9000);
                 return (data.articles || []).map((a, idx) => {
@@ -3326,150 +3328,39 @@
                     };
                 });
             },
-
             async fetchGazetaEsportiva() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.gazetaesportiva.com/feed/',
-                    idPrefix: 'gaz',
-                    category: 'football',
-                    source: 'Gazeta Esportiva',
-                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-                    authorFallback: 'Gazeta Esportiva',
-                    avatarCode: 'GZ',
-                    avatarBg: '15803D',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.gazetaesportiva.com/feed/', idPrefix: 'gaz', category: 'football', source: 'Gazeta Esportiva', badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400', authorFallback: 'Gazeta Esportiva', avatarCode: 'GZ', avatarBg: '15803D', limit: 5 });
             },
-
             async fetchTrivela() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://trivela.com.br/feed/',
-                    idPrefix: 'triv',
-                    category: 'football',
-                    source: 'Trivela',
-                    badgeClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-400',
-                    authorFallback: 'Trivela Futebol',
-                    avatarCode: 'TR',
-                    avatarBg: '0F766E',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://trivela.com.br/feed/', idPrefix: 'triv', category: 'football', source: 'Trivela', badgeClass: 'bg-teal-500/15 text-teal-700 dark:text-teal-400', authorFallback: 'Trivela Futebol', avatarCode: 'TR', avatarBg: '0F766E', limit: 5 });
             },
 
-            // ---------- 6. MODA (EXPANDIDO) ----------
             async fetchModaVogue() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://news.google.com/rss/search?q=moda+tendencias+estilo+vogue+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419',
-                    idPrefix: 'moda',
-                    category: 'fashion',
-                    source: 'Moda & Estilo BR',
-                    badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400',
-                    authorFallback: 'Editorial Moda',
-                    avatarCode: 'MD',
-                    avatarBg: 'DB2777',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://news.google.com/rss/search?q=moda+tendencias+estilo+vogue+brasil&hl=pt-BR&gl=BR&ceid=BR:pt-419', idPrefix: 'moda', category: 'fashion', source: 'Moda & Estilo BR', badgeClass: 'bg-pink-500/15 text-pink-600 dark:text-pink-400', authorFallback: 'Editorial Moda', avatarCode: 'MD', avatarBg: 'DB2777', limit: 5 });
             },
-
             async fetchStealTheLook() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://stealthelook.com.br/feed/',
-                    idPrefix: 'stl',
-                    category: 'fashion',
-                    source: 'Steal The Look',
-                    badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
-                    authorFallback: 'Steal The Look',
-                    avatarCode: 'SL',
-                    avatarBg: 'E11D48',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://stealthelook.com.br/feed/', idPrefix: 'stl', category: 'fashion', source: 'Steal The Look', badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-400', authorFallback: 'Steal The Look', avatarCode: 'SL', avatarBg: 'E11D48', limit: 5 });
             },
-
             async fetchFfwModa() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://ffw.uol.com.br/feed/',
-                    idPrefix: 'ffw',
-                    category: 'fashion',
-                    source: 'FFW Moda',
-                    badgeClass: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-400',
-                    authorFallback: 'FFW Fashion',
-                    avatarCode: 'FW',
-                    avatarBg: 'A21CAF',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://ffw.uol.com.br/feed/', idPrefix: 'ffw', category: 'fashion', source: 'FFW Moda', badgeClass: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-400', authorFallback: 'FFW Fashion', avatarCode: 'FW', avatarBg: 'A21CAF', limit: 5 });
             },
-
             async fetchElleBrasil() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://elle.com.br/feed',
-                    idPrefix: 'elle',
-                    category: 'fashion',
-                    source: 'ELLE Brasil',
-                    badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-400',
-                    authorFallback: 'ELLE Brasil',
-                    avatarCode: 'EL',
-                    avatarBg: '7E22CE',
-                    limit: 4
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://elle.com.br/feed', idPrefix: 'elle', category: 'fashion', source: 'ELLE Brasil', badgeClass: 'bg-purple-500/15 text-purple-700 dark:text-purple-400', authorFallback: 'ELLE Brasil', avatarCode: 'EL', avatarBg: '7E22CE', limit: 4 });
             },
 
-            // ---------- 7. FINANÇAS (EXPANDIDO) ----------
             async fetchInfoMoney() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://www.infomoney.com.br/feed/',
-                    idPrefix: 'im',
-                    category: 'finance',
-                    source: 'InfoMoney',
-                    badgeClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
-                    authorFallback: 'InfoMoney',
-                    avatarCode: 'IM',
-                    avatarBg: '0D9488',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://www.infomoney.com.br/feed/', idPrefix: 'im', category: 'finance', source: 'InfoMoney', badgeClass: 'bg-teal-500/15 text-teal-600 dark:text-teal-400', authorFallback: 'InfoMoney', avatarCode: 'IM', avatarBg: '0D9488', limit: 5 });
             },
-
             async fetchG1Economia() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://g1.globo.com/rss/g1/economia/',
-                    idPrefix: 'eco',
-                    category: 'finance',
-                    source: 'G1 Economia',
-                    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-                    authorFallback: 'Economia & Mercado',
-                    avatarCode: 'EC',
-                    avatarBg: 'D97706',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://g1.globo.com/rss/g1/economia/', idPrefix: 'eco', category: 'finance', source: 'G1 Economia', badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400', authorFallback: 'Economia & Mercado', avatarCode: 'EC', avatarBg: 'D97706', limit: 5 });
             },
-
             async fetchInvestingBr() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://br.investing.com/rss/news.rss',
-                    idPrefix: 'inv',
-                    category: 'finance',
-                    source: 'Investing BR',
-                    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
-                    authorFallback: 'Investing.com Brasil',
-                    avatarCode: 'IV',
-                    avatarBg: '047857',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://br.investing.com/rss/news.rss', idPrefix: 'inv', category: 'finance', source: 'Investing BR', badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400', authorFallback: 'Investing.com Brasil', avatarCode: 'IV', avatarBg: '047857', limit: 5 });
             },
-
             async fetchValorInveste() {
-                return this.fetchRssFeed({
-                    rssUrl: 'https://valorinveste.globo.com/rss/valorinveste/',
-                    idPrefix: 'vlinv',
-                    category: 'finance',
-                    source: 'Valor Investe',
-                    badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400',
-                    authorFallback: 'Valor Investe',
-                    avatarCode: 'VI',
-                    avatarBg: '0369A1',
-                    limit: 5
-                });
+                return this.fetchRssFeed({ rssUrl: 'https://valorinveste.globo.com/rss/valorinveste/', idPrefix: 'vlinv', category: 'finance', source: 'Valor Investe', badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-400', authorFallback: 'Valor Investe', avatarCode: 'VI', avatarBg: '0369A1', limit: 5 });
             },
 
-            // Cotações ao vivo (AwesomeAPI) + Taxas Selic/CDI (BrasilAPI) para a Sidebar Direita
             async fetchMarketTicker() {
                 const tickerEl = document.getElementById('sidebar-market-ticker');
                 if (!tickerEl) return;
@@ -3502,7 +3393,6 @@
                 }
             },
 
-            // ---------- 8. VÍDEOS ----------
             async fetchDailymotion(page = 1) {
                 const fields = 'id,title,description,thumbnail_720_url,embed_url,created_time,owner.screenname,views_total';
                 const url = `https://api.dailymotion.com/videos?fields=${fields}&languages=pt&sort=trending&limit=5&page=${page}`;
@@ -3563,7 +3453,6 @@
                 return resolved.filter(Boolean);
             },
 
-            // ---------- 9. INTERNET ARCHIVE & OPEN LIBRARY ----------
             async fetchOpenLibrary(page = 1, customQuery = '') {
                 const defaultQueries = ['classic literature', 'science fiction', 'philosophy', 'brazil history', 'computer science'];
                 const q = (customQuery && customQuery.trim())
@@ -3667,7 +3556,6 @@
                 });
             },
 
-            // ---------- 10. RÁDIOS BR & MÚSICA ----------
             async fetchBrazilRadios(page = 1) {
                 const offset = (page - 1) * 6;
                 const url = `https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=6&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`;
@@ -3714,7 +3602,6 @@
                 }));
             },
 
-            // ---------- 11. ARTE & ESPAÇO ----------
             async fetchArtInstitute(page = 1) {
                 const url = `https://api.artic.edu/api/v1/artworks?page=${page}&limit=5&fields=id,title,artist_display,date_display,image_id,medium_display`;
                 const data = await fetchJsonWithTimeout(url, 10000);
@@ -4060,7 +3947,13 @@
             if (AppState.activeTab === 'saved') {
                 items = [...AppState.savedMap.values()];
             } else if (AppState.activeTab === 'home') {
-                const communityPosts = AppState.userPosts.map(p => ({ ...p, category: 'community' }));
+                const communityPosts = AppState.userPosts
+                    .filter(p => !AppState.deletedPostIds.has(p.id))
+                    .map(p => ({
+                        ...p,
+                        category: 'community',
+                        time: p.createdAt ? formatRelativeTime(p.createdAt) : (p.time || 'Agora')
+                    }));
                 const allHome = [...communityPosts, ...AppState.feeds.home];
                 if (AppState.homeSubFilter === 'all') {
                     items = allHome;
@@ -4137,7 +4030,7 @@
                     <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-10 text-center">
                         <i class="fas fa-inbox text-3xl text-slate-300 dark:text-slate-700 mb-3"></i>
                         <p class="text-sm font-semibold text-slate-500">Nenhum conteúdo encontrado neste filtro.</p>
-                        <p class="text-xs text-slate-400 mt-1">Tente atualizar o feed, trocar o tema ou limpar a busca.</p>
+                        <p class="text-xs text-slate-400 mt-1">Tente publicar algo novo, atualizar o feed ou limpar a busca.</p>
                     </div>
                 `;
                 document.getElementById('load-more-wrap').classList.add('hidden');
@@ -4146,7 +4039,7 @@
 
             listEl.innerHTML = items.map(post => buildPostCardHtml(post)).join('');
 
-            const showLoadMore = AppState.activeTab !== 'saved' && !AppState.searchQuery.trim();
+            const showLoadMore = AppState.activeTab !== 'saved' && AppState.homeSubFilter !== 'community' && !AppState.searchQuery.trim();
             document.getElementById('load-more-wrap').classList.toggle('hidden', !showLoadMore);
         }
 
@@ -4360,7 +4253,7 @@
         }
 
         // =====================================================================
-        // MONITOR DE APLICATIVOS, SERVIÇOS & SITES (GRID 5 COLUNAS HORIZONTAIS)
+        // MONITOR DE APLICATIVOS, SERVIÇOS & SITES
         // =====================================================================
         const SERVICE_CATEGORY_LABELS = {
             fiscal: 'Fiscal',
@@ -4573,7 +4466,7 @@
 
         function playGlobalAudio(url, title, artist, cover) {
             document.getElementById('mini-title').textContent = title || 'Áudio';
-            document.getElementById('mini-artist').textContent = artist || 'Societe';
+            document.getElementById('mini-artist').textContent = artist || 'Société';
             document.getElementById('mini-cover').src = cover || buildAvatarUrl('♪', '007AFF');
             miniPlayer.classList.remove('hidden');
 
@@ -4724,42 +4617,49 @@
         }
 
         // =====================================================================
-        // CHAT GLOBAL (GUN.JS P2P)
+        // CHAT GLOBAL COMPARTILHADO (HISTÓRICO ORDENADO + P2P + NUVEM)
         // =====================================================================
         function initChatRoom(roomName) {
             AppState.chatRoom = roomName;
-            AppState.chatSeenIds.clear();
             document.getElementById('chat-room-label').textContent = `#${roomName}`;
-            const box = document.getElementById('chat-messages');
-            box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-2">Bem-vindo à sala <strong>#${escapeHtml(roomName)}</strong></div>`;
-
-            if (!AppState.chatGun && typeof Gun !== 'undefined') {
-                try {
-                    AppState.chatGun = Gun(['https://gun-manhattan.herokuapp.com/gun']);
-                } catch (_) {}
-            }
-
-            if (AppState.chatGun) {
-                AppState.chatGun.get(`societe_v2_room_${roomName}`).map().on((msg, id) => {
-                    if (!msg || !msg.text || AppState.chatSeenIds.has(id)) return;
-                    AppState.chatSeenIds.add(id);
-                    appendChatMessage(msg.author || 'Anônimo', msg.text, msg.time);
-                });
-            }
+            SharedRealtimeStore.subscribeChatRoom(roomName);
+            renderChatMessages(roomName);
         }
 
-        function appendChatMessage(author, text, time) {
+        function renderChatMessages(roomName) {
             const box = document.getElementById('chat-messages');
-            const isMe = GoogleAuth.isLoggedIn() && author === AppState.username;
-            const el = document.createElement('div');
-            el.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} fade-in`;
-            el.innerHTML = `
-                <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm ${isMe ? 'accent-bg text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-bl-sm'}">
-                    <div class="text-[10px] font-bold opacity-75 mb-0.5">${escapeHtml(author)} · ${formatRelativeTime(time)}</div>
-                    <div class="break-words">${escapeHtml(text)}</div>
-                </div>
-            `;
-            box.appendChild(el);
+            const badge = document.getElementById('chat-history-badge');
+            if (!box) return;
+
+            const messages = (AppState.chatHistoryMap[roomName] || [])
+                .slice()
+                .sort((a, b) => (a.time || 0) - (b.time || 0));
+
+            if (badge) badge.textContent = `${messages.length} msgs`;
+
+            const welcomeHtml = `<div class="text-center text-[11px] text-slate-400 py-2">Bem-vindo à sala <strong>#${escapeHtml(roomName)}</strong> · Histórico compartilhado em tempo real</div>`;
+
+            if (!messages.length) {
+                box.innerHTML = welcomeHtml + `<div class="text-center text-xs text-slate-400 py-8">Nenhuma mensagem nesta sala ainda. Seja o primeiro a iniciar a conversa!</div>`;
+                return;
+            }
+
+            box.innerHTML = welcomeHtml + messages.map(msg => {
+                const isMe = GoogleAuth.isLoggedIn() && (msg.author === AppState.username || (msg.authorSub && msg.authorSub === GoogleAuth.user?.sub));
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} fade-in">
+                        <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm ${isMe ? 'accent-bg text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-bl-sm'}">
+                            <div class="text-[10px] font-bold opacity-75 mb-0.5 flex items-center gap-1.5">
+                                <span>${escapeHtml(msg.author || 'Usuário')}</span>
+                                <span>·</span>
+                                <span>${formatRelativeTime(msg.time)}</span>
+                            </div>
+                            <div class="break-words">${escapeHtml(msg.text)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
             box.scrollTop = box.scrollHeight;
         }
 
@@ -4862,17 +4762,14 @@
         // EVENTOS & INICIALIZAÇÃO
         // =====================================================================
         function bindEvents() {
-            // Navegação por abas
             document.querySelectorAll('[data-tab]').forEach(btn => {
                 btn.addEventListener('click', () => switchTab(btn.dataset.tab));
             });
             document.getElementById('logo-btn').addEventListener('click', () => switchTab('home'));
 
-            // Eventos do Painel GitHub Threat Intelligence (CIRCL CVE + Abuse.ch IOCs)
             document.getElementById('cve-search-form').addEventListener('submit', e => {
                 e.preventDefault();
-                const val = document.getElementById('cve-search-input').value;
-                SecurityIntelHub.searchCve(val);
+                SecurityIntelHub.searchCve(document.getElementById('cve-search-input').value);
             });
             document.getElementById('cve-load-latest-btn').addEventListener('click', () => {
                 SecurityIntelHub.loadLatestCves();
@@ -4882,12 +4779,9 @@
             });
             document.getElementById('threatfox-iocs-grid').addEventListener('click', e => {
                 const copyBtn = e.target.closest('.copy-ioc-btn');
-                if (copyBtn) {
-                    copyTextToClipboard(copyBtn.dataset.ioc);
-                }
+                if (copyBtn) copyTextToClipboard(copyBtn.dataset.ioc);
             });
 
-            // Eventos do Inspector OSINT (RDAP & crt.sh)
             document.querySelectorAll('.osint-mode-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.osintMode = btn.dataset.osintMode;
@@ -4905,19 +4799,17 @@
             });
             document.getElementById('osint-lookup-form').addEventListener('submit', e => {
                 e.preventDefault();
-                const val = document.getElementById('osint-lookup-input').value;
-                SecurityIntelHub.runOsintLookup(val);
+                SecurityIntelHub.runOsintLookup(document.getElementById('osint-lookup-input').value);
             });
 
-            // Eventos do Diagnóstico DNS-over-HTTPS (Monitor de Serviços)
             document.getElementById('dns-lookup-form').addEventListener('submit', e => {
                 e.preventDefault();
-                const domain = document.getElementById('dns-lookup-input').value;
-                const recType = document.getElementById('dns-record-type').value;
-                InfraMonitorHub.runDnsLookup(domain, recType);
+                InfraMonitorHub.runDnsLookup(
+                    document.getElementById('dns-lookup-input').value,
+                    document.getElementById('dns-record-type').value
+                );
             });
 
-            // Eventos do Painel GitHub Mídia & Cultura (Radio Browser + Wikimedia On This Day)
             document.getElementById('radio-country-select').addEventListener('change', e => {
                 AppState.radioCountry = e.target.value;
                 MediaCultureHub.searchRadioStations();
@@ -4952,7 +4844,6 @@
                 MediaCultureHub.nextOnThisDay();
             });
 
-            // Eventos do Painel GitHub Monitor & Infraestrutura (Upptime/Statuspage + BrasilAPI)
             document.getElementById('refresh-cloud-status-btn').addEventListener('click', () => {
                 InfraMonitorHub.loadOfficialCloudStatus();
             });
@@ -4974,11 +4865,9 @@
             });
             document.getElementById('brasilapi-lookup-form').addEventListener('submit', e => {
                 e.preventDefault();
-                const val = document.getElementById('brasilapi-lookup-input').value;
-                InfraMonitorHub.runBrasilApiLookup(val);
+                InfraMonitorHub.runBrasilApiLookup(document.getElementById('brasilapi-lookup-input').value);
             });
 
-            // Modal de Login Obrigatório
             const loginModal = document.getElementById('login-required-modal');
             document.getElementById('close-login-modal-btn').addEventListener('click', () => GoogleAuth.closeLoginModal());
             loginModal.addEventListener('click', e => { if (e.target === loginModal) GoogleAuth.closeLoginModal(); });
@@ -4986,7 +4875,6 @@
                 GoogleAuth.openLoginModal('enviar mensagens no chat');
             });
 
-            // Atalhos das Fontes Integradas na Sidebar Direita
             document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const targetFilter = btn.dataset.jumpFilter;
@@ -4996,12 +4884,10 @@
                 });
             });
 
-            // Sub-filtros do Feed Principal
             document.querySelectorAll('.home-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => setHomeSubFilter(btn.dataset.homeFilter));
             });
 
-            // Sub-filtros de Mídia & Arte
             document.querySelectorAll('.media-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.mediaSubFilter = btn.dataset.mediaFilter;
@@ -5013,7 +4899,6 @@
                 });
             });
 
-            // Monitor de Serviços
             document.querySelectorAll('.srv-cat-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     AppState.serviceCategory = btn.dataset.srvCat;
@@ -5047,7 +4932,6 @@
                 }
             });
 
-            // Modal de Adicionar Serviço (Protegido por Login)
             const srvModal = document.getElementById('service-modal');
             const openSrvModal = () => {
                 if (!GoogleAuth.requireAuth('adicionar um novo site ao monitor')) return;
@@ -5087,15 +4971,13 @@
                 showToast(`${name} adicionado ao monitor!`, 'success');
             });
 
-            // Sincronização manual & Logout Google
             document.getElementById('cloud-sync-btn').addEventListener('click', () => {
-                if (!GoogleAuth.requireAuth('sincronizar seus dados na nuvem')) return;
+                CloudSync.pull(false);
                 CloudSync.push(true);
             });
             document.getElementById('google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
             document.getElementById('mobile-google-logout-btn').addEventListener('click', () => GoogleAuth.logout());
 
-            // Alternar Tradução Automática pelo Idioma do Perfil
             document.getElementById('toggle-auto-translate-btn').addEventListener('click', () => {
                 if (!GoogleAuth.requireAuth('ativar a tradução automática pelo idioma do seu perfil')) return;
                 AppState.autoTranslateEnabled = !AppState.autoTranslateEnabled;
@@ -5109,7 +4991,6 @@
                 }
             });
 
-            // Tema & Cor
             document.getElementById('theme-toggle-btn').addEventListener('click', () => {
                 applyTheme(AppState.theme === 'dark' ? 'light' : 'dark');
             });
@@ -5124,7 +5005,6 @@
                 updateUserUI(AppState.username);
             });
 
-            // Busca global
             const searchInput = document.getElementById('global-search-input');
             const clearSearchBtn = document.getElementById('clear-search-btn');
             searchInput.addEventListener('input', () => {
@@ -5141,15 +5021,14 @@
                 else renderFeed();
             });
 
-            // Atualizar & Carregar Mais
             document.getElementById('refresh-feed-btn').addEventListener('click', () => {
                 AppState.liveSecondsLeft = LiveFeedUpdater.INTERVAL_SECONDS;
                 LiveFeedUpdater.updateBadge();
+                CloudSync.pull(false);
                 loadFeed(AppState.activeTab, false);
             });
             document.getElementById('load-more-btn').addEventListener('click', () => loadFeed(AppState.activeTab, true));
 
-            // Controles do Internet Archive
             document.getElementById('archive-search-form').addEventListener('submit', e => {
                 e.preventDefault();
                 AppState.archiveQuery = document.getElementById('archive-search-input').value.trim();
@@ -5166,7 +5045,7 @@
                 });
             });
 
-            // Modal de Publicação e Edição (Protegido por Login)
+            // Modal de Publicação e Edição
             const modal = document.getElementById('composer-modal');
             const openComposer = (postToEdit = null) => {
                 if (!GoogleAuth.requireAuth(postToEdit ? 'editar esta publicação' : 'criar uma nova publicação')) return;
@@ -5229,11 +5108,13 @@
                             mediaType: img ? 'image' : 'none',
                             mediaUrl: img,
                             link: link || '#',
+                            updatedAt: Date.now(),
                             edited: true
                         };
                         if (AppState.savedMap.has(editId)) {
                             AppState.savedMap.set(editId, AppState.userPosts[idx]);
                         }
+                        SharedRealtimeStore.publishPost(AppState.userPosts[idx]);
                         persistState(true);
                         e.target.reset();
                         closeComposer();
@@ -5243,8 +5124,9 @@
                     return;
                 }
 
+                const now = Date.now();
                 const newPost = {
-                    id: `user_${Date.now()}`,
+                    id: `user_${now}_${Math.random().toString(36).slice(2, 6)}`,
                     category: 'community',
                     source: 'Comunidade',
                     badgeClass: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
@@ -5252,6 +5134,8 @@
                     authorSub: GoogleAuth.user.sub || '',
                     authorEmail: GoogleAuth.user.email || '',
                     avatar: AppState.userAvatar || buildAvatarUrl(AppState.username, AppState.accent.replace('#', '')),
+                    createdAt: now,
+                    updatedAt: now,
                     time: 'Agora',
                     title,
                     body,
@@ -5263,17 +5147,16 @@
 
                 AppState.userPosts.unshift(newPost);
                 AppState.freshPostIds = new Set([newPost.id]);
+                SharedRealtimeStore.publishPost(newPost);
                 persistState(true);
                 e.target.reset();
                 closeComposer();
                 switchTab('home');
                 setTimeout(() => AppState.freshPostIds.clear(), 2500);
-                showToast('Publicação enviada com sucesso!', 'success');
+                showToast('Publicação compartilhada com toda a comunidade!', 'success');
             });
 
-            // Delegação de eventos nos cards do feed
             document.getElementById('feed-list').addEventListener('click', e => {
-                // Editar publicação própria
                 const editBtn = e.target.closest('.edit-post-btn');
                 if (editBtn) {
                     const postId = editBtn.dataset.id;
@@ -5284,18 +5167,19 @@
                     return;
                 }
 
-                // Excluir publicação própria
                 const deleteBtn = e.target.closest('.delete-post-btn');
                 if (deleteBtn) {
                     const postId = deleteBtn.dataset.id;
                     const targetPost = AppState.userPosts.find(p => p.id === postId);
                     if (targetPost && GoogleAuth.isPostOwner(targetPost)) {
                         if (window.confirm('Tem certeza que deseja excluir esta publicação?')) {
+                            AppState.deletedPostIds.add(postId);
                             AppState.userPosts = AppState.userPosts.filter(p => p.id !== postId);
                             AppState.savedMap.delete(postId);
                             AppState.likedIds.delete(postId);
                             delete AppState.likeCountsMap[postId];
                             delete AppState.commentsMap[postId];
+                            SharedRealtimeStore.deletePost(postId);
                             persistState(true);
                             renderFeed();
                             showToast('Publicação excluída.', 'info');
@@ -5348,18 +5232,20 @@
                     return;
                 }
 
-                // Curtidas abertas para TODOS (logados ou visitantes) com contador real
                 const likeBtn = e.target.closest('.like-btn');
                 if (likeBtn) {
                     const id = likeBtn.dataset.id;
                     const currentCount = getRealLikeCount(id);
+                    let nextCount = currentCount;
                     if (AppState.likedIds.has(id)) {
                         AppState.likedIds.delete(id);
-                        AppState.likeCountsMap[id] = Math.max(0, currentCount - 1);
+                        nextCount = Math.max(0, currentCount - 1);
                     } else {
                         AppState.likedIds.add(id);
-                        AppState.likeCountsMap[id] = currentCount + 1;
+                        nextCount = currentCount + 1;
                     }
+                    AppState.likeCountsMap[id] = nextCount;
+                    SharedRealtimeStore.publishLikeCount(id, nextCount);
                     persistState(true);
                     renderFeed();
                     return;
@@ -5397,7 +5283,6 @@
                 }
             });
 
-            // Envio de comentário (bloqueado para visitantes não logados)
             document.getElementById('feed-list').addEventListener('submit', e => {
                 const form = e.target.closest('.comment-form');
                 if (!form) return;
@@ -5411,18 +5296,20 @@
                 if (!text) return;
 
                 if (!AppState.commentsMap[id]) AppState.commentsMap[id] = [];
-                AppState.commentsMap[id].push({
+                const commentObj = {
+                    id: `${id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     author: GoogleAuth.user.name || AppState.username,
                     text,
                     time: Date.now()
-                });
+                };
+                AppState.commentsMap[id].push(commentObj);
+                SharedRealtimeStore.publishComment(id, commentObj);
                 persistState(true);
                 renderFeed();
                 const box = document.getElementById(`comments-${id}`);
                 if (box) box.classList.remove('hidden');
             });
 
-            // TV ao Vivo
             document.querySelectorAll('.iptv-list-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.iptv-list-btn').forEach(b => {
@@ -5442,7 +5329,6 @@
                 if (AppState.currentChannel) playTvChannel(AppState.currentChannel, true);
             });
 
-            // Chat (Protegido por Login)
             document.querySelectorAll('.chat-room-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.chat-room-btn').forEach(b => {
@@ -5470,13 +5356,24 @@
                 const input = document.getElementById('chat-input');
                 const text = input.value.trim();
                 if (!text) return;
-                const msgId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                const payload = { author: GoogleAuth.user.name || AppState.username, text, time: Date.now() };
-                AppState.chatSeenIds.add(msgId);
-                appendChatMessage(payload.author, payload.text, payload.time);
-                if (AppState.chatGun) {
-                    AppState.chatGun.get(`societe_v2_room_${AppState.chatRoom}`).get(msgId).put(payload);
-                }
+
+                const room = AppState.chatRoom;
+                const msgObj = {
+                    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    author: GoogleAuth.user.name || AppState.username,
+                    authorSub: GoogleAuth.user.sub || '',
+                    avatar: AppState.userAvatar || '',
+                    text,
+                    time: Date.now()
+                };
+
+                if (!AppState.chatHistoryMap[room]) AppState.chatHistoryMap[room] = [];
+                AppState.chatHistoryMap[room].push(msgObj);
+                AppState.chatHistoryMap[room] = AppState.chatHistoryMap[room].slice(-150);
+
+                SharedRealtimeStore.sendChatMessage(room, msgObj);
+                persistState(true);
+                renderChatMessages(room);
                 input.value = '';
             });
         }
@@ -5491,6 +5388,8 @@
             updateProfileStats();
             updateServiceStats();
             bindEvents();
+            SharedRealtimeStore.init();
+            ['geral', 'cybersec', 'noticias', 'futebol', 'financas'].forEach(r => SharedRealtimeStore.subscribeChatRoom(r));
             switchTab('home');
             LiveFeedUpdater.start();
             CloudSync.pull(false);

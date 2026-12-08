@@ -82,22 +82,26 @@ export default async function handler(req, res) {
     try {
       const primary = preferredBlobAccess;
       const fallback = primary === 'private' ? 'public' : 'private';
+      const isNotFoundErr = (err) => Boolean(err && (err.name === 'BlobNotFoundError' || err.status === 404 || /not found/i.test(String(err.message || ''))));
       let blobRes = null;
       let lastErr = null;
       try {
         blobRes = await get(rawPath, { ...blobCtx.authOpts, access: primary });
       } catch (err) {
         lastErr = err;
-        try {
-          blobRes = await get(rawPath, { ...blobCtx.authOpts, access: fallback });
-          preferredBlobAccess = fallback;
-        } catch (err2) {
-          lastErr = err2;
+        if (!isNotFoundErr(err)) {
+          try {
+            blobRes = await get(rawPath, { ...blobCtx.authOpts, access: fallback });
+            preferredBlobAccess = fallback;
+            lastErr = null;
+          } catch (err2) {
+            lastErr = err2;
+          }
         }
       }
 
       if (!blobRes) {
-        const notFound = lastErr?.name === 'BlobNotFoundError' || lastErr?.status === 404;
+        const notFound = !lastErr || isNotFoundErr(lastErr);
         return res.status(notFound ? 404 : 502).json({
           ok: false,
           error: notFound ? 'Arquivo não encontrado.' : 'Não foi possível ler o arquivo armazenado.'

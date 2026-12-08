@@ -3996,6 +3996,366 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         <div id="bru-result-box" class="space-y-2"></div>
                     </div>
                 </div>
+
+                <!-- 38. Calculadora HP-12C RPN & Cientifica / Programador -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-amber-600/15 text-amber-600 flex items-center justify-center shrink-0"><i class="fas fa-calculator"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Calculadora HP-12C · RPN & Científica</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Pilha RPN X/Y/Z/T, modo algébrico, TVM financeiro e bases HEX/BIN</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-hpcalc" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="max-w-2xl mx-auto rounded-3xl bg-slate-900 text-slate-100 p-4 sm:p-5 border border-slate-700 shadow-xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-extrabold tracking-wider text-amber-400">HP-12C · SOCIÉTÉ PRO</span>
+                                    <button id="hp-cpt-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-amber-500/20 text-amber-300">CPT (Calcular)</button>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button id="hp-mode-rpn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">RPN</button>
+                                    <button id="hp-mode-alg" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300">Algébrico</button>
+                                </div>
+                            </div>
+                            <div class="rounded-2xl bg-[#9ca78c] text-[#141b12] p-3.5 font-mono shadow-inner border-2 border-slate-700 space-y-1">
+                                <div id="hp-lcd-stack" class="flex flex-wrap gap-3 text-[10px] font-bold opacity-80"></div>
+                                <div id="hp-lcd-main" class="text-2xl sm:text-3xl font-extrabold text-right tracking-tight truncate">0</div>
+                                <div id="hp-lcd-bases" class="flex flex-wrap gap-3 text-[10px] pt-1 border-t border-black/15"></div>
+                            </div>
+                            <div class="grid grid-cols-5 gap-1.5 text-[10px] font-mono">
+                                <button type="button" data-hp-tvm="n" class="p-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-600/40 text-amber-200"><div class="font-extrabold">n</div><div id="hp-tvm-val-n" class="truncate opacity-80">12</div></button>
+                                <button type="button" data-hp-tvm="i" class="p-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-600/40 text-amber-200"><div class="font-extrabold">i%</div><div id="hp-tvm-val-i" class="truncate opacity-80">1.5</div></button>
+                                <button type="button" data-hp-tvm="pv" class="p-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-600/40 text-amber-200"><div class="font-extrabold">PV</div><div id="hp-tvm-val-pv" class="truncate opacity-80">-10,000</div></button>
+                                <button type="button" data-hp-tvm="pmt" class="p-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-600/40 text-amber-200"><div class="font-extrabold">PMT</div><div id="hp-tvm-val-pmt" class="truncate opacity-80">0</div></button>
+                                <button type="button" data-hp-tvm="fv" class="p-1.5 rounded-lg bg-amber-900/50 hover:bg-amber-800/70 border border-amber-600/40 text-amber-200"><div class="font-extrabold">FV</div><div id="hp-tvm-val-fv" class="truncate opacity-80">0</div></button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                <span class="text-slate-400 font-bold">Resolver TVM direto:</span>
+                                <button type="button" data-hp-solve="pmt" class="px-2 py-1 rounded bg-sky-600/25 text-sky-300 hover:bg-sky-600/40 font-bold">Calc PMT</button>
+                                <button type="button" data-hp-solve="fv" class="px-2 py-1 rounded bg-sky-600/25 text-sky-300 hover:bg-sky-600/40 font-bold">Calc FV</button>
+                                <button type="button" data-hp-solve="pv" class="px-2 py-1 rounded bg-sky-600/25 text-sky-300 hover:bg-sky-600/40 font-bold">Calc PV</button>
+                                <button type="button" data-hp-solve="i" class="px-2 py-1 rounded bg-sky-600/25 text-sky-300 hover:bg-sky-600/40 font-bold">Calc i%</button>
+                            </div>
+                            <div class="grid grid-cols-5 gap-1.5 text-xs font-bold">
+                                <button type="button" data-hp-key="SIN" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">sin</button>
+                                <button type="button" data-hp-key="COS" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">cos</button>
+                                <button type="button" data-hp-key="TAN" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">tan</button>
+                                <button type="button" data-hp-key="LN" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">ln</button>
+                                <button type="button" data-hp-key="LOG" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">log</button>
+
+                                <button type="button" data-hp-key="POWY" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">yˣ</button>
+                                <button type="button" data-hp-key="SQRT" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">√x</button>
+                                <button type="button" data-hp-key="POW2" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">x²</button>
+                                <button type="button" data-hp-key="INV" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">1/x</button>
+                                <button type="button" data-hp-key="FACT" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">n!</button>
+
+                                <button type="button" data-hp-key="SWAP" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">x⇄y</button>
+                                <button type="button" data-hp-key="RDOWN" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">R↓</button>
+                                <button type="button" data-hp-key="STO0" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300">STO</button>
+                                <button type="button" data-hp-key="RCL0" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300">RCL</button>
+                                <button type="button" data-hp-key="CLX" class="py-2 rounded-xl bg-rose-700/80 hover:bg-rose-600 text-white">CLX</button>
+
+                                <button type="button" data-hp-key="7" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">7</button>
+                                <button type="button" data-hp-key="8" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">8</button>
+                                <button type="button" data-hp-key="9" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">9</button>
+                                <button type="button" data-hp-key="/" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-sm">÷</button>
+                                <button type="button" data-hp-key="PCT" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300">%</button>
+
+                                <button type="button" data-hp-key="4" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">4</button>
+                                <button type="button" data-hp-key="5" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">5</button>
+                                <button type="button" data-hp-key="6" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">6</button>
+                                <button type="button" data-hp-key="*" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-sm">×</button>
+                                <button type="button" data-hp-key="CHS" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700">CHS</button>
+
+                                <button type="button" data-hp-key="1" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">1</button>
+                                <button type="button" data-hp-key="2" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">2</button>
+                                <button type="button" data-hp-key="3" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">3</button>
+                                <button type="button" data-hp-key="-" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-sm">−</button>
+                                <button type="button" data-hp-key="PI" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300">π</button>
+
+                                <button type="button" data-hp-key="0" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">0</button>
+                                <button type="button" data-hp-key="." class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm">.</button>
+                                <button type="button" data-hp-key="ENTER" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white">ENTER</button>
+                                <button type="button" data-hp-key="+" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-sm">+</button>
+                                <button type="button" data-hp-key="=" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm">=</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 39. Societe Messenger (Estilo ICQ / MSN Live P2P) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-sky-600/15 text-sky-600 flex items-center justify-center shrink-0"><i class="fas fa-user-friends"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Société Messenger · ICQ & MSN P2P</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Presença ao vivo via Gun.js, emoticons, som "uh-oh" e Chamar Atenção!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-messenger" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div id="msn-chat-card" class="rounded-2xl border border-sky-200 dark:border-slate-700 overflow-hidden bg-gradient-to-b from-sky-50/70 to-white dark:from-slate-800/70 dark:to-slate-900">
+                            <div class="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-teal-500 text-white flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fas fa-comment-dots"></i>
+                                    <span id="msn-peer-title" class="font-extrabold text-xs sm:text-sm truncate">MSN Lounge #geral</span>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <select id="msn-my-status" class="px-2 py-1 rounded-lg bg-white/20 text-white text-[11px] font-bold focus:outline-none">
+                                        <option value="online" class="text-slate-900">🟢 Online</option>
+                                        <option value="away" class="text-slate-900">🟡 Ausente</option>
+                                        <option value="busy" class="text-slate-900">🔴 Ocupado</option>
+                                        <option value="offline" class="text-slate-900">⚪ Invisível</option>
+                                    </select>
+                                    <input id="msn-subnick-inp" type="text" placeholder="Seu subnick..." value="Online no Société Universal ✨" class="w-40 px-2.5 py-1 rounded-lg bg-white/20 placeholder-white/75 text-white text-[11px] focus:outline-none">
+                                    <button id="msn-sound-btn" type="button" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs" title="Alternar som"><i class="fas fa-volume-up text-emerald-200"></i></button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 min-h-[340px]">
+                                <div id="msn-contacts-list" class="p-2.5 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 space-y-1.5 max-h-[340px] overflow-y-auto bg-slate-50/60 dark:bg-slate-950/30"></div>
+                                <div class="md:col-span-2 flex flex-col justify-between">
+                                    <div id="msn-messages" class="p-3.5 space-y-2.5 h-[265px] overflow-y-auto"></div>
+                                    <div id="msn-emo-bar" class="hidden px-3 py-1.5 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-1.5 bg-white/80 dark:bg-slate-900">
+                                        <button type="button" data-msn-emo=":)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😊 :)</button>
+                                        <button type="button" data-msn-emo=":D" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😄 :D</button>
+                                        <button type="button" data-msn-emo=";)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😉 ;)</button>
+                                        <button type="button" data-msn-emo="(H)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😎 (H)</button>
+                                        <button type="button" data-msn-emo="(L)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">❤️ (L)</button>
+                                        <button type="button" data-msn-emo="(*)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">⭐ (*)</button>
+                                        <button type="button" data-msn-emo="(rock)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">🤘 (rock)</button>
+                                    </div>
+                                    <form id="msn-form" class="p-2.5 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2 bg-white/90 dark:bg-slate-900">
+                                        <button id="msn-emo-btn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" title="Emoticons">😊</button>
+                                        <button id="msn-nudge-btn" type="button" class="px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0" title="Chamar atenção!">⚡ Nudge</button>
+                                        <input id="msn-input" type="text" placeholder="Digite sua mensagem..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none">
+                                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">Enviar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 40. Verificador Checksum & Hash de Arquivos (SHA-256 / SHA-512 / MD5 / CRC32) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-emerald-600/15 text-emerald-600 flex items-center justify-center shrink-0"><i class="fas fa-fingerprint"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Verificador Checksum & Hash · SHA-256 / MD5</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Verifique integridade de ISOs, executáveis e PDFs localmente sem upload</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-checksum" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label id="chk-dropzone" class="p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 transition">
+                                <i class="fas fa-file-shield text-2xl text-emerald-600"></i>
+                                <span class="text-xs font-bold">Arraste ou selecione qualquer arquivo local</span>
+                                <span id="chk-file-meta" class="text-[10px] text-slate-400">--</span>
+                                <input id="chk-file-input" type="file" class="hidden">
+                            </label>
+                            <div class="space-y-2">
+                                <textarea id="chk-text-input" rows="2" placeholder="Ou cole texto UTF-8 para gerar checksums..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">Societe Universal 2.0</textarea>
+                                <button id="chk-text-btn" type="button" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-bold">Calcular Hash do Texto</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <div class="flex items-center gap-1.5"><span class="w-16 font-bold text-slate-500">SHA-256</span><input id="chk-sha256" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"><button type="button" data-chk-copy="sha256" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copiar</button></div>
+                            <div class="flex items-center gap-1.5"><span class="w-16 font-bold text-slate-500">MD5</span><input id="chk-md5" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"><button type="button" data-chk-copy="md5" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copiar</button></div>
+                            <div class="flex items-center gap-1.5"><span class="w-16 font-bold text-slate-500">SHA-1</span><input id="chk-sha1" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"><button type="button" data-chk-copy="sha1" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copiar</button></div>
+                            <div class="flex items-center gap-1.5"><span class="w-16 font-bold text-slate-500">CRC-32</span><input id="chk-crc32" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"><button type="button" data-chk-copy="crc32" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copiar</button></div>
+                            <div class="sm:col-span-2 flex items-center gap-1.5"><span class="w-16 font-bold text-slate-500">SHA-512</span><input id="chk-sha512" readonly class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono text-[11px]"><button type="button" data-chk-copy="sha512" class="px-2 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-[10px] font-bold">Copiar</button></div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <input id="chk-compare-input" type="text" placeholder="Comparar com hash oficial (cole o SHA-256 / MD5 / SHA-1 esperado)..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                            <div id="chk-compare-badge" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 41. Calculadora Brasil (Salario Liquido INSS/IRRF & SAC vs Price) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-teal-600/15 text-teal-600 flex items-center justify-center shrink-0"><i class="fas fa-percent"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Calculadora Brasil · Salário Líquido & SAC/Price</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Descontos progressivos INSS/IRRF, FGTS e comparativo SAC vs. Tabela Price</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-clt" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <button id="clt-tab-salary" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-bg text-white">Salário Líquido CLT</button>
+                            <button id="clt-tab-loan" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Financiamento SAC vs Price</button>
+                        </div>
+                        <div id="clt-panel-salary" class="space-y-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                <input id="clt-gross" type="number" value="6500" placeholder="Salário Bruto" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="clt-deps" type="number" value="0" placeholder="Dependentes" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="clt-other" type="number" value="0" placeholder="Outros desc." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <label class="flex items-center gap-1.5 text-[11px] font-semibold px-2"><input id="clt-simplified" type="checkbox" checked><span>Desc. Simplificado</span></label>
+                                <button id="clt-calc-btn" type="button" class="px-3 py-2 rounded-xl accent-bg text-white text-xs font-bold">Calcular Salário</button>
+                            </div>
+                            <div id="clt-salary-out"></div>
+                        </div>
+                        <div id="clt-panel-loan" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                <input id="clt-loan-val" type="number" value="300000" placeholder="Valor Imóvel" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="clt-loan-down" type="number" value="60000" placeholder="Entrada" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="clt-loan-rate" type="number" step="0.1" value="10.5" placeholder="Taxa % a.a." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="clt-loan-months" type="number" value="240" placeholder="Meses" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <button id="clt-loan-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simular Parcelas</button>
+                            </div>
+                            <div id="clt-loan-out"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 42. Conversor Universal & Fusos Cloud -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-indigo-600/15 text-indigo-600 flex items-center justify-center shrink-0"><i class="fas fa-exchange-alt"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Conversor Universal · Banda, Bases & Fusos Cloud</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Mbps/MBps, tempo de download, DEC/HEX/BIN, temperatura e regiões AWS ao vivo</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-units" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Velocidade de Rede & Tempo de Transferência</div>
+                                <div class="flex gap-2">
+                                    <input id="uni-band-val" type="number" value="300" class="w-28 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                    <select id="uni-band-unit" class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <option value="Mbps">Mbps</option><option value="Gbps">Gbps</option><option value="MB/s">MB/s</option><option value="MiB/s">MiB/s</option>
+                                    </select>
+                                    <input id="uni-dl-size" type="number" value="50" class="w-24 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" title="Tamanho em GB">
+                                    <span class="text-xs self-center text-slate-400">GB</span>
+                                </div>
+                                <div id="uni-dl-out" class="text-xs font-bold text-emerald-600 dark:text-emerald-400"></div>
+                                <div id="uni-band-out" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Bases Numéricas & Temperatura</div>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <div><span class="text-[10px] text-slate-400">DEC</span><input id="uni-base-dec" value="255" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono"></div>
+                                    <div><span class="text-[10px] text-slate-400">HEX</span><input id="uni-base-hex" value="FF" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono"></div>
+                                    <div><span class="text-[10px] text-slate-400">BIN</span><input id="uni-base-bin" value="11111111" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono"></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div><span class="text-[10px] text-slate-400">Celsius (°C)</span><input id="uni-temp-c" type="number" value="25" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono"></div>
+                                    <div><span class="text-[10px] text-slate-400">Fahrenheit (°F)</span><input id="uni-temp-f" type="number" value="77" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 font-mono"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Relógio Mundial & Regiões Cloud</span>
+                                <div class="flex items-center gap-2">
+                                    <input id="uni-clock-ref" type="datetime-local" class="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <button id="uni-clock-now-btn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Ao vivo</button>
+                                </div>
+                            </div>
+                            <div id="uni-clock-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 43. Terminal CLI Sandbox (DevOps & Rede) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0"><i class="fas fa-terminal"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Terminal CLI Sandbox · DevOps & Rede</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Comandos reais dig, cidr, chmod, epoch, sha256, base64, jq e histórico</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-cli" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <div class="flex flex-wrap gap-1.5 text-[10px]">
+                            <button type="button" data-cli-cmd="help" class="px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-mono">help</button>
+                            <button type="button" data-cli-cmd="cidr 10.20.0.0/22" class="px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 font-mono">cidr 10.20.0.0/22</button>
+                            <button type="button" data-cli-cmd="dig cloudflare.com A" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-mono">dig cloudflare.com</button>
+                            <button type="button" data-cli-cmd="chmod 750" class="px-2.5 py-1 rounded-lg bg-slate-800 text-sky-300 font-mono">chmod 750</button>
+                            <button type="button" data-cli-cmd="epoch now" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-mono">epoch now</button>
+                            <button type="button" data-cli-cmd="sha256 societe" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 font-mono">sha256 societe</button>
+                        </div>
+                        <div class="rounded-2xl bg-slate-950 text-slate-100 p-4 font-mono text-xs border border-slate-800 space-y-2">
+                            <div id="cli-output" class="h-64 overflow-y-auto space-y-1.5"></div>
+                            <form id="cli-form" class="flex items-center gap-2 pt-2 border-t border-slate-800">
+                                <span class="text-emerald-400 font-bold shrink-0">antigravity@societe:~$</span>
+                                <input id="cli-input" type="text" autocomplete="off" placeholder="Digite um comando (ex: help, cidr 192.168.1.0/24, chmod 755)..." class="flex-1 bg-transparent text-slate-100 focus:outline-none">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 44. Fliperama Retro (Campo Minado + Snake + 2048) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-fuchsia-600/15 text-fuchsia-600 flex items-center justify-center shrink-0"><i class="fas fa-gamepad"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Fliperama Retrô · Campo Minado, Snake & 2048</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">3 clássicos offline com recorde salvo no navegador</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-arcade" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button id="arc-tab-mines" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold accent-bg text-white">💣 Campo Minado</button>
+                            <button id="arc-tab-snake" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">🐍 Snake</button>
+                            <button id="arc-tab-2048" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">🔢 2048</button>
+                        </div>
+                        <div id="arc-panel-mines" class="flex flex-col items-center gap-2.5">
+                            <div class="flex items-center gap-3 text-xs font-bold">
+                                <span>Minas: <b id="arc-mines-left">10</b></span>
+                                <span>Tempo: <b id="arc-mines-timer">0s</b></span>
+                                <button id="arc-mines-flag" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs">🚩 Bandeira</button>
+                                <button id="arc-mines-reset" type="button" class="px-2.5 py-1 rounded-lg accent-bg text-white text-xs">Novo Jogo</button>
+                            </div>
+                            <div id="arc-mines-grid" class="grid grid-cols-9 gap-1 p-2 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></div>
+                            <div id="arc-mines-status" class="text-xs font-semibold text-slate-500"></div>
+                        </div>
+                        <div id="arc-panel-snake" class="hidden flex flex-col items-center gap-2.5">
+                            <div class="flex items-center gap-4 text-xs font-bold">
+                                <span>Pontos: <b id="arc-snake-score">0</b></span>
+                                <span>Recorde: <b id="arc-snake-best">0</b></span>
+                                <button id="arc-snake-start" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white">Iniciar Snake</button>
+                            </div>
+                            <canvas id="arc-snake-canvas" width="320" height="320" class="rounded-2xl border border-slate-700 shadow-lg"></canvas>
+                            <div class="grid grid-cols-3 gap-1 w-32 text-xs">
+                                <div></div><button type="button" data-snake-dir="up" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">↑</button><div></div>
+                                <button type="button" data-snake-dir="left" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">←</button>
+                                <button type="button" data-snake-dir="down" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">↓</button>
+                                <button type="button" data-snake-dir="right" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">→</button>
+                            </div>
+                        </div>
+                        <div id="arc-panel-2048" class="hidden flex flex-col items-center gap-2.5">
+                            <div class="flex items-center gap-4 text-xs font-bold">
+                                <span>Score: <b id="arc-2048-score">0</b></span>
+                                <span>Recorde: <b id="arc-2048-best">0</b></span>
+                                <button id="arc-2048-reset" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white">Reiniciar 2048</button>
+                            </div>
+                            <div id="arc-2048-grid" class="grid grid-cols-4 gap-2 w-72 p-2.5 rounded-2xl bg-slate-300/70 dark:bg-slate-900"></div>
+                            <div class="grid grid-cols-3 gap-1 w-32 text-xs">
+                                <div></div><button type="button" data-2048-dir="up" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">↑</button><div></div>
+                                <button type="button" data-2048-dir="left" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">←</button>
+                                <button type="button" data-2048-dir="down" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">↓</button>
+                                <button type="button" data-2048-dir="right" class="py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold">→</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 </div><!-- /#apps-stage -->
             </section>
 
@@ -16524,6 +16884,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #06b6d4 0%, #2563eb 100%)',
                             badge: 'Mbps',
                             keywords: 'speedtest velocidade internet ping jitter download upload fibra'
+                        },
+                        {
+                            key: 'units',
+                            name: 'Conversor & Fusos',
+                            title: 'Conversor Universal · Banda, Bases & Fusos Cloud',
+                            desc: 'Mbps/MBps, DEC/HEX/BIN & AWS Clocks',
+                            icon: 'fa-exchange-alt',
+                            grad: 'linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%)',
+                            badge: 'Conv',
+                            keywords: 'conversor mbps mb/s hex bin dec temperatura fuso horario aws utc brt relogio mundial'
                         }
                     ]
                 },
@@ -16682,6 +17052,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
                             badge: 'Logs',
                             keywords: 'loglens observability logs json syslog apache z-score clustering anomaly'
+                        },
+                        {
+                            key: 'cli',
+                            name: 'Terminal CLI',
+                            title: 'Terminal CLI Sandbox · DevOps & Rede',
+                            desc: 'dig, cidr, chmod, sha256 & jq',
+                            icon: 'fa-terminal',
+                            grad: 'linear-gradient(135deg, #1e293b 0%, #059669 100%)',
+                            badge: 'CLI',
+                            keywords: 'terminal cli bash linux dig cidr chmod epoch sha256 jq base64'
                         }
                     ]
                 },
@@ -16751,6 +17131,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)',
                             badge: '0',
                             keywords: 'gubbins patrimonio ativos hardware lab emprestimos garantia qr etiqueta'
+                        },
+                        {
+                            key: 'clt',
+                            name: 'Calc Salário & Fin',
+                            title: 'Calculadora Brasil · Salário Líquido & SAC/Price',
+                            desc: 'INSS/IRRF, FGTS e financiamento',
+                            icon: 'fa-percent',
+                            grad: 'linear-gradient(135deg, #0d9488 0%, #059669 100%)',
+                            badge: 'CLT',
+                            keywords: 'salario liquido clt inss irrf fgts financiamento sac price parcelas'
+                        },
+                        {
+                            key: 'hpcalc',
+                            name: 'HP-12C & RPN',
+                            title: 'Calculadora HP-12C · RPN & Científica',
+                            desc: 'Pilha RPN, TVM financeiro & HEX/BIN',
+                            icon: 'fa-calculator',
+                            grad: 'linear-gradient(135deg, #d97706 0%, #78350f 100%)',
+                            badge: 'RPN',
+                            keywords: 'hp 12c hp12c calculadora cientifica rpn tvm pv fv pmt hex bin programador'
                         }
                     ]
                 },
@@ -16810,6 +17210,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)',
                             badge: '25m',
                             keywords: 'pomodoro foco timer estudo produtividade deep work ciclos'
+                        },
+                        {
+                            key: 'messenger',
+                            name: 'Messenger P2P',
+                            title: 'Société Messenger · ICQ & MSN P2P',
+                            desc: 'Status, emoticons, som & Nudge',
+                            icon: 'fa-user-friends',
+                            grad: 'linear-gradient(135deg, #0284c7 0%, #14b8a6 100%)',
+                            badge: 'MSN',
+                            keywords: 'messenger icq msn chat p2p nudge chamar atencao status online gunjs'
+                        },
+                        {
+                            key: 'arcade',
+                            name: 'Fliperama',
+                            title: 'Fliperama Retrô · Campo Minado, Snake & 2048',
+                            desc: '3 clássicos offline com recorde',
+                            icon: 'fa-gamepad',
+                            grad: 'linear-gradient(135deg, #c026d3 0%, #7c3aed 100%)',
+                            badge: '3×1',
+                            keywords: 'fliperama retro jogo campo minado minesweeper snake cobrinha 2048'
                         }
                     ]
                 },
@@ -16869,6 +17289,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
                             badge: 'RegEx',
                             keywords: 'regex regexp expressao regular match ipv4 sha256 jwt email logs'
+                        },
+                        {
+                            key: 'checksum',
+                            name: 'Checksum Hash',
+                            title: 'Verificador Checksum & Hash · SHA-256 / MD5',
+                            desc: 'SHA-256, SHA-512, MD5 & CRC-32 local',
+                            icon: 'fa-file-shield',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
+                            badge: 'SHA',
+                            keywords: 'checksum hash md5 sha256 sha512 sha1 crc32 integridade arquivo iso exe'
                         }
                     ]
                 }
@@ -17232,6 +17662,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     if (box && !box.innerHTML.trim()) BrasilUtilsApp.lookupHolidays?.();
                     return;
                 }
+                if (key === 'hpcalc' && typeof HpCalcApp !== 'undefined') { HpCalcApp.render?.(); return; }
+                if (key === 'messenger' && typeof MessengerApp !== 'undefined') { MessengerApp.publishPresence?.(); MessengerApp.renderMessages?.(); return; }
+                if (key === 'checksum' && typeof ChecksumApp !== 'undefined') { ChecksumApp.compare?.(); return; }
+                if (key === 'clt' && typeof CltFinanceApp !== 'undefined') { CltFinanceApp.calculateSalary?.(); CltFinanceApp.calculateLoan?.(); return; }
+                if (key === 'units' && typeof UnitsClockApp !== 'undefined') { UnitsClockApp.updateClocks?.(); UnitsClockApp.updateBand?.(); return; }
+                if (key === 'cli' && typeof TerminalCliApp !== 'undefined') { setTimeout(() => document.getElementById('cli-input')?.focus(), 80); return; }
+                if (key === 'arcade' && typeof ArcadeApp !== 'undefined') { ArcadeApp.renderMines?.(); ArcadeApp.drawSnake?.(); ArcadeApp.render2048?.(); return; }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -18774,5 +19211,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-pack-office.js?v=20261208"></script>
     <script src="assets/apps-pack-net.js?v=20261208"></script>
     <script src="assets/apps-pack-pro.js?v=20261208"></script>
+    <script src="assets/apps-pack-retro.js?v=20261208"></script>
 </body>
 </html>

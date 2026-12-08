@@ -679,7 +679,7 @@
                             <i class="fas fa-desktop accent-text"></i><span>Subir do Desktop (Drive)</span>
                         </button>
                     </div>
-                    <p id="composer-drive-status" class="hidden text-[11px] font-medium text-sky-600 dark:text-sky-400 flex items-center gap-1.5"></p>
+                    <p id="composer-drive-status" class="hidden text-[11px] font-medium text-sky-600 dark:text-sky-400 flex flex-wrap items-center gap-1.5"></p>
                     <div id="composer-attachment-preview" class="hidden flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/30 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                             <i id="composer-attachment-icon" class="fas fa-file accent-text text-sm shrink-0"></i>
@@ -4870,19 +4870,73 @@
         // =====================================================================
         const GoogleDriveManager = {
             FOLDER_NAME: 'Société Uploads',
-            SCOPE: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+            SAFE_SCOPE: 'https://www.googleapis.com/auth/drive.file',
+            FULL_SCOPE: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly',
+            STORAGE_KEY: 'societe_drive_token_v1',
+            GRANTED_KEY: 'societe_drive_granted_v1',
             accessToken: '',
             expiresAt: 0,
+            grantedScope: '',
             folderId: '',
             filterMode: 'all',
             searchQuery: '',
             loadedFiles: [],
+            pendingDesktopPick: false,
+
+            loadPersistedToken() {
+                try {
+                    const raw = sessionStorage.getItem(this.STORAGE_KEY);
+                    if (!raw) return false;
+                    const parsed = JSON.parse(raw);
+                    const curEmail = (GoogleAuth.user?.email || '').toLowerCase();
+                    const savedEmail = (parsed?.email || '').toLowerCase();
+                    if (curEmail && savedEmail && curEmail !== savedEmail) {
+                        sessionStorage.removeItem(this.STORAGE_KEY);
+                        return false;
+                    }
+                    if (parsed?.accessToken && Number(parsed.expiresAt || 0) > Date.now() + 60000) {
+                        this.accessToken = parsed.accessToken;
+                        this.expiresAt = Number(parsed.expiresAt);
+                        this.grantedScope = parsed.scope || this.SAFE_SCOPE;
+                        return true;
+                    }
+                    sessionStorage.removeItem(this.STORAGE_KEY);
+                } catch (_) {}
+                return false;
+            },
+
+            savePersistedToken(token, expiresInSec, scope) {
+                this.accessToken = token;
+                this.expiresAt = Date.now() + (Math.max(300, Number(expiresInSec || 3600)) * 1000);
+                this.grantedScope = scope || this.SAFE_SCOPE;
+                try {
+                    sessionStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+                        accessToken: this.accessToken,
+                        expiresAt: this.expiresAt,
+                        scope: this.grantedScope,
+                        email: GoogleAuth.user?.email || ''
+                    }));
+                    localStorage.setItem(this.GRANTED_KEY, '1');
+                } catch (_) {}
+            },
+
+            hasValidToken(requireFullRead = false) {
+                if (!this.accessToken || Date.now() >= this.expiresAt - 60000) {
+                    this.loadPersistedToken();
+                }
+                if (!this.accessToken || Date.now() >= this.expiresAt - 60000) return false;
+                if (requireFullRead && !String(this.grantedScope || '').includes('drive.readonly')) return false;
+                return true;
+            },
 
             clearSession() {
                 this.accessToken = '';
                 this.expiresAt = 0;
+                this.grantedScope = '';
                 this.folderId = '';
                 this.loadedFiles = [];
+                this.pendingDesktopPick = false;
+                try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (_) {}
             },
 
             formatBytes(bytes) {
@@ -4906,54 +4960,77 @@
                 return 'fa-file accent-text';
             },
 
-            setComposerStatus(msg = '', isError = false) {
+            setComposerStatus(msg = '', isError = false, actionHtml = '') {
                 const el = document.getElementById('composer-drive-status');
                 if (!el) return;
-                if (!msg) {
+                if (!msg && !actionHtml) {
                     el.classList.add('hidden');
                     el.innerHTML = '';
                     return;
                 }
-                el.classList.remove('hidden', 'text-sky-600', 'dark:text-sky-400', 'text-rose-500');
-                el.classList.add(isError ? 'text-rose-500' : 'text-sky-600');
-                if (!isError) el.classList.add('dark:text-sky-400');
-                el.innerHTML = isError
-                    ? `<i class="fas fa-exclamation-circle"></i><span>${escapeHtml(msg)}</span>`
-                    : `<i class="fas fa-circle-notch fa-spin"></i><span>${escapeHtml(msg)}</span>`;
+                el.classList.remove('hidden', 'text-sky-600', 'dark:text-sky-400', 'text-rose-500', 'text-emerald-600', 'dark:text-emerald-400');
+                el.classList.add(isError ? 'text-rose-500' : (actionHtml ? 'text-emerald-600' : 'text-sky-600'));
+                if (!isError) el.classList.add(actionHtml ? 'dark:text-emerald-400' : 'dark:text-sky-400');
+                const iconCls = isError ? 'fa-exclamation-circle' : (actionHtml ? 'fa-check-circle' : 'fa-circle-notch fa-spin');
+                el.innerHTML = `<i class="fas ${iconCls} shrink-0"></i><span class="flex-1">${escapeHtml(msg)}</span>${actionHtml || ''}`;
             },
 
-            async ensureToken() {
+            friendlyOAuthError(err) {
+                const raw = String(err?.message || err?.type || '').toLowerCase();
+                if (raw.includes('failed to open popup') || raw.includes('popup_failed_to_open')) {
+                    return 'O navegador bloqueou o popup do Google Drive. Libere popups para este site e clique no botão para autorizar.';
+                }
+                if (raw.includes('popup window closed') || raw.includes('popup_closed')) {
+                    return 'A janela do Google Drive foi fechada antes de concluir a permissão. Tente novamente e confirme o acesso.';
+                }
+                if (raw.includes('access_denied') || raw.includes('negada')) {
+                    return 'Permissão do Google Drive cancelada. É necessário aceitar o acesso à pasta do app para enviar/importar arquivos.';
+                }
+                return err?.message || 'Não foi possível autorizar o Google Drive.';
+            },
+
+            ensureToken({ requireFullRead = false, forceConsent = false } = {}) {
                 if (!GoogleAuth.requireAuth('Faça login com o Google para conectar ao seu Google Drive.')) {
-                    throw new Error('Autenticação necessária.');
+                    return Promise.reject(new Error('Autenticação necessária.'));
                 }
-                if (this.accessToken && Date.now() < this.expiresAt - 60000) {
-                    return this.accessToken;
+                if (this.hasValidToken(requireFullRead) && !forceConsent) {
+                    return Promise.resolve(this.accessToken);
                 }
-                const clientId = GoogleAuth.clientId || await GoogleAuth.resolveClientId();
+                const clientId = GoogleAuth.clientId || GoogleAuth.fallbackClientId;
                 if (!clientId || !window.google?.accounts?.oauth2) {
-                    throw new Error('Google OAuth2 indisponível no navegador.');
+                    return Promise.reject(new Error('Google OAuth2 indisponível no navegador. Recarregue a página.'));
                 }
+
+                const requestedScope = requireFullRead ? this.FULL_SCOPE : this.SAFE_SCOPE;
+                const previouslyGranted = localStorage.getItem(this.GRANTED_KEY) === '1';
 
                 return new Promise((resolve, reject) => {
                     try {
                         const tokenClient = google.accounts.oauth2.initTokenClient({
                             client_id: clientId,
-                            scope: this.SCOPE,
+                            scope: requestedScope,
                             hint: GoogleAuth.user?.email || undefined,
                             callback: (resp) => {
                                 if (resp && resp.access_token) {
-                                    this.accessToken = resp.access_token;
-                                    this.expiresAt = Date.now() + (Number(resp.expires_in || 3600) * 1000);
+                                    const granted = resp.scope || requestedScope;
+                                    this.savePersistedToken(resp.access_token, resp.expires_in, granted);
                                     resolve(this.accessToken);
                                 } else {
+                                    const errCode = String(resp?.error || '');
+                                    if (errCode === 'consent_required' || errCode === 'interaction_required') {
+                                        try { localStorage.removeItem(this.GRANTED_KEY); } catch (_) {}
+                                    }
                                     reject(new Error(resp?.error_description || resp?.error || 'Permissão do Google Drive negada.'));
                                 }
                             },
                             error_callback: (err) => {
-                                reject(new Error(err?.message || 'Janela de permissão do Google Drive cancelada ou bloqueada.'));
+                                reject(new Error(err?.message || err?.type || 'Popup window closed'));
                             }
                         });
-                        tokenClient.requestAccessToken({ prompt: this.accessToken ? '' : 'consent' });
+                        // Call synchronously inside user click stack to prevent browser popup blocking
+                        tokenClient.requestAccessToken({
+                            prompt: forceConsent ? 'consent' : (previouslyGranted ? '' : 'select_account')
+                        });
                     } catch (err) {
                         reject(err);
                     }
@@ -4972,9 +5049,42 @@
                 if (res.status === 401) {
                     this.accessToken = '';
                     this.expiresAt = 0;
-                    throw new Error('Sessão do Google Drive expirou. Tente novamente.');
+                    try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (_) {}
+                    throw new Error('Sessão do Google Drive expirou. Clique em Tentar novamente para reconectar.');
                 }
                 return res;
+            },
+
+            async startDesktopUploadFlow() {
+                if (!GoogleAuth.requireAuth('Faça login com o Google para enviar arquivos para o seu Google Drive.')) return;
+                const fileInput = document.getElementById('composer-desktop-file-input');
+                if (!fileInput) return;
+
+                if (this.hasValidToken()) {
+                    fileInput.click();
+                    return;
+                }
+
+                this.setComposerStatus('Autorizando acesso seguro ao Google Drive...');
+                try {
+                    await this.ensureToken({ requireFullRead: false });
+                    this.setComposerStatus(
+                        'Google Drive conectado! Escolha o arquivo do computador:',
+                        false,
+                        '<button type="button" id="composer-open-file-after-auth-btn" class="ml-1 px-2.5 py-1 rounded-lg accent-bg text-white text-[11px] font-bold hover:brightness-110 transition shrink-0">Selecionar arquivo</button>'
+                    );
+                    try {
+                        fileInput.click();
+                    } catch (_) {}
+                } catch (err) {
+                    const friendly = this.friendlyOAuthError(err);
+                    this.setComposerStatus(
+                        friendly,
+                        true,
+                        '<button type="button" id="composer-retry-drive-auth-btn" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold hover:brightness-110 transition shrink-0">Autorizar Drive</button>'
+                    );
+                    showToast(friendly, 'error');
+                }
             },
 
             async getOrCreateAppFolder() {
@@ -4982,7 +5092,7 @@
                 const q = `name = '${this.FOLDER_NAME.replace(/'/g, "\\'")}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
                 const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=5`;
                 const res = await this.driveFetch(searchUrl);
-                if (!res.ok) throw new Error('Falha ao localizar pasta no Google Drive.');
+                if (!res.ok) throw new Error(`Falha ao localizar pasta no Google Drive (HTTP ${res.status}).`);
                 const data = await res.json();
                 if (Array.isArray(data.files) && data.files.length) {
                     this.folderId = data.files[0].id;
@@ -4997,7 +5107,7 @@
                         mimeType: 'application/vnd.google-apps.folder'
                     })
                 });
-                if (!createRes.ok) throw new Error('Não foi possível criar a pasta da página no Google Drive.');
+                if (!createRes.ok) throw new Error(`Não foi possível criar a pasta da página no Google Drive (HTTP ${createRes.status}).`);
                 const created = await createRes.json();
                 this.folderId = created.id;
                 return this.folderId;
@@ -5066,9 +5176,13 @@
                     return;
                 }
                 try {
-                    this.setComposerStatus(`Conectando ao Google Drive para salvar "${file.name}"...`);
+                    if (!this.hasValidToken()) {
+                        this.setComposerStatus('Conectando ao Google Drive para salvar arquivo...');
+                        await this.ensureToken({ requireFullRead: false });
+                    }
+                    this.setComposerStatus(`Preparando pasta ${this.FOLDER_NAME} no Drive...`);
                     const folderId = await this.getOrCreateAppFolder();
-                    this.setComposerStatus(`Enviando "${file.name}" para a pasta ${this.FOLDER_NAME}...`);
+                    this.setComposerStatus(`Enviando "${file.name}" para ${this.FOLDER_NAME}...`);
 
                     const metadata = {
                         name: file.name,
@@ -5100,8 +5214,13 @@
                     this.setComposerStatus('');
                     showToast(`"${uploaded.name}" salvo no seu Google Drive (${this.FOLDER_NAME})!`, 'success');
                 } catch (err) {
-                    this.setComposerStatus(err?.message || 'Erro ao enviar arquivo para o Google Drive.', true);
-                    showToast(err?.message || 'Não foi possível salvar o arquivo no Google Drive.', 'error');
+                    const friendly = this.friendlyOAuthError(err);
+                    this.setComposerStatus(
+                        friendly,
+                        true,
+                        '<button type="button" id="composer-retry-drive-auth-btn" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold hover:brightness-110 transition shrink-0">Autorizar Drive</button>'
+                    );
+                    showToast(friendly, 'error');
                 }
             },
 
@@ -5111,6 +5230,19 @@
                 if (modal) {
                     modal.classList.remove('hidden');
                     modal.classList.add('flex');
+                }
+                // Request token immediately on synchronous click if not already cached
+                if (!this.hasValidToken()) {
+                    const listEl = document.getElementById('drive-files-list');
+                    if (listEl) {
+                        listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin text-lg accent-text mb-2 block"></i>Conectando ao Google Drive...</div>`;
+                    }
+                    try {
+                        await this.ensureToken({ requireFullRead: false });
+                    } catch (err) {
+                        this.renderPickerError(this.friendlyOAuthError(err));
+                        return;
+                    }
                 }
                 await this.loadFiles();
             },
@@ -5123,12 +5255,29 @@
                 }
             },
 
-            async loadFiles() {
+            renderPickerError(message) {
+                const listEl = document.getElementById('drive-files-list');
+                if (!listEl) return;
+                listEl.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs text-center space-y-3">
+                        <p class="font-semibold max-w-md mx-auto">${escapeHtml(message)}</p>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" id="drive-retry-btn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold transition">Autorizar e tentar novamente</button>
+                            <button type="button" id="drive-picker-upload-fallback-btn" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:brightness-95 transition">Enviar do computador</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            async loadFiles({ forceAuth = false, requireFullRead = false } = {}) {
                 const listEl = document.getElementById('drive-files-list');
                 if (!listEl) return;
                 listEl.innerHTML = `<div class="py-10 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin text-lg accent-text mb-2 block"></i>Carregando arquivos do Google Drive...</div>`;
 
                 try {
+                    if (forceAuth || !this.hasValidToken(requireFullRead)) {
+                        await this.ensureToken({ requireFullRead });
+                    }
                     const parts = ["trashed = false", "mimeType != 'application/vnd.google-apps.folder'"];
                     if (this.filterMode === 'image') {
                         parts.push("mimeType contains 'image/'");
@@ -5149,18 +5298,26 @@
                     const data = await res.json();
                     this.loadedFiles = Array.isArray(data.files) ? data.files : [];
 
+                    const hasFullScope = String(this.grantedScope || '').includes('drive.readonly');
+                    const scopeBanner = !hasFullScope
+                        ? `<div class="mb-2 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] text-sky-700 dark:text-sky-300">
+                               <span>Mostrando arquivos autorizados na pasta <strong>${escapeHtml(this.FOLDER_NAME)}</strong>.</span>
+                               <button type="button" id="drive-grant-readonly-btn" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold transition">Listar todo meu Drive</button>
+                           </div>`
+                        : '';
+
                     if (!this.loadedFiles.length) {
-                        listEl.innerHTML = `
-                            <div class="py-10 text-center text-xs text-slate-400 space-y-1">
-                                <i class="fab fa-google-drive text-2xl opacity-40 block mb-2"></i>
+                        listEl.innerHTML = scopeBanner + `
+                            <div class="py-8 text-center text-xs text-slate-400 space-y-2">
+                                <i class="fab fa-google-drive text-2xl opacity-40 block mb-1"></i>
                                 <div class="font-bold text-slate-500 dark:text-slate-300">Nenhum arquivo encontrado</div>
-                                <p>Tente outro filtro ou envie um arquivo do seu desktop para a pasta ${escapeHtml(this.FOLDER_NAME)}.</p>
+                                <p>Envie um arquivo do computador para a pasta ${escapeHtml(this.FOLDER_NAME)} ou clique em "Listar todo meu Drive".</p>
                             </div>
                         `;
                         return;
                     }
 
-                    listEl.innerHTML = this.loadedFiles.map(f => {
+                    listEl.innerHTML = scopeBanner + this.loadedFiles.map(f => {
                         const thumb = sanitizeUrl(f.thumbnailLink || '', '');
                         const isImg = String(f.mimeType || '').startsWith('image/');
                         return `
@@ -5184,12 +5341,7 @@
                         `;
                     }).join('');
                 } catch (err) {
-                    listEl.innerHTML = `
-                        <div class="p-4 rounded-2xl bg-rose-500/10 text-rose-500 text-xs text-center space-y-2">
-                            <p class="font-semibold">${escapeHtml(err?.message || 'Erro ao acessar o Google Drive.')}</p>
-                            <button type="button" id="drive-retry-btn" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-[11px] font-bold">Tentar novamente</button>
-                        </div>
-                    `;
+                    this.renderPickerError(this.friendlyOAuthError(err));
                 }
             },
 
@@ -10389,8 +10541,14 @@
 
             document.getElementById('composer-pick-drive-btn')?.addEventListener('click', () => GoogleDriveManager.openPickerModal());
             document.getElementById('composer-upload-desktop-btn')?.addEventListener('click', () => {
-                if (!GoogleAuth.requireAuth('Faça login com o Google para enviar arquivos para o seu Google Drive.')) return;
-                document.getElementById('composer-desktop-file-input')?.click();
+                GoogleDriveManager.startDesktopUploadFlow();
+            });
+            document.getElementById('composer-drive-status')?.addEventListener('click', e => {
+                if (e.target.closest('#composer-open-file-after-auth-btn')) {
+                    document.getElementById('composer-desktop-file-input')?.click();
+                } else if (e.target.closest('#composer-retry-drive-auth-btn')) {
+                    GoogleDriveManager.startDesktopUploadFlow();
+                }
             });
             document.getElementById('composer-desktop-file-input')?.addEventListener('change', async e => {
                 const file = e.target.files?.[0];
@@ -10423,9 +10581,17 @@
                 });
             });
             document.getElementById('drive-files-list')?.addEventListener('click', e => {
-                const retryBtn = e.target.closest('#drive-retry-btn');
-                if (retryBtn) {
-                    GoogleDriveManager.loadFiles();
+                if (e.target.closest('#drive-retry-btn')) {
+                    GoogleDriveManager.loadFiles({ forceAuth: true });
+                    return;
+                }
+                if (e.target.closest('#drive-grant-readonly-btn')) {
+                    GoogleDriveManager.loadFiles({ forceAuth: true, requireFullRead: true });
+                    return;
+                }
+                if (e.target.closest('#drive-picker-upload-fallback-btn')) {
+                    GoogleDriveManager.closePickerModal();
+                    GoogleDriveManager.startDesktopUploadFlow();
                     return;
                 }
                 const itemBtn = e.target.closest('[data-drive-file-id]');

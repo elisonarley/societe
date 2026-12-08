@@ -215,12 +215,58 @@
         }
         #sidebar-media-player.in-cockpit {
             width: 100%;
-            max-width: 480px;
+            max-width: none;
             margin: 0 auto;
-            box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+            border-radius: 0;
+            border-left-width: 0;
+            border-right-width: 0;
+            box-shadow: none;
+        }
+        #sidebar-media-player.in-cockpit .amp-body {
+            padding: 0.625rem 0.75rem;
+            gap: 0.5rem;
+        }
+        #sidebar-media-player.in-cockpit #winamp-eq-canvas {
+            height: 40px;
         }
         #sidebar-media-player.in-cockpit #deck-tv-stage {
-            max-height: 320px;
+            max-height: 168px;
+        }
+        #sidebar-media-player.in-cockpit #deck-playlist-list {
+            display: flex;
+            flex-direction: row;
+            gap: 0.375rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-height: none;
+            padding-bottom: 2px;
+        }
+        @media (min-width: 1024px) {
+            #sidebar-media-player.in-cockpit {
+                max-width: 480px;
+                border-radius: 1.5rem;
+                border-left-width: 1px;
+                border-right-width: 1px;
+                box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+            }
+            #sidebar-media-player.in-cockpit .amp-body {
+                padding: 0.875rem;
+                gap: 0.75rem;
+            }
+            #sidebar-media-player.in-cockpit #winamp-eq-canvas {
+                height: 62px;
+            }
+            #sidebar-media-player.in-cockpit #deck-tv-stage {
+                max-height: 270px;
+            }
+            #sidebar-media-player.in-cockpit #deck-playlist-list {
+                flex-direction: column;
+                overflow-x: hidden;
+                overflow-y: auto;
+                max-height: 175px;
+                gap: 0.25rem;
+                padding-bottom: 0;
+            }
         }
         @keyframes cockpitProgress {
             from { width: 0%; }
@@ -2602,15 +2648,21 @@
         <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-20 space-y-5">
-                <!-- Card: Reprodutor Clássico Winamp (Rádio & TV) - Habilitado apenas ao selecionar rádio ou TV -->
+                <!-- Card: Player Unificado Société AMP (Rádio, Áudio & TV ao Vivo + Playlist Rápida) -->
                 <div id="sidebar-media-anchor">
-                <div id="sidebar-media-player" class="hidden winamp-deck rounded-3xl overflow-hidden fade-in">
-                    <!-- Barra de Título Clássica Estilo Winamp -->
-                    <div class="winamp-titlebar px-3.5 py-2 flex items-center gap-2 select-none">
+                <div id="sidebar-media-player" class="hidden winamp-deck rounded-3xl overflow-hidden fade-in relative">
+                    <!-- Fundo reativo suave com arte da estação no modo Rádio/Áudio -->
+                    <div id="deck-art-backdrop" class="hidden absolute inset-0 bg-cover bg-center opacity-15 blur-2xl scale-125 pointer-events-none transition-all duration-500"></div>
+
+                    <!-- Barra de Título Única: Société AMP -->
+                    <div class="winamp-titlebar relative z-10 px-3.5 py-2 flex items-center gap-2 select-none">
                         <span id="deck-status-led" class="w-2 h-2 rounded-full accent-bg status-dot-pulse shrink-0"></span>
                         <div class="winamp-ridges"></div>
                         <span id="deck-titlebar-label" class="text-[10px] font-black tracking-[0.08em] text-slate-700 dark:text-slate-200 shrink-0">
                             Société AMP
+                        </span>
+                        <span id="deck-mode-badge" class="px-1.5 py-0.5 rounded-md bg-slate-900/10 dark:bg-white/10 text-[9px] font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                            FM
                         </span>
                         <div class="winamp-ridges"></div>
                         <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
@@ -2621,147 +2673,140 @@
                         </button>
                     </div>
 
-                    <!-- ==================== MODO RÁDIO / ÁUDIO (RETROAMP CLÁSSICO) ==================== -->
-                    <div id="deck-radio-view" class="p-3.5 space-y-3">
-                        <!-- Visor LCD Clássico -->
-                        <div class="winamp-lcd rounded-2xl p-3 space-y-2.5 text-slate-100">
-                            <div class="flex items-center justify-between gap-2.5">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <img id="deck-radio-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=FM" alt="Estação" onerror="this.src='https://placehold.co/80x80/007AFF/FFFFFF?text=FM'" class="w-10 h-10 rounded-xl object-cover shrink-0 border border-white/15 bg-slate-800">
+                    <div class="amp-body relative z-10 p-3.5 flex flex-col gap-2.5">
+                        <!-- VISOR UNIFICADO (Rádio / Áudio OU TV ao Vivo dentro do mesmo LCD) -->
+                        <div class="winamp-lcd rounded-2xl p-2.5 sm:p-3 space-y-2 text-slate-100">
+                            <!-- Sub-estágio A: Rádio / Áudio -->
+                            <div id="deck-stage-radio" class="space-y-2">
+                                <div class="flex items-center gap-2.5">
+                                    <img id="deck-radio-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=FM" alt="Estação" onerror="this.src='https://placehold.co/80x80/007AFF/FFFFFF?text=FM'" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-white/15 bg-slate-800 shadow">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-1.5 min-w-0">
+                                                <i id="deck-radio-state-icon" class="fas fa-play text-[9px] accent-text shrink-0"></i>
+                                                <span id="deck-radio-time" class="winamp-digits text-base sm:text-lg font-extrabold leading-none tracking-wider shrink-0">00:00</span>
+                                                <span id="deck-radio-state-label" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 truncate">AO VIVO · FM</span>
+                                            </div>
+                                            <div class="flex items-center gap-1 text-[9px] font-mono uppercase shrink-0">
+                                                <span id="deck-radio-bitrate" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-200 font-bold">128k</span>
+                                                <span id="deck-radio-codec" class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
+                                            </div>
+                                        </div>
+                                        <div id="deck-radio-station" class="text-xs sm:text-sm font-extrabold text-white truncate mt-1">Selecione uma rádio</div>
+                                        <div id="deck-radio-subtitle" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Rádio ao vivo</div>
+                                    </div>
+                                </div>
+
+                                <!-- Espectro / Equalizador Único Clicável -->
+                                <canvas id="winamp-eq-canvas" width="380" height="52" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Ondas · Espelho)" class="w-full h-[38px] rounded-xl bg-slate-950/75 border border-white/10 hover:border-white/30 cursor-pointer transition"></canvas>
+
+                                <!-- Faixa RDS + Indicadores -->
+                                <div class="flex items-center gap-1.5 bg-slate-950/75 border border-white/10 rounded-xl px-2 py-1">
+                                    <span id="deck-rds-badge" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider accent-bg text-white shrink-0 flex items-center gap-1">
+                                        <i class="fas fa-broadcast-tower text-[8px]"></i><span>RDS</span>
+                                    </span>
+                                    <div class="winamp-rds-viewport flex-1 min-w-0">
+                                        <div id="deck-rds-track" class="winamp-rds-track text-[11px] font-mono font-semibold text-slate-100">
+                                            <span>Sintonizando estação...</span>
+                                        </div>
+                                    </div>
+                                    <span id="deck-radio-stereo" class="hidden sm:inline text-[9px] font-mono font-extrabold accent-text shrink-0">STEREO</span>
+                                    <span id="deck-radio-mode-tag" class="hidden sm:inline text-[9px] font-mono text-emerald-400 font-bold shrink-0">LIVE</span>
+                                    <button id="deck-rds-refresh-btn" type="button" title="Atualizar faixa RDS" class="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0">
+                                        <i id="deck-rds-refresh-icon" class="fas fa-sync-alt text-[9px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Sub-estágio B: TV ao Vivo (dentro do mesmo Société AMP) -->
+                            <div id="deck-stage-tv" class="hidden space-y-2">
+                                <div id="deck-tv-stage" class="relative bg-black aspect-video w-full rounded-xl overflow-hidden border border-slate-700/60 shadow-inner">
+                                    <video id="hls-video" playsinline class="w-full h-full object-contain"></video>
+                                    <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                    <div id="tv-status-overlay" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center text-white p-3 text-center">
+                                        <i class="fas fa-satellite-dish text-lg mb-1.5 text-amber-400"></i>
+                                        <p id="tv-status-text" class="text-[11px] font-semibold leading-snug">Conectando ao sinal...</p>
+                                        <div class="mt-2 flex items-center gap-1.5">
+                                            <button id="tv-retry-btn" type="button" class="px-2.5 py-1 rounded-lg accent-bg text-[10px] font-bold hover:brightness-110 transition">Tentar</button>
+                                            <button id="tv-next-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold transition">Próximo</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 bg-slate-950/75 border border-white/10 rounded-xl px-2.5 py-1.5">
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <i id="deck-radio-state-icon" class="fas fa-play text-[9px] accent-text"></i>
-                                            <span id="deck-radio-time" class="winamp-digits text-lg font-extrabold leading-none tracking-wider">00:00</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">TV</span>
+                                            <span id="deck-tv-name" class="text-xs font-bold truncate text-white">Canal ao Vivo</span>
                                         </div>
-                                        <div id="deck-radio-state-label" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1 truncate">
-                                            AO VIVO · FM
-                                        </div>
+                                        <div id="deck-tv-cat" class="text-[10px] text-slate-400 truncate mt-0.5">Transmissão ao vivo</div>
                                     </div>
-                                </div>
-                                <!-- Spectrum Analyzer / Osciloscópio Clicável -->
-                                <canvas id="winamp-eq-canvas" width="112" height="36" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Osciloscópio · Espelho)" class="w-[112px] h-[36px] shrink-0 rounded-lg bg-slate-950/60 border border-white/10 hover:border-white/30 cursor-pointer transition"></canvas>
-                            </div>
-
-                            <!-- Faixa RDS (Radio Data System) -->
-                            <div class="flex items-center gap-1.5 bg-slate-950/75 border border-white/10 rounded-xl px-2 py-1.5">
-                                <span id="deck-rds-badge" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider accent-bg text-white shrink-0 flex items-center gap-1">
-                                    <i class="fas fa-broadcast-tower text-[8px]"></i><span>RDS</span>
-                                </span>
-                                <div class="winamp-rds-viewport flex-1 min-w-0">
-                                    <div id="deck-rds-track" class="winamp-rds-track text-[11px] font-mono font-semibold text-slate-100">
-                                        <span>Sintonizando estação...</span>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button id="deck-tv-guide-btn" type="button" title="Abrir Guia de Canais" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+                                            <i class="fas fa-tv text-[10px]"></i>
+                                        </button>
+                                        <button id="deck-tv-fullscreen-btn" type="button" title="Tela cheia do vídeo" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+                                            <i class="fas fa-expand text-[10px]"></i>
+                                        </button>
                                     </div>
-                                </div>
-                                <button id="deck-rds-refresh-btn" type="button" title="Atualizar faixa RDS" class="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0">
-                                    <i id="deck-rds-refresh-icon" class="fas fa-sync-alt text-[9px]"></i>
-                                </button>
-                            </div>
-
-                            <!-- Indicadores Técnicos Clássicos (Bitrate / Codec / Stereo) -->
-                            <div class="flex items-center justify-between gap-2 text-[9px] font-mono uppercase tracking-wider text-slate-400 pt-0.5">
-                                <div class="flex items-center gap-1.5">
-                                    <span id="deck-radio-bitrate" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-200 font-bold">128 kbps</span>
-                                    <span id="deck-radio-codec" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="deck-radio-stereo" class="font-extrabold accent-text">STEREO</span>
-                                    <span class="text-slate-600">·</span>
-                                    <span id="deck-radio-mode-tag" class="text-emerald-400 font-bold">LIVE</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Nome da Estação / Artista -->
-                        <div class="px-0.5 min-w-0">
-                            <div id="deck-radio-station" class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">Selecione uma rádio</div>
-                            <div id="deck-radio-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Rádio ao vivo</div>
-                        </div>
-
-                        <!-- Barra de Progresso (Faixas finitas) / Sintonia (Rádio ao vivo) -->
+                        <!-- Barra de Progresso (Faixas finitas) -->
                         <div id="deck-seek-wrap" class="hidden space-y-1">
                             <input id="deck-radio-seek" type="range" min="0" max="100" value="0" class="winamp-slider w-full">
                         </div>
 
-                        <!-- Controle de Volume Clássico -->
-                        <div class="flex items-center gap-2.5 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-3 py-2">
-                            <button id="deck-radio-mute-btn" type="button" title="Silenciar / Ativar som" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
-                                <i id="deck-radio-vol-icon" class="fas fa-volume-up text-xs"></i>
+                        <!-- Controle de Volume Unificado (Rádio, Áudio & TV HLS) -->
+                        <div id="deck-volume-row" class="flex items-center gap-2.5 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-3 py-1.5">
+                            <button id="deck-mute-btn" type="button" title="Silenciar / Ativar som" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
+                                <i id="deck-vol-icon" class="fas fa-volume-up text-xs"></i>
                             </button>
-                            <input id="deck-radio-volume" type="range" min="0" max="100" value="80" aria-label="Volume do reprodutor" class="winamp-slider flex-1">
-                            <span id="deck-radio-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
+                            <input id="deck-volume" type="range" min="0" max="100" value="80" aria-label="Volume do reprodutor" class="winamp-slider flex-1">
+                            <span id="deck-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
                         </div>
 
-                        <!-- Controles Clássicos de Transporte (Prev / Play / Pause / Stop / Next) -->
-                        <div class="grid grid-cols-5 gap-1.5">
-                            <button id="deck-prev-btn" type="button" title="Estação / Faixa anterior" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                        <!-- Controles Unificados de Transporte (Prev / Play / Pause / Stop / Next / Playlist) -->
+                        <div class="grid grid-cols-6 gap-1.5">
+                            <button id="deck-prev-btn" type="button" title="Anterior (Estação / Faixa / Canal)" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
                                 <i class="fas fa-step-backward text-[11px]"></i>
                             </button>
-                            <button id="deck-play-btn" type="button" title="Reproduzir" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-play-btn" type="button" title="Reproduzir" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
                                 <i class="fas fa-play text-[11px] ml-0.5"></i>
                             </button>
-                            <button id="deck-pause-btn" type="button" title="Pausar" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-pause-btn" type="button" title="Pausar" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
                                 <i class="fas fa-pause text-[11px]"></i>
                             </button>
-                            <button id="deck-stop-btn" type="button" title="Parar" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-stop-btn" type="button" title="Parar" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
                                 <i class="fas fa-stop text-[11px]"></i>
                             </button>
-                            <button id="deck-next-btn" type="button" title="Próxima estação / faixa" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-next-btn" type="button" title="Próximo (Estação / Faixa / Canal)" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
                                 <i class="fas fa-step-forward text-[11px]"></i>
                             </button>
+                            <button id="deck-playlist-toggle" type="button" title="Mostrar / Ocultar Playlist Rápida" class="winamp-btn winamp-btn-active h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-list-ul text-[11px]"></i>
+                            </button>
                         </div>
-                    </div>
 
-                    <!-- ==================== MODO TV AO VIVO ==================== -->
-                    <div id="deck-tv-view" class="hidden p-3.5 space-y-3">
-                        <div id="deck-tv-stage" class="relative bg-black aspect-video w-full rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
-                            <video id="hls-video" playsinline class="w-full h-full object-contain"></video>
-                            <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                            <div id="tv-status-overlay" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center text-white p-4 text-center">
-                                <i class="fas fa-satellite-dish text-xl mb-2 text-amber-400"></i>
-                                <p id="tv-status-text" class="text-[11px] font-semibold leading-snug">Conectando ao sinal...</p>
-                                <div class="mt-2.5 flex items-center gap-1.5">
-                                    <button id="tv-retry-btn" type="button" class="px-2.5 py-1 rounded-lg accent-bg text-[10px] font-bold hover:brightness-110 transition">Tentar</button>
-                                    <button id="tv-next-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold transition">Próximo</button>
+                        <!-- Acesso Rápido · Playlist Integrada (Rádios & TV dentro do Société AMP) -->
+                        <div id="deck-playlist-drawer" class="pt-2 border-t border-slate-300/60 dark:border-slate-700/70 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2 px-0.5">
+                                <div class="flex items-center gap-1">
+                                    <button type="button" data-deck-pl-tab="radio" class="deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] font-bold accent-bg text-white transition inline-flex items-center gap-1">
+                                        <i class="fas fa-broadcast-tower text-[9px]"></i><span>Rádios</span>
+                                    </button>
+                                    <button type="button" data-deck-pl-tab="tv" class="deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                        <i class="fas fa-tv text-[9px]"></i><span>TV</span>
+                                    </button>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div class="winamp-lcd rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-slate-100">
-                            <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">TV</span>
-                                    <span id="deck-tv-name" class="text-xs font-bold truncate">Canal ao Vivo</span>
+                                    <span id="deck-playlist-count" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">0</span>
+                                    <button id="deck-playlist-more-btn" type="button" title="Carregar mais estações ou abrir guia" class="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[9px] font-bold text-slate-600 dark:text-slate-300 transition">
+                                        + Mais
+                                    </button>
                                 </div>
-                                <div id="deck-tv-cat" class="text-[10px] text-slate-400 truncate mt-0.5">Transmissão ao vivo</div>
                             </div>
-                            <button id="deck-tv-fullscreen-btn" type="button" title="Tela cheia" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition shrink-0">
-                                <i class="fas fa-expand text-[10px]"></i>
-                            </button>
-                        </div>
-
-                        <!-- Volume TV (HLS) -->
-                        <div id="deck-tv-volume-row" class="flex items-center gap-2.5 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-3 py-2">
-                            <button id="deck-tv-mute-btn" type="button" title="Silenciar / Ativar áudio da TV" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
-                                <i id="deck-tv-vol-icon" class="fas fa-volume-up text-xs"></i>
-                            </button>
-                            <input id="deck-tv-volume" type="range" min="0" max="100" value="80" aria-label="Volume da TV" class="winamp-slider flex-1">
-                            <span id="deck-tv-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
-                        </div>
-
-                        <!-- Controles TV -->
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button id="deck-tv-prev-btn" type="button" title="Canal anterior" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-step-backward text-[11px]"></i>
-                            </button>
-                            <button id="deck-tv-play-btn" type="button" title="Pausar / Reproduzir TV" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
-                                <i id="deck-tv-play-icon" class="fas fa-pause text-[11px]"></i>
-                            </button>
-                            <button id="deck-tv-next-btn" type="button" title="Próximo canal" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-step-forward text-[11px]"></i>
-                            </button>
-                            <button id="deck-tv-guide-btn" type="button" title="Abrir Guia de Canais" class="winamp-btn h-9 rounded-xl flex items-center justify-center">
-                                <i class="fas fa-tv text-[11px]"></i>
-                            </button>
+                            <div id="deck-playlist-list" class="flex flex-col gap-1 max-h-[145px] overflow-y-auto pr-0.5"></div>
                         </div>
                     </div>
 
@@ -2901,77 +2946,78 @@
     </div>
 
     <!-- ==================== MODO TELA CHEIA · CENTRAL MULTIMÍDIA (PLAYER + CARDS DO FEED) ==================== -->
-    <div id="media-cockpit-overlay" class="hidden fixed inset-0 z-[115] cockpit-backdrop overflow-y-auto p-3 sm:p-5 lg:p-6 flex flex-col gap-4 fade-in">
+    <div id="media-cockpit-overlay" class="hidden fixed inset-0 h-[100dvh] w-screen z-[115] cockpit-backdrop overflow-hidden p-0 lg:p-5 flex flex-col gap-0 lg:gap-4 fade-in">
         <!-- Barra Superior Estilo Central Multimídia -->
-        <div class="cockpit-panel rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
-            <div class="flex items-center gap-3 min-w-0">
-                <img src="/assets/societe-logo.png" alt="Société" class="w-8 h-8 object-contain shrink-0">
+        <div class="cockpit-panel rounded-none lg:rounded-3xl px-3 py-2 lg:px-4 lg:py-3 flex flex-wrap items-center justify-between gap-2 lg:gap-3 shrink-0 shadow-lg border-x-0 border-t-0 lg:border">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img src="/assets/societe-logo.png" alt="Société" class="w-7 h-7 lg:w-8 lg:h-8 object-contain shrink-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="font-extrabold text-sm sm:text-base tracking-tight">Central Multimídia</span>
-                        <span id="cockpit-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold accent-bg text-white uppercase tracking-wider">AO VIVO</span>
+                        <span class="font-extrabold text-xs sm:text-sm lg:text-base tracking-tight truncate">Central Multimídia</span>
+                        <span id="cockpit-mode-pill" class="px-2 py-0.5 rounded-full text-[9px] lg:text-[10px] font-bold accent-bg text-white uppercase tracking-wider shrink-0">AO VIVO</span>
                     </div>
-                    <div id="cockpit-now-playing" class="text-[11px] opacity-70 truncate">Player sincronizado com o feed em tempo real</div>
+                    <div id="cockpit-now-playing" class="hidden sm:block text-[11px] opacity-70 truncate max-w-[260px]">Player sincronizado com o feed em tempo real</div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+            <div class="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                 <button type="button" data-cockpit-cat="all" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition shrink-0">Todas</button>
                 <button type="button" data-cockpit-cat="news" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Notícias</button>
+                <button type="button" data-cockpit-cat="videos" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Vídeos</button>
                 <button type="button" data-cockpit-cat="security" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">CyberSec</button>
                 <button type="button" data-cockpit-cat="tech" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Tech</button>
                 <button type="button" data-cockpit-cat="football" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Futebol</button>
                 <button type="button" data-cockpit-cat="finance" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Finanças</button>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="cockpit-clock" class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-xl bg-slate-500/10 tabular-nums">--:--</span>
-                <button id="cockpit-autorotate-btn" type="button" title="Pausar / Retomar rotação automática dos cards" class="px-2.5 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1.5 transition">
+            <div class="flex items-center gap-1.5 lg:gap-2 shrink-0">
+                <span id="cockpit-clock" class="font-mono text-xs lg:text-sm font-extrabold px-2 py-1 rounded-xl bg-slate-500/10 tabular-nums">--:--</span>
+                <button id="cockpit-autorotate-btn" type="button" title="Pausar / Retomar rotação automática dos cards" class="px-2 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[10px] lg:text-[11px] font-bold flex items-center gap-1 transition">
                     <i id="cockpit-autorotate-icon" class="fas fa-play text-[9px] accent-text"></i><span id="cockpit-autorotate-label">Auto 8s</span>
                 </button>
-                <button id="cockpit-native-fs-btn" type="button" title="Tela cheia do navegador (F11)" class="w-8 h-8 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 flex items-center justify-center transition">
+                <button id="cockpit-native-fs-btn" type="button" title="Tela cheia do navegador (F11)" class="hidden sm:flex w-8 h-8 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 items-center justify-center transition">
                     <i class="fas fa-desktop text-xs"></i>
                 </button>
-                <button id="cockpit-exit-btn" type="button" title="Sair do modo tela cheia (Esc)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
-                    <i class="fas fa-compress text-[10px]"></i><span>Minimizar</span>
+                <button id="cockpit-exit-btn" type="button" title="Sair do modo tela cheia (Esc)" class="px-2.5 lg:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-[11px] lg:text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fas fa-compress text-[10px]"></i><span class="hidden sm:inline">Minimizar</span>
                 </button>
             </div>
         </div>
 
-        <!-- Corpo Dividido Estilo Painel Multimídia: Cards do Feed (Esquerda) + Player Ativo (Direita) -->
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
-            <!-- Esquerda: Carrossel de Cards de Notícias do Feed + Atalhos Rápidos -->
-            <div class="lg:col-span-7 flex flex-col gap-4 min-w-0 justify-between">
-                <div id="cockpit-news-card-box" class="cockpit-panel rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 shadow-xl relative overflow-hidden">
-                    <div id="cockpit-news-hero" class="flex-1 flex flex-col justify-between gap-4">
-                        <div class="text-xs opacity-60 py-12 text-center">Carregando cards do feed...</div>
+        <!-- Corpo Dividido: No Smartphone Player no topo + Notícia preenchendo toda a tela; no Desktop Lado a Lado -->
+        <div class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 gap-0 lg:gap-5 overflow-hidden">
+            <!-- Feed News Cards + Mídia (Esquerda no Desktop / Abaixo do Player no Smartphone) -->
+            <div class="order-last lg:order-first lg:col-span-7 flex-1 min-h-0 flex flex-col gap-0 lg:gap-4 min-w-0">
+                <div id="cockpit-news-card-box" class="cockpit-panel rounded-none lg:rounded-3xl p-3.5 sm:p-5 lg:p-6 flex-1 min-h-0 flex flex-col justify-between gap-2.5 lg:gap-4 shadow-xl relative overflow-hidden border-x-0 border-b-0 lg:border">
+                    <div id="cockpit-news-hero" class="flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
+                        <div class="text-xs opacity-60 py-8 text-center">Carregando cards do feed...</div>
                     </div>
-                    <div class="space-y-3 pt-2">
+                    <div class="space-y-2 lg:space-y-3 pt-1 shrink-0">
                         <div class="h-1 w-full rounded-full bg-slate-500/20 overflow-hidden">
                             <div id="cockpit-progress-fill" class="h-full accent-bg rounded-full" style="width: 0%;"></div>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <button id="cockpit-prev-news-btn" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition">
+                            <div class="flex items-center gap-1.5 lg:gap-2">
+                                <button id="cockpit-prev-news-btn" type="button" class="px-3 py-1.5 lg:px-3.5 lg:py-2 rounded-xl lg:rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] lg:text-xs font-bold flex items-center gap-1.5 transition">
                                     <i class="fas fa-chevron-left text-[10px]"></i><span>Anterior</span>
                                 </button>
-                                <button id="cockpit-next-news-btn" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition">
+                                <button id="cockpit-next-news-btn" type="button" class="px-3 py-1.5 lg:px-3.5 lg:py-2 rounded-xl lg:rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] lg:text-xs font-bold flex items-center gap-1.5 transition">
                                     <span>Próxima</span><i class="fas fa-chevron-right text-[10px]"></i>
                                 </button>
-                                <span id="cockpit-news-counter" class="text-[11px] font-mono opacity-60 ml-1">0 / 0</span>
+                                <span id="cockpit-news-counter" class="text-[10px] lg:text-[11px] font-mono opacity-60 ml-1">0 / 0</span>
                             </div>
-                            <a id="cockpit-news-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl accent-bg text-white text-xs font-bold hover:brightness-110 transition flex items-center gap-1.5 shadow-sm">
+                            <a id="cockpit-news-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl lg:rounded-2xl accent-bg text-white text-[11px] lg:text-xs font-bold hover:brightness-110 transition flex items-center gap-1.5 shadow-sm">
                                 <span>Ler Matéria</span><i class="fas fa-external-link-alt text-[10px]"></i>
                             </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Próximas Notícias do Feed -->
-                <div id="cockpit-news-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0"></div>
+                <!-- Próximas Notícias do Feed (Desktop / Tablet) -->
+                <div id="cockpit-news-strip" class="hidden lg:grid grid-cols-3 gap-3 shrink-0"></div>
 
-                <!-- Atalhos Estilo Painel Veicular -->
-                <div class="cockpit-panel rounded-3xl px-4 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0">
+                <!-- Atalhos Estilo Painel Veicular (Desktop / Tablet) -->
+                <div class="hidden lg:flex cockpit-panel rounded-3xl px-4 py-2.5 items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider opacity-60 shrink-0 mr-1">Atalhos</span>
                     <div class="flex items-center gap-2">
                         <button type="button" data-cockpit-jump="radio" class="cockpit-shortcut-btn px-3 py-1.5 rounded-2xl bg-slate-500/12 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
@@ -2990,39 +3036,9 @@
                 </div>
             </div>
 
-            <!-- Direita: Equalizador/Arte Expandida (Música) + Slot ao vivo do Reprodutor + Troca Rápida -->
-            <div class="lg:col-span-5 flex flex-col justify-center items-center gap-3 min-w-0">
-                <!-- Palco Visual Expandido (visível apenas no modo Rádio/Música) -->
-                <div id="cockpit-music-stage" class="hidden w-full max-w-[480px] cockpit-panel rounded-3xl p-4 relative overflow-hidden shadow-xl">
-                    <div id="cockpit-art-backdrop" class="absolute inset-0 bg-cover bg-center opacity-25 blur-2xl scale-125 pointer-events-none transition-all duration-500"></div>
-                    <div class="relative z-10 space-y-3">
-                        <div class="flex items-center gap-3.5">
-                            <img id="cockpit-music-cover" src="https://placehold.co/120x120/007AFF/FFFFFF?text=FM" alt="Capa" onerror="this.src='https://placehold.co/120x120/007AFF/FFFFFF?text=FM'" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-lg border border-white/20 shrink-0 bg-slate-900">
-                            <div class="min-w-0 flex-1">
-                                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900/60 text-white text-[10px] font-bold uppercase tracking-wider mb-1">
-                                    <span class="w-1.5 h-1.5 rounded-full accent-bg animate-pulse"></span>
-                                    <span id="cockpit-music-badge">ESPECTRO AO VIVO</span>
-                                </div>
-                                <div id="cockpit-music-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Rádio ao Vivo</div>
-                                <div id="cockpit-music-sub" class="text-[11px] opacity-75 truncate mt-0.5">Société Audio</div>
-                            </div>
-                        </div>
-                        <canvas id="cockpit-eq-canvas" width="420" height="72" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Ondas · Espelho)" class="w-full h-[68px] rounded-2xl bg-slate-950/75 border border-white/15 cursor-pointer hover:border-white/30 transition"></canvas>
-                    </div>
-                </div>
-
+            <!-- Player Único Unificado Société AMP (Topo no Smartphone / Direita no Desktop) -->
+            <div class="order-first lg:order-last lg:col-span-5 flex flex-col justify-start lg:justify-center items-stretch lg:items-center min-w-0 shrink-0">
                 <div id="cockpit-player-slot" class="w-full flex items-center justify-center"></div>
-
-                <!-- Troca Rápida de Estação / Canal dentro do Cockpit -->
-                <div id="cockpit-quick-switcher" class="w-full max-w-[480px] cockpit-panel rounded-3xl p-3 space-y-2 shadow-lg">
-                    <div class="flex items-center justify-between gap-2 px-1">
-                        <span id="cockpit-switcher-title" class="text-[10px] font-bold uppercase tracking-wider opacity-70 flex items-center gap-1.5">
-                            <i class="fas fa-sliders-h accent-text"></i><span>Troca Rápida</span>
-                        </span>
-                        <span id="cockpit-switcher-count" class="text-[10px] font-mono opacity-60">--</span>
-                    </div>
-                    <div id="cockpit-switcher-list" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-                </div>
             </div>
         </div>
     </div>
@@ -7326,6 +7342,12 @@
                         tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
                         country: s.country || s.countrycode || ''
                     }));
+                    if (AppState.currentAudioTrack?.url && !AppState.radioPlaylist.some(item => item.url === AppState.currentAudioTrack.url)) {
+                        AppState.radioPlaylist.unshift(AppState.currentAudioTrack);
+                    }
+                    if (typeof MediaDeck !== 'undefined' && AppState.mediaDeckMode) {
+                        MediaDeck.renderDeckPlaylist();
+                    }
 
                     grid.innerHTML = stations.map((s, idx) => `
                         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2.5">
@@ -9131,9 +9153,14 @@
             clockTimerId: null,
             eqRafId: null,
             elapsedSeconds: 0,
-            eqBars: new Array(16).fill(2),
-            eqPeaks: new Array(16).fill(2),
+            eqBars: new Array(24).fill(2),
+            eqPeaks: new Array(24).fill(2),
             rdsToken: 0,
+            deckPlaylistOpen: true,
+            deckPlaylistTab: 'radio',
+            _playlistSeeded: false,
+            _playlistLoading: false,
+            _playlistPage: 0,
 
             formatClock(totalSec) {
                 const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
@@ -9155,8 +9182,7 @@
                     el.style.background = `linear-gradient(90deg, ${accent} 0%, ${accent} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`;
                 };
 
-                applyFill(document.getElementById('deck-radio-volume'));
-                applyFill(document.getElementById('deck-tv-volume'));
+                applyFill(document.getElementById('deck-volume'));
                 applyFill(document.getElementById('deck-radio-seek'));
             },
 
@@ -9216,12 +9242,9 @@
                     hlsVideo.muted = AppState.playerMuted;
                 }
 
-                const rVol = document.getElementById('deck-radio-volume');
-                const rPct = document.getElementById('deck-radio-vol-pct');
-                const rIcon = document.getElementById('deck-radio-vol-icon');
-                const tVol = document.getElementById('deck-tv-volume');
-                const tPct = document.getElementById('deck-tv-vol-pct');
-                const tIcon = document.getElementById('deck-tv-vol-icon');
+                const volEl = document.getElementById('deck-volume');
+                const pctEl = document.getElementById('deck-vol-pct');
+                const iconEl = document.getElementById('deck-vol-icon');
 
                 const displayVal = AppState.playerMuted ? 0 : clamped;
                 const iconClass = (AppState.playerMuted || clamped === 0)
@@ -9230,13 +9253,9 @@
                         ? 'fas fa-volume-down text-xs'
                         : 'fas fa-volume-up text-xs';
 
-                if (rVol) rVol.value = String(displayVal);
-                if (rPct) rPct.textContent = AppState.playerMuted ? 'MUTE' : `${clamped}%`;
-                if (rIcon) rIcon.className = iconClass;
-
-                if (tVol) tVol.value = String(displayVal);
-                if (tPct) tPct.textContent = AppState.playerMuted ? 'MUTE' : `${clamped}%`;
-                if (tIcon) tIcon.className = iconClass;
+                if (volEl) volEl.value = String(displayVal);
+                if (pctEl) pctEl.textContent = AppState.playerMuted ? 'MUTE' : `${clamped}%`;
+                if (iconEl) iconEl.className = iconClass;
 
                 this.syncSliderFills();
             },
@@ -9251,26 +9270,35 @@
 
                 [playBtn, pauseBtn, stopBtn].forEach(b => b?.classList.remove('winamp-btn-active'));
 
+                const isTv = AppState.mediaDeckMode === 'tv';
                 const isLive = AppState.currentAudioTrack?.isLive !== false;
                 if (state === 'playing') {
                     playBtn?.classList.add('winamp-btn-active');
-                    if (stateIcon) stateIcon.className = 'fas fa-play text-[9px] accent-text';
-                    if (stateLabel) stateLabel.textContent = isLive ? 'AO VIVO · FM' : 'REPRODUZINDO';
+                    if (!isTv) {
+                        if (stateIcon) stateIcon.className = 'fas fa-play text-[9px] accent-text shrink-0';
+                        if (stateLabel) stateLabel.textContent = isLive ? 'AO VIVO · FM' : 'REPRODUZINDO';
+                    }
                     led?.classList.add('status-dot-pulse');
                 } else if (state === 'loading') {
                     playBtn?.classList.add('winamp-btn-active');
-                    if (stateIcon) stateIcon.className = 'fas fa-circle-notch fa-spin text-[9px] accent-text';
-                    if (stateLabel) stateLabel.textContent = 'SINTONIZANDO...';
+                    if (!isTv) {
+                        if (stateIcon) stateIcon.className = 'fas fa-circle-notch fa-spin text-[9px] accent-text shrink-0';
+                        if (stateLabel) stateLabel.textContent = 'SINTONIZANDO...';
+                    }
                     led?.classList.add('status-dot-pulse');
                 } else if (state === 'paused') {
                     pauseBtn?.classList.add('winamp-btn-active');
-                    if (stateIcon) stateIcon.className = 'fas fa-pause text-[9px] text-amber-400';
-                    if (stateLabel) stateLabel.textContent = 'PAUSADO';
+                    if (!isTv) {
+                        if (stateIcon) stateIcon.className = 'fas fa-pause text-[9px] text-amber-400 shrink-0';
+                        if (stateLabel) stateLabel.textContent = 'PAUSADO';
+                    }
                     led?.classList.remove('status-dot-pulse');
                 } else {
                     stopBtn?.classList.add('winamp-btn-active');
-                    if (stateIcon) stateIcon.className = 'fas fa-stop text-[9px] text-slate-400';
-                    if (stateLabel) stateLabel.textContent = 'PARADO';
+                    if (!isTv) {
+                        if (stateIcon) stateIcon.className = 'fas fa-stop text-[9px] text-slate-400 shrink-0';
+                        if (stateLabel) stateLabel.textContent = 'PARADO';
+                    }
                     led?.classList.remove('status-dot-pulse');
                 }
             },
@@ -9546,76 +9574,6 @@
                     }
 
                     ctx.globalAlpha = 1;
-
-                    // Renderizar também no Equalizador Expandido do Cockpit quando ativo
-                    const cockpitCanvas = this.isCockpitOpen ? document.getElementById('cockpit-eq-canvas') : null;
-                    if (cockpitCanvas) {
-                        const cctx = cockpitCanvas.getContext('2d');
-                        if (cctx) {
-                            const cw = cockpitCanvas.width;
-                            const ch = cockpitCanvas.height;
-                            cctx.clearRect(0, 0, cw, ch);
-                            if (this.eqMode === 'oscilloscope') {
-                                cctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-                                cctx.lineWidth = 1;
-                                cctx.beginPath();
-                                cctx.moveTo(0, ch / 2);
-                                cctx.lineTo(cw, ch / 2);
-                                cctx.stroke();
-
-                                cctx.save();
-                                cctx.beginPath();
-                                const camp = isPlaying ? (ch * 0.36) : 2.5;
-                                for (let x = 0; x <= cw; x += 3) {
-                                    const t = x / cw;
-                                    const env = Math.sin(t * Math.PI);
-                                    const yOff = isPlaying
-                                        ? (Math.sin(t * 16 + phase * 1.6) * 0.55 + Math.sin(t * 29 - phase * 2.1) * 0.3) * camp * (0.35 + env * 0.65)
-                                        : Math.sin(t * 8 + phase) * 2;
-                                    const y = ch / 2 + yOff;
-                                    if (x === 0) cctx.moveTo(x, y);
-                                    else cctx.lineTo(x, y);
-                                }
-                                cctx.strokeStyle = accent;
-                                cctx.lineWidth = 2.6;
-                                cctx.shadowColor = accent;
-                                cctx.shadowBlur = isPlaying ? 10 : 2;
-                                cctx.stroke();
-                                cctx.restore();
-                            } else {
-                                const cCount = this.eqBars.length;
-                                const cGap = 6;
-                                const cBarW = Math.floor((cw - (cCount + 1) * cGap) / cCount);
-                                for (let i = 0; i < cCount; i++) {
-                                    const scaleH = Math.max(4, Math.round((this.eqBars[i] / Math.max(1, h)) * ch));
-                                    const cx = cGap + i * (cBarW + cGap);
-                                    if (this.eqMode === 'mirror') {
-                                        const halfH = Math.max(3, Math.round(scaleH * 0.46));
-                                        const midY = Math.floor(ch / 2);
-                                        cctx.fillStyle = accent;
-                                        cctx.globalAlpha = 0.92;
-                                        cctx.fillRect(cx, midY - halfH, cBarW, halfH - 2);
-                                        cctx.globalAlpha = 0.58;
-                                        cctx.fillRect(cx, midY + 2, cBarW, halfH - 2);
-                                    } else {
-                                        const cy = ch - scaleH;
-                                        for (let sy = ch - 5; sy >= cy; sy -= 7) {
-                                            const ratio = 1 - (sy / ch);
-                                            cctx.fillStyle = accent;
-                                            cctx.globalAlpha = 0.45 + ratio * 0.55;
-                                            cctx.fillRect(cx, sy, cBarW, 5);
-                                        }
-                                        cctx.globalAlpha = isPlaying ? 0.95 : 0.35;
-                                        cctx.fillStyle = '#e2e8f0';
-                                        const peakY = Math.max(2, ch - Math.round((this.eqPeaks[i] / Math.max(1, h)) * ch) - 3);
-                                        cctx.fillRect(cx, peakY, cBarW, 3);
-                                    }
-                                }
-                                cctx.globalAlpha = 1;
-                            }
-                        }
-                    }
-
                     this.eqRafId = requestAnimationFrame(draw);
                 };
 
@@ -9702,13 +9660,28 @@
                 // Garante que a faixa faça parte da playlist navegável
                 if (!AppState.radioPlaylist.some(item => item.url === track.url)) {
                     AppState.radioPlaylist.unshift(track);
-                    if (AppState.radioPlaylist.length > 30) AppState.radioPlaylist.pop();
+                    if (AppState.radioPlaylist.length > 36) AppState.radioPlaylist.pop();
                 }
 
-                document.getElementById('deck-radio-view')?.classList.remove('hidden');
-                document.getElementById('deck-tv-view')?.classList.add('hidden');
+                document.getElementById('deck-stage-radio')?.classList.remove('hidden');
+                document.getElementById('deck-stage-tv')?.classList.add('hidden');
+                document.getElementById('deck-volume-row')?.classList.remove('hidden');
+
                 const titlebar = document.getElementById('deck-titlebar-label');
+                const modeBadge = document.getElementById('deck-mode-badge');
                 if (titlebar) titlebar.textContent = 'Société AMP';
+                if (modeBadge) modeBadge.textContent = track.isLive === false ? 'ÁUDIO' : 'FM';
+
+                const backdropEl = document.getElementById('deck-art-backdrop');
+                if (backdropEl) {
+                    if (track.cover) {
+                        backdropEl.style.backgroundImage = `url("${track.cover.replace(/"/g, '%22')}")`;
+                        backdropEl.classList.remove('hidden');
+                    } else {
+                        backdropEl.style.backgroundImage = 'none';
+                        backdropEl.classList.add('hidden');
+                    }
+                }
 
                 const coverEl = document.getElementById('deck-radio-cover');
                 const stationEl = document.getElementById('deck-radio-station');
@@ -9724,17 +9697,20 @@
                 if (stationEl) stationEl.textContent = track.title || 'Rádio ao Vivo';
                 if (subEl) subEl.textContent = [track.artist, track.tags].filter(Boolean).join(' · ') || 'Société Radio';
                 if (timeEl) timeEl.textContent = '00:00';
-                if (brEl) brEl.textContent = `${track.bitrate || 128} kbps`;
+                if (brEl) brEl.textContent = `${track.bitrate || 128}k`;
                 if (codecEl) codecEl.textContent = (track.codec || 'MP3').toUpperCase();
                 if (modeTagEl) modeTagEl.textContent = track.isLive === false ? 'TRACK' : 'LIVE';
                 if (seekWrap) seekWrap.classList.toggle('hidden', track.isLive !== false);
                 if (seekEl) seekEl.value = '0';
 
+                this.deckPlaylistTab = 'radio';
                 this.syncSidebarLayout();
                 this.setVolume(AppState.playerVolume, AppState.playerMuted);
                 this.updateTransportButtons('loading');
                 this.setRdsText(this.buildFallbackRdsText(track), track.isLive === false);
                 this.syncMediaSession();
+                this.ensurePlaylistLoaded();
+                this.renderDeckPlaylist();
 
                 globalAudio.src = track.url;
                 globalAudio.play()
@@ -9807,10 +9783,15 @@
                 AppState.mediaDeckMode = 'tv';
                 AppState.currentChannel = channel;
 
-                document.getElementById('deck-radio-view')?.classList.add('hidden');
-                document.getElementById('deck-tv-view')?.classList.remove('hidden');
+                document.getElementById('deck-stage-radio')?.classList.add('hidden');
+                document.getElementById('deck-stage-tv')?.classList.remove('hidden');
+                document.getElementById('deck-art-backdrop')?.classList.add('hidden');
+                document.getElementById('deck-seek-wrap')?.classList.add('hidden');
+
                 const titlebar = document.getElementById('deck-titlebar-label');
-                if (titlebar) titlebar.textContent = 'Société TV';
+                const modeBadge = document.getElementById('deck-mode-badge');
+                if (titlebar) titlebar.textContent = 'Société AMP';
+                if (modeBadge) modeBadge.textContent = 'TV AO VIVO';
                 document.getElementById('deck-status-led')?.classList.add('status-dot-pulse');
 
                 const deckName = document.getElementById('deck-tv-name');
@@ -9821,15 +9802,17 @@
                 const guideTitle = document.getElementById('tv-channel-title');
                 const guideCat = document.getElementById('tv-channel-cat');
                 if (guideTitle) guideTitle.textContent = `Reproduzindo: ${channel.name}`;
-                if (guideCat) guideCat.textContent = `${channel.category || 'TV ao Vivo'} · Player ativo no painel lateral`;
+                if (guideCat) guideCat.textContent = `${channel.category || 'TV ao Vivo'} · Reproduzindo no Société AMP`;
 
+                this.deckPlaylistTab = 'tv';
                 this.syncSidebarLayout();
+                this.ensurePlaylistLoaded();
+                this.renderDeckPlaylist();
 
                 const video = document.getElementById('hls-video');
                 const iframe = document.getElementById('tv-iframe-player');
                 const overlay = document.getElementById('tv-status-overlay');
-                const volRow = document.getElementById('deck-tv-volume-row');
-                const playIcon = document.getElementById('deck-tv-play-icon');
+                const volRow = document.getElementById('deck-volume-row');
                 overlay?.classList.add('hidden');
 
                 if (AppState.hls) { AppState.hls.destroy(); AppState.hls = null; }
@@ -9842,7 +9825,7 @@
                         video.classList.add('hidden');
                     }
                     volRow?.classList.add('hidden');
-                    if (playIcon) playIcon.className = 'fas fa-sync-alt text-[11px]';
+                    this.updateTransportButtons('playing');
 
                     let resolvedEmbedUrl = channel.url.includes('mute=0')
                         ? channel.url.replace('mute=0', 'mute=1')
@@ -9872,6 +9855,7 @@
 
                 // Modo HLS (.m3u8) com failover automático para fallbackUrl ou YouTube Live
                 volRow?.classList.remove('hidden');
+                this.updateTransportButtons('loading');
                 if (iframe) {
                     iframe.src = 'about:blank';
                     iframe.classList.add('hidden');
@@ -9909,6 +9893,7 @@
                         return;
                     }
                     channel.status = 'offline';
+                    this.updateTransportButtons('stopped');
                     renderTvChannels(document.getElementById('tv-search-input')?.value || '');
                     if (overlay) {
                         const statusText = document.getElementById('tv-status-text');
@@ -9934,8 +9919,8 @@
                         renderTvChannels(document.getElementById('tv-search-input')?.value || '');
                         if (autoPlay) {
                             video.play()
-                                .then(() => { if (playIcon) playIcon.className = 'fas fa-pause text-[11px]'; })
-                                .catch(() => { if (playIcon) playIcon.className = 'fas fa-play text-[11px]'; });
+                                .then(() => this.updateTransportButtons('playing'))
+                                .catch(() => this.updateTransportButtons('paused'));
                         }
                     });
                     hls.on(Hls.Events.ERROR, (_, data) => {
@@ -9947,8 +9932,13 @@
                     });
                 } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
                     video.src = channel.url;
-                    if (autoPlay) video.play().catch(() => {});
+                    if (autoPlay) {
+                        video.play()
+                            .then(() => this.updateTransportButtons('playing'))
+                            .catch(() => this.updateTransportButtons('paused'));
+                    }
                 } else if (overlay) {
+                    this.updateTransportButtons('stopped');
                     const statusText = document.getElementById('tv-status-text');
                     if (statusText) statusText.textContent = 'Seu navegador não suporta reprodução HLS direta.';
                     overlay.classList.remove('hidden');
@@ -9957,16 +9947,35 @@
             },
 
             stepTv(delta) {
-                if (!AppState.tvChannels.length) return;
-                const idx = AppState.tvChannels.findIndex(c => AppState.currentChannel && c.url === AppState.currentChannel.url);
+                const channels = (AppState.tvChannels && AppState.tvChannels.length)
+                    ? AppState.tvChannels
+                    : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
+                if (!channels.length) return;
+                const idx = channels.findIndex(c => AppState.currentChannel && c.url === AppState.currentChannel.url);
                 const nextIdx = idx === -1
                     ? 0
-                    : (idx + delta + AppState.tvChannels.length) % AppState.tvChannels.length;
-                const next = AppState.tvChannels[nextIdx];
-                if (next) this.playTv(next, true);
+                    : (idx + delta + channels.length) % channels.length;
+                const next = channels[nextIdx];
+                if (next) this.playTv({ ...next, _triedFallback: false }, true);
             },
 
-            toggleTvPlayPause() {
+            pauseTv() {
+                if (AppState.mediaDeckMode !== 'tv') return;
+                const channel = AppState.currentChannel;
+                if (!channel) return;
+                if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
+                    const iframe = document.getElementById('tv-iframe-player');
+                    if (iframe) iframe.src = 'about:blank';
+                    this.updateTransportButtons('paused');
+                    return;
+                }
+                const video = document.getElementById('hls-video');
+                if (video) video.pause();
+                this.updateTransportButtons('paused');
+            },
+
+            resumeTv() {
+                if (AppState.mediaDeckMode !== 'tv') return;
                 const channel = AppState.currentChannel;
                 if (!channel) return;
                 if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
@@ -9974,14 +9983,239 @@
                     return;
                 }
                 const video = document.getElementById('hls-video');
-                const playIcon = document.getElementById('deck-tv-play-icon');
-                if (!video) return;
-                if (video.paused) {
-                    video.play().then(() => { if (playIcon) playIcon.className = 'fas fa-pause text-[11px]'; }).catch(() => {});
-                } else {
-                    video.pause();
-                    if (playIcon) playIcon.className = 'fas fa-play text-[11px]';
+                if (!video || !video.src) {
+                    this.playTv(channel, true);
+                    return;
                 }
+                video.play()
+                    .then(() => this.updateTransportButtons('playing'))
+                    .catch(() => this.playTv(channel, true));
+            },
+
+            stopTv() {
+                if (AppState.mediaDeckMode !== 'tv') return;
+                const current = AppState.currentChannel;
+                this.stopTvOnly();
+                AppState.currentChannel = current;
+                this.updateTransportButtons('stopped');
+            },
+
+            toggleTvPlayPause() {
+                const video = document.getElementById('hls-video');
+                const channel = AppState.currentChannel;
+                if (!channel) return;
+                if (channel.type === 'youtube' || channel.url.includes('youtube.com/embed')) {
+                    this.playTv(channel, true);
+                    return;
+                }
+                if (video && !video.paused) this.pauseTv();
+                else this.resumeTv();
+            },
+
+            unifiedPrev() {
+                if (AppState.mediaDeckMode === 'tv') this.stepTv(-1);
+                else this.stepRadio(-1);
+            },
+
+            unifiedPlay() {
+                if (AppState.mediaDeckMode === 'tv') this.resumeTv();
+                else this.resumeRadio();
+            },
+
+            unifiedPause() {
+                if (AppState.mediaDeckMode === 'tv') this.pauseTv();
+                else this.pauseRadio();
+            },
+
+            unifiedStop() {
+                if (AppState.mediaDeckMode === 'tv') this.stopTv();
+                else this.stopRadio();
+            },
+
+            unifiedNext() {
+                if (AppState.mediaDeckMode === 'tv') this.stepTv(1);
+                else this.stepRadio(1);
+            },
+
+            toggleDeckPlaylist() {
+                this.deckPlaylistOpen = !this.deckPlaylistOpen;
+                const drawer = document.getElementById('deck-playlist-drawer');
+                const btn = document.getElementById('deck-playlist-toggle');
+                if (drawer) drawer.classList.toggle('hidden', !this.deckPlaylistOpen);
+                if (btn) btn.classList.toggle('winamp-btn-active', this.deckPlaylistOpen);
+                if (this.deckPlaylistOpen) {
+                    this.ensurePlaylistLoaded();
+                    this.renderDeckPlaylist();
+                }
+            },
+
+            setDeckPlaylistTab(tab) {
+                this.deckPlaylistTab = tab === 'tv' ? 'tv' : 'radio';
+                if (!this.deckPlaylistOpen) {
+                    this.deckPlaylistOpen = true;
+                    document.getElementById('deck-playlist-drawer')?.classList.remove('hidden');
+                    document.getElementById('deck-playlist-toggle')?.classList.add('winamp-btn-active');
+                }
+                this.ensurePlaylistLoaded();
+                this.renderDeckPlaylist();
+            },
+
+            ensurePlaylistLoaded() {
+                if (!Array.isArray(AppState.radioPlaylist)) AppState.radioPlaylist = [];
+                const seen = new Set(AppState.radioPlaylist.map(s => s?.url).filter(Boolean));
+                const home = AppState.feeds?.home || [];
+                for (const p of home) {
+                    if (p && p.mediaType === 'audio' && p.audioUrl && !seen.has(p.audioUrl)) {
+                        seen.add(p.audioUrl);
+                        AppState.radioPlaylist.push({
+                            url: p.audioUrl,
+                            title: p.title || p.source || 'Áudio',
+                            artist: p.author || p.audioMeta?.country || 'Société',
+                            cover: p.posterUrl || p.avatar || '',
+                            isLive: p.audioMeta?.isLive !== false,
+                            bitrate: p.audioMeta?.bitrate || 128,
+                            codec: p.audioMeta?.codec || 'MP3',
+                            tags: p.audioMeta?.tags || ''
+                        });
+                    }
+                }
+                if (AppState.radioPlaylist.length >= 6 || this._playlistSeeded || this._playlistLoading) return;
+                this._playlistLoading = true;
+                this._playlistSeeded = true;
+                fetchJsonWithTimeout('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=12&order=clickcount&reverse=true&hidebroken=true', 9000)
+                    .then(data => {
+                        this._playlistLoading = false;
+                        const list = Array.isArray(data) ? data : [];
+                        const urls = new Set(AppState.radioPlaylist.map(i => i?.url).filter(Boolean));
+                        for (const s of list) {
+                            const u = sanitizeUrl(s?.url_resolved || '', '');
+                            if (!u || urls.has(u)) continue;
+                            urls.add(u);
+                            AppState.radioPlaylist.push({
+                                url: u,
+                                title: (s.name || 'Rádio').trim(),
+                                artist: s.state ? `${s.state} · ${s.countrycode || 'BR'}` : (s.country || 'Brasil'),
+                                cover: sanitizeUrl(s.favicon || '', ''),
+                                isLive: true,
+                                bitrate: s.bitrate || 128,
+                                codec: (s.codec || 'MP3').toUpperCase(),
+                                tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim()
+                            });
+                        }
+                        this._playlistPage = 1;
+                        if (AppState.mediaDeckMode) this.renderDeckPlaylist();
+                    })
+                    .catch(() => {
+                        this._playlistLoading = false;
+                    });
+            },
+
+            async loadMorePlaylistRadios() {
+                if (this.deckPlaylistTab === 'tv') {
+                    this.exitCockpit();
+                    switchTab('media');
+                    document.querySelector('.media-filter-btn[data-media-filter="tv"]')?.click();
+                    return;
+                }
+                if (this._playlistLoading) return;
+                this._playlistLoading = true;
+                const moreBtn = document.getElementById('deck-playlist-more-btn');
+                if (moreBtn) moreBtn.textContent = '...';
+                try {
+                    const offset = (this._playlistPage || 1) * 10;
+                    const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=10&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`, 9000);
+                    const list = Array.isArray(data) ? data : [];
+                    const urls = new Set(AppState.radioPlaylist.map(i => i?.url).filter(Boolean));
+                    let addedCount = 0;
+                    for (const s of list) {
+                        const u = sanitizeUrl(s?.url_resolved || '', '');
+                        if (!u || urls.has(u)) continue;
+                        urls.add(u);
+                        AppState.radioPlaylist.push({
+                            url: u,
+                            title: (s.name || 'Rádio').trim(),
+                            artist: s.state ? `${s.state} · ${s.countrycode || 'BR'}` : (s.country || 'Brasil'),
+                            cover: sanitizeUrl(s.favicon || '', ''),
+                            isLive: true,
+                            bitrate: s.bitrate || 128,
+                            codec: (s.codec || 'MP3').toUpperCase(),
+                            tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim()
+                        });
+                        addedCount++;
+                    }
+                    this._playlistPage = (this._playlistPage || 1) + 1;
+                    this.renderDeckPlaylist();
+                    if (addedCount > 0) showToast(`+${addedCount} rádios adicionadas à playlist.`, 'success');
+                } catch (_) {
+                    showToast('Não foi possível buscar mais estações agora.', 'error');
+                } finally {
+                    this._playlistLoading = false;
+                    if (moreBtn) moreBtn.textContent = '+ Mais';
+                }
+            },
+
+            renderDeckPlaylist() {
+                const listEl = document.getElementById('deck-playlist-list');
+                const countEl = document.getElementById('deck-playlist-count');
+                const moreBtn = document.getElementById('deck-playlist-more-btn');
+                if (!listEl) return;
+
+                document.querySelectorAll('.deck-pl-tab-btn').forEach(btn => {
+                    const active = btn.dataset.deckPlTab === this.deckPlaylistTab;
+                    btn.className = `deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] transition inline-flex items-center gap-1 ${active ? 'font-bold accent-bg text-white shadow-sm' : 'font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'}`;
+                });
+
+                if (this.deckPlaylistTab === 'tv') {
+                    const channels = (AppState.tvChannels && AppState.tvChannels.length)
+                        ? AppState.tvChannels
+                        : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
+                    if (countEl) countEl.textContent = `${channels.length} TVs`;
+                    if (moreBtn) moreBtn.textContent = 'Guia TV';
+                    if (!channels.length) {
+                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1.5">Nenhum canal disponível.</div>`;
+                        return;
+                    }
+                    const curUrl = AppState.mediaDeckMode === 'tv' ? (AppState.currentChannel?.url || '') : '';
+                    listEl.innerHTML = channels.slice(0, 24).map((ch, idx) => {
+                        const active = curUrl && ch.url === curUrl;
+                        return `
+                            <button type="button" data-deck-pick-tv="${idx}"
+                                    class="shrink-0 min-w-[148px] max-w-[185px] lg:min-w-0 lg:max-w-none lg:w-full px-2.5 py-1.5 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-200/60 dark:bg-slate-800/70 hover:bg-slate-300/60 dark:hover:bg-slate-700/70 border-slate-300/50 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
+                                <span class="w-6 h-6 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-500'} flex items-center justify-center shrink-0 text-[10px]">
+                                    <i class="fas ${active ? 'fa-broadcast-tower' : 'fa-tv'}"></i>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-[11px] font-bold truncate">${escapeHtml(ch.name || 'Canal')}</div>
+                                    <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● NO AR' : escapeHtml(ch.category || 'TV ao Vivo')}</div>
+                                </div>
+                            </button>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                // Aba Rádios & Áudios
+                const stations = AppState.radioPlaylist || [];
+                if (countEl) countEl.textContent = `${stations.length} rádios`;
+                if (moreBtn && !this._playlistLoading) moreBtn.textContent = '+ Mais';
+                if (!stations.length) {
+                    listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1.5">${this._playlistLoading ? 'Carregando estações...' : 'Clique em + Mais para carregar estações.'}</div>`;
+                    return;
+                }
+                const curTrackUrl = AppState.mediaDeckMode === 'radio' ? (AppState.currentAudioTrack?.url || '') : '';
+                listEl.innerHTML = stations.slice(0, 30).map((st, idx) => {
+                    const active = curTrackUrl && st.url === curTrackUrl;
+                    return `
+                        <button type="button" data-deck-pick-radio="${idx}"
+                                class="shrink-0 min-w-[155px] max-w-[195px] lg:min-w-0 lg:max-w-none lg:w-full px-2.5 py-1.5 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-200/60 dark:bg-slate-800/70 hover:bg-slate-300/60 dark:hover:bg-slate-700/70 border-slate-300/50 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
+                            ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-6 h-6 rounded-lg object-cover shrink-0 bg-slate-900">` : `<span class="w-6 h-6 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-pink-500/15 text-pink-500'} flex items-center justify-center shrink-0 text-[10px]"><i class="fas fa-broadcast-tower"></i></span>`}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[11px] font-bold truncate">${escapeHtml(st.title || 'Rádio')}</div>
+                                <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● TOCANDO' : escapeHtml(st.artist || st.tags || `${st.bitrate || 128} kbps`)}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
             },
 
             isCockpitOpen: false,
@@ -9995,96 +10229,82 @@
             syncCockpitMeta() {
                 const modePill = document.getElementById('cockpit-mode-pill');
                 const nowEl = document.getElementById('cockpit-now-playing');
-                const musicStage = document.getElementById('cockpit-music-stage');
-                const coverEl = document.getElementById('cockpit-music-cover');
-                const backdropEl = document.getElementById('cockpit-art-backdrop');
-                const mTitleEl = document.getElementById('cockpit-music-title');
-                const mSubEl = document.getElementById('cockpit-music-sub');
-                const mBadgeEl = document.getElementById('cockpit-music-badge');
 
                 if (AppState.mediaDeckMode === 'tv') {
                     if (modePill) modePill.textContent = 'TV AO VIVO';
                     if (nowEl) nowEl.textContent = AppState.currentChannel?.name || 'Transmissão de TV ao vivo';
-                    musicStage?.classList.add('hidden');
                 } else if (AppState.mediaDeckMode === 'radio') {
                     const track = AppState.currentAudioTrack;
                     if (modePill) modePill.textContent = track?.isLive === false ? 'ÁUDIO' : 'RÁDIO AO VIVO';
                     if (nowEl) nowEl.textContent = track?.title || 'Rádio ao vivo';
-                    musicStage?.classList.remove('hidden');
-
-                    const coverUrl = track?.cover || buildAvatarUrl('FM', AppState.accent.replace('#', '') || '007AFF');
-                    if (coverEl) coverEl.src = coverUrl;
-                    if (backdropEl) {
-                        backdropEl.style.backgroundImage = track?.cover ? `url("${coverUrl.replace(/"/g, '%22')}")` : 'none';
-                    }
-                    if (mTitleEl) mTitleEl.textContent = track?.title || 'Rádio ao Vivo';
-                    if (mSubEl) mSubEl.textContent = [track?.artist, track?.tags].filter(Boolean).join(' · ') || 'Société Audio';
-                    if (mBadgeEl) mBadgeEl.textContent = track?.isLive === false ? 'FAIXA · ESPECTRO' : `${track?.bitrate || 128} KBPS · ${(track?.codec || 'MP3').toUpperCase()}`;
-                } else {
-                    musicStage?.classList.add('hidden');
                 }
-                this.renderCockpitQuickSwitcher();
+                this.renderDeckPlaylist();
             },
 
-            renderCockpitQuickSwitcher() {
-                if (!this.isCockpitOpen) return;
-                const titleEl = document.getElementById('cockpit-switcher-title');
-                const countEl = document.getElementById('cockpit-switcher-count');
-                const listEl = document.getElementById('cockpit-switcher-list');
-                if (!listEl) return;
-
-                if (AppState.mediaDeckMode === 'tv') {
-                    const channels = (AppState.tvChannels && AppState.tvChannels.length)
-                        ? AppState.tvChannels
-                        : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
-                    if (titleEl) titleEl.innerHTML = `<i class="fas fa-tv text-rose-500"></i><span>Troca Rápida · Canais de TV</span>`;
-                    if (countEl) countEl.textContent = `${channels.length} canais`;
-                    if (!channels.length) {
-                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1">Nenhum canal carregado na guia TV.</div>`;
+            ensureCockpitVideos() {
+                if (this._cockpitVideosLoaded || this._cockpitVideosLoading) return;
+                const home = AppState.feeds?.home || [];
+                if (home.some(p => p && p.category === 'videos')) {
+                    this._cockpitVideosLoaded = true;
+                    return;
+                }
+                if (typeof ContentProviders === 'undefined') return;
+                this._cockpitVideosLoading = true;
+                Promise.allSettled([
+                    typeof ContentProviders.fetchNasaVideos === 'function' ? ContentProviders.fetchNasaVideos(1) : Promise.resolve([]),
+                    typeof ContentProviders.fetchDailymotion === 'function' ? ContentProviders.fetchDailymotion(1) : Promise.resolve([])
+                ]).then((results) => {
+                    this._cockpitVideosLoaded = true;
+                    this._cockpitVideosLoading = false;
+                    const added = [];
+                    for (const res of results) {
+                        if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+                            added.push(...res.value);
+                        }
+                    }
+                    if (!added.length) {
+                        if (this.isCockpitOpen && this.cockpitCatFilter === 'videos') this.renderCockpitNews();
                         return;
                     }
-                    const curUrl = AppState.currentChannel?.url || '';
-                    listEl.innerHTML = channels.slice(0, 24).map((ch, idx) => {
-                        const active = curUrl && ch.url === curUrl;
-                        return `
-                            <button type="button" data-cockpit-switch-tv="${idx}"
-                                    class="px-3 py-2 rounded-2xl border text-left shrink-0 min-w-[140px] max-w-[180px] transition ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-slate-500/10 hover:bg-slate-500/20 border-slate-400/20'}">
-                                <div class="flex items-center justify-between gap-1.5 text-[9px] font-bold uppercase ${active ? 'text-white/90' : 'opacity-65'}">
-                                    <span class="truncate">${escapeHtml(ch.category || 'TV')}</span>
-                                    ${active ? '<span class="px-1 rounded bg-white/25">NO AR</span>' : ''}
-                                </div>
-                                <div class="text-xs font-bold truncate mt-0.5">${escapeHtml(ch.name || 'Canal')}</div>
-                            </button>
-                        `;
-                    }).join('');
-                    return;
-                }
+                    if (!AppState.feeds) AppState.feeds = { home: [] };
+                    if (!Array.isArray(AppState.feeds.home)) AppState.feeds.home = [];
+                    const existingIds = new Set(AppState.feeds.home.map(p => p?.id).filter(Boolean));
+                    for (const item of added) {
+                        if (item && item.id && !existingIds.has(item.id)) {
+                            existingIds.add(item.id);
+                            AppState.feeds.home.push(item);
+                        }
+                    }
+                    if (this.isCockpitOpen) this.renderCockpitNews();
+                }).catch(() => {
+                    this._cockpitVideosLoading = false;
+                });
+            },
 
-                // Modo Rádio / Música
-                const stations = AppState.radioPlaylist || [];
-                if (titleEl) titleEl.innerHTML = `<i class="fas fa-broadcast-tower text-pink-500"></i><span>Troca Rápida · Rádios &amp; Áudios</span>`;
-                if (countEl) countEl.textContent = `${stations.length} estações`;
-                if (!stations.length) {
-                    listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1">Adicione mais rádios em Multimídia para alternar rápido aqui.</div>`;
-                    return;
+            buildMutedEmbedUrl(rawUrl) {
+                const safe = sanitizeUrl(rawUrl, '');
+                if (!safe) return '';
+                try {
+                    const u = new URL(safe);
+                    u.searchParams.set('autoplay', '1');
+                    u.searchParams.set('mute', '1');
+                    if (u.hostname.includes('youtube.com') || u.hostname.includes('youtube-nocookie.com')) {
+                        u.searchParams.set('playsinline', '1');
+                        u.searchParams.set('controls', '1');
+                        u.searchParams.set('rel', '0');
+                    } else if (u.hostname.includes('dailymotion.com')) {
+                        u.searchParams.set('ui-start-screen-info', 'false');
+                        u.searchParams.set('queue-enable', 'false');
+                    }
+                    return u.toString();
+                } catch {
+                    const sep = safe.includes('?') ? '&' : '?';
+                    return `${safe}${sep}autoplay=1&mute=1`;
                 }
-                const curTrackUrl = AppState.currentAudioTrack?.url || '';
-                listEl.innerHTML = stations.slice(0, 24).map((st, idx) => {
-                    const active = curTrackUrl && st.url === curTrackUrl;
-                    return `
-                        <button type="button" data-cockpit-switch-radio="${idx}"
-                                class="px-3 py-2 rounded-2xl border text-left shrink-0 min-w-[145px] max-w-[190px] transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-slate-500/10 hover:bg-slate-500/20 border-slate-400/20'}">
-                            ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-800">` : `<span class="w-7 h-7 rounded-lg bg-slate-900/40 flex items-center justify-center shrink-0 text-[10px]"><i class="fas fa-music"></i></span>`}
-                            <div class="min-w-0 flex-1">
-                                <div class="text-[11px] font-bold truncate">${escapeHtml(st.title || 'Rádio')}</div>
-                                <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'opacity-65'}">${active ? '● TOCANDO' : escapeHtml(st.artist || st.tags || `${st.bitrate || 128} kbps`)}</div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
             },
 
             getCockpitNewsList() {
+                this.ensureCockpitVideos();
                 const combined = [...(AppState.userPosts || []), ...(AppState.feeds?.home || [])];
                 const seen = new Set();
                 const items = [];
@@ -10095,6 +10315,34 @@
                     items.push(p);
                 }
                 items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                if (this.cockpitCatFilter === 'all' && items.length > 4) {
+                    const visual = items.filter(p => p.mediaType === 'video' || p.mediaType === 'embed' || (p.mediaUrl && p.mediaType !== 'audio') || p.posterUrl);
+                    const videos = visual.filter(p => p.mediaType === 'video' || p.mediaType === 'embed');
+                    const others = items.filter(p => !visual.includes(p));
+                    const mixed = [];
+                    const used = new Set();
+                    let vi = 0;
+                    for (const item of visual) {
+                        if (!used.has(item.id)) {
+                            used.add(item.id);
+                            mixed.push(item);
+                        }
+                        if (mixed.length % 3 === 1 && vi < videos.length) {
+                            const v = videos[vi++];
+                            if (v && !used.has(v.id)) {
+                                used.add(v.id);
+                                mixed.push(v);
+                            }
+                        }
+                    }
+                    for (const item of others) {
+                        if (!used.has(item.id)) {
+                            used.add(item.id);
+                            mixed.push(item);
+                        }
+                    }
+                    return mixed.slice(0, 24);
+                }
                 return items.slice(0, 24);
             },
 
@@ -10120,7 +10368,7 @@
 
                 if (!list.length) {
                     if (hero) {
-                        hero.innerHTML = `<div class="py-12 text-center text-xs opacity-70">Nenhuma notícia carregada para esta categoria no momento.</div>`;
+                        hero.innerHTML = `<div class="py-12 text-center text-xs opacity-70">Nenhuma notícia ou vídeo carregado para esta categoria no momento.</div>`;
                     }
                     if (strip) strip.innerHTML = '';
                     if (counter) counter.textContent = '0 / 0';
@@ -10134,25 +10382,83 @@
                 const rawTitle = (tr?.title && !AppState.showOriginalIds?.has(item.id)) ? tr.title : (item.title || item.source || 'Atualização do Feed');
                 const rawBody = (tr?.body && !AppState.showOriginalIds?.has(item.id)) ? tr.body : (item.body || '');
                 const cleanBody = typeof stripHtml === 'function' ? stripHtml(rawBody) : String(rawBody).replace(/<[^>]+>/g, ' ');
-                const imgUrl = item.mediaUrl ? sanitizeUrl(item.mediaUrl, '') : '';
+                const isVideo = item.mediaType === 'video' && item.mediaUrl;
+                const isEmbed = item.mediaType === 'embed' && item.embedUrl;
+                const videoUrl = isVideo ? sanitizeUrl(item.mediaUrl, '') : '';
+                const embedUrl = isEmbed ? this.buildMutedEmbedUrl(item.embedUrl) : '';
+                const posterUrl = item.posterUrl ? sanitizeUrl(item.posterUrl, '') : '';
+                const imgUrl = (!isVideo && !isEmbed && item.mediaType !== 'audio' && item.mediaUrl)
+                    ? sanitizeUrl(item.mediaUrl, '')
+                    : posterUrl;
+                const hasVisual = Boolean(videoUrl || embedUrl || imgUrl);
                 const timeTxt = item.createdAt && typeof formatRelativeTime === 'function' ? formatRelativeTime(item.createdAt) : (item.time || 'Agora');
+                let hostLabel = '';
+                try {
+                    if (item.url) hostLabel = new URL(item.url).hostname.replace(/^www\./, '');
+                } catch {}
+
+                let mediaSlotHtml = '';
+                if (videoUrl) {
+                    mediaSlotHtml = `
+                        <div class="lg:col-span-7 relative w-full h-28 sm:h-44 lg:h-full min-h-[112px] lg:min-h-[260px] rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-lg bg-black group">
+                            <video src="${escapeHtml(videoUrl)}"
+                                   ${posterUrl ? `poster="${escapeHtml(posterUrl)}"` : ''}
+                                   autoplay muted loop playsinline preload="auto"
+                                   class="w-full h-full object-cover"></video>
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
+                            <span class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/70 text-white border border-white/15 backdrop-blur-md">
+                                <i class="fa-solid fa-volume-xmark text-emerald-400"></i> Vídeo sem som
+                            </span>
+                        </div>
+                    `;
+                } else if (embedUrl) {
+                    mediaSlotHtml = `
+                        <div class="lg:col-span-7 relative w-full h-28 sm:h-44 lg:h-full min-h-[112px] lg:min-h-[260px] rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-lg bg-black">
+                            ${posterUrl ? `<img src="${escapeHtml(posterUrl)}" alt="" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover opacity-35 blur-sm scale-105 pointer-events-none">` : ''}
+                            <iframe src="${escapeHtml(embedUrl)}"
+                                    title="${escapeHtml(rawTitle)}"
+                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                    allowfullscreen
+                                    loading="eager"
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    class="relative z-10 w-full h-full border-0"></iframe>
+                            <span class="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/70 text-white border border-white/15 backdrop-blur-md">
+                                <i class="fa-solid fa-volume-xmark text-emerald-400"></i> Vídeo sem som
+                            </span>
+                        </div>
+                    `;
+                } else if (imgUrl) {
+                    mediaSlotHtml = `
+                        <div class="lg:col-span-7 relative w-full h-28 sm:h-44 lg:h-full min-h-[112px] lg:min-h-[260px] rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-lg bg-slate-950/60">
+                            <div class="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-45" style="background-image: url('${escapeHtml(imgUrl)}');"></div>
+                            <img src="${escapeHtml(imgUrl)}" alt="" referrerpolicy="no-referrer"
+                                 onerror="this.parentElement.classList.add('hidden')"
+                                 class="relative z-10 w-full h-full object-cover lg:object-contain drop-shadow-2xl">
+                            <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-black/55 to-transparent"></div>
+                        </div>
+                    `;
+                }
 
                 if (hero) {
                     hero.innerHTML = `
-                        <div class="flex flex-col sm:flex-row gap-4 items-start justify-between flex-1 min-h-0">
-                            <div class="flex-1 min-w-0 space-y-2.5">
-                                <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                                    <span class="px-2.5 py-0.5 rounded-full font-bold ${escapeHtml(item.badgeClass || 'bg-emerald-500/15 text-emerald-500')}">${escapeHtml(item.source || item.category || 'Feed')}</span>
-                                    <span class="opacity-65 font-medium">${escapeHtml(timeTxt)}</span>
+                        <div class="grid grid-cols-1 ${hasVisual ? 'lg:grid-cols-12' : ''} gap-3 lg:gap-5 items-stretch flex-1 min-h-0 h-full">
+                            <div class="${hasVisual ? 'lg:col-span-5' : 'lg:col-span-12'} flex flex-col justify-between min-w-0 min-h-0 gap-2 lg:gap-4 py-0.5 lg:py-1">
+                                <div class="space-y-1.5 sm:space-y-2.5 min-h-0">
+                                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
+                                        <span class="px-2.5 py-0.5 rounded-full font-bold ${escapeHtml(item.badgeClass || 'bg-emerald-500/15 text-emerald-500')}">${escapeHtml(item.source || item.category || 'Feed')}</span>
+                                        <span class="opacity-65 font-medium">${escapeHtml(timeTxt)}</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-xl lg:text-2xl font-extrabold leading-snug tracking-tight line-clamp-2 sm:line-clamp-3 lg:line-clamp-4">${escapeHtml(rawTitle)}</h3>
+                                    <p class="text-[11px] sm:text-sm opacity-80 leading-relaxed line-clamp-2 sm:line-clamp-4 lg:line-clamp-6">${escapeHtml(cleanBody || 'Toque em Ler Matéria para abrir o conteúdo completo.')}</p>
                                 </div>
-                                <h3 class="text-lg sm:text-2xl font-extrabold leading-snug tracking-tight line-clamp-3">${escapeHtml(rawTitle)}</h3>
-                                <p class="text-xs sm:text-sm opacity-80 leading-relaxed line-clamp-4">${escapeHtml(cleanBody || 'Toque em Ler Matéria para abrir o conteúdo completo.')}</p>
+                                ${hostLabel ? `
+                                    <div class="hidden lg:flex items-center gap-2 pt-2 border-t border-white/10 text-[11px] opacity-65 font-semibold truncate">
+                                        <i class="fa-solid fa-globe text-emerald-400"></i>
+                                        <span class="truncate">${escapeHtml(hostLabel)}</span>
+                                    </div>
+                                ` : ''}
                             </div>
-                            ${imgUrl ? `
-                                <img src="${escapeHtml(imgUrl)}" alt="" referrerpolicy="no-referrer"
-                                     onerror="this.classList.add('hidden')"
-                                     class="w-full sm:w-48 md:w-56 h-36 sm:h-40 rounded-2xl object-cover shrink-0 border border-white/15 shadow-md bg-slate-900/40">
-                            ` : ''}
+                            ${mediaSlotHtml}
                         </div>
                     `;
                 }
@@ -12250,10 +12556,25 @@
                     }
                 });
             });
-            document.getElementById('cockpit-switcher-list')?.addEventListener('click', e => {
-                const tvBtn = e.target.closest('[data-cockpit-switch-tv]');
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && MediaDeck.isCockpitOpen) {
+                    MediaDeck.exitCockpit();
+                }
+            });
+            document.getElementById('deck-prev-btn')?.addEventListener('click', () => MediaDeck.unifiedPrev());
+            document.getElementById('deck-play-btn')?.addEventListener('click', () => MediaDeck.unifiedPlay());
+            document.getElementById('deck-pause-btn')?.addEventListener('click', () => MediaDeck.unifiedPause());
+            document.getElementById('deck-stop-btn')?.addEventListener('click', () => MediaDeck.unifiedStop());
+            document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.unifiedNext());
+            document.getElementById('deck-playlist-toggle')?.addEventListener('click', () => MediaDeck.toggleDeckPlaylist());
+            document.getElementById('deck-playlist-more-btn')?.addEventListener('click', () => MediaDeck.loadMorePlaylistRadios());
+            document.querySelectorAll('.deck-pl-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => MediaDeck.setDeckPlaylistTab(btn.dataset.deckPlTab));
+            });
+            document.getElementById('deck-playlist-list')?.addEventListener('click', e => {
+                const tvBtn = e.target.closest('[data-deck-pick-tv]');
                 if (tvBtn) {
-                    const idx = Number(tvBtn.dataset.cockpitSwitchTv);
+                    const idx = Number(tvBtn.dataset.deckPickTv);
                     const channels = (AppState.tvChannels && AppState.tvChannels.length)
                         ? AppState.tvChannels
                         : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
@@ -12261,41 +12582,29 @@
                     if (ch) playTvChannel({ ...ch, _triedFallback: false }, true);
                     return;
                 }
-                const radBtn = e.target.closest('[data-cockpit-switch-radio]');
+                const radBtn = e.target.closest('[data-deck-pick-radio]');
                 if (radBtn) {
-                    const idx = Number(radBtn.dataset.cockpitSwitchRadio);
+                    const idx = Number(radBtn.dataset.deckPickRadio);
                     const st = (AppState.radioPlaylist || [])[idx];
                     if (st) MediaDeck.playRadio(st);
                 }
             });
-            document.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && MediaDeck.isCockpitOpen) {
-                    MediaDeck.exitCockpit();
-                }
-            });
-            document.getElementById('deck-prev-btn')?.addEventListener('click', () => MediaDeck.stepRadio(-1));
-            document.getElementById('deck-play-btn')?.addEventListener('click', () => MediaDeck.resumeRadio());
-            document.getElementById('deck-pause-btn')?.addEventListener('click', () => MediaDeck.pauseRadio());
-            document.getElementById('deck-stop-btn')?.addEventListener('click', () => MediaDeck.stopRadio());
-            document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.stepRadio(1));
+
             document.getElementById('deck-rds-refresh-btn')?.addEventListener('click', () => MediaDeck.fetchRdsMetadata(true));
             const eqCanvasEl = document.getElementById('winamp-eq-canvas');
-            const cockpitEqEl = document.getElementById('cockpit-eq-canvas');
-            [eqCanvasEl, cockpitEqEl].forEach(el => {
-                el?.addEventListener('click', () => MediaDeck.cycleVisualizerMode());
-                el?.addEventListener('keydown', e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        MediaDeck.cycleVisualizerMode();
-                    }
-                });
+            eqCanvasEl?.addEventListener('click', () => MediaDeck.cycleVisualizerMode());
+            eqCanvasEl?.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    MediaDeck.cycleVisualizerMode();
+                }
             });
 
-            document.getElementById('deck-radio-volume')?.addEventListener('input', e => {
+            document.getElementById('deck-volume')?.addEventListener('input', e => {
                 const val = Number(e.target.value);
                 MediaDeck.setVolume(val, val === 0);
             });
-            document.getElementById('deck-radio-mute-btn')?.addEventListener('click', () => {
+            document.getElementById('deck-mute-btn')?.addEventListener('click', () => {
                 const nextMuted = !AppState.playerMuted;
                 const restoreVol = (!nextMuted && AppState.playerVolume === 0) ? 70 : AppState.playerVolume;
                 MediaDeck.setVolume(restoreVol, nextMuted);
@@ -12337,23 +12646,12 @@
                 }
             });
 
-            document.getElementById('deck-tv-prev-btn')?.addEventListener('click', () => MediaDeck.stepTv(-1));
-            document.getElementById('deck-tv-play-btn')?.addEventListener('click', () => MediaDeck.toggleTvPlayPause());
-            document.getElementById('deck-tv-next-btn')?.addEventListener('click', () => MediaDeck.stepTv(1));
             document.getElementById('deck-tv-guide-btn')?.addEventListener('click', () => {
+                MediaDeck.exitCockpit();
                 switchTab('media');
                 const tvFilterBtn = document.querySelector('.media-filter-btn[data-media-filter="tv"]');
                 if (tvFilterBtn) tvFilterBtn.click();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-            document.getElementById('deck-tv-volume')?.addEventListener('input', e => {
-                const val = Number(e.target.value);
-                MediaDeck.setVolume(val, val === 0);
-            });
-            document.getElementById('deck-tv-mute-btn')?.addEventListener('click', () => {
-                const nextMuted = !AppState.playerMuted;
-                const restoreVol = (!nextMuted && AppState.playerVolume === 0) ? 70 : AppState.playerVolume;
-                MediaDeck.setVolume(restoreVol, nextMuted);
             });
             document.getElementById('deck-tv-fullscreen-btn')?.addEventListener('click', () => {
                 const stage = document.getElementById('deck-tv-stage');

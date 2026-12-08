@@ -1153,7 +1153,7 @@
 
                     <div id="visitor-lock-notice" class="mt-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
                         <i class="fas fa-lock shrink-0"></i>
-                        <span>Faça login com o Google para publicar, comentar ou usar o chat (curtidas liberadas!).</span>
+                        <span>Apenas o Feed de Notícias está disponível sem login. Entre com o Google para acessar Multimídia, Apps, Acervo, Chat, Perfil e interações.</span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
@@ -1264,10 +1264,10 @@
                     <div class="flex items-center justify-between gap-2 min-w-0">
                         <div class="flex items-center gap-2 min-w-0 flex-wrap">
                             <h1 id="feed-title" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Feed Principal</h1>
-                            <span id="live-feed-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
+                            <button id="live-feed-pill" type="button" title="Clique para ativar/desativar a rolagem automática do feed" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition shrink-0 cursor-pointer">
+                                <span id="live-feed-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
                                 <span id="live-feed-countdown">Ao vivo · 10s</span>
-                            </span>
+                            </button>
                             <button id="feed-header-active-badge" type="button" title="Clique para expandir filtros" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 truncate max-w-[230px] transition">Tudo · Mais relevantes</button>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -1354,6 +1354,10 @@
                                 </button>
                                 <button type="button" data-home-sort="commented" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                     <i class="fas fa-comments text-[10px]"></i><span>Mais comentados</span>
+                                </button>
+                                <button id="feed-menu-autorefresh-btn" type="button" role="switch" aria-checked="true" title="Ativar ou desativar a rolagem automática do feed" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition inline-flex items-center gap-1.5">
+                                    <i id="feed-menu-autorefresh-icon" class="fas fa-pause-circle text-[10px]"></i>
+                                    <span id="feed-menu-autorefresh-label">Rolagem auto: Ativa</span>
                                 </button>
                             </div>
                         </div>
@@ -4781,6 +4785,7 @@
             },
 
             async open(target = null) {
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para acessar Perfis e Preferências.')) return;
                 if (target && (target.sub || target.name)) {
                     const isSelf = GoogleAuth.isLoggedIn() && (
                         (target.sub && target.sub === GoogleAuth.user.sub) ||
@@ -5195,6 +5200,42 @@
                 return false;
             },
 
+            syncAuthLocks() {
+                const logged = this.isLoggedIn();
+                document.querySelectorAll('[data-tab]').forEach(btn => {
+                    const tab = btn.dataset.tab;
+                    if (!tab || tab === 'home') return;
+                    btn.querySelectorAll('.auth-lock-icon').forEach(el => el.remove());
+                    if (!logged) {
+                        btn.classList.add('opacity-75');
+                        const lock = document.createElement('i');
+                        lock.className = 'fas fa-lock text-[9px] text-amber-500 ml-1 auth-lock-icon';
+                        lock.setAttribute('aria-hidden', 'true');
+                        if (btn.classList.contains('mobile-nav-btn')) {
+                            const span = btn.querySelector('span');
+                            if (span) {
+                                lock.className = 'fas fa-lock text-[8px] text-amber-500 ml-0.5 auth-lock-icon';
+                                span.appendChild(lock);
+                            }
+                        } else if (btn.classList.contains('sidebar-nav-btn')) {
+                            const titleEl = btn.querySelector('.leading-tight') || btn.querySelector('span:last-child') || btn;
+                            titleEl.appendChild(lock);
+                        } else {
+                            btn.appendChild(lock);
+                        }
+                    } else {
+                        btn.classList.remove('opacity-75');
+                    }
+                });
+
+                const gatedSelectors = ['#nav-user-pill', '#sidebar-open-profile-btn', '#toggle-add-asset-btn', '#cloud-sync-btn'];
+                gatedSelectors.forEach(sel => {
+                    const el = document.querySelector(sel);
+                    if (!el) return;
+                    el.classList.toggle('opacity-75', !logged);
+                });
+            },
+
             applyLoggedInUI(profile) {
                 updateUserUI(profile.name, profile.picture || '');
                 const emailEl = document.getElementById('sidebar-user-email');
@@ -5218,6 +5259,7 @@
                 const locEl = document.getElementById('user-locale-label');
                 if (locEl) locEl.textContent = `Idioma: ${AppState.userLocale}`;
 
+                this.syncAuthLocks();
                 SharedRealtimeStore.publishVisitor(profile);
                 this.closeLoginModal();
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
@@ -5242,16 +5284,19 @@
                 }
 
                 const mobText = document.getElementById('mobile-auth-text');
-                if (mobText) mobText.textContent = 'Entre com o Google para interagir';
+                if (mobText) mobText.textContent = 'Entre com o Google para liberar recursos';
                 document.getElementById('mobile-google-logout-btn')?.classList.add('hidden');
 
                 document.getElementById('chat-form')?.classList.add('hidden');
                 document.getElementById('chat-login-lock')?.classList.remove('hidden');
+                document.getElementById('custom-asset-panel')?.classList.add('hidden');
 
+                this.syncAuthLocks();
                 updateUserUI('Visitante', '');
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
                 renderFeed();
-                if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
+                if (typeof MediaDeck !== 'undefined') MediaDeck.close();
+                if (AppState.activeTab !== 'home') switchTab('home');
             },
 
             handleCredentialResponse(response) {
@@ -5372,6 +5417,7 @@
 
             async init() {
                 const isLogged = this.loadSavedSession();
+                if (!isLogged) this.syncAuthLocks();
                 this.clientId = await this.resolveClientId();
 
                 if (!this.clientId) {
@@ -6594,34 +6640,40 @@
                 }
             },
 
-            // ---------- VÍDEOS ----------
+            // ---------- VÍDEOS (MÚLTIPLAS FONTES COM AUTOPLAY SEM SOM) ----------
             async fetchDailymotion(page = 1) {
                 const fields = 'id,title,description,thumbnail_720_url,embed_url,created_time,owner.screenname';
-                const url = `https://api.dailymotion.com/videos?fields=${fields}&languages=pt&sort=trending&limit=5&page=${page}`;
+                const url = `https://api.dailymotion.com/videos?fields=${fields}&languages=pt&sort=trending&limit=6&page=${page}`;
                 const data = await fetchJsonWithTimeout(url, 10000);
-                return (data.list || []).map(v => ({
-                    id: `dm_${v.id}`,
-                    category: 'videos',
-                    source: 'Dailymotion BR',
-                    badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
-                    author: v['owner.screenname'] || 'Canal Dailymotion',
-                    avatar: buildAvatarUrl(v['owner.screenname'] || 'DM', '7C3AED'),
-                    time: v.created_time ? formatRelativeTime(v.created_time * 1000) : 'Em alta',
-                    title: v.title,
-                    body: stripHtml(v.description || 'Vídeo em destaque em português.').slice(0, 180),
-                    mediaType: 'embed',
-                    posterUrl: v.thumbnail_720_url || '',
-                    embedUrl: v.embed_url ? `${v.embed_url}?autoplay=1` : `https://www.dailymotion.com/embed/video/${v.id}?autoplay=1`,
-                    link: `https://www.dailymotion.com/video/${v.id}`,
-                    likes: 0
-                }));
+                return (data.list || []).map(v => {
+                    const base = v.embed_url || `https://www.dailymotion.com/embed/video/${v.id}`;
+                    const sep = base.includes('?') ? '&' : '?';
+                    return {
+                        id: `dm_${v.id}`,
+                        category: 'videos',
+                        source: 'Dailymotion BR',
+                        badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+                        author: v['owner.screenname'] || 'Canal Dailymotion',
+                        avatar: buildAvatarUrl(v['owner.screenname'] || 'DM', '7C3AED'),
+                        time: v.created_time ? formatRelativeTime(v.created_time * 1000) : 'Em alta',
+                        createdAt: v.created_time ? v.created_time * 1000 : Date.now(),
+                        title: v.title,
+                        body: stripHtml(v.description || 'Vídeo em destaque em português.').slice(0, 180),
+                        mediaType: 'embed',
+                        posterUrl: v.thumbnail_720_url || '',
+                        embedUrl: `${base}${sep}autoplay=1&mute=1&ui-start-screen-info=false&queue-enable=false`,
+                        embedLabel: 'Autoplay · Sem som',
+                        link: `https://www.dailymotion.com/video/${v.id}`,
+                        likes: 0
+                    };
+                });
             },
 
             async fetchNasaVideos(page = 1) {
-                const topics = ['earth', 'apollo', 'mars', 'iss', 'jupiter'];
+                const topics = ['earth', 'apollo', 'mars', 'iss', 'jupiter', 'james webb', 'nebula', 'spacex'];
                 const q = topics[(page - 1) % topics.length];
                 const data = await fetchJsonWithTimeout(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=video&page=${page}`, 10000);
-                const items = (data.collection?.items || []).slice(0, 3);
+                const items = (data.collection?.items || []).slice(0, 5);
                 const resolved = await Promise.all(items.map(async (item, idx) => {
                     const info = item.data?.[0] || {};
                     const thumb = item.links?.[0]?.href || '';
@@ -6643,6 +6695,7 @@
                         author: info.center ? `NASA · ${info.center}` : 'NASA Media',
                         avatar: buildAvatarUrl('NA', '0891B2'),
                         time: formatRelativeTime(info.date_created),
+                        createdAt: info.date_created ? Date.parse(info.date_created) || Date.now() : Date.now(),
                         title: info.title || 'Vídeo Oficial NASA',
                         body: (info.description || '').slice(0, 180),
                         mediaType: 'video',
@@ -6651,6 +6704,123 @@
                         link: `https://images.nasa.gov/details/${info.nasa_id || ''}`,
                         likes: 0
                     };
+                }));
+                return resolved.filter(Boolean);
+            },
+
+            async fetchYouTubeVideos(page = 1) {
+                const channels = [
+                    { name: 'CNN Brasil', id: 'UCvdwhh_fDyWccR42-rReZLw', badge: 'bg-red-500/15 text-red-600 dark:text-red-400', color: 'DC2626' },
+                    { name: 'Manual do Mundo', id: 'UCKHhA5hN2UohhFDfNXB_cvQ', badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-400', color: 'D97706' },
+                    { name: 'Olhar Digital', id: 'UCGV72aVJuWP0QPNGH4YgIww', badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-400', color: '0284C7' },
+                    { name: 'Filipe Deschamps', id: 'UCU5JicSrEM5A63jkJ2QvGYw', badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400', color: '4F46E5' },
+                    { name: 'NASA TV', id: 'UCLA_DiR1FfKNvjuUpBHmylQ', badge: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400', color: '0891B2' }
+                ];
+                const pickA = channels[(page - 1) % channels.length];
+                const pickB = channels[page % channels.length];
+                const batches = await Promise.allSettled([pickA, pickB].map(async (ch) => {
+                    const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`;
+                    const json = await fetchJsonWithTimeout(`/api/rss?url=${encodeURIComponent(feedUrl)}&limit=4`, 9000);
+                    return (json.items || []).map((item) => {
+                        const link = item.link || '';
+                        let ytId = '';
+                        const mWatch = link.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+                        const mShort = link.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
+                        ytId = mWatch?.[1] || mShort?.[1] || '';
+                        if (!ytId) return null;
+                        const ts = item.pubDate ? Date.parse(item.pubDate) || Date.now() : Date.now();
+                        return {
+                            id: `yt_${ytId}`,
+                            category: 'videos',
+                            source: `YouTube · ${ch.name}`,
+                            badgeClass: ch.badge,
+                            author: item.author || ch.name,
+                            avatar: buildAvatarUrl(ch.name, ch.color),
+                            time: formatRelativeTime(item.pubDate),
+                            createdAt: ts,
+                            title: item.title,
+                            body: item.description || `Vídeo recente do canal ${ch.name}.`,
+                            mediaType: 'embed',
+                            posterUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+                            embedUrl: `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&playsinline=1&loop=1&playlist=${ytId}&rel=0`,
+                            embedLabel: 'Autoplay · Sem som',
+                            link,
+                            likes: 0
+                        };
+                    }).filter(Boolean);
+                }));
+                return batches.flatMap(r => (r.status === 'fulfilled' ? r.value : []));
+            },
+
+            async fetchPeerTubeVideos(page = 1) {
+                const hosts = ['https://tilvids.com', 'https://peertube.tv'];
+                const host = hosts[(page - 1) % hosts.length];
+                const start = Math.max(0, (page - 1) * 4);
+                const data = await fetchJsonWithTimeout(`${host}/api/v1/videos?sort=-trending&nsfw=false&count=5&start=${start}`, 9500);
+                return (data.data || []).filter(v => !v.nsfw && v.embedPath).map(v => {
+                    let originHost = host;
+                    try {
+                        if (v.url) originHost = new URL(v.url).origin;
+                    } catch {}
+                    const thumbPath = v.previewPath || v.thumbnailPath || '';
+                    const thumb = thumbPath.startsWith('http') ? thumbPath : (thumbPath ? `${originHost}${thumbPath}` : '');
+                    const embedBase = `${originHost}${v.embedPath}`;
+                    const ts = v.publishedAt ? Date.parse(v.publishedAt) || Date.now() : Date.now();
+                    return {
+                        id: `pt_${v.uuid || v.id}`,
+                        category: 'videos',
+                        source: originHost.includes('tilvids') ? 'TILvids Tech' : 'PeerTube Vídeos',
+                        badgeClass: 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
+                        author: v.channel?.displayName || v.account?.displayName || 'PeerTube',
+                        avatar: buildAvatarUrl(v.channel?.displayName || 'PT', 'EA580C'),
+                        time: formatRelativeTime(v.publishedAt),
+                        createdAt: ts,
+                        title: v.name || 'Vídeo Fediverso',
+                        body: stripHtml(v.truncatedDescription || v.description || 'Vídeo independente em destaque.').slice(0, 180),
+                        mediaType: 'embed',
+                        posterUrl: thumb,
+                        embedUrl: `${embedBase}?autoplay=1&muted=1&loop=1`,
+                        embedLabel: 'Autoplay · Sem som',
+                        link: v.url || embedBase,
+                        likes: 0
+                    };
+                });
+            },
+
+            async fetchArchiveVideos(page = 1) {
+                const topics = ['science', 'nasa', 'technology', 'nature'];
+                const subj = topics[(page - 1) % topics.length];
+                const q = `mediatype:movies AND subject:"${subj}" AND format:"MPEG4" ${this.ARCHIVE_NSFW_EXCLUDE}`;
+                const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,creator,publicdate&sort[]=downloads+desc&rows=5&page=${page}&output=json`;
+                const data = await fetchJsonWithTimeout(searchUrl, 9500);
+                const docs = (data.response?.docs || []).filter(d => this.isArchiveItemSafe(d)).slice(0, 3);
+                const resolved = await Promise.all(docs.map(async (doc) => {
+                    try {
+                        const filesRes = await fetchJsonWithTimeout(`https://archive.org/metadata/${encodeURIComponent(doc.identifier)}/files`, 6000);
+                        const mp4 = (filesRes.result || []).find(f => typeof f.name === 'string' && f.name.toLowerCase().endsWith('.mp4') && Number(f.size || 0) < 120 * 1024 * 1024);
+                        if (!mp4) return null;
+                        const mediaUrl = `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${mp4.name.split('/').map(encodeURIComponent).join('/')}`;
+                        const ts = doc.publicdate ? Date.parse(doc.publicdate) || Date.now() : Date.now();
+                        return {
+                            id: `arch_vid_${doc.identifier}`,
+                            category: 'videos',
+                            source: 'Archive Vídeos',
+                            badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                            author: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
+                            avatar: buildAvatarUrl('AV', 'D97706'),
+                            time: formatRelativeTime(doc.publicdate),
+                            createdAt: ts,
+                            title: Array.isArray(doc.title) ? doc.title[0] : (doc.title || doc.identifier),
+                            body: stripHtml(Array.isArray(doc.description) ? doc.description[0] : (doc.description || 'Acervo em vídeo de domínio público.')).slice(0, 180),
+                            mediaType: 'video',
+                            mediaUrl,
+                            posterUrl: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
+                            link: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`,
+                            likes: 0
+                        };
+                    } catch (_) {
+                        return null;
+                    }
                 }));
                 return resolved.filter(Boolean);
             },
@@ -7906,7 +8076,13 @@
                 case 'finance':
                     return [ContentProviders.fetchInfoMoney(), ContentProviders.fetchG1Economia(), ContentProviders.fetchInvestingBr()];
                 case 'videos':
-                    return [ContentProviders.fetchDailymotion(page), ContentProviders.fetchNasaVideos(page)];
+                    return [
+                        ContentProviders.fetchYouTubeVideos(page),
+                        ContentProviders.fetchDailymotion(page),
+                        ContentProviders.fetchNasaVideos(page),
+                        ContentProviders.fetchPeerTubeVideos(page),
+                        ContentProviders.fetchArchiveVideos(page)
+                    ];
                 default:
                     return [
                         ContentProviders.fetchG1News(),
@@ -7918,7 +8094,9 @@
                         ContentProviders.fetchEspnFutebol(),
                         ContentProviders.fetchModaVogue(),
                         ContentProviders.fetchInfoMoney(),
-                        ContentProviders.fetchDailymotion(page)
+                        ContentProviders.fetchDailymotion(page),
+                        ContentProviders.fetchYouTubeVideos(page),
+                        ContentProviders.fetchPeerTubeVideos(page)
                     ];
             }
         }
@@ -8258,6 +8436,7 @@
                 }
             }
             oldArticle.replaceWith(newArticle);
+            if (typeof FeedVideoAutoplay !== 'undefined') FeedVideoAutoplay.observeFeed();
         }
 
         function renderFeed(options = {}) {
@@ -8367,7 +8546,122 @@
 
             const showLoadMore = AppState.activeTab !== 'saved' && !AppState.searchQuery.trim();
             document.getElementById('load-more-wrap')?.classList.toggle('hidden', !showLoadMore);
+            if (typeof FeedVideoAutoplay !== 'undefined') {
+                FeedVideoAutoplay.observeFeed();
+            }
         }
+
+        const FeedVideoAutoplay = {
+            observer: null,
+            activeEmbeds: [],
+
+            ensureMutedEmbedUrl(rawUrl) {
+                const safe = sanitizeUrl(rawUrl, '');
+                if (!safe) return '';
+                try {
+                    const u = new URL(safe);
+                    u.searchParams.set('autoplay', '1');
+                    if (u.hostname.includes('peertube') || u.hostname.includes('tilvids') || u.hostname.includes('spectra.video') || u.pathname.includes('/videos/embed/')) {
+                        u.searchParams.set('muted', '1');
+                        u.searchParams.set('loop', '1');
+                    } else {
+                        u.searchParams.set('mute', '1');
+                        if (u.hostname.includes('youtube.com') || u.hostname.includes('youtube-nocookie.com')) {
+                            u.searchParams.set('playsinline', '1');
+                            u.searchParams.set('rel', '0');
+                        } else if (u.hostname.includes('dailymotion.com')) {
+                            u.searchParams.set('ui-start-screen-info', 'false');
+                            u.searchParams.set('queue-enable', 'false');
+                        }
+                    }
+                    return u.toString();
+                } catch {
+                    const sep = safe.includes('?') ? '&' : '?';
+                    return `${safe}${sep}autoplay=1&mute=1`;
+                }
+            },
+
+            mountEmbed(facade) {
+                if (!facade || facade.dataset.embedMounted === '1') return;
+                const url = this.ensureMutedEmbedUrl(facade.dataset.embedUrl);
+                if (!url) return;
+                if (!facade.dataset.facadeBackup) {
+                    facade.dataset.facadeBackup = facade.innerHTML;
+                }
+                facade.dataset.embedMounted = '1';
+                facade.innerHTML = `
+                    <iframe src="${escapeHtml(url)}"
+                            class="w-full h-full border-0"
+                            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                            allowfullscreen
+                            loading="eager"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <span class="pointer-events-none absolute top-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/75 text-white border border-white/15 backdrop-blur-md">
+                        <i class="fas fa-volume-mute text-emerald-400"></i> Autoplay · Sem som
+                    </span>
+                `;
+                facade.classList.remove('cursor-pointer');
+                this.activeEmbeds.push(facade);
+                while (this.activeEmbeds.length > 3) {
+                    const oldest = this.activeEmbeds.shift();
+                    if (oldest && oldest !== facade && oldest.dataset.manualPlay !== '1') {
+                        this.unmountEmbed(oldest);
+                    }
+                }
+            },
+
+            unmountEmbed(facade) {
+                if (!facade || facade.dataset.embedMounted !== '1' || facade.dataset.manualPlay === '1') return;
+                if (facade.dataset.facadeBackup) {
+                    facade.innerHTML = facade.dataset.facadeBackup;
+                    facade.classList.add('cursor-pointer');
+                }
+                delete facade.dataset.embedMounted;
+                this.activeEmbeds = this.activeEmbeds.filter(el => el !== facade);
+            },
+
+            observeFeed() {
+                const listEl = document.getElementById('feed-list');
+                if (!listEl) return;
+
+                if (this.observer) this.observer.disconnect();
+
+                if (!('IntersectionObserver' in window)) {
+                    listEl.querySelectorAll('.feed-autoplay-video').forEach(v => {
+                        v.muted = true;
+                        v.play().catch(() => {});
+                    });
+                    listEl.querySelectorAll('.embed-facade[data-autoplay-embed="true"]').forEach((el, idx) => {
+                        if (idx < 2) this.mountEmbed(el);
+                    });
+                    return;
+                }
+
+                this.observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        const target = entry.target;
+                        if (target.classList.contains('feed-autoplay-video')) {
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+                                target.muted = true;
+                                target.play().catch(() => {});
+                            } else {
+                                target.pause();
+                            }
+                        } else if (target.classList.contains('embed-facade')) {
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+                                this.mountEmbed(target);
+                            } else if (target.dataset.embedMounted === '1' && target.dataset.manualPlay !== '1') {
+                                this.unmountEmbed(target);
+                            }
+                        }
+                    });
+                }, { threshold: [0, 0.35, 0.4, 0.75] });
+
+                listEl.querySelectorAll('.feed-autoplay-video, .embed-facade[data-autoplay-embed="true"]').forEach(el => {
+                    this.observer.observe(el);
+                });
+            }
+        };
 
         function isPostOwner(post) {
             if (!GoogleAuth.isLoggedIn() || post.category !== 'community') return false;
@@ -8413,26 +8707,34 @@
                 `;
             } else if (post.mediaType === 'video' && safeMediaUrl) {
                 mediaHtml = `
-                    <div class="mt-3 rounded-2xl overflow-hidden bg-black aspect-video">
-                        <video controls playsinline preload="metadata" poster="${escapeHtml(safePosterUrl)}" class="w-full h-full object-contain">
+                    <div class="mt-3 rounded-2xl overflow-hidden bg-black aspect-video relative">
+                        <video autoplay muted loop playsinline controls preload="metadata" poster="${escapeHtml(safePosterUrl)}" class="feed-autoplay-video w-full h-full object-contain">
                             <source src="${escapeHtml(safeMediaUrl)}" type="video/mp4">
                         </video>
+                        <span class="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/70 text-white border border-white/15 backdrop-blur-md">
+                            <i class="fas fa-volume-mute text-emerald-400"></i> Autoplay · Sem som
+                        </span>
                     </div>
                 `;
             } else if (post.mediaType === 'embed' && safeEmbedUrl) {
+                const mutedUrl = FeedVideoAutoplay.ensureMutedEmbedUrl(safeEmbedUrl);
                 mediaHtml = `
                     <div class="mt-3 rounded-2xl overflow-hidden bg-slate-900 aspect-video relative group cursor-pointer embed-facade"
-                         data-embed-url="${escapeHtml(safeEmbedUrl)}">
+                         data-autoplay-embed="true"
+                         data-embed-url="${escapeHtml(mutedUrl)}">
                         <img src="${escapeHtml(safePosterUrl || 'https://placehold.co/800x450/0f172a/94a3b8?text=Societe+Player')}"
                              alt="${escapeHtml(displayTitle)}" loading="lazy"
                              onerror="this.src='https://placehold.co/800x450/0f172a/94a3b8?text=Player'"
                              class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300">
+                        <span class="pointer-events-none absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-black/70 text-white border border-white/15 backdrop-blur-md">
+                            <i class="fas fa-volume-mute text-emerald-400"></i> Autoplay · Sem som
+                        </span>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col items-center justify-center p-4">
                             <div class="w-14 h-14 rounded-full accent-bg text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition">
                                 <i class="fas fa-play text-lg ml-0.5"></i>
                             </div>
                             <span class="mt-2.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[11px] font-semibold">
-                                ${escapeHtml(post.embedLabel || 'Assistir Agora')}
+                                ${escapeHtml(post.embedLabel || 'Autoplay · Sem som')}
                             </span>
                         </div>
                     </div>
@@ -8696,8 +8998,11 @@
                         ];
                     case 'videos':
                         return [
+                            () => ContentProviders.fetchYouTubeVideos(page),
                             () => ContentProviders.fetchDailymotion(page),
-                            () => ContentProviders.fetchNasaVideos(page)
+                            () => ContentProviders.fetchNasaVideos(page),
+                            () => ContentProviders.fetchPeerTubeVideos(page),
+                            () => ContentProviders.fetchArchiveVideos(page)
                         ];
                     default:
                         return [
@@ -8725,7 +9030,10 @@
                             () => ContentProviders.fetchElleBrasil(),
                             () => ContentProviders.fetchCiscoTalos(),
                             () => ContentProviders.fetchDailymotion(page),
+                            () => ContentProviders.fetchYouTubeVideos(page),
+                            () => ContentProviders.fetchPeerTubeVideos(page),
                             () => ContentProviders.fetchNasaVideos(page),
+                            () => ContentProviders.fetchArchiveVideos(page),
                             () => ContentProviders.fetchMicrosoftSecurity(),
                             () => ContentProviders.fetchCrowdStrike(),
                             () => ContentProviders.fetchUnit42()
@@ -8777,10 +9085,61 @@
                 }
             },
 
+            syncUiControls() {
+                const enabled = AppState.userPrefs ? AppState.userPrefs.autoRefreshFeed !== false : true;
+                const pill = document.getElementById('live-feed-pill');
+                const dot = document.getElementById('live-feed-dot');
+                const menuBtn = document.getElementById('feed-menu-autorefresh-btn');
+                const menuIcon = document.getElementById('feed-menu-autorefresh-icon');
+                const menuLbl = document.getElementById('feed-menu-autorefresh-label');
+                const prefChk = document.getElementById('pref-autorefresh-toggle');
+
+                if (pill) {
+                    pill.className = enabled
+                        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition shrink-0 cursor-pointer'
+                        : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:brightness-95 transition shrink-0 cursor-pointer';
+                }
+                if (dot) {
+                    dot.className = enabled
+                        ? 'w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse'
+                        : 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                }
+                if (menuBtn) {
+                    menuBtn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+                    menuBtn.className = enabled
+                        ? 'px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition inline-flex items-center gap-1.5'
+                        : 'px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5';
+                }
+                if (menuIcon) {
+                    menuIcon.className = enabled ? 'fas fa-pause-circle text-[10px]' : 'fas fa-play-circle text-[10px]';
+                }
+                if (menuLbl) {
+                    menuLbl.textContent = enabled ? 'Rolagem auto: Ativa' : 'Rolagem auto: Desativada';
+                }
+                if (prefChk) {
+                    prefChk.checked = enabled;
+                }
+            },
+
+            toggleAutoRefresh() {
+                if (!AppState.userPrefs) AppState.userPrefs = {};
+                const currentlyEnabled = AppState.userPrefs.autoRefreshFeed !== false;
+                AppState.userPrefs.autoRefreshFeed = !currentlyEnabled;
+                this.syncConfig();
+                if (typeof UserProfileManager !== 'undefined') UserProfileManager.scheduleSave();
+                showToast(
+                    AppState.userPrefs.autoRefreshFeed
+                        ? 'Rolagem automática do feed ativada.'
+                        : 'Rolagem automática do feed desativada.',
+                    'info'
+                );
+            },
+
             syncConfig() {
                 const enabled = AppState.userPrefs ? AppState.userPrefs.autoRefreshFeed !== false : true;
                 const intervalSec = Number(AppState.userPrefs?.autoRefreshInterval) === 30 ? 30 : 10;
                 this.INTERVAL_SECONDS = intervalSec;
+                this.syncUiControls();
                 this.start();
                 if (!enabled) {
                     const el = document.getElementById('live-feed-countdown');
@@ -8796,6 +9155,7 @@
                 const enabled = AppState.userPrefs ? AppState.userPrefs.autoRefreshFeed !== false : true;
                 this.INTERVAL_SECONDS = Number(AppState.userPrefs?.autoRefreshInterval) === 30 ? 30 : 10;
                 AppState.liveSecondsLeft = this.INTERVAL_SECONDS;
+                this.syncUiControls();
                 const elInit = document.getElementById('live-feed-countdown');
                 if (elInit) elInit.textContent = enabled ? `Ao vivo · ${AppState.liveSecondsLeft}s` : 'Pausado';
                 if (!enabled) return;
@@ -9805,6 +10165,7 @@
             },
 
             playRadio(track) {
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para ouvir rádios e usar o player Société AMP.')) return;
                 if (!track || !track.url) return;
                 const safeUrl = sanitizeUrl(track.url, '');
                 if (!safeUrl) {
@@ -9940,6 +10301,7 @@
             },
 
             async playTv(channel, autoPlay = true) {
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para assistir à TV ao vivo no Société AMP.')) return;
                 if (!channel || !channel.url) return;
                 this.stopRadioOnly();
 
@@ -10415,8 +10777,11 @@
                 if (typeof ContentProviders === 'undefined') return;
                 this._cockpitVideosLoading = true;
                 Promise.allSettled([
+                    typeof ContentProviders.fetchYouTubeVideos === 'function' ? ContentProviders.fetchYouTubeVideos(1) : Promise.resolve([]),
+                    typeof ContentProviders.fetchDailymotion === 'function' ? ContentProviders.fetchDailymotion(1) : Promise.resolve([]),
                     typeof ContentProviders.fetchNasaVideos === 'function' ? ContentProviders.fetchNasaVideos(1) : Promise.resolve([]),
-                    typeof ContentProviders.fetchDailymotion === 'function' ? ContentProviders.fetchDailymotion(1) : Promise.resolve([])
+                    typeof ContentProviders.fetchPeerTubeVideos === 'function' ? ContentProviders.fetchPeerTubeVideos(1) : Promise.resolve([]),
+                    typeof ContentProviders.fetchArchiveVideos === 'function' ? ContentProviders.fetchArchiveVideos(1) : Promise.resolve([])
                 ]).then((results) => {
                     this._cockpitVideosLoaded = true;
                     this._cockpitVideosLoading = false;
@@ -10446,25 +10811,9 @@
             },
 
             buildMutedEmbedUrl(rawUrl) {
-                const safe = sanitizeUrl(rawUrl, '');
-                if (!safe) return '';
-                try {
-                    const u = new URL(safe);
-                    u.searchParams.set('autoplay', '1');
-                    u.searchParams.set('mute', '1');
-                    if (u.hostname.includes('youtube.com') || u.hostname.includes('youtube-nocookie.com')) {
-                        u.searchParams.set('playsinline', '1');
-                        u.searchParams.set('controls', '1');
-                        u.searchParams.set('rel', '0');
-                    } else if (u.hostname.includes('dailymotion.com')) {
-                        u.searchParams.set('ui-start-screen-info', 'false');
-                        u.searchParams.set('queue-enable', 'false');
-                    }
-                    return u.toString();
-                } catch {
-                    const sep = safe.includes('?') ? '&' : '?';
-                    return `${safe}${sep}autoplay=1&mute=1`;
-                }
+                return typeof FeedVideoAutoplay !== 'undefined'
+                    ? FeedVideoAutoplay.ensureMutedEmbedUrl(rawUrl)
+                    : sanitizeUrl(rawUrl, '');
             },
 
             getCockpitNewsList() {
@@ -11308,6 +11657,19 @@
         }
 
         function switchTab(tab) {
+            if (tab !== 'home' && !GoogleAuth.isLoggedIn()) {
+                const sectionNames = {
+                    media: 'Multimídia (Rádio, Arte & TV)',
+                    services: 'Apps & Ferramentas',
+                    archive: 'Acervo (Internet Archive)',
+                    chat: 'Chat Global',
+                    profile: 'Perfil & Temas',
+                    saved: 'Meus Salvos'
+                };
+                const label = sectionNames[tab] || 'esta opção';
+                GoogleAuth.openLoginModal(`Apenas o Feed de Notícias fica disponível sem login. Entre com o Google para acessar ${label}.`);
+                return;
+            }
             const wasServices = AppState.activeTab === 'services';
             AppState.activeTab = tab;
 
@@ -11512,6 +11874,7 @@
 
             // Sync manual
             document.getElementById('cloud-sync-btn')?.addEventListener('click', async () => {
+                if (!GoogleAuth.requireAuth('Faça login com sua conta Google para sincronizar dados na nuvem.')) return;
                 await CloudSync.pull(false);
                 await CloudSync.push(true);
             });
@@ -12177,6 +12540,8 @@
                 searchInput?.focus();
             });
 
+            document.getElementById('live-feed-pill')?.addEventListener('click', () => LiveFeedUpdater.toggleAutoRefresh());
+            document.getElementById('feed-menu-autorefresh-btn')?.addEventListener('click', () => LiveFeedUpdater.toggleAutoRefresh());
             document.getElementById('refresh-feed-btn')?.addEventListener('click', () => loadFeed(AppState.activeTab, false));
             document.getElementById('load-more-btn')?.addEventListener('click', () => loadFeed(AppState.activeTab, true));
 
@@ -12467,10 +12832,8 @@
 
                 const facade = e.target.closest('.embed-facade');
                 if (facade) {
-                    const url = sanitizeUrl(facade.dataset.embedUrl, '');
-                    if (!url) return;
-                    facade.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-full border-0" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>`;
-                    facade.classList.remove('cursor-pointer', 'embed-facade');
+                    facade.dataset.manualPlay = '1';
+                    FeedVideoAutoplay.mountEmbed(facade);
                     return;
                 }
 
@@ -12491,9 +12854,10 @@
                     return;
                 }
 
-                // Curtidas liberadas para todos (visitantes + logados) com contador real
+                // Curtida exige login (apenas leitura do feed liberada sem login)
                 const likeBtn = e.target.closest('.like-btn');
                 if (likeBtn) {
+                    if (!GoogleAuth.requireAuth('Faça login com sua conta Google para curtir publicações.')) return;
                     const id = likeBtn.dataset.id;
                     const current = Number(AppState.likeCountsMap[id] || 0);
                     let nextCount = current;
@@ -13272,6 +13636,7 @@
 
             bindEvents() {
                 document.getElementById('toggle-add-asset-btn')?.addEventListener('click', () => {
+                    if (!GoogleAuth.requireAuth('Faça login com sua conta Google para adicionar ativos financeiros.')) return;
                     const panel = document.getElementById('custom-asset-panel');
                     if (!panel) return;
                     panel.classList.toggle('hidden');
@@ -13297,6 +13662,7 @@
                 });
                 document.querySelectorAll('.preset-asset-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        if (!GoogleAuth.requireAuth('Faça login com sua conta Google para adicionar ativos.')) return;
                         this.addAsset({
                             kind: btn.dataset.presetKind || 'stock',
                             mode: 'auto',
@@ -13306,6 +13672,7 @@
                 });
                 document.getElementById('custom-asset-form')?.addEventListener('submit', e => {
                     e.preventDefault();
+                    if (!GoogleAuth.requireAuth('Faça login com sua conta Google para salvar ativos.')) return;
                     this.addAsset({
                         kind: document.getElementById('custom-asset-kind')?.value || 'stock',
                         mode: document.getElementById('custom-asset-mode')?.value || 'auto',

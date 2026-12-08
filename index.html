@@ -1690,7 +1690,7 @@
                         </div>
                         <div class="relative">
                             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, Status Cloud, CyberChef, HIBP, BrasilAPI...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
+                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, Status Cloud, CyberChef, HIBP, BrasilAPI, Inventário...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
                             <button id="apps-search-clear" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 flex items-center justify-center transition" title="Limpar busca">
                                 <i class="fas fa-times text-[10px]"></i>
                             </button>
@@ -2381,6 +2381,256 @@
                         <div id="brasilapi-lookup-result" class="text-xs">
                             <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-slate-400 text-[11px]">
                                 Consulte a situação cadastral de qualquer empresa pelo CNPJ ou busque o código COMPE/ISPB de instituições financeiras do PIX.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 11. SINGLEINVENTORY · CONTROLE DE INVENTÁRIO & ESTOQUE -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="inventory" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-boxes-stacked text-sm"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Inventário &amp; Estoque · SingleInventory</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Entradas, saídas, alertas mínimos, operadores &amp; backup (<code class="font-mono text-[10px]">programming/singleinventory</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="inventory" class="fas fa-chevron-down text-xs text-slate-400 transition-transform duration-200 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-inventory" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <!-- Cabeçalho Operacional + KPIs + Alternância Modo Padrão / Admin (5 cliques ou botão) -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+                            <div id="inv-header-mode-trigger" title="Clique 5x rápido para alternar GOD Mode (ou use o botão ao lado)" class="flex items-center gap-2.5 cursor-pointer select-none">
+                                <span class="w-8 h-8 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                                    <i class="fas fa-warehouse text-xs"></i>
+                                </span>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-xs sm:text-sm font-extrabold">Controle de Estoque Offline-First</span>
+                                        <span id="inv-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Modo Padrão</span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400">Persistência local segura · Exportação JSON/CSV · Compatível com backups do SingleInventory</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button id="inv-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 text-xs font-bold transition inline-flex items-center gap-1.5">
+                                    <i class="fas fa-magic text-[10px]"></i><span>Carregar Exemplo</span>
+                                </button>
+                                <button id="inv-admin-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl bg-orange-500/15 text-orange-700 dark:text-orange-300 hover:bg-orange-500/25 text-xs font-bold transition inline-flex items-center gap-1.5">
+                                    <i class="fas fa-crown text-[10px]"></i><span>Modo Admin</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Itens</div>
+                                <div id="inv-kpi-items" class="text-lg font-extrabold font-mono mt-0.5">0</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Unidades</div>
+                                <div id="inv-kpi-units" class="text-lg font-extrabold font-mono mt-0.5 text-emerald-600 dark:text-emerald-400">0</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alertas Mín.</div>
+                                <div id="inv-kpi-alerts" class="text-lg font-extrabold font-mono mt-0.5 text-amber-600 dark:text-amber-400">0</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Movimentações</div>
+                                <div id="inv-kpi-tx" class="text-lg font-extrabold font-mono mt-0.5 text-sky-600 dark:text-sky-400">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Feedback inline + Alertas de estoque mínimo -->
+                        <div id="inv-feedback" class="hidden"></div>
+                        <div id="inv-alerts" class="space-y-1.5"></div>
+
+                        <!-- Área Operacional: Tabela de Estoque + Check In/Out -->
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                            <!-- Estoque Atual -->
+                            <div class="xl:col-span-8 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                        <i class="fas fa-cubes text-orange-500"></i><span>Estoque Atual</span>
+                                    </h3>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <button type="button" data-inv-filter="all" class="inv-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Todos</button>
+                                        <button type="button" data-inv-filter="low" class="inv-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Alertas Mín.</button>
+                                        <button id="inv-export-csv-btn" type="button" title="Exportar estoque atual em CSV" class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition inline-flex items-center gap-1">
+                                            <i class="fas fa-file-csv text-emerald-500"></i><span>CSV</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="relative">
+                                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                                    <input id="inv-search-input" type="text" placeholder="Buscar item por nome, SKU ou categoria..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                <th class="py-2 pr-3">Item</th>
+                                                <th class="py-2 px-2">Qtd.</th>
+                                                <th class="py-2 px-2">Mín.</th>
+                                                <th class="py-2 px-2">Status</th>
+                                                <th class="py-2 px-2">Ajuste</th>
+                                                <th id="inv-th-actions" class="hidden py-2 pl-2 text-right">Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inv-table-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Movimentação Rápida (Check In / Out) -->
+                            <div class="xl:col-span-4 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                    <i class="fas fa-right-left text-sky-500"></i><span>Entrada / Saída</span>
+                                </h3>
+
+                                <div id="inv-quick-operator-cta" class="hidden p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-between gap-2">
+                                    <span class="text-[11px] text-sky-700 dark:text-sky-300 font-semibold">Sem operador ativo</span>
+                                    <button id="inv-quick-operator-btn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold hover:bg-sky-700 transition shrink-0">Usar meu perfil</button>
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    <div>
+                                        <label for="inv-user-select" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Operador</label>
+                                        <select id="inv-user-select" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring"></select>
+                                    </div>
+                                    <div>
+                                        <label for="inv-item-select" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Item</label>
+                                        <select id="inv-item-select" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring"></select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <label for="inv-qty-input" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Quantidade</label>
+                                            <input id="inv-qty-input" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none accent-ring">
+                                        </div>
+                                        <div>
+                                            <label for="inv-note-input" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Motivo / Obs.</label>
+                                            <input id="inv-note-input" type="text" placeholder="Opcional..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <button id="inv-checkin-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                            <i class="fas fa-arrow-down text-[10px]"></i><span>Entrada (+)</span>
+                                        </button>
+                                        <button id="inv-checkout-btn" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                            <i class="fas fa-arrow-up text-[10px]"></i><span>Saída (-)</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Painel Administrativo (GOD Mode) -->
+                        <div id="inv-admin-section" class="hidden space-y-4 pt-2 border-t border-slate-200 dark:border-slate-700">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                <!-- Cadastro / Edição Inline de Itens -->
+                                <form id="inv-item-form" class="lg:col-span-7 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h4 id="inv-item-form-title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cadastrar Novo Item</h4>
+                                        <button id="inv-item-cancel-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-bold transition">Cancelar Edição</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div class="sm:col-span-2">
+                                            <label for="inv-item-name" class="block text-[11px] font-bold text-slate-500 mb-1">Nome do Item *</label>
+                                            <input id="inv-item-name" type="text" required placeholder="Ex.: Cabo Patch Cat6" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                        </div>
+                                        <div>
+                                            <label for="inv-item-sku" class="block text-[11px] font-bold text-slate-500 mb-1">SKU / Código</label>
+                                            <input id="inv-item-sku" type="text" placeholder="Ex.: NET-001" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none accent-ring">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <div>
+                                            <label for="inv-item-category" class="block text-[11px] font-bold text-slate-500 mb-1">Categoria</label>
+                                            <select id="inv-item-category" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                                <option value="Geral">Geral</option>
+                                                <option value="TI">TI &amp; Hardware</option>
+                                                <option value="Rede">Rede &amp; Cabos</option>
+                                                <option value="Escritório">Escritório</option>
+                                                <option value="Ferramentas">Ferramentas</option>
+                                                <option value="Segurança">Segurança</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="inv-item-qty" class="block text-[11px] font-bold text-slate-500 mb-1">Quantidade</label>
+                                            <input id="inv-item-qty" type="number" min="0" value="0" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none accent-ring">
+                                        </div>
+                                        <div>
+                                            <label for="inv-item-threshold" class="block text-[11px] font-bold text-slate-500 mb-1">Estoque Mínimo</label>
+                                            <input id="inv-item-threshold" type="number" min="0" value="2" required class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none accent-ring">
+                                        </div>
+                                    </div>
+                                    <button id="inv-item-submit-btn" type="submit" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold hover:brightness-110 transition inline-flex items-center">
+                                        <i class="fas fa-plus mr-1"></i>Adicionar Item
+                                    </button>
+                                </form>
+
+                                <!-- Gerenciar Operadores + Backup JSON -->
+                                <div class="lg:col-span-5 space-y-4">
+                                    <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Operadores / Usuários</h4>
+                                        <form id="inv-user-form" class="flex gap-2">
+                                            <input id="inv-username-input" type="text" required placeholder="Nome do operador..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                            <button id="inv-user-submit-btn" type="submit" class="px-3 py-2 rounded-xl accent-bg text-white text-xs font-bold transition shrink-0">Adicionar</button>
+                                            <button id="inv-user-cancel-btn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold transition shrink-0">Cancelar</button>
+                                        </form>
+                                        <div id="inv-users-list" class="space-y-1.5 max-h-[160px] overflow-y-auto pr-0.5"></div>
+                                    </div>
+
+                                    <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5">
+                                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Backup &amp; Manutenção</h4>
+                                        <div class="flex flex-wrap gap-2">
+                                            <button id="inv-export-json-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold transition inline-flex items-center gap-1.5">
+                                                <i class="fas fa-file-export text-[10px]"></i><span>Exportar JSON</span>
+                                            </button>
+                                            <input id="inv-import-file" type="file" accept=".json,application/json" class="hidden">
+                                            <button id="inv-import-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-sky-500/50 text-xs font-bold transition inline-flex items-center gap-1.5">
+                                                <i class="fas fa-file-import text-[10px] text-sky-500"></i><span>Importar JSON</span>
+                                            </button>
+                                            <button id="inv-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-bold transition inline-flex items-center">
+                                                <i class="fas fa-trash-alt mr-1"></i>Limpar Tudo
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Histórico de Movimentações -->
+                            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                        <i class="fas fa-clock-rotate-left text-violet-500"></i><span>Histórico de Movimentações</span>
+                                    </h4>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" data-inv-tx-filter="all" class="inv-tx-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Todas</button>
+                                        <button type="button" data-inv-tx-filter="in" class="inv-tx-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Entradas</button>
+                                        <button type="button" data-inv-tx-filter="out" class="inv-tx-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Saídas</button>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto max-h-[260px] overflow-y-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                <th class="py-2 pr-2">Data / Hora</th>
+                                                <th class="py-2 px-2">Operador</th>
+                                                <th class="py-2 px-2">Item</th>
+                                                <th class="py-2 px-2">Qtd.</th>
+                                                <th class="py-2 px-2">Tipo</th>
+                                                <th class="py-2 pl-2">Observação</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inv-tx-body"></tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -14719,7 +14969,7 @@
                 },
                 {
                     id: 'intel',
-                    name: 'Ameaças & Brasil',
+                    name: 'Ameaças, Brasil & Gestão',
                     tint: 'from-rose-500/12 to-amber-500/10 border-rose-500/20',
                     apps: [
                         {
@@ -14751,6 +15001,16 @@
                             grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
                             badge: 'BR',
                             keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
+                        },
+                        {
+                            key: 'inventory',
+                            name: 'Inventário',
+                            title: 'Inventário & Estoque · SingleInventory',
+                            desc: 'Entradas, saídas, alertas mínimos e backup JSON/CSV',
+                            icon: 'fa-boxes-stacked',
+                            grad: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
+                            badge: '0',
+                            keywords: 'inventario estoque singleinventory almoxarifado checkin checkout entrada saida sku backup csv json'
                         }
                     ]
                 }
@@ -14815,7 +15075,7 @@
                     <div class="col-span-full app-folder-pod rounded-[28px] p-10 text-center text-xs text-slate-400 space-y-2">
                         <i class="fas fa-search text-2xl opacity-40 block"></i>
                         <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
-                        <p>Tente buscar por IODA, Monitor, CyberChef, Senhas, DNS ou BrasilAPI.</p>
+                        <p>Tente buscar por IODA, Monitor, CyberChef, Senhas, DNS, BrasilAPI ou Inventário.</p>
                     </div>
                 `;
                 this.syncLivePills();
@@ -14904,9 +15164,19 @@
                     const baseTxt = monOnline.textContent.trim();
                     if (baseTxt) monPill.querySelector('span').textContent = `${baseTxt}${issuesTxt}`;
                 }
+                const invCorner = document.querySelector('[data-app-corner-badge="inventory"]');
+                if (invCorner && typeof SingleInventoryApp !== 'undefined') {
+                    const count = SingleInventoryApp.state.inventory.length;
+                    const low = SingleInventoryApp.getLowStockCount();
+                    invCorner.textContent = low > 0 ? `! ${low}` : `${count}`;
+                }
             },
 
             onOpen(key) {
+                if (key === 'inventory' && typeof SingleInventoryApp !== 'undefined') {
+                    SingleInventoryApp.render();
+                    return;
+                }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -15307,6 +15577,946 @@
             }
         };
 
+        // =====================================================================
+        // SINGLEINVENTORY OTIMIZADO (GAVETA DE APPS)
+        // Baseado em programming/singleinventory (MIT) com UI Société, busca,
+        // edição inline, logs com snapshot, exportação CSV/JSON e modo Admin
+        // =====================================================================
+        const SingleInventoryApp = {
+            STORAGE_KEY: 'societe_inventory_v1',
+            LEGACY_KEY: 'inventoryState',
+            state: {
+                isAdminMode: false,
+                users: [],
+                inventory: [],
+                transactions: [],
+                searchQuery: '',
+                filterMode: 'all',
+                txFilter: 'all',
+                editingItemId: null,
+                editingUserId: null,
+                confirmDeleteItemId: null,
+                confirmDeleteUserId: null,
+                confirmResetArmed: false,
+                headerClickCount: 0,
+                lastClickTime: 0
+            },
+
+            genId(prefix = 'id') {
+                return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+            },
+
+            clampStr(val, maxLen = 120) {
+                return typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+            },
+
+            sanitizeInt(val, min = 0, fallback = 0) {
+                const n = Number.parseInt(val, 10);
+                if (!Number.isFinite(n)) return fallback;
+                return Math.max(min, n);
+            },
+
+            sanitizeDataset(raw) {
+                const src = raw && typeof raw === 'object' ? raw : {};
+                const users = (Array.isArray(src.users) ? src.users : [])
+                    .map(u => {
+                        if (!u || typeof u !== 'object') return null;
+                        const username = this.clampStr(u.username || u.name || '', 60);
+                        if (!username) return null;
+                        return { id: u.id != null ? String(u.id) : this.genId('usr'), username };
+                    })
+                    .filter(Boolean);
+
+                const inventory = (Array.isArray(src.inventory) ? src.inventory : [])
+                    .map(it => {
+                        if (!it || typeof it !== 'object') return null;
+                        const name = this.clampStr(it.name || '', 90);
+                        if (!name) return null;
+                        return {
+                            id: it.id != null ? String(it.id) : this.genId('itm'),
+                            name,
+                            sku: this.clampStr(it.sku || '', 32),
+                            category: this.clampStr(it.category || 'Geral', 32) || 'Geral',
+                            quantity: this.sanitizeInt(it.quantity, 0, 0),
+                            threshold: this.sanitizeInt(it.threshold, 0, 0)
+                        };
+                    })
+                    .filter(Boolean);
+
+                const transactions = (Array.isArray(src.transactions) ? src.transactions : [])
+                    .map(tx => {
+                        if (!tx || typeof tx !== 'object') return null;
+                        const type = tx.type === 'out' ? 'out' : 'in';
+                        const rawQty = Number.parseInt(tx.quantity, 10);
+                        if (!Number.isFinite(rawQty) || rawQty === 0) return null;
+                        return {
+                            id: tx.id != null ? String(tx.id) : this.genId('tx'),
+                            userId: tx.userId != null ? String(tx.userId) : '',
+                            userName: this.clampStr(tx.userName || '', 60),
+                            itemId: tx.itemId != null ? String(tx.itemId) : '',
+                            itemName: this.clampStr(tx.itemName || '', 90),
+                            quantity: type === 'out' ? -Math.abs(rawQty) : Math.abs(rawQty),
+                            type,
+                            note: this.clampStr(tx.note || '', 120),
+                            timestamp: tx.timestamp && !Number.isNaN(Date.parse(tx.timestamp))
+                                ? new Date(tx.timestamp).toISOString()
+                                : new Date().toISOString()
+                        };
+                    })
+                    .filter(Boolean)
+                    .slice(-1000);
+
+                return { users, inventory, transactions };
+            },
+
+            loadData() {
+                try {
+                    const saved = localStorage.getItem(this.STORAGE_KEY);
+                    if (saved) {
+                        const clean = this.sanitizeDataset(JSON.parse(saved));
+                        this.state.users = clean.users;
+                        this.state.inventory = clean.inventory;
+                        this.state.transactions = clean.transactions;
+                        return;
+                    }
+                    // Migração automática caso exista estado legado de programming/singleinventory
+                    const legacy = localStorage.getItem(this.LEGACY_KEY);
+                    if (legacy) {
+                        const clean = this.sanitizeDataset(JSON.parse(legacy));
+                        this.state.users = clean.users;
+                        this.state.inventory = clean.inventory;
+                        this.state.transactions = clean.transactions;
+                        this.saveData();
+                    }
+                } catch (_) {}
+            },
+
+            saveData() {
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+                        version: 2,
+                        updatedAt: new Date().toISOString(),
+                        users: this.state.users,
+                        inventory: this.state.inventory,
+                        transactions: this.state.transactions
+                    }));
+                } catch (_) {}
+                if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.syncLivePills();
+            },
+
+            showFeedback(msg, tone = 'info') {
+                const box = document.getElementById('inv-feedback');
+                if (!box) return;
+                const styles = {
+                    success: 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+                    warning: 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-300',
+                    error: 'bg-rose-500/12 border-rose-500/30 text-rose-700 dark:text-rose-300',
+                    info: 'bg-sky-500/12 border-sky-500/30 text-sky-700 dark:text-sky-300'
+                };
+                const icons = {
+                    success: 'fa-check-circle',
+                    warning: 'fa-triangle-exclamation',
+                    error: 'fa-circle-xmark',
+                    info: 'fa-info-circle'
+                };
+                box.className = `px-3.5 py-2.5 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-2 ${styles[tone] || styles.info}`;
+                box.innerHTML = `
+                    <span class="flex items-center gap-2 min-w-0">
+                        <i class="fas ${icons[tone] || icons.info} shrink-0"></i>
+                        <span class="truncate">${escapeHtml(msg)}</span>
+                    </span>
+                    <button type="button" id="inv-feedback-close" class="text-[11px] opacity-70 hover:opacity-100 px-1 shrink-0" aria-label="Fechar aviso">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                box.classList.remove('hidden');
+                clearTimeout(this._feedbackTimer);
+                this._feedbackTimer = setTimeout(() => box.classList.add('hidden'), 4500);
+                document.getElementById('inv-feedback-close')?.addEventListener('click', () => box.classList.add('hidden'));
+            },
+
+            getLowStockCount() {
+                return this.state.inventory.filter(i => i.quantity <= i.threshold).length;
+            },
+
+            toggleAdminMode(forceState = null) {
+                const next = typeof forceState === 'boolean' ? forceState : !this.state.isAdminMode;
+                this.state.isAdminMode = next;
+                this.state.editingItemId = null;
+                this.state.editingUserId = null;
+                this.state.confirmDeleteItemId = null;
+                this.state.confirmDeleteUserId = null;
+                this.state.confirmResetArmed = false;
+                this.render();
+                this.showFeedback(
+                    next ? 'Modo Admin (GOD Mode) ativado: edição, cadastros, backup e logs liberados.' : 'Modo Padrão ativado: foco operacional em entradas e saídas.',
+                    next ? 'warning' : 'info'
+                );
+            },
+
+            handleHeaderEasterEgg() {
+                const now = Date.now();
+                if (this.state.isAdminMode) {
+                    this.toggleAdminMode(false);
+                    return;
+                }
+                if (now - this.state.lastClickTime > 2000) {
+                    this.state.headerClickCount = 0;
+                }
+                this.state.lastClickTime = now;
+                this.state.headerClickCount++;
+                if (this.state.headerClickCount >= 5) {
+                    this.state.headerClickCount = 0;
+                    this.toggleAdminMode(true);
+                }
+            },
+
+            ensureCurrentUserAsOperator() {
+                const label = this.clampStr(
+                    (typeof GoogleAuth !== 'undefined' && GoogleAuth.user?.name) || AppState?.username || 'Operador',
+                    60
+                );
+                if (!label || label === 'Visitante') {
+                    this.showFeedback('Ative o Modo Admin para cadastrar operadores ou faça login.', 'warning');
+                    return;
+                }
+                let existing = this.state.users.find(u => u.username.toLowerCase() === label.toLowerCase());
+                if (!existing) {
+                    existing = { id: this.genId('usr'), username: label };
+                    this.state.users.push(existing);
+                    this.saveData();
+                }
+                this.render();
+                const sel = document.getElementById('inv-user-select');
+                if (sel) sel.value = existing.id;
+                this.showFeedback(`Operador "${label}" pronto para movimentações.`, 'success');
+            },
+
+            loadSampleData() {
+                if (this.state.inventory.length || this.state.users.length) {
+                    this.showFeedback('Já existem dados no inventário. Use o Modo Admin para gerenciar ou limpar.', 'warning');
+                    return;
+                }
+                const me = this.clampStr((typeof GoogleAuth !== 'undefined' && GoogleAuth.user?.name) || AppState?.username || '', 60);
+                const u1 = { id: this.genId('usr'), username: me && me !== 'Visitante' ? me : 'Elison (Admin)' };
+                const u2 = { id: this.genId('usr'), username: 'Suporte N1' };
+                const i1 = { id: this.genId('itm'), name: 'Cabo Patch Cat6 2m', sku: 'NET-CAT6-2M', category: 'Rede', quantity: 24, threshold: 10 };
+                const i2 = { id: this.genId('itm'), name: 'SSD NVMe 1TB', sku: 'HW-NVME-1TB', category: 'TI', quantity: 4, threshold: 5 };
+                const i3 = { id: this.genId('itm'), name: 'Mouse Sem Fio Logitech', sku: 'PER-MSE-WL', category: 'TI', quantity: 12, threshold: 4 };
+                const i4 = { id: this.genId('itm'), name: 'Switch 8 Portas Gigabit', sku: 'NET-SW8-GB', category: 'Rede', quantity: 0, threshold: 2 };
+                this.state.users = [u1, u2];
+                this.state.inventory = [i1, i2, i3, i4];
+                this.state.transactions = [
+                    {
+                        id: this.genId('tx'),
+                        userId: u1.id,
+                        userName: u1.username,
+                        itemId: i1.id,
+                        itemName: i1.name,
+                        quantity: 24,
+                        type: 'in',
+                        note: 'Carga inicial de estoque',
+                        timestamp: new Date().toISOString()
+                    }
+                ];
+                this.saveData();
+                this.render();
+                this.showFeedback('Inventário de exemplo carregado com sucesso!', 'success');
+            },
+
+            handleCheckInOut(type, overrideItemId = null, overrideQty = null, overrideNote = null) {
+                const userSel = document.getElementById('inv-user-select');
+                const itemSel = document.getElementById('inv-item-select');
+                const qtyInp = document.getElementById('inv-qty-input');
+                const noteInp = document.getElementById('inv-note-input');
+
+                let userId = userSel?.value || '';
+                if (!userId && this.state.users.length === 1) {
+                    userId = this.state.users[0].id;
+                }
+                const itemId = overrideItemId || itemSel?.value || '';
+                const quantity = overrideQty != null ? this.sanitizeInt(overrideQty, 0, 0) : this.sanitizeInt(qtyInp?.value, 0, 0);
+                const note = overrideNote != null ? this.clampStr(overrideNote, 120) : this.clampStr(noteInp?.value || '', 120);
+
+                if (!userId) {
+                    this.showFeedback('Selecione ou cadastre um operador antes de movimentar o estoque.', 'warning');
+                    return;
+                }
+                if (!itemId) {
+                    this.showFeedback('Selecione um item do inventário.', 'warning');
+                    return;
+                }
+                if (!quantity || quantity <= 0) {
+                    this.showFeedback('Informe uma quantidade maior que zero.', 'warning');
+                    return;
+                }
+
+                const user = this.state.users.find(u => u.id === userId);
+                const item = this.state.inventory.find(i => i.id === itemId);
+                if (!item) {
+                    this.showFeedback('Item não encontrado.', 'error');
+                    return;
+                }
+                if (type === 'out' && item.quantity < quantity) {
+                    this.showFeedback(`Estoque insuficiente para "${item.name}" (disponível: ${item.quantity}).`, 'error');
+                    return;
+                }
+
+                item.quantity += type === 'in' ? quantity : -quantity;
+                this.state.transactions.push({
+                    id: this.genId('tx'),
+                    userId: user?.id || userId,
+                    userName: user?.username || 'Operador',
+                    itemId: item.id,
+                    itemName: item.name,
+                    quantity: type === 'in' ? quantity : -quantity,
+                    type,
+                    note,
+                    timestamp: new Date().toISOString()
+                });
+
+                this.saveData();
+                this.render();
+                if (userSel && userId) userSel.value = userId;
+                if (itemSel && itemId) itemSel.value = itemId;
+                if (overrideQty == null && qtyInp) qtyInp.value = '1';
+                if (overrideNote == null && noteInp) noteInp.value = '';
+
+                this.showFeedback(
+                    `${type === 'in' ? 'Entrada' : 'Saída'} de ${quantity}x "${item.name}" registrada (saldo: ${item.quantity}).`,
+                    item.quantity <= item.threshold ? 'warning' : 'success'
+                );
+            },
+
+            handleSaveItem(e) {
+                e.preventDefault();
+                const nameInp = document.getElementById('inv-item-name');
+                const skuInp = document.getElementById('inv-item-sku');
+                const catInp = document.getElementById('inv-item-category');
+                const qtyInp = document.getElementById('inv-item-qty');
+                const minInp = document.getElementById('inv-item-threshold');
+
+                const name = this.clampStr(nameInp?.value || '', 90);
+                const sku = this.clampStr(skuInp?.value || '', 32);
+                const category = this.clampStr(catInp?.value || 'Geral', 32) || 'Geral';
+                const quantity = this.sanitizeInt(qtyInp?.value, 0, 0);
+                const threshold = this.sanitizeInt(minInp?.value, 0, 0);
+
+                if (!name) {
+                    this.showFeedback('Informe o nome do item.', 'warning');
+                    return;
+                }
+
+                const editId = this.state.editingItemId;
+                const duplicate = this.state.inventory.find(
+                    i => i.name.toLowerCase() === name.toLowerCase() && i.id !== editId
+                );
+                if (duplicate) {
+                    this.showFeedback(`Já existe um item chamado "${name}".`, 'warning');
+                    return;
+                }
+
+                if (editId) {
+                    const target = this.state.inventory.find(i => i.id === editId);
+                    if (target) {
+                        target.name = name;
+                        target.sku = sku;
+                        target.category = category;
+                        target.quantity = quantity;
+                        target.threshold = threshold;
+                        this.showFeedback(`Item "${name}" atualizado.`, 'success');
+                    }
+                    this.state.editingItemId = null;
+                } else {
+                    const newItem = { id: this.genId('itm'), name, sku, category, quantity, threshold };
+                    this.state.inventory.push(newItem);
+                    this.showFeedback(`Item "${name}" adicionado ao estoque.`, 'success');
+                }
+
+                e.target.reset();
+                if (qtyInp) qtyInp.value = '0';
+                if (minInp) minInp.value = '2';
+                this.saveData();
+                this.render();
+            },
+
+            startEditItem(id) {
+                const item = this.state.inventory.find(i => i.id === id);
+                if (!item) return;
+                this.state.editingItemId = item.id;
+                this.state.confirmDeleteItemId = null;
+                this.renderItemFormState();
+                const nameInp = document.getElementById('inv-item-name');
+                const skuInp = document.getElementById('inv-item-sku');
+                const catInp = document.getElementById('inv-item-category');
+                const qtyInp = document.getElementById('inv-item-qty');
+                const minInp = document.getElementById('inv-item-threshold');
+                if (nameInp) nameInp.value = item.name;
+                if (skuInp) skuInp.value = item.sku || '';
+                if (catInp) catInp.value = item.category || 'Geral';
+                if (qtyInp) qtyInp.value = String(item.quantity);
+                if (minInp) minInp.value = String(item.threshold);
+                nameInp?.focus();
+                document.getElementById('inv-item-form')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+
+            cancelEditItem() {
+                this.state.editingItemId = null;
+                document.getElementById('inv-item-form')?.reset();
+                const qtyInp = document.getElementById('inv-item-qty');
+                const minInp = document.getElementById('inv-item-threshold');
+                if (qtyInp) qtyInp.value = '0';
+                if (minInp) minInp.value = '2';
+                this.renderItemFormState();
+            },
+
+            deleteItem(id) {
+                if (this.state.confirmDeleteItemId !== id) {
+                    this.state.confirmDeleteItemId = id;
+                    this.renderInventory();
+                    return;
+                }
+                const target = this.state.inventory.find(i => i.id === id);
+                this.state.inventory = this.state.inventory.filter(i => i.id !== id);
+                this.state.confirmDeleteItemId = null;
+                if (this.state.editingItemId === id) this.cancelEditItem();
+                this.saveData();
+                this.render();
+                this.showFeedback(`Item "${target?.name || ''}" removido.`, 'info');
+            },
+
+            handleSaveUser(e) {
+                e.preventDefault();
+                const inp = document.getElementById('inv-username-input');
+                const username = this.clampStr(inp?.value || '', 60);
+                if (!username) {
+                    this.showFeedback('Informe o nome do operador.', 'warning');
+                    return;
+                }
+                const editId = this.state.editingUserId;
+                const duplicate = this.state.users.find(
+                    u => u.username.toLowerCase() === username.toLowerCase() && u.id !== editId
+                );
+                if (duplicate) {
+                    this.showFeedback(`Operador "${username}" já está cadastrado.`, 'warning');
+                    return;
+                }
+                if (editId) {
+                    const target = this.state.users.find(u => u.id === editId);
+                    if (target) target.username = username;
+                    this.state.editingUserId = null;
+                    this.showFeedback(`Operador atualizado para "${username}".`, 'success');
+                } else {
+                    this.state.users.push({ id: this.genId('usr'), username });
+                    this.showFeedback(`Operador "${username}" cadastrado.`, 'success');
+                }
+                e.target.reset();
+                this.saveData();
+                this.render();
+            },
+
+            startEditUser(id) {
+                const user = this.state.users.find(u => u.id === id);
+                if (!user) return;
+                this.state.editingUserId = user.id;
+                this.state.confirmDeleteUserId = null;
+                this.renderUserFormState();
+                const inp = document.getElementById('inv-username-input');
+                if (inp) {
+                    inp.value = user.username;
+                    inp.focus();
+                }
+            },
+
+            cancelEditUser() {
+                this.state.editingUserId = null;
+                document.getElementById('inv-user-form')?.reset();
+                this.renderUserFormState();
+            },
+
+            deleteUser(id) {
+                if (this.state.confirmDeleteUserId !== id) {
+                    this.state.confirmDeleteUserId = id;
+                    this.renderUsers();
+                    return;
+                }
+                const target = this.state.users.find(u => u.id === id);
+                this.state.users = this.state.users.filter(u => u.id !== id);
+                this.state.confirmDeleteUserId = null;
+                if (this.state.editingUserId === id) this.cancelEditUser();
+                this.saveData();
+                this.render();
+                this.showFeedback(`Operador "${target?.username || ''}" removido.`, 'info');
+            },
+
+            exportJson() {
+                const data = JSON.stringify({
+                    version: 2,
+                    exportedAt: new Date().toISOString(),
+                    users: this.state.users,
+                    inventory: this.state.inventory,
+                    transactions: this.state.transactions
+                }, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `societe_inventario_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showFeedback('Backup JSON exportado!', 'success');
+            },
+
+            exportCsv() {
+                const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const rows = [
+                    ['Item', 'SKU', 'Categoria', 'Quantidade', 'Minimo', 'Status'].join(';')
+                ];
+                this.state.inventory.forEach(item => {
+                    const status = item.quantity === 0 ? 'Zerado' : (item.quantity <= item.threshold ? 'Abaixo do Minimo' : 'OK');
+                    rows.push([
+                        escCsv(item.name),
+                        escCsv(item.sku || ''),
+                        escCsv(item.category || 'Geral'),
+                        item.quantity,
+                        item.threshold,
+                        escCsv(status)
+                    ].join(';'));
+                });
+                const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `societe_inventario_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showFeedback('Planilha CSV exportada!', 'success');
+            },
+
+            importJson(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target?.result || ''));
+                        if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.inventory) && !Array.isArray(parsed.users))) {
+                            this.showFeedback('Arquivo JSON inválido para backup do SingleInventory.', 'error');
+                            return;
+                        }
+                        const clean = this.sanitizeDataset(parsed);
+                        this.state.users = clean.users;
+                        this.state.inventory = clean.inventory;
+                        this.state.transactions = clean.transactions;
+                        this.state.editingItemId = null;
+                        this.state.editingUserId = null;
+                        this.saveData();
+                        this.render();
+                        this.showFeedback(`Importados ${clean.inventory.length} itens e ${clean.users.length} operadores.`, 'success');
+                    } catch (_) {
+                        this.showFeedback('Erro ao ler arquivo JSON de backup.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            },
+
+            resetAllData() {
+                if (!this.state.confirmResetArmed) {
+                    this.state.confirmResetArmed = true;
+                    this.renderAdminActionButtons();
+                    setTimeout(() => {
+                        if (this.state.confirmResetArmed) {
+                            this.state.confirmResetArmed = false;
+                            this.renderAdminActionButtons();
+                        }
+                    }, 4000);
+                    return;
+                }
+                this.state.users = [];
+                this.state.inventory = [];
+                this.state.transactions = [];
+                this.state.editingItemId = null;
+                this.state.editingUserId = null;
+                this.state.confirmResetArmed = false;
+                this.saveData();
+                this.render();
+                this.showFeedback('Todos os dados do inventário foram limpos.', 'info');
+            },
+
+            renderItemFormState() {
+                const submitBtn = document.getElementById('inv-item-submit-btn');
+                const cancelBtn = document.getElementById('inv-item-cancel-btn');
+                const heading = document.getElementById('inv-item-form-title');
+                const isEditing = Boolean(this.state.editingItemId);
+                if (submitBtn) submitBtn.innerHTML = isEditing
+                    ? '<i class="fas fa-check mr-1"></i>Salvar Alterações'
+                    : '<i class="fas fa-plus mr-1"></i>Adicionar Item';
+                cancelBtn?.classList.toggle('hidden', !isEditing);
+                if (heading) heading.textContent = isEditing ? 'Editar Item Selecionado' : 'Cadastrar Novo Item';
+            },
+
+            renderUserFormState() {
+                const submitBtn = document.getElementById('inv-user-submit-btn');
+                const cancelBtn = document.getElementById('inv-user-cancel-btn');
+                const isEditing = Boolean(this.state.editingUserId);
+                if (submitBtn) submitBtn.textContent = isEditing ? 'Salvar' : 'Adicionar';
+                cancelBtn?.classList.toggle('hidden', !isEditing);
+            },
+
+            renderAdminActionButtons() {
+                const resetBtn = document.getElementById('inv-reset-btn');
+                if (!resetBtn) return;
+                resetBtn.innerHTML = this.state.confirmResetArmed
+                    ? '<i class="fas fa-exclamation-triangle mr-1"></i>Confirmar Limpeza?'
+                    : '<i class="fas fa-trash-alt mr-1"></i>Limpar Tudo';
+                resetBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center ${
+                    this.state.confirmResetArmed
+                        ? 'bg-rose-600 text-white hover:bg-rose-700'
+                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
+                }`;
+            },
+
+            render() {
+                const isAdmin = this.state.isAdminMode;
+                const totalItems = this.state.inventory.length;
+                const totalUnits = this.state.inventory.reduce((sum, i) => sum + (Number(i.quantity) || 0), 0);
+                const lowCount = this.getLowStockCount();
+                const txCount = this.state.transactions.length;
+
+                const setTxt = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = String(v);
+                };
+                setTxt('inv-kpi-items', totalItems);
+                setTxt('inv-kpi-units', totalUnits);
+                setTxt('inv-kpi-alerts', lowCount);
+                setTxt('inv-kpi-tx', txCount);
+
+                const modeBadge = document.getElementById('inv-mode-badge');
+                const adminToggleBtn = document.getElementById('inv-admin-toggle-btn');
+                if (modeBadge) {
+                    modeBadge.textContent = isAdmin ? 'GOD Mode (Admin)' : 'Modo Padrão';
+                    modeBadge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold transition ${
+                        isAdmin
+                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                    }`;
+                }
+                if (adminToggleBtn) {
+                    adminToggleBtn.innerHTML = isAdmin
+                        ? '<i class="fas fa-lock text-[10px]"></i><span>Sair do Admin</span>'
+                        : '<i class="fas fa-crown text-[10px]"></i><span>Modo Admin</span>';
+                    adminToggleBtn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${
+                        isAdmin
+                            ? 'bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900'
+                            : 'bg-orange-500/15 text-orange-700 dark:text-orange-300 hover:bg-orange-500/25'
+                    }`;
+                }
+
+                document.getElementById('inv-sample-btn')?.classList.toggle('hidden', totalItems > 0 || this.state.users.length > 0);
+                document.getElementById('inv-admin-section')?.classList.toggle('hidden', !isAdmin);
+
+                this.renderAlerts();
+                this.renderInventory();
+                this.renderSelects();
+                this.renderUsers();
+                this.renderTransactions();
+                this.renderItemFormState();
+                this.renderUserFormState();
+                this.renderAdminActionButtons();
+                if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.syncLivePills();
+            },
+
+            renderAlerts() {
+                const box = document.getElementById('inv-alerts');
+                if (!box) return;
+                const lowItems = this.state.inventory.filter(i => i.quantity <= i.threshold);
+                if (!lowItems.length) {
+                    box.innerHTML = '';
+                    return;
+                }
+                box.innerHTML = lowItems.map(item => {
+                    const isZero = item.quantity === 0;
+                    return `
+                        <div class="px-3.5 py-2 rounded-2xl border text-xs flex items-center justify-between gap-2 ${
+                            isZero
+                                ? 'bg-rose-500/10 border-rose-500/25 text-rose-700 dark:text-rose-300'
+                                : 'bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300'
+                        }">
+                            <span class="flex items-center gap-2 min-w-0">
+                                <i class="fas fa-triangle-exclamation shrink-0"></i>
+                                <span class="truncate"><strong>${escapeHtml(item.name)}</strong> ${isZero ? 'está ZERADO' : 'abaixo do mínimo'} (${item.quantity} / mín. ${item.threshold})</span>
+                            </span>
+                            ${item.sku ? `<span class="font-mono text-[10px] opacity-75 shrink-0">${escapeHtml(item.sku)}</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderInventory() {
+                const tbody = document.getElementById('inv-table-body');
+                const theadActions = document.getElementById('inv-th-actions');
+                if (!tbody) return;
+
+                if (theadActions) theadActions.classList.toggle('hidden', !this.state.isAdminMode);
+
+                const q = (this.state.searchQuery || '').trim().toLowerCase();
+                let list = [...this.state.inventory];
+                if (this.state.filterMode === 'low') {
+                    list = list.filter(i => i.quantity <= i.threshold);
+                }
+                if (q) {
+                    list = list.filter(i =>
+                        `${i.name} ${i.sku || ''} ${i.category || ''}`.toLowerCase().includes(q)
+                    );
+                }
+
+                // Ordena colocando alertas críticos no topo
+                list.sort((a, b) => {
+                    const aLow = a.quantity <= a.threshold ? 0 : 1;
+                    const bLow = b.quantity <= b.threshold ? 0 : 1;
+                    if (aLow !== bLow) return aLow - bLow;
+                    return a.name.localeCompare(b.name, 'pt-BR');
+                });
+
+                if (!list.length) {
+                    const colSpan = this.state.isAdminMode ? 6 : 5;
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="${colSpan}" class="py-8 text-center text-xs text-slate-400">
+                                ${this.state.inventory.length
+                                    ? 'Nenhum item encontrado com este filtro ou busca.'
+                                    : 'Nenhum item cadastrado ainda. Clique em "Carregar Exemplo" ou ative o "Modo Admin" para cadastrar.'}
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = list.map(item => {
+                    const isZero = item.quantity === 0;
+                    const isLow = item.quantity <= item.threshold;
+                    const statusBadge = isZero
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-600 dark:text-rose-400">Zerado</span>'
+                        : isLow
+                            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300">Baixo</span>'
+                            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">OK</span>';
+                    const isConfirmingDel = this.state.confirmDeleteItemId === item.id;
+                    return `
+                        <tr class="border-b border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                            <td class="py-2.5 pr-3">
+                                <div class="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-100">${escapeHtml(item.name)}</div>
+                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                    <span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(item.category || 'Geral')}</span>
+                                    ${item.sku ? `<span class="font-mono text-[10px] text-slate-400">${escapeHtml(item.sku)}</span>` : ''}
+                                </div>
+                            </td>
+                            <td class="py-2.5 px-2 font-mono font-extrabold text-xs sm:text-sm tabular-nums">${item.quantity}</td>
+                            <td class="py-2.5 px-2 font-mono text-xs text-slate-400 tabular-nums">${item.threshold}</td>
+                            <td class="py-2.5 px-2">${statusBadge}</td>
+                            <td class="py-2.5 px-2">
+                                <div class="inline-flex items-center gap-1">
+                                    <button type="button" data-inv-step="out" data-inv-id="${escapeHtml(item.id)}" title="Saída rápida (-1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-600 text-xs font-bold transition ${item.quantity <= 0 ? 'opacity-40 cursor-not-allowed' : ''}" ${item.quantity <= 0 ? 'disabled' : ''}>-</button>
+                                    <button type="button" data-inv-step="in" data-inv-id="${escapeHtml(item.id)}" title="Entrada rápida (+1)" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/15 hover:text-emerald-600 text-xs font-bold transition">+</button>
+                                </div>
+                            </td>
+                            ${this.state.isAdminMode ? `
+                                <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1">
+                                        <button type="button" data-inv-edit-item="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-500/15 hover:text-sky-600 text-[11px] font-bold transition">
+                                            <i class="fas fa-pen text-[9px] mr-0.5"></i>Editar
+                                        </button>
+                                        <button type="button" data-inv-del-item="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${isConfirmingDel ? 'bg-rose-600 text-white' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'}">
+                                            ${isConfirmingDel ? 'Confirmar?' : 'Excluir'}
+                                        </button>
+                                    </div>
+                                </td>
+                            ` : ''}
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            renderSelects() {
+                const userSel = document.getElementById('inv-user-select');
+                const itemSel = document.getElementById('inv-item-select');
+                const quickUserCta = document.getElementById('inv-quick-operator-cta');
+
+                if (quickUserCta) {
+                    quickUserCta.classList.toggle('hidden', this.state.users.length > 0);
+                }
+
+                if (userSel) {
+                    const prev = userSel.value;
+                    if (!this.state.users.length) {
+                        userSel.innerHTML = '<option value="">Nenhum operador cadastrado</option>';
+                    } else {
+                        userSel.innerHTML = this.state.users.map(u =>
+                            `<option value="${escapeHtml(u.id)}">${escapeHtml(u.username)}</option>`
+                        ).join('');
+                        if (prev && this.state.users.some(u => u.id === prev)) userSel.value = prev;
+                    }
+                }
+
+                if (itemSel) {
+                    const prevItem = itemSel.value;
+                    if (!this.state.inventory.length) {
+                        itemSel.innerHTML = '<option value="">Nenhum item cadastrado</option>';
+                    } else {
+                        itemSel.innerHTML = [...this.state.inventory]
+                            .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+                            .map(i => `<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)} (${i.quantity} disp.)</option>`)
+                            .join('');
+                        if (prevItem && this.state.inventory.some(i => i.id === prevItem)) itemSel.value = prevItem;
+                    }
+                }
+            },
+
+            renderUsers() {
+                const list = document.getElementById('inv-users-list');
+                if (!list) return;
+                if (!this.state.users.length) {
+                    list.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">Nenhum operador cadastrado.</div>';
+                    return;
+                }
+                list.innerHTML = this.state.users.map(u => {
+                    const isConfirming = this.state.confirmDeleteUserId === u.id;
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                            <span class="text-xs font-bold truncate flex items-center gap-2">
+                                <i class="fas fa-user text-[10px] accent-text"></i>
+                                <span class="truncate">${escapeHtml(u.username)}</span>
+                            </span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-inv-edit-user="${escapeHtml(u.id)}" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:border-sky-500/50 transition">Editar</button>
+                                <button type="button" data-inv-del-user="${escapeHtml(u.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${isConfirming ? 'bg-rose-600 text-white' : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'}">${isConfirming ? 'Confirmar?' : 'Excluir'}</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderTransactions() {
+                const tbody = document.getElementById('inv-tx-body');
+                if (!tbody) return;
+                let txs = [...this.state.transactions].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                if (this.state.txFilter !== 'all') {
+                    txs = txs.filter(t => t.type === this.state.txFilter);
+                }
+                if (!txs.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">Nenhuma movimentação registrada ainda.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = txs.slice(0, 100).map(tx => {
+                    const user = this.state.users.find(u => u.id === tx.userId);
+                    const item = this.state.inventory.find(i => i.id === tx.itemId);
+                    const userName = user?.username || tx.userName || 'Removido';
+                    const itemName = item?.name || tx.itemName || 'Removido';
+                    const isIn = tx.type === 'in';
+                    return `
+                        <tr class="border-b border-slate-100 dark:border-slate-800/80 text-xs">
+                            <td class="py-2 pr-2 text-slate-400 whitespace-nowrap font-mono text-[11px]">${escapeHtml(new Date(tx.timestamp).toLocaleString('pt-BR'))}</td>
+                            <td class="py-2 px-2 font-semibold">${escapeHtml(userName)}</td>
+                            <td class="py-2 px-2 font-bold">${escapeHtml(itemName)}</td>
+                            <td class="py-2 px-2 font-mono font-extrabold ${isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${isIn ? `+${Math.abs(tx.quantity)}` : `-${Math.abs(tx.quantity)}`}</td>
+                            <td class="py-2 px-2">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isIn ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}">${isIn ? 'Entrada' : 'Saída'}</span>
+                            </td>
+                            <td class="py-2 pl-2 text-slate-500 dark:text-slate-400">${escapeHtml(tx.note || '--')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            bindEvents() {
+                this.loadData();
+
+                document.getElementById('inv-header-mode-trigger')?.addEventListener('click', () => this.handleHeaderEasterEgg());
+                document.getElementById('inv-admin-toggle-btn')?.addEventListener('click', () => this.toggleAdminMode());
+                document.getElementById('inv-sample-btn')?.addEventListener('click', () => this.loadSampleData());
+                document.getElementById('inv-quick-operator-btn')?.addEventListener('click', () => this.ensureCurrentUserAsOperator());
+
+                document.getElementById('inv-checkin-btn')?.addEventListener('click', () => this.handleCheckInOut('in'));
+                document.getElementById('inv-checkout-btn')?.addEventListener('click', () => this.handleCheckInOut('out'));
+
+                document.getElementById('inv-search-input')?.addEventListener('input', e => {
+                    this.state.searchQuery = e.target.value || '';
+                    this.renderInventory();
+                });
+
+                document.querySelectorAll('.inv-filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.state.filterMode = btn.dataset.invFilter || 'all';
+                        document.querySelectorAll('.inv-filter-btn').forEach(b => {
+                            const active = b === btn;
+                            b.className = `inv-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+                        });
+                        this.renderInventory();
+                    });
+                });
+
+                document.querySelectorAll('.inv-tx-filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.state.txFilter = btn.dataset.invTxFilter || 'all';
+                        document.querySelectorAll('.inv-tx-filter-btn').forEach(b => {
+                            const active = b === btn;
+                            b.className = `inv-tx-filter-btn px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
+                        });
+                        this.renderTransactions();
+                    });
+                });
+
+                document.getElementById('inv-table-body')?.addEventListener('click', e => {
+                    const stepBtn = e.target.closest('[data-inv-step]');
+                    if (stepBtn) {
+                        this.handleCheckInOut(stepBtn.dataset.invStep, stepBtn.dataset.invId, 1, 'Ajuste rápido (±1)');
+                        return;
+                    }
+                    const editBtn = e.target.closest('[data-inv-edit-item]');
+                    if (editBtn) {
+                        this.startEditItem(editBtn.dataset.invEditItem);
+                        return;
+                    }
+                    const delBtn = e.target.closest('[data-inv-del-item]');
+                    if (delBtn) {
+                        this.deleteItem(delBtn.dataset.invDelItem);
+                    }
+                });
+
+                document.getElementById('inv-users-list')?.addEventListener('click', e => {
+                    const editBtn = e.target.closest('[data-inv-edit-user]');
+                    if (editBtn) {
+                        this.startEditUser(editBtn.dataset.invEditUser);
+                        return;
+                    }
+                    const delBtn = e.target.closest('[data-inv-del-user]');
+                    if (delBtn) {
+                        this.deleteUser(delBtn.dataset.invDelUser);
+                    }
+                });
+
+                document.getElementById('inv-item-form')?.addEventListener('submit', e => this.handleSaveItem(e));
+                document.getElementById('inv-item-cancel-btn')?.addEventListener('click', () => this.cancelEditItem());
+                document.getElementById('inv-user-form')?.addEventListener('submit', e => this.handleSaveUser(e));
+                document.getElementById('inv-user-cancel-btn')?.addEventListener('click', () => this.cancelEditUser());
+
+                document.getElementById('inv-export-json-btn')?.addEventListener('click', () => this.exportJson());
+                document.getElementById('inv-export-csv-btn')?.addEventListener('click', () => this.exportCsv());
+                document.getElementById('inv-import-btn')?.addEventListener('click', () => document.getElementById('inv-import-file')?.click());
+                document.getElementById('inv-import-file')?.addEventListener('change', e => {
+                    const file = e.target.files?.[0];
+                    if (file) this.importJson(file);
+                    e.target.value = '';
+                });
+                document.getElementById('inv-reset-btn')?.addEventListener('click', () => this.resetAllData());
+
+                this.render();
+            }
+        };
+
         const GitHubTrendingHub = {
             lastFetchedAt: 0,
             cacheTtlMs: 300000,
@@ -15542,6 +16752,7 @@
             IodaHealthMonitor.bindEvents();
             ToolsAccordion.bindEvents();
             DevSecOpsTools.bindEvents();
+            SingleInventoryApp.bindEvents();
             switchTab('home');
             SharedRealtimeStore.init();
             CloudSync.pull(false);

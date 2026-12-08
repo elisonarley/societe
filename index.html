@@ -3523,6 +3523,87 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     </div>
                 </div>
+
+                <!-- 25. MEU IP & PROVEDOR REAL -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="myip" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="fas fa-globe text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Meu IP &amp; Provedor Real</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">IPv4/IPv6 público, ISP, ASN, rDNS, geolocalização e verificação WebRTC/CGNAT</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="myip" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-myip" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button id="myip-refresh-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5"><i class="fas fa-sync-alt"></i><span>Atualizar Detecção</span></button>
+                                <button id="myip-copy-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Copiar IP</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="myip-osint-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Abrir no OSINT &amp; IP</button>
+                                <button id="myip-export-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Exportar JSON</button>
+                            </div>
+                        </div>
+                        <div id="myip-main-card" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-sky-500/5 to-transparent border border-emerald-500/20"></div>
+                        <div id="myip-details-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- 26. SPEEDTEST PRO -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="speedtest" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0"><i class="fas fa-gauge-high text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Speedtest Pro · Velocidade de Internet</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Medição em tempo real de Ping, Jitter, Download e Upload em Mbps com histórico</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="speedtest" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-speedtest" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800">
+                            <div class="flex flex-col items-center justify-center relative">
+                                <svg viewBox="0 0 180 110" class="w-48 h-28 overflow-visible">
+                                    <path d="M 20 95 A 70 70 0 0 1 160 95" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-700" stroke-width="14" stroke-linecap="round"></path>
+                                    <path id="spd-gauge-arc" d="M 20 95 A 70 70 0 0 1 160 95" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.25s ease;"></path>
+                                </svg>
+                                <div class="-mt-10 text-center">
+                                    <div id="spd-gauge-val" class="text-3xl font-black font-mono tracking-tight">0.0</div>
+                                    <div class="text-[10px] font-bold uppercase text-slate-400">Mbps</div>
+                                </div>
+                                <div id="spd-phase-label" class="text-xs font-bold text-slate-500 mt-2">Pronto</div>
+                                <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-2">
+                                    <div id="spd-progress-bar" class="h-full accent-bg transition-all duration-200" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2 space-y-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800"><div class="text-[10px] uppercase font-bold text-slate-400">Ping</div><div id="spd-kpi-ping" class="text-base font-black font-mono">-</div></div>
+                                    <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800"><div class="text-[10px] uppercase font-bold text-slate-400">Jitter</div><div id="spd-kpi-jitter" class="text-base font-black font-mono">-</div></div>
+                                    <div class="p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><div class="text-[10px] uppercase font-bold">Download</div><div id="spd-kpi-down" class="text-base font-black font-mono">-</div></div>
+                                    <div class="p-3 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400"><div class="text-[10px] uppercase font-bold">Upload</div><div id="spd-kpi-up" class="text-base font-black font-mono">-</div></div>
+                                </div>
+                                <div id="spd-verdict" class="flex flex-wrap gap-1.5"></div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button id="spd-start-btn" type="button" class="px-5 py-2 rounded-xl accent-bg text-white text-xs font-extrabold flex items-center"><i class="fas fa-gauge-high mr-1.5"></i>Iniciar Speedtest</button>
+                                    <button id="spd-clear-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">Limpar Histórico</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-56 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-400 sticky top-0">
+                                    <tr><th class="p-2">Data/Hora</th><th class="p-2">Ping</th><th class="p-2">Jitter</th><th class="p-2">Download</th><th class="p-2">Upload</th></tr>
+                                </thead>
+                                <tbody id="spd-history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 </div><!-- /#apps-stage -->
             </section>
 
@@ -4202,27 +4283,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     <div id="sidebar-custom-assets" class="hidden mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs"></div>
                     <div id="sidebar-brasilapi-rates" class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
                         <span class="text-slate-400">Carregando Selic/CDI...</span>
-                    </div>
-                </div>
-
-                <!-- Em Alta no GitHub Hoje -->
-                <div id="sidebar-github-trending-card" class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i class="fab fa-github text-slate-600 dark:text-slate-300"></i><span>Em Alta no GitHub Hoje</span>
-                        </h4>
-                        <div class="flex items-center gap-1.5">
-                            <button id="refresh-gh-trending-btn" type="button" title="Atualizar repositórios em alta" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] text-slate-500 flex items-center justify-center transition">
-                                <i id="refresh-gh-trending-icon" class="fas fa-sync-alt"></i>
-                            </button>
-                            <button type="button" class="source-jump-btn text-[11px] font-bold accent-text hover:underline" data-jump-filter="tech">Tech</button>
-                        </div>
-                    </div>
-                    <div id="sidebar-github-trending-list" class="space-y-2 text-xs">
-                        <div class="flex items-center justify-between py-2 text-slate-400">
-                            <span>Carregando repositórios em alta...</span>
-                            <i class="fas fa-circle-notch fa-spin"></i>
-                        </div>
                     </div>
                 </div>
 
@@ -8287,12 +8347,33 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             // ---------- RÁDIOS, MÚSICA & ARTE ----------
+            _rbMirror: 'https://de1.api.radio-browser.info',
+            RADIO_BROWSER_MIRRORS: [
+                'https://de1.api.radio-browser.info',
+                'https://de2.api.radio-browser.info',
+                'https://all.api.radio-browser.info'
+            ],
+
+            async fetchRadioBrowserJson(pathAndQuery, timeoutMs = 6000) {
+                const tryBase = async (base) => {
+                    const data = await fetchJsonWithTimeout(`${base}${pathAndQuery}`, timeoutMs);
+                    if (!Array.isArray(data)) throw new Error('Invalid Radio Browser payload');
+                    this._rbMirror = base;
+                    return data;
+                };
+                try {
+                    return await Promise.any(this.RADIO_BROWSER_MIRRORS.map(tryBase));
+                } catch (_) {
+                    return await fetchJsonWithTimeout(`https://all.api.radio-browser.info${pathAndQuery}`, timeoutMs);
+                }
+            },
+
             async fetchBrazilRadios(page = 1) {
                 const offset = (page - 1) * 6;
-                const url = `https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=6&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`;
-                const data = await fetchJsonWithTimeout(url, 10000);
+                const data = await this.fetchRadioBrowserJson(`/json/stations/bycountrycodeexact/BR?limit=10&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`, 6500);
                 return (Array.isArray(data) ? data : [])
-                    .filter(s => s.url_resolved && s.url_resolved.startsWith('https://'))
+                    .filter(s => s && s.lastcheckok !== 0 && s.url_resolved && s.url_resolved.startsWith('https://') && !/\.(pls|m3u)(\?|$)/i.test(s.url_resolved))
+                    .slice(0, 6)
                     .map(s => ({
                         id: `radio_${s.stationuuid}`,
                         category: 'music',
@@ -8310,7 +8391,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             bitrate: s.bitrate || 128,
                             codec: (s.codec || 'MP3').toUpperCase(),
                             tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
-                            country: s.country || s.state || 'Brasil'
+                            country: s.country || s.state || 'Brasil',
+                            isHls: s.hls === 1 || /\.m3u8(\?|$)/i.test(s.url_resolved)
                         },
                         posterUrl: s.favicon || buildAvatarUrl(s.name, 'DB2777'),
                         link: s.homepage || s.url_resolved,
@@ -8722,8 +8804,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const seenUrls = new Set();
                     const pushUnique = (list) => {
                         (Array.isArray(list) ? list : []).forEach(s => {
-                            if (s && s.url_resolved && s.url_resolved.startsWith('https://') && !seenUrls.has(s.url_resolved)) {
-                                seenUrls.add(s.url_resolved);
+                            if (!s || s.lastcheckok === 0) return;
+                            const u = String(s.url_resolved || '').trim();
+                            if (u.startsWith('https://') && !/\.(pls|m3u)(\?|$)/i.test(u) && !seenUrls.has(u)) {
+                                seenUrls.add(u);
                                 stations.push(s);
                             }
                         });
@@ -8776,52 +8860,109 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         }
 
                         const fetchState = async (stateQuery) => {
-                            const p = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                            const p = new URLSearchParams({ limit: '18', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
                             if (cc && cc !== 'WORLD') p.set('countrycode', cc);
                             if (stateQuery) p.set('state', stateQuery);
                             if (AppState.radioQuery) p.set('name', AppState.radioQuery);
-                            return fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${p.toString()}`, 9500);
+                            return this.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
                         };
 
                         if (targetState) {
-                            pushUnique(await fetchState(targetState));
+                            try { pushUnique(await fetchState(targetState)); } catch (_) {}
                             const unaccented = targetState.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
                             if (stations.length < 10 && unaccented !== targetState) {
-                                pushUnique(await fetchState(unaccented));
+                                try { pushUnique(await fetchState(unaccented)); } catch (_) {}
                             }
                         }
                         if (stations.length < 8 && targetCity) {
-                            const pCity = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true', name: targetCity });
+                            const pCity = new URLSearchParams({ limit: '14', order: 'clickcount', reverse: 'true', hidebroken: 'true', name: targetCity });
                             if (cc && cc !== 'WORLD') pCity.set('countrycode', cc);
-                            pushUnique(await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${pCity.toString()}`, 9500));
+                            try { pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${pCity.toString()}`, 6500)); } catch (_) {}
                         }
                         if (stations.length < 6) {
-                            const pFallback = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                            const pFallback = new URLSearchParams({ limit: '14', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
                             if (cc && cc !== 'WORLD') pFallback.set('countrycode', cc);
                             if (AppState.radioQuery) pFallback.set('name', AppState.radioQuery);
-                            pushUnique(await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${pFallback.toString()}`, 9500));
+                            pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${pFallback.toString()}`, 6500));
                         }
                         stations = stations.slice(0, 14);
                     } else if (AppState.radioTag === 'gospel') {
-                        const fetchByTag = async (tagVal) => {
-                            const p = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true', tag: tagVal });
-                            if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') p.set('countrycode', AppState.radioCountry);
+                        const fetchByTag = async (tagVal, useCountry = true) => {
+                            const p = new URLSearchParams({ limit: '18', order: 'clickcount', reverse: 'true', hidebroken: 'true', tag: tagVal });
+                            if (useCountry && AppState.radioCountry && AppState.radioCountry !== 'WORLD') p.set('countrycode', AppState.radioCountry);
                             if (AppState.radioQuery) p.set('name', AppState.radioQuery);
-                            return fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${p.toString()}`, 9500);
+                            return this.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
                         };
-                        pushUnique(await fetchByTag('gospel'));
+                        try { pushUnique(await fetchByTag('gospel', true)); } catch (_) {}
                         if (stations.length < 10) {
-                            pushUnique(await fetchByTag('christian'));
+                            try { pushUnique(await fetchByTag('christian', true)); } catch (_) {}
+                        }
+                        if (stations.length < 4) {
+                            try { pushUnique(await fetchByTag('gospel', false)); } catch (_) {}
                         }
                         stations = stations.slice(0, 14);
                     } else {
-                        const params = new URLSearchParams({ limit: '12', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
-                        if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') params.set('countrycode', AppState.radioCountry);
-                        if (AppState.radioTag) params.set('tag', AppState.radioTag);
-                        if (AppState.radioQuery) params.set('name', AppState.radioQuery);
+                        const tagAliases = {
+                            lofi: ['lofi', 'lo-fi', 'chill', 'chillout'],
+                            mpb: ['mpb', 'bossa nova', 'brazil'],
+                            news: ['news', 'noticias', 'jornalismo', 'talk'],
+                            electronic: ['electronic', 'dance', 'house']
+                        };
+                        const tagsToTry = AppState.radioTag
+                            ? (tagAliases[AppState.radioTag] || [AppState.radioTag])
+                            : [''];
+                        let lastErr = null;
 
-                        const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/search?${params.toString()}`, 9500);
-                        pushUnique(data);
+                        for (const tagVal of tagsToTry) {
+                            const params = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                            if (AppState.radioCountry && AppState.radioCountry !== 'WORLD') params.set('countrycode', AppState.radioCountry);
+                            if (tagVal) params.set('tag', tagVal);
+                            if (AppState.radioQuery) params.set('name', AppState.radioQuery);
+                            try {
+                                pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
+                            } catch (e) { lastErr = e; }
+                            if (stations.length >= 12) break;
+                        }
+
+                        // Se um país específico + gênero retornou poucas estações HTTPS, amplia para busca global no gênero
+                        if (stations.length < 6 && AppState.radioTag && AppState.radioCountry && AppState.radioCountry !== 'WORLD') {
+                            for (const tagVal of tagsToTry.slice(0, 2)) {
+                                const params = new URLSearchParams({ limit: '16', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
+                                if (tagVal) params.set('tag', tagVal);
+                                if (AppState.radioQuery) params.set('name', AppState.radioQuery);
+                                try {
+                                    pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
+                                } catch (e) { lastErr = e; }
+                                if (stations.length >= 12) break;
+                            }
+                        }
+
+                        // Fallback final curado SomaFM / HTTPS caso todos os mirrors do Radio Browser estejam fora
+                        if (!stations.length && (lastErr || AppState.radioTag === 'lofi' || AppState.radioTag === 'electronic' || AppState.radioTag === 'jazz')) {
+                            try {
+                                const soma = await fetchJsonWithTimeout('https://somafm.com/channels.json', 6000);
+                                const pref = ['groovesalad', 'lush', 'vaporwaves', 'gsclassic', 'deepspaceone', 'dronezone', 'spacestation', 'chillits', 'beatblender'];
+                                const chs = [...(soma?.channels || [])].sort((a, b) => {
+                                    const ia = pref.indexOf(a.id);
+                                    const ib = pref.indexOf(b.id);
+                                    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                                }).slice(0, 8);
+                                stations = chs.map(c => ({
+                                    url_resolved: `https://ice1.somafm.com/${c.id}-128-mp3`,
+                                    name: `${c.title} (SomaFM Backup)`,
+                                    state: 'Fallback HTTPS estável',
+                                    country: 'SomaFM',
+                                    countrycode: 'SomaFM',
+                                    favicon: c.image || buildAvatarUrl('SF', '0891B2'),
+                                    bitrate: 128,
+                                    codec: 'MP3',
+                                    tags: String(c.genre || 'chill').replace(/\|/g, ', ')
+                                }));
+                            } catch (_) {
+                                if (lastErr) throw lastErr;
+                            }
+                        }
+                        stations = stations.slice(0, 14);
                     }
 
                     if (!stations.length) {
@@ -8838,7 +8979,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         bitrate: s.bitrate || 128,
                         codec: (s.codec || 'MP3').toUpperCase(),
                         tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
-                        country: s.country || s.countrycode || ''
+                        country: s.country || s.countrycode || '',
+                        isHls: s.hls === 1 || /\.m3u8(\?|$)/i.test(s.url_resolved)
                     }));
                     if (AppState.currentAudioTrack?.url && !AppState.radioPlaylist.some(item => item.url === AppState.currentAudioTrack.url)) {
                         AppState.radioPlaylist.unshift(AppState.currentAudioTrack);
@@ -8871,7 +9013,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     `).join('');
                 } catch (_) {
-                    grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Erro ao consultar Radio Browser.</div>`;
+                    grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Erro ao consultar Radio Browser (todos os espelhos indisponíveis no momento).</div>`;
                 }
             },
 
@@ -11291,6 +11433,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.stopRdsPolling();
                 this.stopClock();
                 this.stopVisualizer();
+                if (this._radioHls) {
+                    try { this._radioHls.destroy(); } catch (_) {}
+                    this._radioHls = null;
+                }
                 if (globalAudio) {
                     globalAudio.pause();
                     globalAudio.removeAttribute('src');
@@ -11413,19 +11559,43 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.ensurePlaylistLoaded();
                 this.renderDeckPlaylist();
 
-                globalAudio.src = track.url;
-                globalAudio.play()
-                    .then(() => {
-                        this.updateTransportButtons('playing');
-                        this.startClock();
-                        this.startVisualizer();
-                        this.startRdsPolling();
-                        showToast(`Tocando: ${track.title}`, 'info');
-                    })
-                    .catch(() => {
-                        this.updateTransportButtons('paused');
-                        showToast('Não foi possível iniciar esta transmissão.', 'error');
+                if (this._radioHls) {
+                    try { this._radioHls.destroy(); } catch (_) {}
+                    this._radioHls = null;
+                }
+
+                const isHlsStream = Boolean(track.isHls) || /\.m3u8(\?|$)/i.test(track.url) || String(track.codec || '').toUpperCase() === 'HLS';
+                const onStartOk = () => {
+                    this.updateTransportButtons('playing');
+                    this.startClock();
+                    this.startVisualizer();
+                    this.startRdsPolling();
+                    showToast(`Tocando: ${track.title}`, 'info');
+                };
+                const onStartErr = () => {
+                    this.updateTransportButtons('paused');
+                    showToast('Não foi possível iniciar esta transmissão.', 'error');
+                };
+
+                if (isHlsStream && typeof Hls !== 'undefined' && Hls.isSupported()) {
+                    const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+                    this._radioHls = hls;
+                    hls.loadSource(track.url);
+                    hls.attachMedia(globalAudio);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        globalAudio.play().then(onStartOk).catch(onStartErr);
                     });
+                    hls.on(Hls.Events.ERROR, (_, data) => {
+                        if (data?.fatal) {
+                            try { hls.destroy(); } catch (_) {}
+                            if (this._radioHls === hls) this._radioHls = null;
+                            onStartErr();
+                        }
+                    });
+                } else {
+                    globalAudio.src = track.url;
+                    globalAudio.play().then(onStartOk).catch(onStartErr);
+                }
             },
 
             pauseRadio() {
@@ -11453,6 +11623,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (AppState.mediaDeckMode !== 'radio') return;
                 this.stopRdsPolling();
                 this.stopClock();
+                if (this._radioHls) {
+                    try { this._radioHls.destroy(); } catch (_) {}
+                    this._radioHls = null;
+                }
                 globalAudio.pause();
                 globalAudio.removeAttribute('src');
                 globalAudio.load();
@@ -11784,14 +11958,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (AppState.radioPlaylist.length >= 6 || this._playlistSeeded || this._playlistLoading) return;
                 this._playlistLoading = true;
                 this._playlistSeeded = true;
-                fetchJsonWithTimeout('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=12&order=clickcount&reverse=true&hidebroken=true', 9000)
+                ContentProviders.fetchRadioBrowserJson('/json/stations/bycountrycodeexact/BR?limit=15&order=clickcount&reverse=true&hidebroken=true', 6500)
                     .then(data => {
                         this._playlistLoading = false;
                         const list = Array.isArray(data) ? data : [];
                         const urls = new Set(AppState.radioPlaylist.map(i => i?.url).filter(Boolean));
                         for (const s of list) {
+                            if (s?.lastcheckok === 0) continue;
                             const u = sanitizeUrl(s?.url_resolved || '', '');
-                            if (!u || urls.has(u)) continue;
+                            if (!u || !u.startsWith('https://') || /\.(pls|m3u)(\?|$)/i.test(u) || urls.has(u)) continue;
                             urls.add(u);
                             AppState.radioPlaylist.push({
                                 url: u,
@@ -11801,7 +11976,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 isLive: true,
                                 bitrate: s.bitrate || 128,
                                 codec: (s.codec || 'MP3').toUpperCase(),
-                                tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim()
+                                tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
+                                isHls: s?.hls === 1 || /\.m3u8(\?|$)/i.test(u)
                             });
                         }
                         this._playlistPage = 1;
@@ -11825,13 +12001,14 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (moreBtn) moreBtn.textContent = '...';
                 try {
                     const offset = (this._playlistPage || 1) * 10;
-                    const data = await fetchJsonWithTimeout(`https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/BR?limit=10&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`, 9000);
+                    const data = await ContentProviders.fetchRadioBrowserJson(`/json/stations/bycountrycodeexact/BR?limit=12&offset=${offset}&order=clickcount&reverse=true&hidebroken=true`, 6500);
                     const list = Array.isArray(data) ? data : [];
                     const urls = new Set(AppState.radioPlaylist.map(i => i?.url).filter(Boolean));
                     let addedCount = 0;
                     for (const s of list) {
+                        if (s?.lastcheckok === 0) continue;
                         const u = sanitizeUrl(s?.url_resolved || '', '');
-                        if (!u || urls.has(u)) continue;
+                        if (!u || !u.startsWith('https://') || /\.(pls|m3u)(\?|$)/i.test(u) || urls.has(u)) continue;
                         urls.add(u);
                         AppState.radioPlaylist.push({
                             url: u,
@@ -11841,7 +12018,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             isLive: true,
                             bitrate: s.bitrate || 128,
                             codec: (s.codec || 'MP3').toUpperCase(),
-                            tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim()
+                            tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim(),
+                            isHls: s?.hls === 1 || /\.m3u8(\?|$)/i.test(u)
                         });
                         addedCount++;
                     }
@@ -15825,6 +16003,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
                             badge: 'Logs',
                             keywords: 'loglens observability logs json syslog apache z-score clustering anomaly'
+                        },
+                        {
+                            key: 'myip',
+                            name: 'Meu IP & ISP',
+                            title: 'Meu IP Real · Provedor, ASN, rDNS & WebRTC',
+                            desc: 'IPv4/IPv6, ASN, Geo & CGNAT',
+                            icon: 'fa-globe',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                            badge: 'IP',
+                            keywords: 'meu ip real provedor isp asn ipv4 ipv6 geo webrtc nat cgnat rdns'
+                        },
+                        {
+                            key: 'speedtest',
+                            name: 'Speedtest',
+                            title: 'Speedtest Pro · Velocidade, Ping & Jitter',
+                            desc: 'Download, Upload & Latência',
+                            icon: 'fa-gauge-high',
+                            grad: 'linear-gradient(135deg, #06b6d4 0%, #2563eb 100%)',
+                            badge: 'Mbps',
+                            keywords: 'speedtest velocidade internet ping jitter download upload fibra'
                         }
                     ]
                 },
@@ -16247,6 +16445,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (offCorner && typeof OfficeProApp !== 'undefined') {
                     offCorner.textContent = '3×1';
                 }
+                const myipCorner = document.querySelector('[data-app-corner-badge="myip"]');
+                if (myipCorner && typeof NetworkIPApp !== 'undefined') {
+                    const asn = NetworkIPApp.state?.info?.asn;
+                    myipCorner.textContent = asn || (NetworkIPApp.state?.ipv4 ? 'v4' : 'IP');
+                }
+                const spdCorner = document.querySelector('[data-app-corner-badge="speedtest"]');
+                if (spdCorner && typeof SpeedTestApp !== 'undefined') {
+                    const last = SpeedTestApp.state?.history?.[0];
+                    spdCorner.textContent = last?.download ? `${Math.round(last.download)}M` : 'Mbps';
+                }
             },
 
             onOpen(key) {
@@ -16264,6 +16472,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (key === 'pki' && typeof PKIToolboxApp !== 'undefined') { PKIToolboxApp.render?.(); return; }
                 if (key === 'incident' && typeof IncidentCanvasApp !== 'undefined') { IncidentCanvasApp.render?.(); return; }
                 if (key === 'officepro' && typeof OfficeProApp !== 'undefined') { OfficeProApp.setTab(OfficeProApp.state.tab || 'pdf'); return; }
+                if (key === 'myip' && typeof NetworkIPApp !== 'undefined') {
+                    if (!NetworkIPApp.state.info && !NetworkIPApp.state.loading) NetworkIPApp.detectAll();
+                    else NetworkIPApp.render();
+                    return;
+                }
+                if (key === 'speedtest' && typeof SpeedTestApp !== 'undefined') {
+                    SpeedTestApp.renderKpis?.();
+                    SpeedTestApp.renderHistory?.();
+                    return;
+                }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -17604,73 +17822,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
             }
         };
 
-        const GitHubTrendingHub = {
-            lastFetchedAt: 0,
-            cacheTtlMs: 300000,
-            loading: false,
-
-            formatStars(n) {
-                const v = Number(n || 0);
-                if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
-                return String(v);
-            },
-
-            async load({ force = false } = {}) {
-                const listEl = document.getElementById('sidebar-github-trending-list');
-                if (!listEl || this.loading) return;
-                if (!force && this.lastFetchedAt && (Date.now() - this.lastFetchedAt < this.cacheTtlMs)) return;
-
-                this.loading = true;
-                const icon = document.getElementById('refresh-gh-trending-icon');
-                icon?.classList.add('fa-spin');
-
-                try {
-                    const since7d = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
-                    let items = [];
-                    try {
-                        const data = await fetchJsonWithTimeout(`https://api.github.com/search/repositories?q=${encodeURIComponent(`created:>${since7d}`)}&sort=stars&order=desc&per_page=8`, 9000);
-                        items = Array.isArray(data?.items) ? data.items : [];
-                    } catch (_) {}
-
-                    if (!items.length) {
-                        const since1d = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-                        const fallback = await fetchJsonWithTimeout(`https://api.github.com/search/repositories?q=${encodeURIComponent(`pushed:>${since1d} stars:>500`)}&sort=updated&order=desc&per_page=8`, 9000);
-                        items = Array.isArray(fallback?.items) ? fallback.items : [];
-                    }
-
-                    const top = items.slice(0, 6);
-                    if (!top.length) {
-                        listEl.innerHTML = `<div class="text-[11px] text-slate-400 py-2">Sem repositórios retornados no momento.</div>`;
-                        return;
-                    }
-
-                    listEl.innerHTML = top.map(repo => `
-                        <a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="block p-2.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 hover:border-sky-500/40 transition group">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <img src="${escapeHtml(repo.owner?.avatar_url || buildAvatarUrl('GH', '0F172A'))}" alt="" class="w-6 h-6 rounded-lg object-cover shrink-0">
-                                    <span class="font-bold text-[11px] text-slate-800 dark:text-slate-100 truncate group-hover:accent-text">${escapeHtml(repo.full_name)}</span>
-                                </div>
-                                <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold shrink-0">★ ${this.formatStars(repo.stargazers_count)}</span>
-                            </div>
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">${escapeHtml(repo.description || 'Projeto open-source em ascensão no GitHub.')}</p>
-                            ${repo.language ? `<div class="mt-1.5 flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-700/70 text-[9px] font-bold text-slate-600 dark:text-slate-300">${escapeHtml(repo.language)}</span></div>` : ''}
-                        </a>
-                    `).join('');
-                    this.lastFetchedAt = Date.now();
-                } catch (_) {
-                    listEl.innerHTML = `<div class="text-[11px] text-slate-400 py-2">Não foi possível consultar o GitHub agora.</div>`;
-                } finally {
-                    this.loading = false;
-                    icon?.classList.remove('fa-spin');
-                }
-            },
-
-            bindEvents() {
-                document.getElementById('refresh-gh-trending-btn')?.addEventListener('click', () => this.load({ force: true }));
-            }
-        };
-
         const EntertainmentTrendingHub = {
             lastFetchedAt: 0,
             cacheTtlMs: 300000,
@@ -17834,7 +17985,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
             bindEvents();
             MarketAssetsManager.bindEvents();
             MarketAssetsManager.render();
-            GitHubTrendingHub.bindEvents();
             EntertainmentTrendingHub.bindEvents();
             IodaHealthMonitor.bindEvents();
             ToolsAccordion.bindEvents();
@@ -17846,7 +17996,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
             CloudSync.startAutoSync();
             LiveFeedUpdater.start();
             ContentProviders.fetchMarketTicker();
-            GitHubTrendingHub.load();
 
             window.addEventListener('pagehide', () => UserProfileManager.flushPendingSave());
             document.addEventListener('visibilitychange', () => {
@@ -17857,5 +18006,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-suite.js?v=20261208"></script>
     <script src="assets/apps-pack-ops.js?v=20261208"></script>
     <script src="assets/apps-pack-office.js?v=20261208"></script>
+    <script src="assets/apps-pack-net.js?v=20261208"></script>
 </body>
 </html>

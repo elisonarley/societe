@@ -203,9 +203,20 @@ function mergeStates(base, incoming) {
   };
 }
 
+function resolveBlobToken() {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN.trim();
+  if (process.env.BLOB_TOKEN) return process.env.BLOB_TOKEN.trim();
+  for (const [k, v] of Object.entries(process.env)) {
+    if (k.endsWith('_READ_WRITE_TOKEN') && typeof v === 'string' && v.trim()) {
+      return v.trim();
+    }
+  }
+  return '';
+}
+
 // Lê estado do Vercel Blob sem cache de CDN (suporta store privada ou pública)
 async function readCloudState() {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = resolveBlobToken();
   if (!token) {
     return { data: memoryStore, storage: 'memory' };
   }
@@ -239,7 +250,7 @@ async function readCloudState() {
 // Persiste estado no Vercel Blob com cacheControlMaxAge: 0 para leitura imediata por outros usuários
 async function writeCloudState(nextState) {
   memoryStore = nextState;
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = resolveBlobToken();
   if (!token) {
     return 'memory';
   }

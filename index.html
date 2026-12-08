@@ -68,6 +68,7 @@
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .auth-locked-hidden { display: none !important; }
 
         .accent-bg { background-color: var(--accent); }
         .accent-text { color: var(--accent); }
@@ -1104,6 +1105,9 @@
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
+                <button id="nav-guest-login-btn" type="button" title="Entrar com Google" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
+                    <i class="fab fa-google text-xs"></i><span>Entrar</span>
+                </button>
                 <button id="open-composer-btn" type="button" title="Nova Publicação (Requer Login)" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
                     <i class="fas fa-plus"></i><span class="hidden md:inline">Publicar</span>
                 </button>
@@ -1156,7 +1160,7 @@
                         <span>Apenas o Feed de Notícias está disponível sem login. Entre com o Google para acessar Multimídia, Apps, Acervo, Chat, Perfil e interações.</span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+                    <div id="sidebar-stats-grid" class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
                         <div>
                             <div id="stat-posts" class="font-bold text-sm">0</div>
                             <div class="text-[11px] text-slate-400">Posts</div>
@@ -1227,11 +1231,15 @@
                     <button data-tab="profile" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-user-circle w-5 text-center accent-text"></i><span>Perfil & Temas</span>
                     </button>
-                    <div class="border-t border-slate-100 dark:border-slate-800 my-1.5"></div>
+                    <div id="sidebar-menu-divider" class="border-t border-slate-100 dark:border-slate-800 my-1.5"></div>
                     <button data-tab="saved" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <span class="flex items-center gap-3"><i class="fas fa-bookmark w-5 text-center text-amber-500"></i><span>Meus Salvos</span></span>
                         <span id="saved-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
                     </button>
+                    <div id="sidebar-menu-locked-hint" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i class="fas fa-lock text-amber-500 shrink-0"></i>
+                        <span>Multimídia, Apps, Acervo, Chat e Perfil disponíveis após login com Google.</span>
+                    </div>
                 </div>
             </div>
         </aside>
@@ -3228,6 +3236,9 @@
         <button data-tab="chat" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-comments text-base"></i><span>Chat</span>
         </button>
+        <button id="mobile-nav-login-btn" type="button" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold accent-text">
+            <i class="fab fa-google text-base"></i><span>Entrar</span>
+        </button>
     </nav>
 
     <script>
@@ -5206,34 +5217,46 @@
                     const tab = btn.dataset.tab;
                     if (!tab || tab === 'home') return;
                     btn.querySelectorAll('.auth-lock-icon').forEach(el => el.remove());
-                    if (!logged) {
-                        btn.classList.add('opacity-75');
-                        const lock = document.createElement('i');
-                        lock.className = 'fas fa-lock text-[9px] text-amber-500 ml-1 auth-lock-icon';
-                        lock.setAttribute('aria-hidden', 'true');
-                        if (btn.classList.contains('mobile-nav-btn')) {
-                            const span = btn.querySelector('span');
-                            if (span) {
-                                lock.className = 'fas fa-lock text-[8px] text-amber-500 ml-0.5 auth-lock-icon';
-                                span.appendChild(lock);
-                            }
-                        } else if (btn.classList.contains('sidebar-nav-btn')) {
-                            const titleEl = btn.querySelector('.leading-tight') || btn.querySelector('span:last-child') || btn;
-                            titleEl.appendChild(lock);
-                        } else {
-                            btn.appendChild(lock);
-                        }
-                    } else {
+                    btn.classList.toggle('auth-locked-hidden', !logged);
+                    btn.setAttribute('aria-hidden', logged ? 'false' : 'true');
+                    if (logged) {
                         btn.classList.remove('opacity-75');
                     }
                 });
 
-                const gatedSelectors = ['#nav-user-pill', '#sidebar-open-profile-btn', '#toggle-add-asset-btn', '#cloud-sync-btn'];
-                gatedSelectors.forEach(sel => {
+                const authOnlySelectors = [
+                    '#open-composer-btn',
+                    '#compact-composer-btn',
+                    '#quick-composer-box',
+                    '#nav-user-pill',
+                    '#sidebar-open-profile-btn',
+                    '#toggle-add-asset-btn',
+                    '#cloud-sync-btn',
+                    '#sidebar-stats-grid',
+                    '#sidebar-menu-divider',
+                    '#right-sidebar'
+                ];
+                authOnlySelectors.forEach(sel => {
                     const el = document.querySelector(sel);
                     if (!el) return;
-                    el.classList.toggle('opacity-75', !logged);
+                    el.classList.toggle('auth-locked-hidden', !logged);
                 });
+
+                const guestOnlySelectors = [
+                    '#nav-guest-login-btn',
+                    '#mobile-nav-login-btn',
+                    '#sidebar-menu-locked-hint',
+                    '#visitor-lock-notice'
+                ];
+                guestOnlySelectors.forEach(sel => {
+                    const el = document.querySelector(sel);
+                    if (!el) return;
+                    el.classList.toggle('auth-locked-hidden', logged);
+                });
+
+                if (typeof MediaDeck !== 'undefined') {
+                    MediaDeck.syncSidebarLayout();
+                }
             },
 
             applyLoggedInUI(profile) {
@@ -5258,6 +5281,9 @@
 
                 const locEl = document.getElementById('user-locale-label');
                 if (locEl) locEl.textContent = `Idioma: ${AppState.userLocale}`;
+
+                document.getElementById('quick-composer-box')?.classList.toggle('hidden', AppState.activeTab !== 'home');
+                document.getElementById('compact-composer-btn')?.classList.toggle('hidden', AppState.activeTab !== 'home');
 
                 this.syncAuthLocks();
                 SharedRealtimeStore.publishVisitor(profile);
@@ -9715,10 +9741,22 @@
                 const leftSidebar = document.getElementById('left-sidebar');
                 const rightSidebar = document.getElementById('right-sidebar');
                 const mainCol = document.getElementById('main-column');
-                const isActive = Boolean(AppState.mediaDeckMode);
+                const logged = typeof GoogleAuth !== 'undefined' && GoogleAuth.isLoggedIn();
+                const isActive = logged && Boolean(AppState.mediaDeckMode);
 
                 if (deck) deck.classList.toggle('hidden', !isActive);
                 if (this.isCockpitOpen) this.syncCockpitMeta();
+
+                if (!logged) {
+                    leftSidebar?.classList.add('hidden', 'lg:block');
+                    mainCol?.classList.remove('lg:col-span-6', 'lg:col-span-12');
+                    mainCol?.classList.add('lg:col-span-9');
+                    rightSidebar?.classList.remove('block', 'lg:block', 'order-first', 'lg:order-none');
+                    rightSidebar?.classList.add('hidden', 'auth-locked-hidden');
+                    return;
+                }
+
+                rightSidebar?.classList.remove('auth-locked-hidden');
 
                 if (AppState.activeTab === 'services') {
                     leftSidebar?.classList.add('hidden');
@@ -11545,11 +11583,12 @@
         function renderHomeSubfilters() {
             const container = document.getElementById('home-subfilters');
             if (!container) return;
+            const logged = GoogleAuth.isLoggedIn();
             const ordered = UserProfileManager.getOrderedCategories(AppState.userPrefs);
             const enabled = UserProfileManager.getEnabledCategorySet(AppState.userPrefs);
-            const visibleCats = ordered.filter(c => enabled.has(c.id));
+            const visibleCats = ordered.filter(c => enabled.has(c.id) && (logged || c.id !== 'community'));
 
-            if (AppState.homeSubFilter !== 'all' && !enabled.has(AppState.homeSubFilter)) {
+            if (AppState.homeSubFilter !== 'all' && (!enabled.has(AppState.homeSubFilter) || (!logged && AppState.homeSubFilter === 'community'))) {
                 AppState.homeSubFilter = 'all';
             }
 
@@ -11730,14 +11769,16 @@
             const meta = TAB_META[tab] || TAB_META.home;
             document.getElementById('feed-title').textContent = meta.title;
             document.getElementById('feed-subtitle').textContent = meta.subtitle;
+            const logged = GoogleAuth.isLoggedIn();
             document.getElementById('home-subfilters')?.classList.toggle('hidden', tab !== 'home');
             document.getElementById('feed-sort-bar')?.classList.toggle('hidden', tab !== 'home' && tab !== 'saved');
             document.getElementById('media-subfilters')?.classList.toggle('hidden', tab !== 'media');
-            document.getElementById('quick-composer-box')?.classList.toggle('hidden', tab !== 'home');
+            document.getElementById('quick-composer-box')?.classList.toggle('hidden', tab !== 'home' || !logged);
             document.getElementById('archive-explorer-panel')?.classList.toggle('hidden', tab !== 'archive');
             document.getElementById('live-feed-pill')?.classList.toggle('hidden', tab !== 'home');
-            document.getElementById('compact-composer-btn')?.classList.toggle('hidden', tab !== 'home');
+            document.getElementById('compact-composer-btn')?.classList.toggle('hidden', tab !== 'home' || !logged);
             document.getElementById('toggle-feed-header-btn')?.classList.toggle('hidden', tab === 'archive');
+            GoogleAuth.syncAuthLocks();
             updateFeedHeaderBadge();
             setFeedHeaderExpanded(tab === 'archive' ? false : AppState.feedHeaderExpanded);
 
@@ -11803,6 +11844,8 @@
             document.getElementById('logo-btn')?.addEventListener('click', () => switchTab('home'));
             document.getElementById('nav-user-pill')?.addEventListener('click', () => UserProfileManager.open(null));
             document.getElementById('sidebar-open-profile-btn')?.addEventListener('click', () => UserProfileManager.open(null));
+            document.getElementById('nav-guest-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Multimídia, Apps, Acervo, Chat, Perfil e interações.'));
+            document.getElementById('mobile-nav-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Multimídia, Apps, Acervo, Chat, Perfil e interações.'));
 
             document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -12351,7 +12394,7 @@
                         }).join('')
                         : `<div class="px-3 py-2.5 text-[11px] text-slate-400 flex items-center gap-2"><i class="fas fa-globe"></i><span>Pressione <strong>Enter</strong> para filtrar no site ou escolha um buscador abaixo para "<strong>${escapeHtml(q)}</strong>".</span></div>`;
 
-                    const localItemsHtml = (apps.length || services.length) ? `
+                    const localItemsHtml = (GoogleAuth.isLoggedIn() && (apps.length || services.length)) ? `
                         <div class="px-3 pt-1.5 pb-1 border-t border-slate-100 dark:border-slate-800 space-y-1">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Atalhos no Société</div>
                             ${apps.map(a => `
@@ -12496,6 +12539,7 @@
                 if (appBtn) {
                     const key = appBtn.dataset.searchLaunchApp;
                     SmartSearchHub.closeDropdown();
+                    if (!GoogleAuth.requireAuth('Apenas o Feed de Notícias fica disponível sem login. Entre com o Google para abrir os Apps.')) return;
                     switchTab('services');
                     ToolsAccordion.openApp(key);
                     return;
@@ -15487,6 +15531,7 @@
             updateProfileStats();
             updateServiceStats();
             renderRecentVisitors();
+            GoogleAuth.init();
             renderHomeSubfilters();
             MediaDeck.setVolume(AppState.playerVolume, false);
             bindEvents();
@@ -15501,7 +15546,6 @@
             SharedRealtimeStore.init();
             CloudSync.pull(false);
             CloudSync.startAutoSync();
-            GoogleAuth.init();
             LiveFeedUpdater.start();
             ContentProviders.fetchMarketTicker();
             GitHubTrendingHub.load();

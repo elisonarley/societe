@@ -210,9 +210,20 @@ function decodeJwtPayloadUnsafe(token) {
   }
 }
 
+function resolveBlobToken() {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN.trim();
+  if (process.env.BLOB_TOKEN) return process.env.BLOB_TOKEN.trim();
+  for (const [k, v] of Object.entries(process.env)) {
+    if (k.endsWith('_READ_WRITE_TOKEN') && typeof v === 'string' && v.trim()) {
+      return v.trim();
+    }
+  }
+  return '';
+}
+
 async function readUserRecord(subKey) {
   const cached = memoryProfiles.get(subKey);
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = resolveBlobToken();
   if (!token) {
     return { record: cached || null, storage: 'memory' };
   }
@@ -249,7 +260,7 @@ async function readUserRecord(subKey) {
 
 async function writeUserRecord(subKey, record) {
   memoryProfiles.set(subKey, record);
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = resolveBlobToken();
   if (!token) return 'memory';
 
   const blobPath = `${PROFILE_PREFIX}${subKey}.json`;

@@ -38,7 +38,12 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  const token = (
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    process.env.BLOB_TOKEN ||
+    Object.entries(process.env).find(([k, v]) => k.endsWith('_READ_WRITE_TOKEN') && typeof v === 'string' && v.trim())?.[1] ||
+    ''
+  ).trim();
   if (!token) {
     return res.status(503).json({
       ok: false,

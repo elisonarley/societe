@@ -1690,7 +1690,7 @@
                         </div>
                         <div class="relative">
                             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, Status Cloud, CyberChef, HIBP, BrasilAPI, Inventário...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
+                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, CyberChef, BrasilAPI, Inventário, Kanban, Notas, Gastos, JustTools...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
                             <button id="apps-search-clear" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 flex items-center justify-center transition" title="Limpar busca">
                                 <i class="fas fa-times text-[10px]"></i>
                             </button>
@@ -2633,6 +2633,462 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 12. GUBBINS · PATRIMÔNIO, LOCAIS & EMPRÉSTIMOS -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="gubbins" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0"><i class="fas fa-microchip text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Patrimônio, Locais &amp; Empréstimos · Gubbins</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Ativos serializados, locais hierárquicos, garantias, empréstimos &amp; etiquetas QR (<code class="font-mono text-[10px]">BootBlock/Gubbins</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="gubbins" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-gubbins" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="grid grid-cols-3 gap-2 flex-1 min-w-[260px]">
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Ativos</div><div id="gub-kpi-assets" class="text-base font-extrabold font-mono">0</div></div>
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Valor Est.</div><div id="gub-kpi-value" class="text-sm sm:text-base font-extrabold font-mono text-emerald-600">R$ 0,00</div></div>
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Empréstimos</div><div id="gub-kpi-loans" class="text-sm sm:text-base font-extrabold font-mono text-violet-600">0</div></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="gub-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+ Exemplo</button>
+                                <button id="gub-export-json-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Exportar JSON</button>
+                            </div>
+                        </div>
+
+                        <div id="gub-label-modal" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-teal-500/40 flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-4">
+                                <canvas id="gub-label-qr" class="w-24 h-24 rounded-xl bg-white p-1 border border-slate-200"></canvas>
+                                <div>
+                                    <div id="gub-label-name" class="text-sm font-extrabold"></div>
+                                    <div id="gub-label-meta" class="text-xs text-slate-500 font-mono"></div>
+                                    <div class="text-[10px] text-slate-400 mt-1">Etiqueta gerada offline via QR local</div>
+                                </div>
+                            </div>
+                            <button id="gub-label-close" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Fechar</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                            <div class="xl:col-span-7 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                <div class="flex flex-wrap gap-2">
+                                    <input id="gub-search-input" type="text" placeholder="Buscar ativo, serial ou local..." class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <select id="gub-filter-loc" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                                    <select id="gub-filter-cond" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <option value="all">Todas condições</option>
+                                        <option value="Novo">Novo</option>
+                                        <option value="Bom">Bom</option>
+                                        <option value="Atenção">Atenção</option>
+                                        <option value="Manutenção">Manutenção</option>
+                                    </select>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase text-slate-400"><th class="py-2 pr-2">Ativo</th><th class="py-2 px-2">Local</th><th class="py-2 px-2">Condição</th><th class="py-2 px-2">Garantia</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
+                                        <tbody id="gub-assets-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="xl:col-span-5 space-y-4">
+                                <form id="gub-asset-form" class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5">
+                                    <h4 class="text-xs font-extrabold uppercase text-slate-500">Cadastrar / Editar Ativo</h4>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <input id="gub-name-inp" type="text" required placeholder="Nome do ativo *" class="col-span-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <select id="gub-loc-select" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                                        <select id="gub-mode-select" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                            <option value="Serializado">Serializado</option>
+                                            <option value="Granel">Granel</option>
+                                            <option value="Consumível">Consumível</option>
+                                        </select>
+                                        <input id="gub-serial-inp" type="text" placeholder="Serial / Patrimônio" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                        <input id="gub-qty-inp" type="number" min="1" value="1" placeholder="Qtd." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                        <input id="gub-val-inp" type="number" min="0" step="0.01" placeholder="Valor (R$)" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                        <select id="gub-cond-select" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                            <option value="Novo">Novo</option>
+                                            <option value="Bom" selected>Bom</option>
+                                            <option value="Atenção">Atenção</option>
+                                            <option value="Manutenção">Manutenção</option>
+                                        </select>
+                                        <div class="col-span-2 grid grid-cols-2 gap-2 items-center">
+                                            <input id="gub-warranty-inp" type="date" title="Garantia / Calibração até" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                            <input id="gub-notes-inp" type="text" placeholder="Notas rápidas..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        </div>
+                                    </div>
+                                    <button id="gub-asset-submit" type="submit" class="w-full py-2 rounded-xl accent-bg text-white text-xs font-bold">+ Salvar Ativo</button>
+                                </form>
+
+                                <form id="gub-add-loc-form" class="flex gap-2">
+                                    <input id="gub-new-loc-input" type="text" placeholder="Novo local (ex: Lab > Caixa B)..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">+ Local</button>
+                                </form>
+
+                                <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5">
+                                    <h4 class="text-xs font-extrabold uppercase text-slate-500">Empréstimos (Check-Out)</h4>
+                                    <form id="gub-loan-form" class="grid grid-cols-2 gap-2">
+                                        <select id="gub-loan-asset-select" class="col-span-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                                        <input id="gub-loan-borrower" type="text" required placeholder="Responsável / Projeto" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <input id="gub-loan-due" type="date" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <button type="submit" class="col-span-2 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">Registrar Empréstimo</button>
+                                    </form>
+                                    <div id="gub-loans-list" class="space-y-1.5 max-h-[170px] overflow-y-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 13. EXPENSE TRACKER · GASTOS & ORÇAMENTO PESSOAL -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="expenses" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="fas fa-wallet text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Gastos &amp; Orçamento Pessoal · Expense Tracker</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Despesas mensais, metas por categoria, nota resumo &amp; tendência 6 meses (<code class="font-mono text-[10px]">sonivachi/Expense-Tracker</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="expenses" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-expenses" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" data-exp-tab="dashboard" class="exp-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold accent-bg text-white">Dashboard</button>
+                                <button type="button" data-exp-tab="entries" class="exp-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Lançamentos</button>
+                                <button type="button" data-exp-tab="budgets" class="exp-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Orçamentos</button>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <input id="exp-month-picker" type="month" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                                <select id="exp-currency-select" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                                    <option value="BRL">BRL (R$)</option>
+                                    <option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                </select>
+                                <button id="exp-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+ Exemplo</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Gasto no Mês</div><div id="exp-kpi-total" class="text-base font-extrabold font-mono mt-0.5 text-rose-600">R$ 0,00</div></div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Orçamento Restante</div><div id="exp-kpi-budget" class="text-base font-extrabold font-mono mt-0.5 text-emerald-600">R$ 0,00</div></div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Categoria Líder</div><div id="exp-kpi-top" class="text-sm font-extrabold truncate mt-0.5">--</div><div id="exp-kpi-top-sub" class="text-[10px] text-slate-400 truncate">--</div></div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60"><div class="text-[10px] font-bold text-slate-400 uppercase">Média Diária</div><div id="exp-kpi-daily" class="text-base font-extrabold font-mono mt-0.5 text-sky-600">R$ 0,00</div></div>
+                        </div>
+
+                        <!-- Pane Dashboard -->
+                        <div data-exp-pane="dashboard" class="exp-view-pane grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
+                                <h4 class="text-xs font-extrabold uppercase text-slate-500">Para onde foi (por Categoria)</h4>
+                                <div class="flex flex-col sm:flex-row items-center gap-4">
+                                    <svg id="exp-donut-svg" viewBox="0 0 120 120" class="w-32 h-32 shrink-0"></svg>
+                                    <ul id="exp-donut-legend" class="flex-1 w-full space-y-1.5"></ul>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5 p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-800/80 border border-dashed border-amber-400/50 space-y-2.5">
+                                <div class="flex items-center justify-between border-b border-dashed border-slate-300 dark:border-slate-700 pb-1.5">
+                                    <span class="text-xs font-mono font-extrabold">NOTA MENSAL</span>
+                                    <span id="exp-receipt-month" class="text-xs font-mono text-slate-500">--</span>
+                                </div>
+                                <div id="exp-receipt-lines" class="space-y-0.5 max-h-[160px] overflow-y-auto"></div>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-300 dark:border-slate-700 font-mono font-extrabold text-sm">
+                                    <span>TOTAL</span>
+                                    <span id="exp-receipt-total">R$ 0,00</span>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-12 p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5">
+                                <h4 class="text-xs font-extrabold uppercase text-slate-500">Tendência Últimos 6 Meses</h4>
+                                <div id="exp-trend-bars" class="flex items-end gap-2 sm:gap-4 pt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Pane Lançamentos -->
+                        <div data-exp-pane="entries" class="exp-view-pane hidden space-y-4">
+                            <form id="exp-form" class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 grid grid-cols-1 sm:grid-cols-6 gap-2">
+                                <input id="exp-date-input" type="date" required class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                <select id="exp-cat-select" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"></select>
+                                <input id="exp-desc-input" type="text" required placeholder="Descrição do gasto..." class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                <select id="exp-method-select" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <option value="PIX">PIX</option><option value="Cartão">Cartão</option><option value="Débito">Débito</option><option value="Dinheiro">Dinheiro</option>
+                                </select>
+                                <input id="exp-amount-input" type="number" step="0.01" min="0.01" required placeholder="Valor" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button id="exp-submit-btn" type="submit" class="sm:col-span-6 py-2 rounded-xl accent-bg text-white text-xs font-bold">+ Registrar Gasto</button>
+                            </form>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex gap-2 flex-wrap">
+                                    <select id="exp-filter-cat" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs"></select>
+                                    <input id="exp-search-input" type="text" placeholder="Buscar descrição..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button id="exp-export-csv-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">CSV</button>
+                                    <button id="exp-export-json-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">JSON</button>
+                                    <input id="exp-import-file" type="file" accept=".json" class="hidden">
+                                    <button id="exp-import-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Importar</button>
+                                </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead><tr class="border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase text-slate-400"><th class="py-2 pr-2">Data</th><th class="py-2 px-2">Categoria</th><th class="py-2 px-2">Descrição</th><th class="py-2 px-2">Método</th><th class="py-2 px-2 text-right">Valor</th><th class="py-2 pl-2 text-right">Ações</th></tr></thead>
+                                    <tbody id="exp-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Pane Orçamentos -->
+                        <div data-exp-pane="budgets" class="exp-view-pane hidden space-y-3">
+                            <div id="exp-budgets-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                            <form id="exp-add-cat-form" class="flex flex-wrap gap-2 pt-2">
+                                <input id="exp-new-cat-name" type="text" required placeholder="Nova categoria..." class="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                                <input id="exp-new-cat-budget" type="number" min="0" step="50" placeholder="Limite mensal" class="w-36 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono">
+                                <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">+ Categoria</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 14. KANBAN · QUADRO MINIMALISTA (ESTILO NULLBOARD) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="kanban" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><i class="fas fa-columns text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Quadro Kanban Minimalista · Fluxo &amp; Tarefas</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Múltiplos quadros, arrastar e soltar, prioridades &amp; backup (<code class="font-mono text-[10px]">inspirado em apankrat/nullboard</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="kanban" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-kanban" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="kb-board-select" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold"></select>
+                                <button id="kb-new-board-btn" type="button" class="px-2.5 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold">+ Quadro</button>
+                                <button id="kb-rename-board-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">Renomear</button>
+                                <button id="kb-delete-board-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/12 text-rose-600 text-[11px] font-bold">Excluir Quadro</button>
+                                <span id="kb-stats-label" class="text-[11px] text-slate-400 font-mono"></span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <input id="kb-search-input" type="text" placeholder="Filtrar cards..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs w-36">
+                                <button id="kb-export-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold">Exportar</button>
+                                <input id="kb-import-file" type="file" accept=".json" class="hidden">
+                                <button id="kb-import-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Importar</button>
+                            </div>
+                        </div>
+                        <form id="kb-rename-board-form" class="hidden flex gap-2">
+                            <input id="kb-rename-board-input" type="text" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                            <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Salvar Nome</button>
+                        </form>
+                        <form id="kb-add-list-form" class="flex gap-2">
+                            <input id="kb-new-list-input" type="text" placeholder="Nome da nova coluna (ex: Revisão)..." class="flex-1 max-w-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">+ Coluna</button>
+                        </form>
+                        <div id="kb-columns-wrap" class="flex gap-3 overflow-x-auto pb-2 items-start"></div>
+                    </div>
+                </div>
+
+                <!-- 15. LOCAMO · NOTAS LOCAL-FIRST -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="notes" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0"><i class="fas fa-note-sticky text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Notas Locamo · Cadernos &amp; Markdown Offline</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Autosave instantâneo, busca, pin, preview Markdown &amp; exportação .md (<code class="font-mono text-[10px]">DaiAoki/locamo</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="notes" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-notes" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div class="lg:col-span-4 p-3 rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5">
+                                <div class="flex gap-1.5">
+                                    <input id="locamo-search-input" type="text" placeholder="Buscar notas..." class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <button id="locamo-new-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold shrink-0">+ Nota</button>
+                                </div>
+                                <div id="locamo-cat-tabs" class="flex flex-wrap gap-1"></div>
+                                <form id="locamo-add-cat-form" class="flex gap-1.5">
+                                    <input id="locamo-new-cat-input" type="text" placeholder="Novo caderno..." class="flex-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]">
+                                    <button type="submit" class="px-2.5 py-1 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold">+</button>
+                                </form>
+                                <div id="locamo-notes-list" class="space-y-1.5 max-h-[340px] overflow-y-auto pr-0.5"></div>
+                                <div class="flex gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-700">
+                                    <button id="locamo-export-json-btn" type="button" class="flex-1 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold">Exportar JSON</button>
+                                    <input id="locamo-import-file" type="file" accept=".json" class="hidden">
+                                    <button id="locamo-import-btn" type="button" class="flex-1 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Importar JSON</button>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-8 p-4 rounded-2xl bg-slate-50/60 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/60 flex flex-col gap-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <input id="locamo-title-input" type="text" placeholder="Título da nota..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-extrabold">
+                                    <select id="locamo-note-category" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold"></select>
+                                    <button id="locamo-pin-btn" type="button" title="Fixar no topo" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"><i class="fas fa-thumbtack"></i></button>
+                                    <button id="locamo-preview-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Preview</button>
+                                    <button id="locamo-copy-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Copiar</button>
+                                    <button id="locamo-dl-md-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">.md</button>
+                                    <button id="locamo-delete-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/12 text-rose-600 text-xs font-bold">Excluir</button>
+                                </div>
+                                <textarea id="locamo-body-input" rows="13" placeholder="Escreva suas notas ou Markdown aqui..." class="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono leading-relaxed focus:outline-none accent-ring"></textarea>
+                                <div id="locamo-preview-box" class="hidden min-h-[260px] p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1"></div>
+                                <div id="locamo-stats" class="text-[11px] font-mono text-slate-400"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 16. JUSTTOOLS · SUÍTE DE PRODUTIVIDADE CLIENT-SIDE -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="justtools" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0"><i class="fas fa-toolbox text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">JustTools Suite · Imagem, Markdown, QR, PDF &amp; CSV/Dev</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Processamento 100% local no navegador sem uploads (<code class="font-mono text-[10px]">s1lver091/JustTools</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="justtools" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-justtools" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-jt-tab="image" class="jt-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold accent-bg text-white">Imagem &amp; EXIF</button>
+                            <button type="button" data-jt-tab="markdown" class="jt-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">Markdown Live</button>
+                            <button type="button" data-jt-tab="qr" class="jt-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">QR &amp; Wi-Fi</button>
+                            <button type="button" data-jt-tab="pdf" class="jt-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">PDF Offline</button>
+                            <button type="button" data-jt-tab="dev" class="jt-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800">CSV ↔ JSON</button>
+                        </div>
+
+                        <!-- JT Pane: Image -->
+                        <div data-jt-pane="image" class="jt-pane space-y-3">
+                            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
+                                <i class="fas fa-image"></i><span>Selecionar Imagem Local</span>
+                                <input id="jt-img-file" type="file" accept="image/*" class="hidden">
+                            </label>
+                            <div id="jt-img-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                                <div class="lg:col-span-7 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/70 text-center space-y-2">
+                                    <canvas id="jt-img-canvas" class="max-w-full max-h-[320px] mx-auto rounded-xl"></canvas>
+                                    <div id="jt-img-info" class="text-[11px] font-mono text-slate-500"></div>
+                                </div>
+                                <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 space-y-2.5 text-xs">
+                                    <label class="block">Brilho <input id="jt-img-bright" type="range" min="40" max="180" value="100" class="w-full"></label>
+                                    <label class="block">Contraste <input id="jt-img-contrast" type="range" min="40" max="180" value="100" class="w-full"></label>
+                                    <label class="block">Saturação <input id="jt-img-sat" type="range" min="0" max="200" value="100" class="w-full"></label>
+                                    <label class="block">Escala (%) <input id="jt-img-scale" type="range" min="10" max="150" value="100" class="w-full"></label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button id="jt-img-rotate-btn" type="button" class="py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold">Girar 90°</button>
+                                        <button id="jt-img-flip-btn" type="button" class="py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold">Espelhar</button>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <select id="jt-img-format" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select>
+                                        <input id="jt-img-quality" type="number" min="10" max="100" value="88" title="Qualidade %" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono">
+                                    </div>
+                                    <button id="jt-img-dl-btn" type="button" class="w-full py-2 rounded-xl accent-bg text-white font-bold">Baixar Sem EXIF</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JT Pane: Markdown -->
+                        <div data-jt-pane="markdown" class="jt-pane hidden space-y-2.5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <textarea id="jt-md-input" rows="10" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"># JustTools Markdown
+
+Escreva **Markdown** com preview instantâneo e seguro.
+
+- Lista rápida
+- `Código inline`</textarea>
+                                <div id="jt-md-preview" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 overflow-y-auto max-h-[260px]"></div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="jt-md-dl-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Baixar .md</button>
+                                <button id="jt-md-html-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Exportar .html</button>
+                            </div>
+                        </div>
+
+                        <!-- JT Pane: QR -->
+                        <div data-jt-pane="qr" class="jt-pane hidden grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                            <div class="md:col-span-7 space-y-2.5">
+                                <textarea id="jt-qr-text" rows="3" placeholder="URL, texto ou código PIX..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">https://societe-liart.vercel.app</textarea>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input id="jt-qr-ssid" type="text" placeholder="Rede Wi-Fi (SSID)" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <input id="jt-qr-pass" type="text" placeholder="Senha Wi-Fi" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                </div>
+                                <button id="jt-qr-wifi-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Gerar QR Wi-Fi</button>
+                            </div>
+                            <div class="md:col-span-5 text-center space-y-2">
+                                <canvas id="jt-qr-canvas" class="mx-auto rounded-2xl bg-white p-2 border border-slate-200"></canvas>
+                                <button id="jt-qr-dl-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Baixar PNG</button>
+                            </div>
+                        </div>
+
+                        <!-- JT Pane: PDF -->
+                        <div data-jt-pane="pdf" class="jt-pane hidden space-y-3">
+                            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
+                                <i class="fas fa-file-pdf"></i><span>Selecionar 1 ou mais PDFs</span>
+                                <input id="jt-pdf-files" type="file" accept="application/pdf" multiple class="hidden">
+                            </label>
+                            <div id="jt-pdf-list" class="space-y-1.5"></div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="jt-pdf-merge-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Juntar PDFs</button>
+                                <button id="jt-pdf-rotate-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Girar 90°</button>
+                                <input id="jt-pdf-range" type="text" placeholder="Páginas ex: 1-2,4" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-36 font-mono">
+                                <button id="jt-pdf-extract-btn" type="button" class="px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">Extrair Páginas</button>
+                            </div>
+                            <div id="jt-pdf-status" class="text-xs text-slate-400"></div>
+                        </div>
+
+                        <!-- JT Pane: Dev CSV/JSON -->
+                        <div data-jt-pane="dev" class="jt-pane hidden space-y-2.5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <textarea id="jt-dev-input" rows="8" placeholder="Cole CSV ou JSON aqui..." class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                                <textarea id="jt-dev-output" rows="8" readonly placeholder="Resultado..." class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex gap-1.5 flex-wrap">
+                                    <button id="jt-dev-csv2json-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">CSV → JSON</button>
+                                    <button id="jt-dev-json2csv-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">JSON → CSV</button>
+                                    <button id="jt-dev-fmtjson-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Formatar JSON</button>
+                                </div>
+                                <span id="jt-dev-stats" class="text-[11px] font-mono text-slate-400"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 17. FILE EXPLORER · EXPLORADOR DE ARQUIVOS LOCAL -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="explorer" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-folder-open text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Explorador de Arquivos Local · Quick Look</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Navegação em pastas do computador via File System Access API (<code class="font-mono text-[10px]">sudo-vaibhav/file-explorer</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="explorer" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-explorer" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button id="fex-open-btn" type="button" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5"><i class="fas fa-folder-plus"></i><span>Abrir Pasta Local</span></button>
+                                <input id="fex-fallback-input" type="file" webkitdirectory directory multiple class="hidden">
+                                <button id="fex-up-btn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">↑ Subir</button>
+                                <div id="fex-breadcrumb" class="flex items-center gap-1 flex-wrap"></div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input id="fex-search-input" type="text" placeholder="Filtrar arquivos..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs w-36">
+                                <select id="fex-sort-select" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"><option value="name">Nome</option><option value="size">Tamanho</option></select>
+                                <button id="fex-view-toggle" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">Lista/Grade</button>
+                            </div>
+                        </div>
+                        <p id="fex-support-note" class="text-[11px] text-slate-400"></p>
+                        <form id="fex-new-folder-form" class="hidden flex gap-2">
+                            <input id="fex-new-folder-name" type="text" placeholder="Nova subpasta..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">+ Criar Pasta</button>
+                        </form>
+                        <div id="fex-quicklook" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-blue-500/30"></div>
+                        <div id="fex-list-container" class="space-y-1.5 max-h-[380px] overflow-y-auto"></div>
                     </div>
                 </div>
                 </div><!-- /#apps-stage -->
@@ -14969,7 +15425,7 @@
                 },
                 {
                     id: 'intel',
-                    name: 'Ameaças, Brasil & Gestão',
+                    name: 'Ameaças & Brasil',
                     tint: 'from-rose-500/12 to-amber-500/10 border-rose-500/20',
                     apps: [
                         {
@@ -15001,7 +15457,14 @@
                             grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
                             badge: 'BR',
                             keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
-                        },
+                        }
+                    ]
+                },
+                {
+                    id: 'management',
+                    name: 'Gestão, Estoque & Finanças',
+                    tint: 'from-orange-500/12 to-emerald-500/10 border-orange-500/20',
+                    apps: [
                         {
                             key: 'inventory',
                             name: 'Inventário',
@@ -15011,6 +15474,80 @@
                             grad: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
                             badge: '0',
                             keywords: 'inventario estoque singleinventory almoxarifado checkin checkout entrada saida sku backup csv json'
+                        },
+                        {
+                            key: 'gubbins',
+                            name: 'Patrimônio Lab',
+                            title: 'Patrimônio, Locais & Empréstimos · Gubbins',
+                            desc: 'Ativos serializados, locais, garantia e etiquetas QR',
+                            icon: 'fa-microchip',
+                            grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)',
+                            badge: '0',
+                            keywords: 'gubbins patrimonio ativos hardware lab emprestimos garantia qr etiqueta'
+                        },
+                        {
+                            key: 'expenses',
+                            name: 'Gastos',
+                            title: 'Gastos & Orçamento Pessoal · Expense Tracker',
+                            desc: 'Despesas mensais, categorias, metas e recibo visual',
+                            icon: 'fa-wallet',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
+                            badge: '0',
+                            keywords: 'gastos despesas financas orcamento expense tracker grafico mensal pix'
+                        }
+                    ]
+                },
+                {
+                    id: 'productivity',
+                    name: 'Produtividade & Notas',
+                    tint: 'from-indigo-500/12 to-sky-500/10 border-indigo-500/20',
+                    apps: [
+                        {
+                            key: 'kanban',
+                            name: 'Kanban',
+                            title: 'Quadro Kanban Minimalista · Estilo Nullboard',
+                            desc: 'Quadros, listas, drag-and-drop e prioridades',
+                            icon: 'fa-columns',
+                            grad: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                            badge: '0',
+                            keywords: 'kanban nullboard tarefas quadro colunas cards produtividade drag drop'
+                        },
+                        {
+                            key: 'notes',
+                            name: 'Notas Locamo',
+                            title: 'Bloco de Notas Offline · Locamo',
+                            desc: 'Cadernos, preview Markdown, pin e exportação .md',
+                            icon: 'fa-note-sticky',
+                            grad: 'linear-gradient(135deg, #eab308 0%, #ca8a04 100%)',
+                            badge: '0',
+                            keywords: 'locamo notas memo bloco markdown caderno anotacoes offline'
+                        }
+                    ]
+                },
+                {
+                    id: 'files',
+                    name: 'Arquivos & Ferramentas',
+                    tint: 'from-fuchsia-500/12 to-blue-500/10 border-fuchsia-500/20',
+                    apps: [
+                        {
+                            key: 'justtools',
+                            name: 'JustTools',
+                            title: 'Suíte JustTools · Imagem, PDF, Markdown, QR & Dev',
+                            desc: 'Processamento 100% local no navegador sem uploads',
+                            icon: 'fa-toolbox',
+                            grad: 'linear-gradient(135deg, #ec4899 0%, #be185d 100%)',
+                            badge: '5x1',
+                            keywords: 'justtools imagem redimensionar exif pdf juntar dividir markdown qr code wifi csv json'
+                        },
+                        {
+                            key: 'explorer',
+                            name: 'Arquivos Locais',
+                            title: 'Explorador de Arquivos Local · File System Access',
+                            desc: 'Abrir pastas locais, Quick Look, editar e organizar',
+                            icon: 'fa-folder-open',
+                            grad: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+                            badge: 'FS',
+                            keywords: 'file explorer arquivos pastas local filesystem quick look preview'
                         }
                     ]
                 }
@@ -15075,7 +15612,7 @@
                     <div class="col-span-full app-folder-pod rounded-[28px] p-10 text-center text-xs text-slate-400 space-y-2">
                         <i class="fas fa-search text-2xl opacity-40 block"></i>
                         <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
-                        <p>Tente buscar por IODA, Monitor, CyberChef, Senhas, DNS, BrasilAPI ou Inventário.</p>
+                        <p>Tente buscar por IODA, Monitor, CyberChef, BrasilAPI, Inventário, Kanban, Notas, Gastos, JustTools ou Arquivos.</p>
                     </div>
                 `;
                 this.syncLivePills();
@@ -15170,13 +15707,33 @@
                     const low = SingleInventoryApp.getLowStockCount();
                     invCorner.textContent = low > 0 ? `! ${low}` : `${count}`;
                 }
+                const kbCorner = document.querySelector('[data-app-corner-badge="kanban"]');
+                if (kbCorner && typeof KanbanApp !== 'undefined') {
+                    kbCorner.textContent = `${KanbanApp.getTotalCardsCount()}`;
+                }
+                const ntCorner = document.querySelector('[data-app-corner-badge="notes"]');
+                if (ntCorner && typeof LocamoNotesApp !== 'undefined') {
+                    ntCorner.textContent = `${LocamoNotesApp.state.notes.length}`;
+                }
+                const expCorner = document.querySelector('[data-app-corner-badge="expenses"]');
+                if (expCorner && typeof ExpenseTrackerApp !== 'undefined') {
+                    expCorner.textContent = `${ExpenseTrackerApp.getMonthExpenses().length}`;
+                }
+                const gubCorner = document.querySelector('[data-app-corner-badge="gubbins"]');
+                if (gubCorner && typeof GubbinsAssetsApp !== 'undefined') {
+                    const over = GubbinsAssetsApp.getOverdueCount();
+                    gubCorner.textContent = over > 0 ? `! ${over}` : `${GubbinsAssetsApp.state.assets.length}`;
+                }
             },
 
             onOpen(key) {
-                if (key === 'inventory' && typeof SingleInventoryApp !== 'undefined') {
-                    SingleInventoryApp.render();
-                    return;
-                }
+                if (key === 'inventory' && typeof SingleInventoryApp !== 'undefined') { SingleInventoryApp.render(); return; }
+                if (key === 'kanban' && typeof KanbanApp !== 'undefined') { KanbanApp.render(); return; }
+                if (key === 'notes' && typeof LocamoNotesApp !== 'undefined') { LocamoNotesApp.render(); return; }
+                if (key === 'expenses' && typeof ExpenseTrackerApp !== 'undefined') { ExpenseTrackerApp.render(); return; }
+                if (key === 'gubbins' && typeof GubbinsAssetsApp !== 'undefined') { GubbinsAssetsApp.render(); return; }
+                if (key === 'explorer' && typeof LocalExplorerApp !== 'undefined') { LocalExplorerApp.render(); return; }
+                if (key === 'justtools' && typeof JustToolsApp !== 'undefined') { JustToolsApp.setTab(JustToolsApp.state.tab || 'image'); return; }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -16767,5 +17324,6 @@
             });
         });
     </script>
+    <script src="assets/apps-suite.js?v=20261208"></script>
 </body>
 </html>

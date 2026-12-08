@@ -68,6 +68,18 @@ function mergeStates(base, incoming) {
       body: clampStr(p.body || '', 4000),
       mediaType: p.mediaType === 'image' && safeHttpUrl(p.mediaUrl, '') ? 'image' : 'none',
       mediaUrl: safeHttpUrl(p.mediaUrl, ''),
+      attachment: p.attachment && typeof p.attachment === 'object' && typeof p.attachment.id === 'string' && p.attachment.id
+        ? {
+            provider: clampStr(p.attachment.provider || 'google-drive', 40) || 'google-drive',
+            id: clampStr(p.attachment.id, 300),
+            name: clampStr(p.attachment.name || 'Arquivo', 160) || 'Arquivo',
+            mimeType: clampStr(p.attachment.mimeType || 'application/octet-stream', 120),
+            size: Math.max(0, Math.floor(Number(p.attachment.size) || 0)),
+            webViewLink: safeHttpUrl(p.attachment.webViewLink, '#'),
+            imageUrl: safeHttpUrl(p.attachment.imageUrl, ''),
+            uploadedToAppFolder: Boolean(p.attachment.uploadedToAppFolder)
+          }
+        : null,
       link: safeHttpUrl(p.link, '#'),
       edited: Boolean(p.edited),
       likes: 0

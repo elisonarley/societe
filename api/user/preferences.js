@@ -45,7 +45,8 @@ export const DEFAULT_PREFERENCES = {
   autoRefreshFeed: true,
   autoRefreshInterval: 10,
   notifyInteractions: true,
-  customMarketAssets: []
+  customMarketAssets: [],
+  updatedAt: 0
 };
 
 function clampStr(val, max = 300) {
@@ -192,7 +193,8 @@ function sanitizePreferences(raw) {
     autoRefreshFeed: src.autoRefreshFeed !== false,
     autoRefreshInterval: [10, 30].includes(intervalNum) ? intervalNum : 10,
     notifyInteractions: src.notifyInteractions !== false,
-    customMarketAssets: sanitizeCustomMarketAssets(src.customMarketAssets)
+    customMarketAssets: sanitizeCustomMarketAssets(src.customMarketAssets),
+    updatedAt: Math.max(0, Math.floor(Number(src.updatedAt) || 0))
   };
 }
 
@@ -300,6 +302,7 @@ export default async function handler(req, res) {
     if (!record) {
       return res.status(200).json({
         ok: true,
+        hasRecord: false,
         storage,
         profile: {
           sub: subKey,
@@ -307,15 +310,21 @@ export default async function handler(req, res) {
           picture: '',
           bio: '',
           joinedAt: null,
-          verified: false
+          verified: false,
+          updatedAt: null
         },
-        preferences: DEFAULT_PREFERENCES
+        preferences: null
       });
     }
 
     const isOwner = Boolean(tokenPayload?.sub && safeSubKey(tokenPayload.sub) === subKey);
+    const sanitizedPrefs = sanitizePreferences(record.preferences);
+    if (record.updatedAt && !sanitizedPrefs.updatedAt) {
+      sanitizedPrefs.updatedAt = Number(record.updatedAt) || 0;
+    }
     return res.status(200).json({
       ok: true,
+      hasRecord: true,
       storage,
       profile: {
         sub: record.sub,
@@ -326,7 +335,7 @@ export default async function handler(req, res) {
         verified: Boolean(record.verified),
         updatedAt: record.updatedAt || null
       },
-      preferences: isOwner || !bearerToken ? sanitizePreferences(record.preferences) : undefined
+      preferences: isOwner || !bearerToken ? sanitizedPrefs : undefined
     });
   }
 
@@ -354,6 +363,9 @@ export default async function handler(req, res) {
     const { record: existing } = await readUserRecord(subKey);
     const now = Date.now();
     const incomingProfile = body.profile && typeof body.profile === 'object' ? body.profile : {};
+    const nextPrefs = body.preferences
+      ? sanitizePreferences({ ...(existing?.preferences || DEFAULT_PREFERENCES), ...body.preferences, updatedAt: now })
+      : sanitizePreferences({ ...(existing?.preferences || DEFAULT_PREFERENCES), updatedAt: now });
 
     const nextRecord = {
       sub: subKey,
@@ -366,14 +378,13 @@ export default async function handler(req, res) {
       joinedAt: Number(existing?.joinedAt) || Number(incomingProfile.joinedAt) || now,
       verified: Boolean(tokenPayload?.email_verified ?? existing?.verified ?? true),
       updatedAt: now,
-      preferences: body.preferences
-        ? sanitizePreferences({ ...(existing?.preferences || DEFAULT_PREFERENCES), ...body.preferences })
-        : sanitizePreferences(existing?.preferences || DEFAULT_PREFERENCES)
+      preferences: nextPrefs
     };
 
     const storage = await writeUserRecord(subKey, nextRecord);
     return res.status(200).json({
       ok: true,
+      hasRecord: true,
       storage,
       profile: {
         sub: nextRecord.sub,

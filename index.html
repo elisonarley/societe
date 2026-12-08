@@ -590,6 +590,35 @@
         }
         #ioda-live-map .leaflet-popup-content { margin: 10px 12px; font-family: inherit; }
         #ioda-live-map .leaflet-control-attribution { font-size: 9px; opacity: 0.72; }
+
+        /* ==================== GAVETA DE APPS ESTILO SMARTPHONE ==================== */
+        .app-folder-pod {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.14);
+        }
+        .dark .app-folder-pod {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(51, 65, 85, 0.55);
+            box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.5);
+        }
+        .app-squircle {
+            border-radius: 22px;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 18px -6px rgba(15, 23, 42, 0.28);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .app-tile:hover .app-squircle {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), 0 14px 24px -8px rgba(15, 23, 42, 0.36);
+        }
+        .app-tile:active .app-squircle {
+            transform: scale(0.94);
+        }
+        #apps-stage.apps-single-mode .tool-card-header {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 lg:pb-10 relative">
@@ -660,23 +689,26 @@
                     </div>
                 </div>
 
-                <!-- Anexos Google Drive & Upload do Desktop -->
+                <!-- Anexos Nuvem Société & Google Drive -->
                 <input type="hidden" id="composer-attachment-json" value="">
+                <input id="composer-cloud-file-input" type="file" accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.csv,.json,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="sr-only">
                 <input id="composer-desktop-file-input" type="file" accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.csv,.json,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx" class="sr-only">
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold flex items-center gap-1.5">
-                            <i class="fab fa-google-drive text-emerald-500"></i>
-                            <span>Anexar Arquivo (Google Drive)</span>
+                            <i class="fas fa-paperclip text-emerald-500"></i>
+                            <span>Anexar Arquivo ou Imagem</span>
                         </span>
-                        <span class="text-[10px] text-slate-400">Pasta: Société Uploads</span>
+                        <button id="composer-upload-drive-btn" type="button" class="text-[10px] font-semibold text-slate-400 hover:text-sky-500 transition flex items-center gap-1" title="Enviar direto para sua pasta Société Uploads no Google Drive">
+                            <i class="fab fa-google-drive"></i><span>Salvar no Drive</span>
+                        </button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="composer-upload-desktop-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:brightness-95 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="fas fa-cloud-upload-alt accent-text"></i><span>Enviar do Computador</span>
+                        </button>
                         <button id="composer-pick-drive-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:brightness-95 text-xs font-semibold flex items-center justify-center gap-2 transition">
                             <i class="fab fa-google-drive text-sky-500"></i><span>Importar do Google Drive</span>
-                        </button>
-                        <button id="composer-upload-desktop-btn" type="button" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:brightness-95 text-xs font-semibold flex items-center justify-center gap-2 transition">
-                            <i class="fas fa-desktop accent-text"></i><span>Subir do Desktop (Drive)</span>
                         </button>
                     </div>
                     <p id="composer-drive-status" class="hidden text-[11px] font-medium text-sky-600 dark:text-sky-400 flex flex-wrap items-center gap-1.5"></p>
@@ -820,7 +852,7 @@
                     <i class="fas fa-broadcast-tower"></i><span>Multimídia</span>
                 </button>
                 <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-tools"></i><span>Ferramentas</span>
+                    <i class="fas fa-th"></i><span>Apps</span>
                 </button>
                 <button data-tab="archive" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-landmark"></i><span>Acervo</span>
@@ -939,10 +971,10 @@
                         </div>
                     </button>
                     <button data-tab="services" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                        <i class="fas fa-tools w-5 text-center text-emerald-500"></i>
+                        <i class="fas fa-th w-5 text-center text-emerald-500"></i>
                         <div class="min-w-0">
-                            <div class="leading-tight">Ferramentas</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Infra, Cibersegurança, DevSecOps & BrasilAPI</div>
+                            <div class="leading-tight">Apps</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Gaveta de Apps · Infra, CyberSec &amp; BrasilAPI</div>
                         </div>
                     </button>
                     <button data-tab="archive" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
@@ -969,7 +1001,7 @@
             <div class="flex xl:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-tab="home" class="nav-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Feed Principal</button>
                 <button data-tab="media" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Rádio · Arte · TV</button>
-                <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Ferramentas</button>
+                <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Apps</button>
                 <button data-tab="archive" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Acervo</button>
                 <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Chat</button>
                 <button data-tab="profile" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Perfil</button>
@@ -1377,28 +1409,63 @@
                 </div>
             </section>
 
-            <!-- ==================== SEÇÃO: FERRAMENTAS (INFRA, CIBERSEGURANÇA & DEVSECOPS) ==================== -->
-            <section id="services-view" class="hidden space-y-4">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl accent-soft accent-text flex items-center justify-center shrink-0">
-                                    <i class="fas fa-tools text-sm"></i>
+            <!-- ==================== SEÇÃO: APPS (GAVETA DE APLICATIVOS ESTILO SMARTPHONE) ==================== -->
+            <section id="services-view" class="hidden space-y-5">
+                <!-- Gaveta de Apps (Home Screen / App Library) -->
+                <div id="apps-drawer-view" class="space-y-5 fade-in">
+                    <div class="app-folder-pod rounded-[28px] p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-2xl accent-bg text-white flex items-center justify-center shadow-md shrink-0">
+                                    <i class="fas fa-th text-base"></i>
                                 </span>
                                 <div>
-                                    <h1 class="text-lg font-extrabold tracking-tight leading-tight">Ferramentas · Infraestrutura, Cibersegurança & DevSecOps</h1>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Clique em qualquer módulo abaixo para abrir e utilizar as ferramentas em tela cheia.
+                                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Biblioteca de Apps</h1>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                        Toque em qualquer aplicativo para abrir dentro da página
                                     </p>
                                 </div>
                             </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="apps-live-ioda-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
+                                    <i class="fas fa-globe-americas text-[10px]"></i><span>IODA: verificando...</span>
+                                </span>
+                                <span id="apps-live-monitor-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                                    <i class="fas fa-heartbeat text-[10px]"></i><span>Monitor: 96 sites</span>
+                                </span>
+                            </div>
                         </div>
-                        <button id="tools-collapse-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
-                            <i class="fas fa-compress-alt text-[10px]"></i><span>Recolher seções</span>
-                        </button>
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, Status Cloud, CyberChef, HIBP, BrasilAPI...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
+                            <button id="apps-search-clear" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 flex items-center justify-center transition" title="Limpar busca">
+                                <i class="fas fa-times text-[10px]"></i>
+                            </button>
+                        </div>
                     </div>
+
+                    <div id="apps-folders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
                 </div>
+
+                <!-- Barra do App Aberto + Dock Rápido -->
+                <div id="apps-active-bar" class="hidden app-folder-pod rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 fade-in">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button id="apps-back-btn" type="button" class="px-3 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-chevron-left text-[10px]"></i><span>Apps</span>
+                        </button>
+                        <div id="apps-active-icon" class="w-10 h-10 rounded-[14px] flex items-center justify-center text-white shadow-sm shrink-0">
+                            <i class="fas fa-th text-sm"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 id="apps-active-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">App</h2>
+                            <p id="apps-active-subtitle" class="text-[11px] text-slate-400 truncate">--</p>
+                        </div>
+                    </div>
+                    <div id="apps-quick-dock" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5"></div>
+                </div>
+
+                <!-- Palco dos Apps (abre um app por vez dentro da página mantendo todos os IDs originais) -->
+                <div id="apps-stage" class="hidden apps-single-mode space-y-4">
 
                 <!-- 0. IODA (CAIDA) · SAÚDE DA INTERNET BRASIL & MUNDO -->
                 <div id="ioda-health-card" class="tool-card bg-white dark:bg-slate-900 border border-cyan-500/30 rounded-3xl shadow-sm overflow-hidden">
@@ -2065,6 +2132,7 @@
                         </div>
                     </div>
                 </div>
+                </div><!-- /#apps-stage -->
             </section>
 
             <!-- ==================== SEÇÃO CHAT GLOBAL ==================== -->
@@ -2805,7 +2873,7 @@
             <i class="fas fa-broadcast-tower text-base"></i><span>Rádio/TV</span>
         </button>
         <button data-tab="services" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
-            <i class="fas fa-tools text-base"></i><span>Ferramentas</span>
+            <i class="fas fa-th text-base"></i><span>Apps</span>
         </button>
         <button data-tab="archive" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-landmark text-base"></i><span>Acervo</span>
@@ -2993,17 +3061,48 @@
             autoRefreshFeed: true,
             autoRefreshInterval: 10,
             notifyInteractions: true,
-            customMarketAssets: []
+            customMarketAssets: [],
+            updatedAt: 0
         };
 
         function loadStoredUserPrefs() {
-            try {
-                const raw = JSON.parse(localStorage.getItem('societe_user_prefs') || 'null');
-                if (raw && typeof raw === 'object') {
-                    return { ...DEFAULT_USER_PREFS, ...raw };
+            const parseJson = (key) => {
+                try {
+                    const v = JSON.parse(localStorage.getItem(key) || 'null');
+                    return v && typeof v === 'object' ? v : null;
+                } catch (_) {
+                    return null;
                 }
+            };
+            const base = parseJson('societe_user_prefs');
+            let userBackup = null;
+            try {
+                const u = JSON.parse(localStorage.getItem('societe_google_user') || 'null');
+                if (u?.sub) userBackup = parseJson(`societe_user_prefs_${u.sub}`);
             } catch (_) {}
-            return { ...DEFAULT_USER_PREFS };
+
+            let picked = null;
+            if (base && userBackup) {
+                picked = Number(userBackup.updatedAt || 0) > Number(base.updatedAt || 0) ? userBackup : base;
+            } else {
+                picked = base || userBackup;
+            }
+
+            if (picked) {
+                return { ...DEFAULT_USER_PREFS, ...picked };
+            }
+
+            // Backfill legacy standalone keys if main prefs object didn't exist yet
+            const fallback = { ...DEFAULT_USER_PREFS };
+            const legacyTheme = localStorage.getItem('societe_theme');
+            const legacyAccent = localStorage.getItem('societe_accent');
+            const legacyLocale = localStorage.getItem('societe_user_locale');
+            const legacyTrans = localStorage.getItem('societe_auto_translate');
+            if (legacyTheme) fallback.theme = legacyTheme;
+            if (legacyAccent) fallback.accentColor = legacyAccent;
+            if (legacyLocale) fallback.preferredLanguage = legacyLocale;
+            if (legacyTrans !== null) fallback.autoTranslate = legacyTrans !== 'false';
+            return fallback;
         }
 
         const AppState = {
@@ -3856,7 +3955,7 @@
                 if (this.listenerAttached || !window.matchMedia) return;
                 this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
                 const onChange = () => {
-                    if (AppState.theme === 'auto') applyTheme('auto');
+                    if (AppState.theme === 'auto') applyTheme('auto', { persist: false });
                 };
                 if (this.mediaQuery.addEventListener) this.mediaQuery.addEventListener('change', onChange);
                 else if (this.mediaQuery.addListener) this.mediaQuery.addListener(onChange);
@@ -3864,14 +3963,22 @@
             }
         };
 
-        function applyTheme(theme) {
+        function applyTheme(theme, options = {}) {
             ThemeManager.ensureAutoListener();
             const selected = THEME_CATALOG.some(t => t.id === theme) ? theme : 'light';
             const resolved = ThemeManager.resolveTheme(selected);
             const isDark = ThemeManager.isDarkTheme(resolved);
 
             AppState.theme = selected;
-            if (AppState.userPrefs) AppState.userPrefs.theme = selected;
+            if (AppState.userPrefs) {
+                AppState.userPrefs.theme = selected;
+                if (options.persist !== false) {
+                    AppState.userPrefs.updatedAt = Date.now();
+                    if (typeof UserProfileManager !== 'undefined' && typeof UserProfileManager.persistLocalPrefs === 'function') {
+                        UserProfileManager.persistLocalPrefs();
+                    }
+                }
+            }
             localStorage.setItem('societe_theme', selected);
 
             document.documentElement.setAttribute('data-theme', resolved);
@@ -3889,10 +3996,18 @@
             }
         }
 
-        function applyAccent(hex) {
+        function applyAccent(hex, options = {}) {
             const safeHex = /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim()) ? String(hex).trim().toUpperCase() : '#00A86B';
             AppState.accent = safeHex;
-            if (AppState.userPrefs) AppState.userPrefs.accentColor = safeHex;
+            if (AppState.userPrefs) {
+                AppState.userPrefs.accentColor = safeHex;
+                if (options.persist !== false) {
+                    AppState.userPrefs.updatedAt = Date.now();
+                    if (typeof UserProfileManager !== 'undefined' && typeof UserProfileManager.persistLocalPrefs === 'function') {
+                        UserProfileManager.persistLocalPrefs();
+                    }
+                }
+            }
             localStorage.setItem('societe_accent', safeHex);
 
             document.documentElement.style.setProperty('--accent-color', safeHex);
@@ -4002,12 +4117,29 @@
 
                 try {
                     let wp = !forceRefresh ? this.cache[source] : null;
+                    if (!wp && !forceRefresh) {
+                        try {
+                            const cachedWp = JSON.parse(localStorage.getItem(`societe_wp_cache_${source}`) || 'null');
+                            if (cachedWp?.url) wp = cachedWp;
+                        } catch (_) {}
+                    }
                     if (!wp) {
                         const data = await fetchJsonWithTimeout(`/api/wallpaper?source=${encodeURIComponent(source)}${forceRefresh ? `&_=${Date.now()}` : ''}`, 8500);
                         if (data?.ok && data.url) {
                             wp = data;
                             this.cache[source] = data;
+                            try {
+                                localStorage.setItem(`societe_wp_cache_${source}`, JSON.stringify({ ...data, cachedAt: Date.now() }));
+                            } catch (_) {}
                         }
+                    } else if (!forceRefresh && wp.cachedAt && (Date.now() - wp.cachedAt > 3600000)) {
+                        fetchJsonWithTimeout(`/api/wallpaper?source=${encodeURIComponent(source)}`, 8500)
+                            .then(fresh => {
+                                if (fresh?.ok && fresh.url) {
+                                    this.cache[source] = fresh;
+                                    try { localStorage.setItem(`societe_wp_cache_${source}`, JSON.stringify({ ...fresh, cachedAt: Date.now() })); } catch (_) {}
+                                }
+                            }).catch(() => {});
                     }
                     const safeWpUrl = sanitizeUrl(wp?.url || '', '');
                     if (safeWpUrl && AppState.userPrefs?.wallpaperSource === source) {
@@ -4103,15 +4235,29 @@
                 return new Set(list);
             },
 
+            persistLocalPrefs(prefs = AppState.userPrefs) {
+                try {
+                    const serialized = JSON.stringify(prefs || DEFAULT_USER_PREFS);
+                    localStorage.setItem('societe_user_prefs', serialized);
+                    if (typeof GoogleAuth !== 'undefined' && GoogleAuth.user?.sub) {
+                        localStorage.setItem(`societe_user_prefs_${GoogleAuth.user.sub}`, serialized);
+                    }
+                    if (prefs?.theme) localStorage.setItem('societe_theme', prefs.theme);
+                    if (prefs?.accentColor) localStorage.setItem('societe_accent', prefs.accentColor);
+                    if (prefs?.preferredLanguage) localStorage.setItem('societe_user_locale', prefs.preferredLanguage);
+                    if (typeof prefs?.autoTranslate === 'boolean') {
+                        localStorage.setItem('societe_auto_translate', String(prefs.autoTranslate));
+                    }
+                } catch (_) {}
+            },
+
             applyPreferences(prefs, options = {}) {
                 const merged = { ...DEFAULT_USER_PREFS, ...(prefs || {}) };
                 AppState.userPrefs = merged;
-                try {
-                    localStorage.setItem('societe_user_prefs', JSON.stringify(merged));
-                } catch (_) {}
+                this.persistLocalPrefs(merged);
 
-                applyTheme(merged.theme || 'light');
-                applyAccent(merged.accentColor || '#00A86B');
+                applyTheme(merged.theme || 'light', { persist: false });
+                applyAccent(merged.accentColor || '#00A86B', { persist: false });
 
                 AppState.autoTranslateEnabled = merged.autoTranslate !== false;
                 localStorage.setItem('societe_auto_translate', String(AppState.autoTranslateEnabled));
@@ -4186,12 +4332,24 @@
 
                     if (isOwn) {
                         if (json.profile) {
-                            AppState.userBio = json.profile.bio || '';
+                            if (json.profile.bio) AppState.userBio = json.profile.bio;
                             AppState.userJoinedAt = json.profile.joinedAt || AppState.userJoinedAt || Date.now();
                             AppState.userVerified = json.profile.verified !== false;
                         }
-                        if (json.preferences) {
-                            this.applyPreferences(json.preferences, { fetchWallpaper: true, applyDefaultCategory: true });
+                        const serverHasRecord = Boolean(json.hasRecord && json.preferences && json.profile?.updatedAt);
+                        const serverUpdatedAt = Number(json.profile?.updatedAt || json.preferences?.updatedAt || 0);
+                        const localUpdatedAt = Number(AppState.userPrefs?.updatedAt || 0);
+                        const hasSavedLocal = Boolean(localStorage.getItem('societe_user_prefs') || localStorage.getItem(`societe_user_prefs_${sub}`));
+
+                        if (serverHasRecord && (localUpdatedAt === 0 || serverUpdatedAt > localUpdatedAt)) {
+                            const mergedServerPrefs = { ...json.preferences, updatedAt: serverUpdatedAt };
+                            this.applyPreferences(mergedServerPrefs, { fetchWallpaper: true, applyDefaultCategory: true });
+                            this.setSaveStatus('saved', json.storage === 'vercel-blob' ? 'Sincronizado na nuvem' : 'Preferências salvas');
+                        } else if ((!serverHasRecord || localUpdatedAt > serverUpdatedAt) && hasSavedLocal) {
+                            // Keep newer/existing local customizations and push them up to the server
+                            if (GoogleAuth.isLoggedIn()) {
+                                this.scheduleSave({}, true);
+                            }
                         }
                         if (AppState.activeTab === 'profile') this.renderProfileView();
                     }
@@ -4201,15 +4359,59 @@
                 }
             },
 
-            scheduleSave(partialProfile = {}, immediate = false) {
-                try {
-                    localStorage.setItem('societe_user_prefs', JSON.stringify(AppState.userPrefs));
-                } catch (_) {}
-                if (!GoogleAuth.isLoggedIn()) return;
+            pendingPartialProfile: null,
 
+            buildSavePayload(partialProfile = {}) {
+                return JSON.stringify({
+                    sub: GoogleAuth.user.sub,
+                    profile: {
+                        name: GoogleAuth.user.name,
+                        email: GoogleAuth.user.email,
+                        picture: GoogleAuth.user.picture,
+                        bio: partialProfile.bio !== undefined ? partialProfile.bio : AppState.userBio,
+                        joinedAt: AppState.userJoinedAt || GoogleAuth.user.joinedAt || Date.now()
+                    },
+                    preferences: AppState.userPrefs
+                });
+            },
+
+            flushPendingSave() {
+                if (!this.pendingPartialProfile || !GoogleAuth.isLoggedIn()) return;
+                if (this.saveTimer) {
+                    clearTimeout(this.saveTimer);
+                    this.saveTimer = null;
+                }
+                const payload = this.buildSavePayload(this.pendingPartialProfile);
+                this.pendingPartialProfile = null;
+                const headers = { 'Content-Type': 'application/json' };
+                if (GoogleAuth.credential) headers['Authorization'] = `Bearer ${GoogleAuth.credential}`;
+                try {
+                    fetch('/api/user/preferences', {
+                        method: 'POST',
+                        headers,
+                        body: payload,
+                        keepalive: true
+                    }).catch(() => {});
+                } catch (_) {}
+            },
+
+            scheduleSave(partialProfile = {}, immediate = false) {
+                if (AppState.userPrefs) {
+                    AppState.userPrefs.updatedAt = Date.now();
+                }
+                this.persistLocalPrefs(AppState.userPrefs);
+                if (!GoogleAuth.isLoggedIn()) {
+                    this.setSaveStatus('local', 'Salvo localmente (entre no Google para sincronizar)');
+                    return;
+                }
+
+                this.pendingPartialProfile = { ...(this.pendingPartialProfile || {}), ...partialProfile };
                 this.setSaveStatus('saving', 'Salvando...');
                 if (this.saveTimer) clearTimeout(this.saveTimer);
                 const run = async () => {
+                    const snapshot = this.pendingPartialProfile || partialProfile;
+                    this.pendingPartialProfile = null;
+                    this.saveTimer = null;
                     try {
                         const headers = { 'Content-Type': 'application/json' };
                         if (GoogleAuth.credential) {
@@ -4218,17 +4420,8 @@
                         const res = await fetch('/api/user/preferences', {
                             method: 'POST',
                             headers,
-                            body: JSON.stringify({
-                                sub: GoogleAuth.user.sub,
-                                profile: {
-                                    name: GoogleAuth.user.name,
-                                    email: GoogleAuth.user.email,
-                                    picture: GoogleAuth.user.picture,
-                                    bio: partialProfile.bio !== undefined ? partialProfile.bio : AppState.userBio,
-                                    joinedAt: AppState.userJoinedAt || GoogleAuth.user.joinedAt || Date.now()
-                                },
-                                preferences: AppState.userPrefs
-                            })
+                            body: this.buildSavePayload(snapshot),
+                            keepalive: true
                         });
                         const json = await res.json().catch(() => null);
                         if (res.ok && json?.ok) {
@@ -4241,7 +4434,7 @@
                     }
                 };
                 if (immediate) run();
-                else this.saveTimer = setTimeout(run, 420);
+                else this.saveTimer = setTimeout(run, 350);
             },
 
             async open(target = null) {
@@ -4978,13 +5171,13 @@
             friendlyOAuthError(err) {
                 const raw = String(err?.message || err?.type || '').toLowerCase();
                 if (raw.includes('failed to open popup') || raw.includes('popup_failed_to_open')) {
-                    return 'O navegador bloqueou o popup do Google Drive. Libere popups para este site e clique no botão para autorizar.';
+                    return 'O navegador bloqueou o popup do Google Drive. Libere popups para este site ou use "Enviar do Computador".';
+                }
+                if (raw.includes('access_denied') || raw.includes('403') || raw.includes('test') || raw.includes('negada')) {
+                    return 'Google bloqueou o Drive (Erro 403 · App em fase de testes no Google Cloud Console). Adicione seu e-mail em Usuários de Teste ou publique o app OAuth — ou use "Enviar do Computador".';
                 }
                 if (raw.includes('popup window closed') || raw.includes('popup_closed')) {
-                    return 'A janela do Google Drive foi fechada antes de concluir a permissão. Tente novamente e confirme o acesso.';
-                }
-                if (raw.includes('access_denied') || raw.includes('negada')) {
-                    return 'Permissão do Google Drive cancelada. É necessário aceitar o acesso à pasta do app para enviar/importar arquivos.';
+                    return 'A janela do Google Drive foi fechada antes de concluir (ou o app ainda está em fase de testes no Google Cloud). Use "Enviar do Computador" ou tente novamente.';
                 }
                 return err?.message || 'Não foi possível autorizar o Google Drive.';
             },
@@ -5138,9 +5331,11 @@
 
                 if (jsonInput) jsonInput.value = JSON.stringify(att);
                 if (iconEl) iconEl.className = `fas ${this.getFileIcon(att.mimeType)} text-sm shrink-0`;
-                if (nameEl) nameEl.textContent = att.name || 'Arquivo do Google Drive';
+                if (nameEl) nameEl.textContent = att.name || 'Arquivo anexo';
                 if (metaEl) {
-                    const folderLabel = att.uploadedToAppFolder ? `Salvo em ${this.FOLDER_NAME}` : 'Importado do Google Drive';
+                    const folderLabel = att.provider === 'societe-cloud'
+                        ? 'Enviado na Nuvem Société'
+                        : (att.uploadedToAppFolder ? `Salvo em ${this.FOLDER_NAME}` : 'Importado do Google Drive');
                     metaEl.textContent = `${folderLabel} · ${this.formatBytes(att.size)}`;
                 }
                 preview?.classList.remove('hidden');
@@ -5148,6 +5343,86 @@
                 const imgInput = document.getElementById('composer-image');
                 if (imgInput && String(att.mimeType || '').startsWith('image/') && att.imageUrl) {
                     imgInput.value = att.imageUrl;
+                }
+            },
+
+            async compressImageIfNeeded(file) {
+                if (!file || !String(file.type || '').startsWith('image/') || file.type === 'image/gif' || file.size <= 1_800_000) {
+                    return file;
+                }
+                try {
+                    const bmp = await createImageBitmap(file);
+                    const maxDim = 1600;
+                    const scale = Math.min(1, maxDim / Math.max(bmp.width || 1, bmp.height || 1));
+                    const w = Math.max(1, Math.round((bmp.width || maxDim) * scale));
+                    const h = Math.max(1, Math.round((bmp.height || maxDim) * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return file;
+                    ctx.drawImage(bmp, 0, 0, w, h);
+                    const outBlob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.86));
+                    if (outBlob && outBlob.size < file.size) {
+                        const outName = String(file.name || 'imagem.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+                        return new File([outBlob], outName, { type: 'image/jpeg' });
+                    }
+                } catch (_) {}
+                return file;
+            },
+
+            async uploadDirectToCloud(rawFile) {
+                if (!rawFile) return;
+                try {
+                    this.setComposerStatus(`Preparando "${rawFile.name}"...`);
+                    const file = await this.compressImageIfNeeded(rawFile);
+                    if (file.size > 3_100_000) {
+                        const errMsg = 'Para envio direto sem Drive, o limite é 3 MB (imagens são otimizadas automaticamente).';
+                        this.setComposerStatus(errMsg, true);
+                        showToast(errMsg, 'error');
+                        return;
+                    }
+                    this.setComposerStatus(`Enviando "${file.name}" para a publicação...`);
+                    const base64 = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            const str = String(reader.result || '');
+                            const commaIdx = str.indexOf(',');
+                            resolve(commaIdx >= 0 ? str.slice(commaIdx + 1) : str);
+                        };
+                        reader.onerror = () => reject(new Error('Falha ao ler arquivo selecionado.'));
+                        reader.readAsDataURL(file);
+                    });
+
+                    const res = await fetch('/api/upload', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            filename: file.name,
+                            contentType: file.type || 'application/octet-stream',
+                            base64
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data?.ok) {
+                        throw new Error(data?.error || `Falha no envio (HTTP ${res.status}).`);
+                    }
+                    this.setAttachment({
+                        provider: 'societe-cloud',
+                        id: data.id,
+                        name: data.name || file.name,
+                        mimeType: data.mimeType || file.type || 'application/octet-stream',
+                        size: Number(data.size || file.size),
+                        webViewLink: sanitizeUrl(data.webViewLink, '#'),
+                        imageUrl: sanitizeUrl(data.imageUrl || '', ''),
+                        uploadedToAppFolder: false
+                    });
+                    this.setComposerStatus('');
+                    showToast(`"${data.name || file.name}" anexado à publicação!`, 'success');
+                } catch (err) {
+                    const msg = err?.message || 'Não foi possível enviar o arquivo.';
+                    this.setComposerStatus(msg, true);
+                    showToast(msg, 'error');
                 }
             },
 
@@ -7847,7 +8122,9 @@
                 const safeAttUrl = sanitizeUrl(att.webViewLink || `https://drive.google.com/file/d/${encodeURIComponent(att.id)}/view`, '#');
                 const iconCls = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.getFileIcon(att.mimeType) : 'fa-file accent-text';
                 const sizeText = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.formatBytes(att.size) : 'Drive';
-                const originBadge = att.uploadedToAppFolder ? 'Pasta Société Uploads' : 'Google Drive';
+                const isCloud = att.provider === 'societe-cloud';
+                const originBadge = isCloud ? 'Nuvem Société' : (att.uploadedToAppFolder ? 'Pasta Société Uploads' : 'Google Drive');
+                const providerIcon = isCloud ? 'fas fa-cloud text-sky-500' : 'fab fa-google-drive text-emerald-500';
                 attachmentHtml = `
                     <div class="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
@@ -7857,7 +8134,7 @@
                             <div class="min-w-0">
                                 <div class="text-xs font-bold truncate">${escapeHtml(att.name || 'Arquivo anexo')}</div>
                                 <div class="text-[10px] text-slate-400 truncate flex items-center gap-1.5">
-                                    <i class="fab fa-google-drive text-emerald-500"></i>
+                                    <i class="${providerIcon}"></i>
                                     <span>${escapeHtml(originBadge)} · ${escapeHtml(sizeText)}</span>
                                 </div>
                             </div>
@@ -10026,6 +10303,7 @@
         }
 
         function switchTab(tab) {
+            const wasServices = AppState.activeTab === 'services';
             AppState.activeTab = tab;
 
             document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -10060,6 +10338,11 @@
             }
 
             if (tab === 'services') {
+                if (wasServices && typeof ToolsAccordion !== 'undefined' && ToolsAccordion.activeAppKey) {
+                    ToolsAccordion.closeApp();
+                } else if (typeof ToolsAccordion !== 'undefined' && !ToolsAccordion.activeAppKey) {
+                    ToolsAccordion.renderDrawer();
+                }
                 updateServiceStats();
                 renderServicesGrid();
                 IodaHealthMonitor.loadHealth();
@@ -10068,6 +10351,7 @@
                     checkAllServices();
                     checkOfficialCloudStatus();
                 }
+                if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.syncLivePills();
                 return;
             }
 
@@ -10541,7 +10825,16 @@
 
             document.getElementById('composer-pick-drive-btn')?.addEventListener('click', () => GoogleDriveManager.openPickerModal());
             document.getElementById('composer-upload-desktop-btn')?.addEventListener('click', () => {
+                if (!GoogleAuth.requireAuth('Faça login com o Google para anexar arquivos à publicação.')) return;
+                document.getElementById('composer-cloud-file-input')?.click();
+            });
+            document.getElementById('composer-upload-drive-btn')?.addEventListener('click', () => {
                 GoogleDriveManager.startDesktopUploadFlow();
+            });
+            document.getElementById('composer-cloud-file-input')?.addEventListener('change', async e => {
+                const file = e.target.files?.[0];
+                if (file) await GoogleDriveManager.uploadDirectToCloud(file);
+                e.target.value = '';
             });
             document.getElementById('composer-drive-status')?.addEventListener('click', e => {
                 if (e.target.closest('#composer-open-file-after-auth-btn')) {
@@ -10591,7 +10884,7 @@
                 }
                 if (e.target.closest('#drive-picker-upload-fallback-btn')) {
                     GoogleDriveManager.closePickerModal();
-                    GoogleDriveManager.startDesktopUploadFlow();
+                    document.getElementById('composer-cloud-file-input')?.click();
                     return;
                 }
                 const itemBtn = e.target.closest('[data-drive-file-id]');
@@ -12410,25 +12703,291 @@
 
         const ToolsAccordion = {
             initializedSections: new Set(),
+            activeAppKey: null,
+            searchQuery: '',
+
+            APP_FOLDERS: [
+                {
+                    id: 'infra',
+                    name: 'Rede & Infraestrutura',
+                    tint: 'from-cyan-500/12 to-emerald-500/10 border-cyan-500/20',
+                    apps: [
+                        {
+                            key: 'ioda',
+                            name: 'Saúde Internet',
+                            title: 'Saúde da Internet · Brasil, OpenCDN & Mundo',
+                            desc: 'CAIDA IODA, hubs OpenCDN NIC.br e mapa ao vivo',
+                            icon: 'fa-globe-americas',
+                            grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
+                            badge: 'AO VIVO',
+                            keywords: 'ioda mapa opencdn nic.br bgp queda apagao internet brasil mundo'
+                        },
+                        {
+                            key: 'monitor',
+                            name: 'Monitor Cloud',
+                            title: 'Monitor de Serviços, Infraestrutura & Status Cloud',
+                            desc: '96 sites, bancos PIX, Sefaz, telecom, IA e nuvem',
+                            icon: 'fa-heartbeat',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                            badge: '96',
+                            keywords: 'monitor status cloud aws gcp azure pix bancos sefaz sites'
+                        },
+                        {
+                            key: 'dns',
+                            name: 'DNS Lookup',
+                            title: 'Consulta DNS Ao Vivo (Google DNS)',
+                            desc: 'Registros A, AAAA, MX, TXT, NS e CNAME',
+                            icon: 'fa-network-wired',
+                            grad: 'linear-gradient(135deg, #6366f1 0%, #4338ca 100%)',
+                            badge: 'DNS',
+                            keywords: 'dns mx txt spf dkim cname ns dominio resolver'
+                        },
+                        {
+                            key: 'osint',
+                            name: 'OSINT & IP',
+                            title: 'Consulta OSINT & Telemetria (RDAP + GeoIP)',
+                            desc: 'WHOIS moderno, ASN, operadora e geolocalização',
+                            icon: 'fa-fingerprint',
+                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
+                            badge: 'RDAP',
+                            keywords: 'osint ip whois rdap geoip asn dominio proprietario'
+                        }
+                    ]
+                },
+                {
+                    id: 'devsecops',
+                    name: 'Cibersegurança & DevSecOps',
+                    tint: 'from-violet-500/12 to-rose-500/10 border-violet-500/20',
+                    apps: [
+                        {
+                            key: 'osv',
+                            name: 'Google OSV',
+                            title: 'Verificador de Pacotes Vulneráveis (Google OSV.dev)',
+                            desc: 'Falhas conhecidas em npm, PyPI, Go, Maven e Debian',
+                            icon: 'fa-box-open',
+                            grad: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                            badge: 'OSV',
+                            keywords: 'osv pacotes npm pypi maven go vulnerabilidades dependencias'
+                        },
+                        {
+                            key: 'eol',
+                            name: 'Radar EOL',
+                            title: 'Radar EOL · Fim de Suporte (EndOfLife.date)',
+                            desc: 'Ciclo de vida Windows, Ubuntu, Node, Python e Docker',
+                            icon: 'fa-hourglass-half',
+                            grad: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                            badge: 'EOL',
+                            keywords: 'eol endoflife suporte versoes node python ubuntu windows docker'
+                        },
+                        {
+                            key: 'hibp',
+                            name: 'Senhas HIBP',
+                            title: 'Verificador de Senhas Vazadas & Gerador Crypto',
+                            desc: 'k-Anonymity SHA-1 privado + Web Crypto API',
+                            icon: 'fa-user-secret',
+                            grad: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                            badge: 'SHA1',
+                            keywords: 'hibp pwned senha vazada gerador password crypto'
+                        },
+                        {
+                            key: 'cyberchef',
+                            name: 'CyberChef',
+                            title: 'Mini-Bancada IOC & Crypto (Estilo CyberChef)',
+                            desc: 'Defang/Refang URLs, JWT, Base64, SHA-256 e IPs',
+                            icon: 'fa-flask',
+                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
+                            badge: 'IOC',
+                            keywords: 'cyberchef jwt base64 defang refang sha256 decode hash'
+                        }
+                    ]
+                },
+                {
+                    id: 'intel',
+                    name: 'Ameaças & Brasil',
+                    tint: 'from-rose-500/12 to-amber-500/10 border-rose-500/20',
+                    apps: [
+                        {
+                            key: 'cve',
+                            name: 'Radar CVEs',
+                            title: 'Radar CVEs & Vulnerabilidades (NIST NVD + CISA)',
+                            desc: 'Vulnerabilidades críticas recentes e busca por CVE',
+                            icon: 'fa-bug',
+                            grad: 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)',
+                            badge: 'NVD',
+                            keywords: 'cve nvd cisa kev vulnerabilidades criticas cvss'
+                        },
+                        {
+                            key: 'iocs',
+                            name: 'ThreatFox IOCs',
+                            title: 'Indicadores de Ameaça Ao Vivo (ThreatFox)',
+                            desc: 'IPs, domínios e hashes de malware em tempo real',
+                            icon: 'fa-crosshairs',
+                            grad: 'linear-gradient(135deg, #fb923c 0%, #ea580c 100%)',
+                            badge: 'IOC',
+                            keywords: 'threatfox ioc malware botnet c2 abuso ip hash'
+                        },
+                        {
+                            key: 'brasilapi',
+                            name: 'BrasilAPI',
+                            title: 'Consulta Rápida BrasilAPI · CNPJ & Bancos / ISPB',
+                            desc: 'Receita Federal, situação cadastral e códigos PIX',
+                            icon: 'fa-building-shield',
+                            grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
+                            badge: 'BR',
+                            keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
+                        }
+                    ]
+                }
+            ],
+
+            getAllApps() {
+                return this.APP_FOLDERS.flatMap(f => f.apps);
+            },
+
+            findAppMeta(key) {
+                return this.getAllApps().find(a => a.key === key) || null;
+            },
+
+            indexAppCards() {
+                document.querySelectorAll('#apps-stage .tool-card').forEach(card => {
+                    const body = card.querySelector('[id^="tool-body-"]');
+                    if (!body) return;
+                    const key = body.id.replace('tool-body-', '');
+                    card.dataset.appKey = key;
+                    if (card.firstElementChild) {
+                        card.firstElementChild.classList.add('tool-card-header');
+                    }
+                    card.classList.add('hidden');
+                });
+            },
+
+            renderDrawer() {
+                const grid = document.getElementById('apps-folders-grid');
+                if (!grid) return;
+                const q = (this.searchQuery || '').trim().toLowerCase();
+
+                const renderedFolders = this.APP_FOLDERS.map(folder => {
+                    const apps = q
+                        ? folder.apps.filter(a => `${a.name} ${a.title} ${a.desc} ${a.keywords}`.toLowerCase().includes(q))
+                        : folder.apps;
+                    if (!apps.length) return '';
+                    return `
+                        <div class="app-folder-pod rounded-[28px] p-4 sm:p-5 bg-gradient-to-br ${folder.tint} flex flex-col justify-between gap-4">
+                            <div class="grid grid-cols-2 gap-4 sm:gap-5">
+                                ${apps.map(app => `
+                                    <button type="button" data-launch-app="${escapeHtml(app.key)}" title="${escapeHtml(app.title)}" class="app-tile group flex flex-col items-center text-center gap-2 focus:outline-none">
+                                        <div class="relative w-16 h-16 sm:w-[74px] sm:h-[74px] app-squircle flex items-center justify-center text-white" style="background: ${app.grad};">
+                                            <i class="fas ${escapeHtml(app.icon)} text-2xl sm:text-[26px] drop-shadow-sm"></i>
+                                            <span data-app-corner-badge="${escapeHtml(app.key)}" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-900/90 text-white border border-white/40 shadow-sm">${escapeHtml(app.badge)}</span>
+                                        </div>
+                                        <div class="min-w-0 w-full">
+                                            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(app.name)}</div>
+                                            <div class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">${escapeHtml(app.desc)}</div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="pt-2 border-t border-slate-400/15 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                <span>${escapeHtml(folder.name)}</span>
+                                <span class="text-[10px] font-mono text-slate-400">${apps.length} app${apps.length > 1 ? 's' : ''}</span>
+                            </div>
+                        </div>
+                    `;
+                }).filter(Boolean).join('');
+
+                grid.innerHTML = renderedFolders || `
+                    <div class="col-span-full app-folder-pod rounded-[28px] p-10 text-center text-xs text-slate-400 space-y-2">
+                        <i class="fas fa-search text-2xl opacity-40 block"></i>
+                        <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
+                        <p>Tente buscar por IODA, Monitor, CyberChef, Senhas, DNS ou BrasilAPI.</p>
+                    </div>
+                `;
+                this.syncLivePills();
+            },
+
+            renderQuickDock(activeKey) {
+                const dock = document.getElementById('apps-quick-dock');
+                if (!dock) return;
+                dock.innerHTML = this.getAllApps().map(app => {
+                    const isCur = app.key === activeKey;
+                    return `
+                        <button type="button" data-launch-app="${escapeHtml(app.key)}" title="${escapeHtml(app.title)}"
+                                class="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 transition ${isCur ? 'ring-2 ring-slate-900 dark:ring-white scale-110 shadow-md' : 'opacity-70 hover:opacity-100 hover:scale-105'}"
+                                style="background: ${app.grad};">
+                            <i class="fas ${escapeHtml(app.icon)} text-xs"></i>
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            openApp(key) {
+                const meta = this.findAppMeta(key);
+                if (!meta) return;
+                this.activeAppKey = key;
+
+                document.getElementById('apps-drawer-view')?.classList.add('hidden');
+                document.getElementById('apps-active-bar')?.classList.remove('hidden');
+                document.getElementById('apps-stage')?.classList.remove('hidden');
+
+                const iconEl = document.getElementById('apps-active-icon');
+                const titleEl = document.getElementById('apps-active-title');
+                const subEl = document.getElementById('apps-active-subtitle');
+                if (iconEl) {
+                    iconEl.style.background = meta.grad;
+                    iconEl.innerHTML = `<i class="fas ${escapeHtml(meta.icon)} text-sm"></i>`;
+                }
+                if (titleEl) titleEl.textContent = meta.title;
+                if (subEl) subEl.textContent = meta.desc;
+
+                document.querySelectorAll('#apps-stage .tool-card').forEach(card => {
+                    const isTarget = card.dataset.appKey === key;
+                    card.classList.toggle('hidden', !isTarget);
+                    const body = card.querySelector('[id^="tool-body-"]');
+                    if (body) body.classList.toggle('hidden', !isTarget);
+                });
+
+                this.renderQuickDock(key);
+                this.onOpen(key);
+                if (key === 'ioda' && typeof IodaHealthMonitor !== 'undefined') {
+                    IodaHealthMonitor.invalidateMapSize();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            closeApp() {
+                this.activeAppKey = null;
+                document.querySelectorAll('#apps-stage .tool-card').forEach(card => card.classList.add('hidden'));
+                document.querySelectorAll('[id^="tool-body-"]').forEach(el => el.classList.add('hidden'));
+                document.getElementById('apps-active-bar')?.classList.add('hidden');
+                document.getElementById('apps-stage')?.classList.add('hidden');
+                document.getElementById('apps-drawer-view')?.classList.remove('hidden');
+                this.renderDrawer();
+            },
 
             toggle(key) {
-                const body = document.getElementById(`tool-body-${key}`);
-                const chev = document.querySelector(`[data-tool-chevron="${CSS.escape(key)}"]`);
-                if (!body) return;
-                const willOpen = body.classList.contains('hidden');
-                body.classList.toggle('hidden', !willOpen);
-                if (chev) chev.classList.toggle('rotate-180', willOpen);
-                if (willOpen) {
-                    this.onOpen(key);
-                    if (key === 'ioda' && typeof IodaHealthMonitor !== 'undefined') {
-                        IodaHealthMonitor.invalidateMapSize();
-                    }
-                }
+                if (this.activeAppKey === key) this.closeApp();
+                else this.openApp(key);
             },
 
             collapseAll() {
-                document.querySelectorAll('[id^="tool-body-"]').forEach(el => el.classList.add('hidden'));
-                document.querySelectorAll('[data-tool-chevron]').forEach(ch => ch.classList.remove('rotate-180'));
+                this.closeApp();
+            },
+
+            syncLivePills() {
+                const iodaSrc = document.getElementById('ioda-br-badge');
+                const iodaPill = document.getElementById('apps-live-ioda-pill');
+                if (iodaSrc && iodaPill) {
+                    const txt = iodaSrc.textContent.trim();
+                    if (txt) iodaPill.querySelector('span').textContent = txt;
+                }
+                const monOnline = document.getElementById('monitor-header-online-badge');
+                const monIssues = document.getElementById('monitor-header-issues-badge');
+                const monPill = document.getElementById('apps-live-monitor-pill');
+                if (monOnline && monPill) {
+                    const issuesTxt = monIssues && !monIssues.classList.contains('hidden') ? ` · ${monIssues.textContent.trim()}` : '';
+                    const baseTxt = monOnline.textContent.trim();
+                    if (baseTxt) monPill.querySelector('span').textContent = `${baseTxt}${issuesTxt}`;
+                }
             },
 
             onOpen(key) {
@@ -12457,10 +13016,38 @@
             },
 
             bindEvents() {
-                document.querySelectorAll('[data-tool-toggle]').forEach(btn => {
-                    btn.addEventListener('click', () => this.toggle(btn.dataset.toolToggle));
+                this.indexAppCards();
+                this.renderDrawer();
+
+                document.getElementById('services-view')?.addEventListener('click', e => {
+                    const launchBtn = e.target.closest('[data-launch-app]');
+                    if (launchBtn) {
+                        this.openApp(launchBtn.dataset.launchApp);
+                    }
                 });
-                document.getElementById('tools-collapse-all-btn')?.addEventListener('click', () => this.collapseAll());
+                document.getElementById('apps-back-btn')?.addEventListener('click', () => this.closeApp());
+                document.getElementById('apps-search-input')?.addEventListener('input', e => {
+                    this.searchQuery = e.target.value || '';
+                    document.getElementById('apps-search-clear')?.classList.toggle('hidden', !this.searchQuery.trim());
+                    this.renderDrawer();
+                });
+                document.getElementById('apps-search-clear')?.addEventListener('click', () => {
+                    this.searchQuery = '';
+                    const inp = document.getElementById('apps-search-input');
+                    if (inp) { inp.value = ''; inp.focus(); }
+                    document.getElementById('apps-search-clear')?.classList.add('hidden');
+                    this.renderDrawer();
+                });
+                document.addEventListener('keydown', e => {
+                    if (e.key === 'Escape' && AppState.activeTab === 'services' && this.activeAppKey) {
+                        this.closeApp();
+                    }
+                });
+                const obs = new MutationObserver(() => this.syncLivePills());
+                ['ioda-br-badge', 'monitor-header-online-badge', 'monitor-header-issues-badge'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) obs.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+                });
             }
         };
 
@@ -13046,6 +13633,11 @@
             LiveFeedUpdater.start();
             ContentProviders.fetchMarketTicker();
             GitHubTrendingHub.load();
+
+            window.addEventListener('pagehide', () => UserProfileManager.flushPendingSave());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') UserProfileManager.flushPendingSave();
+            });
         });
     </script>
 </body>

@@ -3512,63 +3512,180 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         <div data-off-pane="sheets" class="off-pane hidden space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
                                 <div class="flex flex-wrap items-center gap-1.5">
+                                    <select id="off-sheet-template" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" title="Modelos de planilha">
+                                        <option value="">📊 Modelos...</option>
+                                        <option value="budget">Orçamento TI</option>
+                                        <option value="cashflow">Fluxo de Caixa Mensal</option>
+                                        <option value="sla">Controle SLA &amp; Incidentes</option>
+                                        <option value="blank">Em Branco (10×6)</option>
+                                    </select>
                                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
-                                        <i class="fas fa-file-excel"></i><span>Importar .xlsx/.csv</span>
+                                        <i class="fas fa-file-excel"></i><span>Importar</span>
                                         <input id="off-sheet-file" type="file" accept=".xlsx,.xls,.csv" class="hidden">
                                     </label>
-                                    <button id="off-sheet-addrow" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Linha</button>
-                                    <button id="off-sheet-addcol" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Coluna</button>
+                                    <button id="off-sheet-addrow" type="button" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Linha</button>
+                                    <button id="off-sheet-delrow" type="button" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" title="Excluir linha selecionada">- Linha</button>
+                                    <button id="off-sheet-addcol" type="button" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Coluna</button>
+                                    <button id="off-sheet-delcol" type="button" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" title="Excluir coluna selecionada">- Col</button>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <button id="off-sheet-xlsx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar .xlsx</button>
-                                    <button id="off-sheet-csv-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Exportar .csv</button>
-                                    <button id="off-univer-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Ativar Univer SDK (Canvas)</button>
+                                    <button id="off-sheet-xlsx-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">.xlsx</button>
+                                    <button id="off-sheet-csv-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">.csv</button>
+                                    <button id="off-univer-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Univer SDK</button>
                                 </div>
                             </div>
+
+                            <!-- Barra de Formatacao & Dados de Planilha -->
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+                                <div class="flex flex-wrap items-center gap-1">
+                                    <button type="button" data-off-sfmt="brl" title="Formatar como Moeda (R$)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">R$</button>
+                                    <button type="button" data-off-sfmt="pct" title="Formatar como Porcentagem (%)" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">%</button>
+                                    <button type="button" data-off-sfmt="num" title="Número Decimal" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-mono border border-slate-200 dark:border-slate-700">0.00</button>
+                                    <button type="button" data-off-sfmt="bold" title="Negrito na célula" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">B</button>
+                                    <button type="button" data-off-sfmt="align-left" title="Esquerda" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-left"></i></button>
+                                    <button type="button" data-off-sfmt="align-center" title="Centralizar" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-center"></i></button>
+                                    <button type="button" data-off-sfmt="align-right" title="Direita" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-right"></i></button>
+                                    <button type="button" data-off-sfmt="bg-green" title="Destaque Verde" class="w-6 h-6 rounded-lg bg-emerald-500/25 border border-emerald-500/40"></button>
+                                    <button type="button" data-off-sfmt="bg-amber" title="Destaque Âmbar" class="w-6 h-6 rounded-lg bg-amber-500/25 border border-amber-500/40"></button>
+                                    <button type="button" data-off-sfmt="bg-rose" title="Destaque Vermelho" class="w-6 h-6 rounded-lg bg-rose-500/25 border border-rose-500/40"></button>
+                                    <button type="button" data-off-sfmt="clear" title="Limpar formatação" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-eraser"></i></button>
+                                    <span class="mx-1 text-slate-300 dark:text-slate-700">|</span>
+                                    <button id="off-sheet-autosum" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold" title="Inserir =SUM(...) na célula">Σ AutoSoma</button>
+                                    <button id="off-sheet-sort-asc" type="button" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700" title="Ordenar coluna A→Z">A↓Z</button>
+                                    <button id="off-sheet-sort-desc" type="button" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700" title="Ordenar coluna Z→A">Z↓A</button>
+                                    <button id="off-sheet-chart-toggle" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">📈 Gráfico</button>
+                                </div>
+                                <input id="off-sheet-filter" type="text" placeholder="Filtrar linhas..." class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs w-40">
+                            </div>
+
                             <div id="off-sheet-tabs" class="flex flex-wrap items-center gap-1.5"></div>
                             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                                 <span id="off-sheet-cellref" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px] font-mono font-bold">D2</span>
                                 <span class="text-xs font-serif italic text-slate-400">fx</span>
-                                <input id="off-sheet-formula" type="text" placeholder="Valor ou fórmula (=SUM(B2:B4), =AVERAGE(...), =B2*C2)" class="flex-1 bg-transparent text-xs font-mono outline-none">
+                                <input id="off-sheet-formula" type="text" placeholder="Valor ou fórmula (=SUM(B2:B4), =AVERAGE(...), =IF(D2>5000;&quot;Alto&quot;;&quot;OK&quot;), =PMT(0.01;12;-10000))" class="flex-1 bg-transparent text-xs font-mono outline-none">
                             </div>
+                            <div id="off-sheet-chart-box" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800"></div>
                             <div id="off-sheet-native-wrap" class="overflow-x-auto max-h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800">
                                 <table id="off-sheet-table" class="w-full border-collapse text-left"></table>
                             </div>
+                            <div id="off-sheet-stats" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-[11px] font-mono text-slate-500"></div>
                             <div id="off-univer-mount" class="hidden w-full h-[540px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white"></div>
                         </div>
 
                         <!-- Aba 3: Documentos -->
                         <div data-off-pane="docs" class="off-pane hidden space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
-                                <input id="off-doc-title" type="text" placeholder="Título do documento" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <input id="off-doc-title" type="text" placeholder="Título do documento" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
                                 <div class="flex flex-wrap items-center gap-1.5">
+                                    <select id="off-doc-template" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" title="Aplicar modelo pronto">
+                                        <option value="">📄 Modelos...</option>
+                                        <option value="blank">Documento em Branco</option>
+                                        <option value="report">Relatório Executivo</option>
+                                        <option value="minutes">Ata de Reunião</option>
+                                        <option value="proposal">Proposta Comercial</option>
+                                        <option value="cv">Currículo Profissional</option>
+                                    </select>
                                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
-                                        <i class="fas fa-file-upload"></i><span>Abrir .docx/.md/.txt</span>
+                                        <i class="fas fa-file-upload"></i><span>Abrir</span>
                                         <input id="off-doc-file" type="file" accept=".docx,.md,.txt,.html,.htm" class="hidden">
                                     </label>
-                                    <button id="off-doc-docx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Exportar .docx</button>
-                                    <button id="off-doc-html-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">HTML</button>
-                                    <button id="off-doc-print-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Imprimir / PDF</button>
-                                    <button id="off-canvas-ed-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Modo Canvas-Editor (MIT)</button>
+                                    <button id="off-doc-docx-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">.docx</button>
+                                    <button id="off-doc-md-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">.md</button>
+                                    <button id="off-doc-html-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">HTML</button>
+                                    <button id="off-doc-txt-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-600 text-white text-xs font-bold">.txt</button>
+                                    <button id="off-doc-print-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Imprimir / PDF</button>
+                                    <button id="off-canvas-ed-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Canvas-Editor</button>
                                 </div>
                             </div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+
+                            <!-- Barra de Formatacao Rica (2 linhas) -->
+                            <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-2">
                                 <div class="flex flex-wrap items-center gap-1">
+                                    <button type="button" data-off-cmd="undo" title="Desfazer" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-undo"></i></button>
+                                    <button type="button" data-off-cmd="redo" title="Refazer" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-redo"></i></button>
+                                    <select id="off-doc-font" title="Fonte" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-semibold border border-slate-200 dark:border-slate-700">
+                                        <option value="Inter, system-ui, sans-serif">Sans (Inter)</option>
+                                        <option value="Georgia, serif">Serif (Georgia)</option>
+                                        <option value="'Times New Roman', serif">Times New Roman</option>
+                                        <option value="'JetBrains Mono', monospace">Mono (Código)</option>
+                                    </select>
+                                    <select id="off-doc-fontsize" title="Tamanho" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-semibold border border-slate-200 dark:border-slate-700">
+                                        <option value="2">Pequeno</option>
+                                        <option value="3" selected>Normal</option>
+                                        <option value="4">Médio</option>
+                                        <option value="5">Grande</option>
+                                        <option value="6">Destaque</option>
+                                    </select>
                                     <button type="button" data-off-cmd="formatBlock" data-off-arg="H1" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">H1</button>
                                     <button type="button" data-off-cmd="formatBlock" data-off-arg="H2" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">H2</button>
-                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="P" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">Texto</button>
-                                    <button type="button" data-off-cmd="bold" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">B</button>
-                                    <button type="button" data-off-cmd="italic" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] italic font-serif border border-slate-200 dark:border-slate-700">I</button>
-                                    <button type="button" data-off-cmd="underline" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] underline border border-slate-200 dark:border-slate-700">U</button>
-                                    <button type="button" data-off-cmd="insertUnorderedList" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">• Lista</button>
-                                    <button type="button" data-off-cmd="insertTable" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">+ Tabela</button>
-                                    <button type="button" data-off-cmd="watermark" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Marca d'água</button>
+                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="H3" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">H3</button>
+                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="P" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">P</button>
+                                    <button type="button" data-off-cmd="bold" title="Negrito" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">B</button>
+                                    <button type="button" data-off-cmd="italic" title="Itálico" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] italic font-serif border border-slate-200 dark:border-slate-700">I</button>
+                                    <button type="button" data-off-cmd="underline" title="Sublinhado" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] underline border border-slate-200 dark:border-slate-700">U</button>
+                                    <button type="button" data-off-cmd="strikeThrough" title="Tachado" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] line-through border border-slate-200 dark:border-slate-700">S</button>
+                                    <label title="Cor do texto" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold cursor-pointer">
+                                        <span>A</span><input id="off-doc-forecolor" type="color" value="#0f172a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+                                    </label>
+                                    <label title="Marca-texto" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold cursor-pointer">
+                                        <i class="fas fa-highlighter text-amber-500"></i><input id="off-doc-hilitecolor" type="color" value="#fef08a" class="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer">
+                                    </label>
+                                    <button type="button" data-off-cmd="removeFormat" title="Limpar formatação" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-eraser"></i></button>
                                 </div>
-                                <span id="off-doc-stats" class="text-[11px] font-mono text-slate-400"></span>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <button type="button" data-off-cmd="justifyLeft" title="Alinhar à esquerda" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-left"></i></button>
+                                        <button type="button" data-off-cmd="justifyCenter" title="Centralizar" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-center"></i></button>
+                                        <button type="button" data-off-cmd="justifyRight" title="Alinhar à direita" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-right"></i></button>
+                                        <button type="button" data-off-cmd="justifyFull" title="Justificar" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-align-justify"></i></button>
+                                        <button type="button" data-off-cmd="outdent" title="Diminuir recuo" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-outdent"></i></button>
+                                        <button type="button" data-off-cmd="indent" title="Aumentar recuo" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-indent"></i></button>
+                                        <button type="button" data-off-cmd="insertUnorderedList" title="Lista com marcadores" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">• Lista</button>
+                                        <button type="button" data-off-cmd="insertOrderedList" title="Lista numerada" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">1. Lista</button>
+                                        <button type="button" data-off-cmd="insertChecklist" title="Checklist" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">☑ Tarefa</button>
+                                        <button type="button" data-off-cmd="formatBlock" data-off-arg="BLOCKQUOTE" title="Citação" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">❝ Citação</button>
+                                        <button type="button" data-off-cmd="insertCallout" title="Bloco de aviso" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">💡 Callout</button>
+                                        <button type="button" data-off-cmd="insertCodeBlock" title="Bloco de código" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-mono font-bold border border-slate-200 dark:border-slate-700">&lt;/&gt;</button>
+                                        <button type="button" data-off-cmd="insertTable" title="Inserir tabela" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">+ Tabela</button>
+                                        <button type="button" data-off-cmd="insertLink" title="Inserir link" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700"><i class="fas fa-link"></i></button>
+                                        <label title="Inserir imagem" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] border border-slate-200 dark:border-slate-700 cursor-pointer"><i class="fas fa-image"></i><input id="off-doc-img-file" type="file" accept="image/*" class="hidden"></label>
+                                        <button type="button" data-off-cmd="insertHorizontalRule" title="Linha divisória" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">—</button>
+                                        <button type="button" data-off-cmd="insertPageBreak" title="Quebra de página" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">⏎ Pág</button>
+                                        <button type="button" data-off-cmd="insertDate" title="Inserir data atual" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">📅 Data</button>
+                                        <button type="button" data-off-cmd="watermark" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Marca d'água</button>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button id="off-doc-find-toggle" type="button" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700"><i class="fas fa-search mr-1"></i>Localizar</button>
+                                        <button id="off-doc-outline-toggle" type="button" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700"><i class="fas fa-list-ul mr-1"></i>Sumário</button>
+                                        <select id="off-doc-zoom" title="Zoom da folha A4" class="px-1.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-mono border border-slate-200 dark:border-slate-700">
+                                            <option value="0.85">85%</option>
+                                            <option value="1" selected>100%</option>
+                                            <option value="1.15">115%</option>
+                                        </select>
+                                        <span id="off-doc-stats" class="text-[11px] font-mono text-slate-400"></span>
+                                    </div>
+                                </div>
                             </div>
-                            <div id="off-doc-a4-wrap" class="relative p-4 sm:p-8 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center">
-                                <div id="off-doc-watermark" class="hidden pointer-events-none select-none absolute inset-0 flex items-center justify-center text-5xl font-black tracking-widest text-rose-500/10 -rotate-12">CONFIDENCIAL</div>
-                                <div id="off-doc-surface" contenteditable="true" class="relative z-10 w-full max-w-[794px] min-h-[540px] p-8 sm:p-12 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md border border-slate-200 dark:border-slate-800 outline-none text-sm leading-relaxed space-y-3 [&_h1]:text-2xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5"></div>
+
+                            <!-- Painel Localizar & Substituir -->
+                            <div id="off-doc-find-bar" class="hidden flex flex-wrap items-center gap-2 p-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/25">
+                                <input id="off-doc-find-inp" type="text" placeholder="Localizar termo..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs flex-1 min-w-[140px]">
+                                <input id="off-doc-replace-inp" type="text" placeholder="Substituir por..." class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs flex-1 min-w-[140px]">
+                                <button id="off-doc-replace-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Substituir Tudo</button>
+                                <span id="off-doc-find-count" class="text-[11px] font-mono text-slate-500"></span>
+                            </div>
+
+                            <div class="flex flex-col lg:flex-row gap-3 items-start">
+                                <!-- Sumario Automatico (Outline) -->
+                                <aside id="off-doc-outline" class="hidden w-full lg:w-56 shrink-0 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Sumário (Títulos)</div>
+                                    <div id="off-doc-outline-list" class="space-y-1 text-xs"></div>
+                                </aside>
+
+                                <div id="off-doc-a4-wrap" class="relative flex-1 w-full p-4 sm:p-8 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center overflow-x-auto">
+                                    <div id="off-doc-watermark" class="hidden pointer-events-none select-none absolute inset-0 flex items-center justify-center text-5xl font-black tracking-widest text-rose-500/10 -rotate-12">CONFIDENCIAL</div>
+                                    <div id="off-doc-surface" contenteditable="true" class="relative z-10 w-full max-w-[794px] min-h-[580px] p-8 sm:p-12 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md border border-slate-200 dark:border-slate-800 outline-none text-sm leading-relaxed space-y-3 [&_h1]:text-2xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-bold [&_h3]:text-base [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-slate-500 [&_pre]:p-3 [&_pre]:rounded-xl [&_pre]:bg-slate-900 [&_pre]:text-emerald-300 [&_pre]:font-mono [&_pre]:text-xs [&_img]:max-w-full [&_img]:rounded-xl [&_a]:text-sky-600 [&_a]:underline transition-transform origin-top"></div>
+                                </div>
                             </div>
                             <div id="off-canvas-ed-mount" class="hidden w-full min-h-[560px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-auto bg-slate-100 p-4 flex justify-center"></div>
                         </div>

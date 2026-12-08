@@ -185,7 +185,17 @@
             }
             if (node.nodeType !== 1) return;
             const tag = node.tagName.toLowerCase();
-            if (['h1', 'h2', 'h3', 'p', 'li', 'blockquote'].includes(tag)) {
+            if (tag === 'ol' || tag === 'ul') {
+                let idx = 1;
+                [...node.children].forEach(ch => {
+                    if (ch.tagName?.toLowerCase() === 'li') {
+                        const txt = ch.innerText.trim();
+                        if (txt) lines.push({ tag: tag === 'ol' ? 'oli' : 'li', idx: idx++, text: txt });
+                    }
+                });
+                return;
+            }
+            if (['h1', 'h2', 'h3', 'p', 'li', 'blockquote', 'pre'].includes(tag)) {
                 const txt = node.innerText.trim();
                 if (txt) lines.push({ tag, text: txt });
                 return;
@@ -204,8 +214,10 @@
             const isHeading = item.tag === 'h1' || item.tag === 'h2' || item.tag === 'h3';
             const sizeHalfPt = item.tag === 'h1' ? 36 : item.tag === 'h2' ? 28 : item.tag === 'h3' ? 24 : 22;
             const boldXml = isHeading ? '<w:b/>' : '';
-            const prefix = item.tag === 'li' ? '• ' : '';
-            return `<w:p><w:r><w:rPr>${boldXml}<w:sz w:val="${sizeHalfPt}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(prefix + item.text)}</w:t></w:r></w:p>`;
+            const italicXml = item.tag === 'blockquote' ? '<w:i/>' : '';
+            const fontXml = item.tag === 'pre' ? '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>' : '';
+            const prefix = item.tag === 'li' ? '• ' : item.tag === 'oli' ? `${item.idx || 1}. ` : '';
+            return `<w:p><w:r><w:rPr>${boldXml}${italicXml}${fontXml}<w:sz w:val="${sizeHalfPt}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(prefix + item.text)}</w:t></w:r></w:p>`;
         }).join('');
 
         const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -416,11 +428,77 @@
             }
         },
 
-        // ---------- ABA 2: PLANILHAS (Offline Formulas + SheetJS + Univer) ----------
+        // ---------- ABA 2: PLANILHAS (Offline Formulas + Templates + Format + Chart + XLSX + Univer) ----------
+        SHEET_TEMPLATES: {
+            budget: () => ({
+                name: 'Orçamento TI',
+                rows: [
+                    ['Item', 'Qtd', 'Unitário (R$)', 'Subtotal', 'Status'],
+                    ['Firewall HA', '2', '4800', '=B2*C2', '=IF(D2>5000;"Alto";"Normal")'],
+                    ['Switch L3 48p', '3', '3200', '=B3*C3', '=IF(D3>5000;"Alto";"Normal")'],
+                    ['Licenças SIEM', '12', '450', '=B4*C4', '=IF(D4>5000;"Alto";"Normal")'],
+                    ['Total Geral', '=SUM(B2:B4)', '=AVERAGE(C2:C4)', '=SUM(D2:D4)', '=COUNT(D2:D4)']
+                ],
+                meta: { '0:0': { bold: true }, '0:1': { bold: true }, '0:2': { bold: true }, '0:3': { bold: true }, '0:4': { bold: true }, '1:2': { fmt: 'brl' }, '1:3': { fmt: 'brl' }, '2:2': { fmt: 'brl' }, '2:3': { fmt: 'brl' }, '3:2': { fmt: 'brl' }, '3:3': { fmt: 'brl' }, '4:0': { bold: true }, '4:3': { fmt: 'brl', bold: true, bg: 'bg-green' } }
+            }),
+            cashflow: () => ({
+                name: 'Fluxo de Caixa',
+                rows: [
+                    ['Mês', 'Receitas', 'Despesas', 'Saldo', 'Margem'],
+                    ['Jan', '18500', '11200', '=B2-C2', '=D2/B2'],
+                    ['Fev', '21400', '12800', '=B3-C3', '=D3/B3'],
+                    ['Mar', '24900', '13500', '=B4-C4', '=D4/B4'],
+                    ['Abr', '23200', '14100', '=B5-C5', '=D5/B5'],
+                    ['Total', '=SUM(B2:B5)', '=SUM(C2:C5)', '=SUM(D2:D5)', '=AVERAGE(E2:E5)']
+                ],
+                meta: { '1:1': { fmt: 'brl' }, '1:2': { fmt: 'brl' }, '1:3': { fmt: 'brl' }, '1:4': { fmt: 'pct' }, '2:1': { fmt: 'brl' }, '2:2': { fmt: 'brl' }, '2:3': { fmt: 'brl' }, '2:4': { fmt: 'pct' }, '3:1': { fmt: 'brl' }, '3:2': { fmt: 'brl' }, '3:3': { fmt: 'brl' }, '3:4': { fmt: 'pct' }, '4:1': { fmt: 'brl' }, '4:2': { fmt: 'brl' }, '4:3': { fmt: 'brl' }, '4:4': { fmt: 'pct' }, '5:3': { fmt: 'brl', bold: true, bg: 'bg-green' }, '5:4': { fmt: 'pct', bold: true } }
+            }),
+            sla: () => ({
+                name: 'SLA & Incidentes',
+                rows: [
+                    ['Serviço', 'Uptime (%)', 'Incidentes', 'MTTR (min)', 'Meta'],
+                    ['Auth / SSO', '99.98', '1', '12', '=IF(D2<=30;"Dentro";"Alerta")'],
+                    ['Gateway PIX', '99.95', '2', '18', '=IF(D3<=30;"Dentro";"Alerta")'],
+                    ['Portal Web', '99.89', '3', '35', '=IF(D4<=30;"Dentro";"Alerta")'],
+                    ['Média Geral', '=AVERAGE(B2:B4)', '=SUM(C2:C4)', '=AVERAGE(D2:D4)', '=MAX(D2:D4)']
+                ],
+                meta: {}
+            }),
+            blank: () => ({
+                name: 'Nova Planilha',
+                rows: Array.from({ length: 10 }, (_, r) => Array.from({ length: 6 }, (__, c) => r === 0 ? `Coluna ${colLabel(c)}` : '')),
+                meta: {}
+            })
+        },
+
         currentSheet() {
             const wb = this.state.workbook;
             if (!wb.sheets[wb.activeIdx]) wb.activeIdx = 0;
+            if (!wb.sheets[wb.activeIdx].meta) wb.sheets[wb.activeIdx].meta = {};
             return wb.sheets[wb.activeIdx];
+        },
+
+        evalExprToken(sheet, token, nextVisited) {
+            const t = String(token || '').trim();
+            if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+                return t.slice(1, -1);
+            }
+            const ref = parseCellRef(t);
+            if (ref) return this.evalCell(sheet, ref.r, ref.c, nextVisited);
+            const expanded = t.replace(/\b([A-Z]{1,2}\d+)\b/gi, (_, rstr) => {
+                const p = parseCellRef(rstr);
+                if (!p) return '0';
+                const v = this.evalCell(sheet, p.r, p.c, nextVisited);
+                return typeof v === 'number' && Number.isFinite(v) ? String(v) : '0';
+            });
+            if (/^[\d+\-*/().\s]+$/.test(expanded)) {
+                try {
+                    const v = Function(`"use strict"; return (${expanded});`)();
+                    if (typeof v === 'number' && Number.isFinite(v)) return Math.round(v * 10000) / 10000;
+                } catch (_) {}
+            }
+            const num = Number(t.replace(',', '.'));
+            return t !== '' && !Number.isNaN(num) && /^-?\d+([.,]\d+)?$/.test(t) ? num : t;
         },
 
         evalCell(sheet, r, c, visited = new Set()) {
@@ -436,8 +514,31 @@
             nextVisited.add(key);
 
             let expr = str.slice(1).trim();
-            // Funções agregadas SUM/SOMA, AVERAGE/MEDIA, MIN, MAX, COUNT
-            expr = expr.replace(/\b(SUM|SOMA|AVERAGE|AVG|MEDIA|MIN|MAX|COUNT|CONT)\(\s*([A-Z]+\d+)\s*:\s*([A-Z]+\d+)\s*\)/gi, (_, fn, a, b) => {
+
+            // Condicional IF(...) / SE(...)
+            const ifMatch = expr.match(/^(?:IF|SE)\((.+)\)$/i);
+            if (ifMatch) {
+                const parts = ifMatch[1].split(/[;,]/).map(s => s.trim());
+                if (parts.length >= 3) {
+                    const condMatch = parts[0].match(/^(.+?)(>=|<=|<>|!=|=|>|<)(.+)$/);
+                    if (condMatch) {
+                        const lhs = this.evalExprToken(sheet, condMatch[1], nextVisited);
+                        const rhs = this.evalExprToken(sheet, condMatch[3], nextVisited);
+                        const op = condMatch[2];
+                        let ok = false;
+                        if (op === '>') ok = Number(lhs) > Number(rhs);
+                        else if (op === '<') ok = Number(lhs) < Number(rhs);
+                        else if (op === '>=') ok = Number(lhs) >= Number(rhs);
+                        else if (op === '<=') ok = Number(lhs) <= Number(rhs);
+                        else if (op === '=') ok = String(lhs) === String(rhs);
+                        else if (op === '<>' || op === '!=') ok = String(lhs) !== String(rhs);
+                        return this.evalExprToken(sheet, ok ? parts[1] : parts.slice(2).join(';'), nextVisited);
+                    }
+                }
+            }
+
+            // Funções agregadas SUM/SOMA, AVERAGE/MEDIA, MEDIAN/MEDIANA, MIN, MAX, COUNT/CONT
+            expr = expr.replace(/\b(SUM|SOMA|AVERAGE|AVG|MEDIA|MEDIAN|MEDIANA|MIN|MAX|COUNT|CONT)\(\s*([A-Z]+\d+)\s*:\s*([A-Z]+\d+)\s*\)/gi, (_, fn, a, b) => {
                 const p1 = parseCellRef(a);
                 const p2 = parseCellRef(b);
                 if (!p1 || !p2) return '0';
@@ -451,10 +552,35 @@
                 const f = fn.toUpperCase();
                 if (f === 'SUM' || f === 'SOMA') return String(vals.reduce((s, x) => s + x, 0));
                 if (f === 'AVERAGE' || f === 'AVG' || f === 'MEDIA') return String(vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : 0);
+                if (f === 'MEDIAN' || f === 'MEDIANA') {
+                    if (!vals.length) return '0';
+                    const sorted = [...vals].sort((x, y) => x - y);
+                    const mid = Math.floor(sorted.length / 2);
+                    return String(sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2);
+                }
                 if (f === 'MIN') return String(vals.length ? Math.min(...vals) : 0);
                 if (f === 'MAX') return String(vals.length ? Math.max(...vals) : 0);
                 if (f === 'COUNT' || f === 'CONT') return String(vals.length);
                 return '0';
+            });
+
+            // Funções financeiras e matemáticas PMT/PGTO, ROUND/ARRED, ABS, SQRT
+            expr = expr.replace(/\b(?:PMT|PGTO)\(([^;)]+)[;,]([^;)]+)[;,]([^)]+)\)/gi, (_, rStr, nStr, pvStr) => {
+                const r = Number(this.evalExprToken(sheet, rStr, nextVisited)) || 0;
+                const n = Number(this.evalExprToken(sheet, nStr, nextVisited)) || 1;
+                const pv = Number(this.evalExprToken(sheet, pvStr, nextVisited)) || 0;
+                const pmt = r === 0 ? -pv / n : -(pv * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                return Number.isFinite(pmt) ? String(pmt) : '0';
+            });
+            expr = expr.replace(/\b(?:ROUND|ARRED)\(([^;)]+)[;,]([^)]+)\)/gi, (_, vStr, dStr) => {
+                const v = Number(this.evalExprToken(sheet, vStr, nextVisited)) || 0;
+                const d = Math.max(0, Math.min(8, Math.trunc(Number(this.evalExprToken(sheet, dStr, nextVisited)) || 0)));
+                const f = Math.pow(10, d);
+                return String(Math.round(v * f) / f);
+            });
+            expr = expr.replace(/\b(ABS|SQRT)\(([^)]+)\)/gi, (_, fn, vStr) => {
+                const v = Number(this.evalExprToken(sheet, vStr, nextVisited)) || 0;
+                return String(fn.toUpperCase() === 'ABS' ? Math.abs(v) : (v < 0 ? 0 : Math.sqrt(v)));
             });
 
             // Referências simples A1..Z99
@@ -477,13 +603,130 @@
             }
         },
 
+        formatSheetDisplay(val, meta = {}) {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+                if (meta.fmt === 'brl') return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                if (meta.fmt === 'pct') return `${(val * 100).toFixed(1)}%`;
+                if (meta.fmt === 'num') return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                return Number.isInteger(val) ? String(val) : val.toFixed(2);
+            }
+            return String(val ?? '');
+        },
+
+        applyCellFormat(action) {
+            const sheet = this.currentSheet();
+            const { r, c } = this.state.selectedCell;
+            const key = `${r}:${c}`;
+            sheet.meta = sheet.meta || {};
+            const m = { ...(sheet.meta[key] || {}) };
+            if (['brl', 'pct', 'num'].includes(action)) m.fmt = (m.fmt === action) ? '' : action;
+            else if (action === 'bold') m.bold = !m.bold;
+            else if (action.startsWith('align-')) m.align = action.replace('align-', '');
+            else if (action.startsWith('bg-')) m.bg = (m.bg === action) ? '' : action;
+            else if (action === 'clear') { delete sheet.meta[key]; this.saveWorkbook(); this.renderSpreadsheet(); return; }
+            sheet.meta[key] = m;
+            this.saveWorkbook();
+            this.renderSpreadsheet();
+        },
+
+        sortSheetByCol(asc = true) {
+            const sheet = this.currentSheet();
+            if (sheet.rows.length < 3) return;
+            const col = this.state.selectedCell.c || 0;
+            const header = sheet.rows[0];
+            const dataRows = sheet.rows.slice(1);
+            dataRows.sort((a, b) => {
+                const va = a[col] ?? '';
+                const vb = b[col] ?? '';
+                const na = Number(String(va).replace(',', '.'));
+                const nb = Number(String(vb).replace(',', '.'));
+                if (!Number.isNaN(na) && !Number.isNaN(nb) && va !== '' && vb !== '') {
+                    return asc ? na - nb : nb - na;
+                }
+                return asc
+                    ? String(va).localeCompare(String(vb), 'pt-BR')
+                    : String(vb).localeCompare(String(va), 'pt-BR');
+            });
+            sheet.rows = [header, ...dataRows];
+            this.saveWorkbook();
+            this.renderSpreadsheet();
+            toast(`Coluna ${colLabel(col)} ordenada (${asc ? 'A→Z' : 'Z→A'})!`, 'info');
+        },
+
+        insertAutoSum() {
+            const sheet = this.currentSheet();
+            const { r, c } = this.state.selectedCell;
+            if (r <= 1) { toast('Selecione uma célula abaixo dos valores para AutoSoma.', 'info'); return; }
+            const col = colLabel(c);
+            sheet.rows[r][c] = `=SUM(${col}2:${col}${r})`;
+            this.saveWorkbook();
+            this.renderSpreadsheet();
+        },
+
+        updateSheetStats() {
+            const statsEl = this.$('off-sheet-stats');
+            if (!statsEl) return;
+            const sheet = this.currentSheet();
+            const { c } = this.state.selectedCell;
+            const vals = [];
+            for (let r = 1; r < sheet.rows.length; r++) {
+                const v = this.evalCell(sheet, r, c);
+                if (typeof v === 'number' && Number.isFinite(v)) vals.push(v);
+            }
+            if (!vals.length) {
+                statsEl.textContent = `Coluna ${colLabel(c)}: sem valores numéricos · ${sheet.rows.length} linhas × ${sheet.rows[0]?.length || 0} colunas`;
+                return;
+            }
+            const sum = vals.reduce((s, x) => s + x, 0);
+            const avg = sum / vals.length;
+            statsEl.innerHTML = `<span>Coluna <b>${colLabel(c)}</b> (${vals.length} núm)</span><span>Soma: <b>${sum.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b> · Média: <b>${avg.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b> · Mín: <b>${Math.min(...vals).toLocaleString('pt-BR')}</b> · Máx: <b>${Math.max(...vals).toLocaleString('pt-BR')}</b></span>`;
+        },
+
+        renderSheetChart() {
+            const box = this.$('off-sheet-chart-box');
+            if (!box || box.classList.contains('hidden')) return;
+            const sheet = this.currentSheet();
+            const col = Math.max(1, this.state.selectedCell.c || 1);
+            const title = sheet.rows?.[0]?.[col] || `Coluna ${colLabel(col)}`;
+            const items = [];
+            for (let r = 1; r < sheet.rows.length; r++) {
+                const v = this.evalCell(sheet, r, col);
+                const lbl = String(sheet.rows[r][0] || `L${r + 1}`);
+                if (typeof v === 'number' && Number.isFinite(v) && !/total|média/i.test(lbl)) {
+                    items.push({ lbl, v });
+                }
+            }
+            if (!items.length) {
+                box.innerHTML = '<div class="text-xs text-slate-400">Selecione uma coluna numérica para gerar o gráfico.</div>';
+                return;
+            }
+            const max = Math.max(...items.map(i => Math.abs(i.v)), 1);
+            box.innerHTML = `
+                <div class="text-xs font-extrabold mb-2 text-slate-700 dark:text-slate-200">Gráfico Rápido — ${esc(title)}</div>
+                <div class="space-y-1.5">
+                    ${items.slice(0, 10).map(it => {
+                        const pct = Math.min(100, Math.round((Math.abs(it.v) / max) * 100));
+                        return `
+                            <div class="flex items-center gap-2 text-[11px]">
+                                <span class="w-28 truncate font-semibold text-slate-600 dark:text-slate-300">${esc(it.lbl)}</span>
+                                <div class="flex-1 h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                    <div class="h-full rounded-full accent-bg transition-all" style="width:${pct}%"></div>
+                                </div>
+                                <span class="w-24 text-right font-mono font-bold">${esc(this.formatSheetDisplay(it.v))}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        },
+
         renderSpreadsheet() {
             const wb = this.state.workbook;
             const sheet = this.currentSheet();
             const tabsEl = this.$('off-sheet-tabs');
             if (tabsEl) {
                 tabsEl.innerHTML = wb.sheets.map((s, idx) => `
-                    <button type="button" data-off-sheet-idx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold transition ${idx === wb.activeIdx ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${esc(s.name)}</button>
+                    <button type="button" data-off-sheet-idx="${idx}" ondblclick="OfficeProApp.renameCurrentSheet()" class="px-3 py-1 rounded-lg text-xs font-bold transition ${idx === wb.activeIdx ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}" title="Duplo clique para renomear">${esc(s.name)}</button>
                 `).join('') + `<button id="off-sheet-addtab" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold">+ Aba</button>`;
             }
 
@@ -493,28 +736,55 @@
             sheet.rows.forEach(r => { while (r.length < numCols) r.push(''); });
 
             const sel = this.state.selectedCell;
+            if (sel.r >= sheet.rows.length) sel.r = sheet.rows.length - 1;
+            if (sel.c >= numCols) sel.c = numCols - 1;
             const refEl = this.$('off-sheet-cellref');
             const fxEl = this.$('off-sheet-formula');
             if (refEl) refEl.textContent = `${colLabel(sel.c)}${sel.r + 1}`;
             if (fxEl) fxEl.value = String(sheet.rows?.[sel.r]?.[sel.c] ?? '');
 
+            const filterQ = (this.$('off-sheet-filter')?.value || '').trim().toLowerCase();
+
             const head = `<tr><th class="w-10 p-1.5 text-center bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-400 border border-slate-200 dark:border-slate-700">#</th>` +
                 Array.from({ length: numCols }, (_, c) => `<th class="min-w-[110px] p-1.5 text-center bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-500 border border-slate-200 dark:border-slate-700">${colLabel(c)}</th>`).join('') +
                 `</tr>`;
 
+            const bgMap = {
+                'bg-green': 'bg-emerald-500/15',
+                'bg-amber': 'bg-amber-500/15',
+                'bg-rose': 'bg-rose-500/15'
+            };
+
             const body = sheet.rows.map((row, r) => {
+                if (filterQ && r > 0 && !row.join(' ').toLowerCase().includes(filterQ)) return '';
                 const cells = row.map((raw, c) => {
                     const isSel = sel.r === r && sel.c === c;
                     const evaluated = this.evalCell(sheet, r, c);
                     const isFormula = String(raw).startsWith('=');
-                    const display = typeof evaluated === 'number' && !Number.isInteger(evaluated) ? evaluated.toFixed(2) : String(evaluated);
-                    return `<td data-r="${r}" data-c="${c}" contenteditable="true" class="off-cell p-1.5 text-xs border border-slate-200 dark:border-slate-700 outline-none ${isSel ? 'ring-2 ring-inset ring-emerald-500 bg-emerald-500/5' : ''} ${r === 0 ? 'font-bold bg-slate-50 dark:bg-slate-800/40' : ''} ${isFormula ? 'text-sky-600 dark:text-sky-400 font-mono font-semibold' : ''}">${esc(isSel ? String(raw) : display)}</td>`;
+                    const meta = sheet.meta?.[`${r}:${c}`] || {};
+                    const display = this.formatSheetDisplay(evaluated, meta);
+                    const alignCls = meta.align === 'center' ? 'text-center' : meta.align === 'right' ? 'text-right' : 'text-left';
+                    const bgCls = meta.bg ? (bgMap[meta.bg] || '') : '';
+                    const boldCls = (r === 0 || meta.bold) ? 'font-bold' : '';
+                    return `<td data-r="${r}" data-c="${c}" contenteditable="true" class="off-cell p-1.5 text-xs border border-slate-200 dark:border-slate-700 outline-none ${alignCls} ${bgCls} ${boldCls} ${isSel ? 'ring-2 ring-inset ring-emerald-500 bg-emerald-500/5' : (r === 0 && !bgCls ? 'bg-slate-50 dark:bg-slate-800/40' : '')} ${isFormula ? 'text-sky-600 dark:text-sky-400 font-mono font-semibold' : ''}">${esc(isSel ? String(raw) : display)}</td>`;
                 }).join('');
                 return `<tr><td class="p-1.5 text-center text-[10px] font-mono text-slate-400 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">${r + 1}</td>${cells}</tr>`;
             }).join('');
 
             const table = this.$('off-sheet-table');
             if (table) table.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+            this.updateSheetStats();
+            this.renderSheetChart();
+        },
+
+        renameCurrentSheet() {
+            const s = this.currentSheet();
+            const next = prompt('Novo nome da aba:', s.name);
+            if (next && next.trim()) {
+                s.name = next.trim().slice(0, 24);
+                this.saveWorkbook();
+                this.renderSpreadsheet();
+            }
         },
 
         async ensureSheetJs() {
@@ -641,7 +911,27 @@
             }
         },
 
-        // ---------- ABA 3: DOCUMENTOS (Paginado A4 + .docx + Canvas-Editor) ----------
+        // ---------- ABA 3: DOCUMENTOS (Paginado A4 + .docx/.md/.txt + Canvas-Editor) ----------
+        DOC_TEMPLATES: {
+            blank: { title: 'Novo Documento', html: '<h1>Título do Documento</h1><p>Comece a escrever aqui...</p>' },
+            report: {
+                title: 'Relatório Executivo',
+                html: '<h1>Relatório Executivo</h1><p><b>Data:</b> ' + new Date().toLocaleDateString('pt-BR') + ' · <b>Autor:</b> Equipe Société</p><h2>1. Sumário Executivo</h2><p>Visão geral dos indicadores, entregas e riscos do período.</p><h2>2. Métricas e Resultados</h2><table class="w-full border-collapse my-2 text-xs"><tr><th class="border p-1.5">Indicador</th><th class="border p-1.5">Meta</th><th class="border p-1.5">Realizado</th></tr><tr><td class="border p-1.5">Disponibilidade SLA</td><td class="border p-1.5">99.9%</td><td class="border p-1.5">99.96%</td></tr><tr><td class="border p-1.5">MTTR Incidentes</td><td class="border p-1.5">&lt; 30m</td><td class="border p-1.5">18m</td></tr></table><h2>3. Próximos Passos</h2><ul><li>Revisão de arquitetura e segurança contínua</li><li>Publicação de changelog semanal</li></ul>'
+            },
+            minutes: {
+                title: 'Ata de Reunião',
+                html: '<h1>Ata de Reunião</h1><p><b>Data:</b> ' + new Date().toLocaleDateString('pt-BR') + ' · <b>Participantes:</b> Time Técnico &amp; Gestão</p><h2>Pauta</h2><ol><li>Alinhamento de entregas</li><li>Bloqueios e dependências</li></ol><h2>Decisões</h2><blockquote>Priorizar automação de monitoramento e documentação dos processos.</blockquote><h2>Plano de Ação</h2><p>☐ Revisar políticas IAM &nbsp; ☐ Atualizar inventário de ativos</p>'
+            },
+            proposal: {
+                title: 'Proposta Comercial',
+                html: '<h1>Proposta Comercial &amp; Escopo Técnico</h1><p>Apresentação de escopo, prazos e investimento estimado.</p><h2>1. Objetivo</h2><p>Entregar plataforma moderna com alta disponibilidade, segurança e observabilidade.</p><h2>2. Cronograma &amp; Investimento</h2><table class="w-full border-collapse my-2 text-xs"><tr><th class="border p-1.5">Fase</th><th class="border p-1.5">Entrega</th><th class="border p-1.5">Prazo</th></tr><tr><td class="border p-1.5">Fase 1</td><td class="border p-1.5">Arquitetura &amp; Protótipo</td><td class="border p-1.5">Semana 1–2</td></tr><tr><td class="border p-1.5">Fase 2</td><td class="border p-1.5">Deploy &amp; Testes</td><td class="border p-1.5">Semana 3–4</td></tr></table>'
+            },
+            cv: {
+                title: 'Currículo Profissional',
+                html: '<h1>Nome Completo</h1><p><b>Cargo Desejado</b> · Cidade/UF · email@exemplo.com · LinkedIn</p><h2>Resumo Profissional</h2><p>Profissional focado em infraestrutura em nuvem, segurança e automação.</p><h2>Experiência</h2><h3>Empresa Atual · Cargo</h3><ul><li>Implantação de pipelines CI/CD e observabilidade em produção.</li></ul><h2>Certificações &amp; Formação</h2><ul><li>AWS Certified Cloud Practitioner (em curso / concluído)</li></ul>'
+            }
+        },
+
         renderDocEditor() {
             const titleInp = this.$('off-doc-title');
             const editor = this.$('off-doc-surface');
@@ -656,6 +946,7 @@
                 wmEl.classList.toggle('hidden', !wm);
             }
             this.updateDocStats();
+            this.renderDocOutline();
         },
 
         updateDocStats() {
@@ -664,7 +955,95 @@
             if (!editor || !stats) return;
             const text = (editor.innerText || '').trim();
             const words = text ? text.split(/\s+/).length : 0;
-            stats.textContent = `${words} palavra(s) · ${text.length} caracteres`;
+            const pages = Math.max(1, Math.ceil(words / 420));
+            const readMin = Math.max(1, Math.ceil(words / 200));
+            stats.textContent = `${words} pal · ${text.length} car · ~${pages} pág · ${readMin} min`;
+        },
+
+        renderDocOutline() {
+            const list = this.$('off-doc-outline-list');
+            const editor = this.$('off-doc-surface');
+            if (!list || !editor) return;
+            const headings = [...editor.querySelectorAll('h1, h2, h3')];
+            if (!headings.length) {
+                list.innerHTML = '<div class="text-[11px] text-slate-400">Adicione H1, H2 ou H3 para gerar o sumário.</div>';
+                return;
+            }
+            list.innerHTML = headings.map((h, i) => {
+                const tag = h.tagName.toLowerCase();
+                const pad = tag === 'h1' ? 'font-bold' : tag === 'h2' ? 'pl-2.5 text-slate-600 dark:text-slate-300' : 'pl-5 text-slate-400';
+                return `<button type="button" data-off-outline-idx="${i}" class="block w-full text-left truncate py-0.5 hover:text-emerald-600 transition ${pad}">${esc(h.innerText.trim() || '(sem título)')}</button>`;
+            }).join('');
+        },
+
+        applyDocTemplate(key) {
+            const tpl = this.DOC_TEMPLATES[key];
+            if (!tpl) return;
+            this.state.doc.title = tpl.title;
+            this.state.doc.html = tpl.html;
+            this.saveDoc();
+            this.renderDocEditor();
+            toast(`Modelo "${tpl.title}" aplicado!`, 'success');
+        },
+
+        htmlToMarkdown(containerEl) {
+            if (!containerEl) return '';
+            const walk = (node) => {
+                if (node.nodeType === 3) return node.textContent;
+                if (node.nodeType !== 1) return '';
+                const tag = node.tagName.toLowerCase();
+                const inner = [...node.childNodes].map(walk).join('');
+                if (tag === 'h1') return `# ${inner.trim()}\n\n`;
+                if (tag === 'h2') return `## ${inner.trim()}\n\n`;
+                if (tag === 'h3') return `### ${inner.trim()}\n\n`;
+                if (tag === 'b' || tag === 'strong') return `**${inner}**`;
+                if (tag === 'i' || tag === 'em') return `*${inner}*`;
+                if (tag === 'blockquote') return `> ${inner.trim()}\n\n`;
+                if (tag === 'pre') return `\`\`\`\n${node.innerText.trim()}\n\`\`\`\n\n`;
+                if (tag === 'hr') return `---\n\n`;
+                if (tag === 'li') return `- ${inner.trim()}\n`;
+                if (tag === 'ul' || tag === 'ol') return `${inner}\n`;
+                if (tag === 'p' || tag === 'div') return inner.trim() ? `${inner.trim()}\n\n` : '';
+                return inner;
+            };
+            return walk(containerEl).replace(/\n{3,}/g, '\n\n').trim();
+        },
+
+        updateFindCount() {
+            const editor = this.$('off-doc-surface');
+            const needle = (this.$('off-doc-find-inp')?.value || '').trim();
+            const countEl = this.$('off-doc-find-count');
+            if (!editor || !countEl) return;
+            if (!needle) { countEl.textContent = ''; return; }
+            const re = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            const matches = (editor.innerText || '').match(re);
+            countEl.textContent = `${matches ? matches.length : 0} ocorrência(s)`;
+        },
+
+        replaceAllInDoc() {
+            const editor = this.$('off-doc-surface');
+            const find = this.$('off-doc-find-inp')?.value || '';
+            const repl = this.$('off-doc-replace-inp')?.value || '';
+            if (!editor || !find) return;
+            const re = new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            let count = 0;
+            const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            let cur;
+            while ((cur = walker.nextNode())) nodes.push(cur);
+            nodes.forEach(n => {
+                const m = n.nodeValue.match(re);
+                if (m) {
+                    count += m.length;
+                    n.nodeValue = n.nodeValue.replace(re, repl);
+                }
+            });
+            this.state.doc.html = editor.innerHTML;
+            this.saveDoc();
+            this.updateDocStats();
+            this.renderDocOutline();
+            this.updateFindCount();
+            toast(count ? `${count} substituição(ões) aplicada(s)!` : 'Nenhuma ocorrência encontrada.', count ? 'success' : 'info');
         },
 
         async importDocFile(file) {
@@ -720,6 +1099,17 @@
                 toast('Arquivo .docx gerado localmente!', 'success');
                 return;
             }
+            if (format === 'md') {
+                const md = this.htmlToMarkdown(surface);
+                downloadBlob(`${safeName}.md`, new Blob([md], { type: 'text/markdown;charset=utf-8;' }));
+                toast('Markdown .md exportado!', 'success');
+                return;
+            }
+            if (format === 'txt') {
+                downloadBlob(`${safeName}.txt`, new Blob([surface?.innerText || ''], { type: 'text/plain;charset=utf-8;' }));
+                toast('TXT exportado!', 'success');
+                return;
+            }
             if (format === 'html') {
                 const fullHtml = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;line-height:1.6;padding:0 20px;color:#0f172a}</style></head><body>${surface?.innerHTML || ''}</body></html>`;
                 downloadBlob(`${safeName}.html`, new Blob([fullHtml], { type: 'text/html;charset=utf-8;' }));
@@ -729,7 +1119,7 @@
             if (format === 'print') {
                 const w = window.open('', '_blank', 'width=900,height=700');
                 if (!w) { toast('Permita pop-ups para imprimir/salvar em PDF.', 'warning'); return; }
-                w.document.write(`<!doctype html><html><head><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:32px auto;line-height:1.6;color:#111}h1,h2,h3{margin-top:1.2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px}</style></head><body>${surface?.innerHTML || ''}</body></html>`);
+                w.document.write(`<!doctype html><html><head><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:32px auto;line-height:1.6;color:#111}h1,h2,h3{margin-top:1.2em}blockquote{border-left:4px solid #10b981;padding-left:12px;color:#475569;font-style:italic}pre{background:#0f172a;color:#6ee7b7;padding:12px;border-radius:8px;font-family:monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px}.page-break{page-break-after:always;border:0}</style></head><body>${surface?.innerHTML || ''}</body></html>`);
                 w.document.close();
                 w.focus();
                 setTimeout(() => w.print(), 250);
@@ -828,6 +1218,20 @@
                 if (fxEl) fxEl.value = raw;
             });
 
+            this.$('off-sheet-table')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    const td = e.target.closest('.off-cell');
+                    if (!td) return;
+                    e.preventDefault();
+                    const r = Number(td.dataset.r);
+                    const c = Number(td.dataset.c);
+                    td.blur();
+                    setTimeout(() => {
+                        this.$('off-sheet-table')?.querySelector(`.off-cell[data-r="${r + 1}"][data-c="${c}"]`)?.focus();
+                    }, 10);
+                }
+            });
+
             this.$('off-sheet-table')?.addEventListener('focusout', (e) => {
                 const td = e.target.closest('.off-cell');
                 if (!td) return;
@@ -849,10 +1253,31 @@
                 this.renderSpreadsheet();
             });
 
+            this.$('off-sheet-template')?.addEventListener('change', (e) => {
+                const fn = this.SHEET_TEMPLATES[e.target.value];
+                if (!fn) return;
+                const s = fn();
+                this.state.workbook.sheets[this.state.workbook.activeIdx] = s;
+                this.state.selectedCell = { r: 1, c: 3 };
+                this.saveWorkbook();
+                this.renderSpreadsheet();
+                toast(`Modelo "${s.name}" carregado!`, 'success');
+                e.target.value = '';
+            });
+
             this.$('off-sheet-addrow')?.addEventListener('click', () => {
                 const s = this.currentSheet();
                 const cols = s.rows[0]?.length || 4;
                 s.rows.push(Array(cols).fill(''));
+                this.saveWorkbook();
+                this.renderSpreadsheet();
+            });
+            this.$('off-sheet-delrow')?.addEventListener('click', () => {
+                const s = this.currentSheet();
+                if (s.rows.length <= 2) return;
+                const r = Math.max(1, this.state.selectedCell.r);
+                s.rows.splice(r, 1);
+                this.state.selectedCell.r = Math.min(r, s.rows.length - 1);
                 this.saveWorkbook();
                 this.renderSpreadsheet();
             });
@@ -862,6 +1287,28 @@
                 this.saveWorkbook();
                 this.renderSpreadsheet();
             });
+            this.$('off-sheet-delcol')?.addEventListener('click', () => {
+                const s = this.currentSheet();
+                if ((s.rows[0]?.length || 0) <= 2) return;
+                const c = Math.max(0, this.state.selectedCell.c);
+                s.rows.forEach(row => row.splice(c, 1));
+                this.state.selectedCell.c = Math.min(c, (s.rows[0]?.length || 1) - 1);
+                this.saveWorkbook();
+                this.renderSpreadsheet();
+            });
+
+            document.querySelectorAll('[data-off-sfmt]').forEach(btn => {
+                btn.addEventListener('click', () => this.applyCellFormat(btn.dataset.offSfmt));
+            });
+            this.$('off-sheet-autosum')?.addEventListener('click', () => this.insertAutoSum());
+            this.$('off-sheet-sort-asc')?.addEventListener('click', () => this.sortSheetByCol(true));
+            this.$('off-sheet-sort-desc')?.addEventListener('click', () => this.sortSheetByCol(false));
+            this.$('off-sheet-chart-toggle')?.addEventListener('click', () => {
+                this.$('off-sheet-chart-box')?.classList.toggle('hidden');
+                this.renderSheetChart();
+            });
+            this.$('off-sheet-filter')?.addEventListener('input', () => this.renderSpreadsheet());
+
             this.$('off-sheet-file')?.addEventListener('change', (e) => {
                 const f = e.target.files?.[0];
                 if (f) this.importSpreadsheetFile(f);
@@ -872,22 +1319,82 @@
             this.$('off-univer-btn')?.addEventListener('click', () => this.toggleUniverMode());
 
             // Docs events
+            const syncDocSurface = () => {
+                const surface = this.$('off-doc-surface');
+                if (!surface) return;
+                this.state.doc.html = surface.innerHTML;
+                this.saveDoc();
+                this.updateDocStats();
+                this.renderDocOutline();
+            };
+
             this.$('off-doc-title')?.addEventListener('input', (e) => {
                 this.state.doc.title = e.target.value;
                 this.saveDoc();
             });
-            this.$('off-doc-surface')?.addEventListener('input', (e) => {
-                this.state.doc.html = e.target.innerHTML;
-                this.saveDoc();
-                this.updateDocStats();
+            this.$('off-doc-surface')?.addEventListener('input', () => syncDocSurface());
+
+            this.$('off-doc-template')?.addEventListener('change', (e) => {
+                if (e.target.value) {
+                    this.applyDocTemplate(e.target.value);
+                    e.target.value = '';
+                }
             });
+            this.$('off-doc-font')?.addEventListener('change', (e) => {
+                this.$('off-doc-surface')?.focus();
+                document.execCommand('fontName', false, e.target.value);
+                syncDocSurface();
+            });
+            this.$('off-doc-fontsize')?.addEventListener('change', (e) => {
+                this.$('off-doc-surface')?.focus();
+                document.execCommand('fontSize', false, e.target.value);
+                syncDocSurface();
+            });
+            this.$('off-doc-forecolor')?.addEventListener('input', (e) => {
+                this.$('off-doc-surface')?.focus();
+                document.execCommand('foreColor', false, e.target.value);
+                syncDocSurface();
+            });
+            this.$('off-doc-hilitecolor')?.addEventListener('input', (e) => {
+                this.$('off-doc-surface')?.focus();
+                if (!document.execCommand('hiliteColor', false, e.target.value)) {
+                    document.execCommand('backColor', false, e.target.value);
+                }
+                syncDocSurface();
+            });
+            this.$('off-doc-img-file')?.addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    this.$('off-doc-surface')?.focus();
+                    document.execCommand('insertHTML', false, `<img src="${reader.result}" alt="${esc(file.name)}" class="my-2 max-w-full rounded-xl shadow-sm">`);
+                    syncDocSurface();
+                };
+                reader.readAsDataURL(file);
+                e.target.value = '';
+            });
+
             document.querySelectorAll('[data-off-cmd]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const cmd = btn.dataset.offCmd;
                     const arg = btn.dataset.offArg || null;
                     this.$('off-doc-surface')?.focus();
                     if (cmd === 'insertTable') {
-                        document.execCommand('insertHTML', false, '<table class="w-full border-collapse my-2 text-xs"><tr><th class="border p-1.5">Coluna 1</th><th class="border p-1.5">Coluna 2</th></tr><tr><td class="border p-1.5">Dado 1</td><td class="border p-1.5">Dado 2</td></tr></table>');
+                        document.execCommand('insertHTML', false, '<table class="w-full border-collapse my-2 text-xs"><tr><th class="border p-1.5 bg-slate-50 dark:bg-slate-800">Coluna 1</th><th class="border p-1.5 bg-slate-50 dark:bg-slate-800">Coluna 2</th><th class="border p-1.5 bg-slate-50 dark:bg-slate-800">Coluna 3</th></tr><tr><td class="border p-1.5">Dado 1</td><td class="border p-1.5">Dado 2</td><td class="border p-1.5">Dado 3</td></tr></table><p><br></p>');
+                    } else if (cmd === 'insertChecklist') {
+                        document.execCommand('insertHTML', false, '<p>☐ Nova tarefa / item de verificação</p>');
+                    } else if (cmd === 'insertCallout') {
+                        document.execCommand('insertHTML', false, '<div class="p-3 my-2 rounded-xl bg-amber-500/10 border-l-4 border-amber-500 text-xs"><b>💡 Nota:</b> Destaque importante do documento.</div><p><br></p>');
+                    } else if (cmd === 'insertCodeBlock') {
+                        document.execCommand('insertHTML', false, '<pre>// Trecho técnico ou comando\nconsole.log("Société Office");</pre><p><br></p>');
+                    } else if (cmd === 'insertLink') {
+                        const url = prompt('URL do link (https://...):', 'https://');
+                        if (url && /^https?:\/\//i.test(url)) document.execCommand('createLink', false, url);
+                    } else if (cmd === 'insertPageBreak') {
+                        document.execCommand('insertHTML', false, '<hr class="page-break border-dashed border-slate-300 dark:border-slate-700 my-4" title="Quebra de Página">');
+                    } else if (cmd === 'insertDate') {
+                        document.execCommand('insertText', false, new Date().toLocaleDateString('pt-BR'));
                     } else if (cmd === 'watermark') {
                         const cur = this.state.doc.watermark || '';
                         this.state.doc.watermark = cur ? '' : 'CONFIDENCIAL';
@@ -897,21 +1404,42 @@
                     } else {
                         document.execCommand(cmd, false, arg);
                     }
-                    const surface = this.$('off-doc-surface');
-                    if (surface) {
-                        this.state.doc.html = surface.innerHTML;
-                        this.saveDoc();
-                        this.updateDocStats();
-                    }
+                    syncDocSurface();
                 });
             });
+
+            this.$('off-doc-find-toggle')?.addEventListener('click', () => {
+                this.$('off-doc-find-bar')?.classList.toggle('hidden');
+                this.$('off-doc-find-inp')?.focus();
+            });
+            this.$('off-doc-find-inp')?.addEventListener('input', () => this.updateFindCount());
+            this.$('off-doc-replace-all-btn')?.addEventListener('click', () => this.replaceAllInDoc());
+
+            this.$('off-doc-outline-toggle')?.addEventListener('click', () => {
+                this.$('off-doc-outline')?.classList.toggle('hidden');
+                this.renderDocOutline();
+            });
+            this.$('off-doc-outline-list')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-off-outline-idx]');
+                const editor = this.$('off-doc-surface');
+                if (!btn || !editor) return;
+                const target = editor.querySelectorAll('h1, h2, h3')[Number(btn.dataset.offOutlineIdx)];
+                target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            this.$('off-doc-zoom')?.addEventListener('change', (e) => {
+                const surface = this.$('off-doc-surface');
+                if (surface) surface.style.transform = `scale(${e.target.value || 1})`;
+            });
+
             this.$('off-doc-file')?.addEventListener('change', (e) => {
                 const f = e.target.files?.[0];
                 if (f) this.importDocFile(f);
                 e.target.value = '';
             });
             this.$('off-doc-docx-btn')?.addEventListener('click', () => this.exportDoc('docx'));
+            this.$('off-doc-md-btn')?.addEventListener('click', () => this.exportDoc('md'));
             this.$('off-doc-html-btn')?.addEventListener('click', () => this.exportDoc('html'));
+            this.$('off-doc-txt-btn')?.addEventListener('click', () => this.exportDoc('txt'));
             this.$('off-doc-print-btn')?.addEventListener('click', () => this.exportDoc('print'));
             this.$('off-canvas-ed-btn')?.addEventListener('click', () => this.toggleCanvasEditorMode());
 

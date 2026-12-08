@@ -12,6 +12,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js" defer></script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -565,6 +567,28 @@
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
         }
+        /* ==================== MAPA AO VIVO IODA & OPENCDN ==================== */
+        @keyframes iodaPing {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            70% { transform: scale(2.1); opacity: 0; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .ioda-pin-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+        .ioda-pin-pulse {
+            position: absolute; inset: 0; border-radius: 9999px;
+            animation: iodaPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+            pointer-events: none;
+        }
+        .ioda-pin-core {
+            position: relative; width: 100%; height: 100%; border-radius: 9999px;
+            border: 2px solid #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .dark #ioda-live-map .leaflet-popup-content-wrapper,
+        .dark #ioda-live-map .leaflet-popup-tip {
+            background: #0f172a; color: #e2e8f0; border: 1px solid rgba(51, 65, 85, 0.9);
+        }
+        #ioda-live-map .leaflet-popup-content { margin: 10px 12px; font-family: inherit; }
+        #ioda-live-map .leaflet-control-attribution { font-size: 9px; opacity: 0.72; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 lg:pb-10 relative">
@@ -1384,22 +1408,25 @@
                             </span>
                             <div class="min-w-0 flex-1">
                                 <div class="font-extrabold text-sm leading-tight flex items-center gap-2 flex-wrap">
-                                    <span>Saúde da Internet · Brasil & Mundo</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">CAIDA IODA</span>
+                                    <span>Saúde da Internet · Brasil, OpenCDN & Mundo</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">CAIDA IODA + NIC.br</span>
                                     <span id="ioda-br-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
                                         <i class="fas fa-circle-notch fa-spin mr-1"></i>BR: Verificando...
+                                    </span>
+                                    <span id="ioda-opencdn-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
+                                        <i class="fas fa-circle-notch fa-spin mr-1"></i>OpenCDN: ...
                                     </span>
                                     <span id="ioda-world-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
                                         <i class="fas fa-circle-notch fa-spin mr-1"></i>Mundo: Verificando...
                                     </span>
                                 </div>
                                 <p id="ioda-top-summary" class="text-[11px] text-slate-400 line-clamp-2 mt-0.5">
-                                    Monitorando BGP, sondas ativas (/24) e tráfego global em tempo real — clique para abrir telemetria e alertas.
+                                    Monitorando BGP, sondas ativas (/24), OpenCDN NIC.br e tráfego global em tempo real — clique para abrir filtros por localidade e alertas.
                                 </p>
                             </div>
                         </button>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button id="ioda-refresh-btn" type="button" title="Atualizar sinais IODA" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+                            <button id="ioda-refresh-btn" type="button" title="Atualizar sinais IODA & OpenCDN" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
                                 <i id="ioda-refresh-icon" class="fas fa-sync-alt text-[10px]"></i><span>Atualizar</span>
                             </button>
                             <button type="button" data-tool-toggle="ioda" aria-label="Expandir painel IODA" class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
@@ -1409,39 +1436,129 @@
                     </div>
                     <div id="tool-body-ioda" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                            <span id="ioda-last-updated">Consultando telemetria IODA (BGP, Ping /24 e GTR)...</span>
-                            <a href="https://ioda.inetintel.cc.gatech.edu/country/BR" target="_blank" rel="noopener noreferrer" class="font-semibold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
-                                <span>Explorar no CAIDA IODA</span><i class="fas fa-external-link-alt text-[9px]"></i>
-                            </a>
+                            <span id="ioda-last-updated">Consultando telemetria IODA (BGP, Ping /24, GTR) e OpenCDN NIC.br...</span>
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <a href="https://status.opencdn.nic.br/" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                                    <span>Status OpenCDN NIC.br</span><i class="fas fa-external-link-alt text-[9px]"></i>
+                                </a>
+                                <a id="ioda-explore-link" href="https://ioda.inetintel.cc.gatech.edu/country/BR" target="_blank" rel="noopener noreferrer" class="font-semibold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1">
+                                    <span>Explorar no CAIDA IODA</span><i class="fas fa-external-link-alt text-[9px]"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Filtro de Localidade & Busca -->
+                        <div id="ioda-locality-bar" class="rounded-2xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">
+                                    <i class="fas fa-map-marker-alt text-cyan-500"></i><span>Localidade:</span>
+                                </div>
+                                <select id="ioda-locality-select" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none accent-ring min-w-[200px] flex-1 sm:flex-none">
+                                    <option value="country:BR" selected>🇧🇷 Brasil (Nacional)</option>
+                                    <optgroup id="ioda-loc-group-br-states" label="Estados Brasileiros (IODA Regiões)">
+                                        <option value="region:478">BR · São Paulo</option>
+                                        <option value="region:499">BR · Rio de Janeiro</option>
+                                        <option value="region:488">BR · Minas Gerais</option>
+                                        <option value="region:486">BR · Distrito Federal</option>
+                                        <option value="region:496">BR · Bahia</option>
+                                        <option value="region:490">BR · Rio Grande do Sul</option>
+                                        <option value="region:491">BR · Paraná</option>
+                                        <option value="region:479">BR · Pernambuco</option>
+                                        <option value="region:481">BR · Amazonas</option>
+                                    </optgroup>
+                                    <optgroup id="ioda-loc-group-world-top" label="Principais Países (Mundo)">
+                                        <option value="country:US">Estados Unidos (US)</option>
+                                        <option value="country:PT">Portugal (PT)</option>
+                                        <option value="country:AR">Argentina (AR)</option>
+                                        <option value="country:GB">Reino Unido (GB)</option>
+                                        <option value="country:DE">Alemanha (DE)</option>
+                                        <option value="country:FR">França (FR)</option>
+                                        <option value="country:JP">Japão (JP)</option>
+                                    </optgroup>
+                                    <optgroup id="ioda-loc-group-world-all" label="Demais Países (A–Z)"></optgroup>
+                                </select>
+                                <div class="relative flex-1 min-w-[180px]">
+                                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400"></i>
+                                    <input id="ioda-search-input" type="text" placeholder="Filtrar operadora, ASN, país ou sinal..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                                </div>
+                                <select id="ioda-level-filter" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none accent-ring">
+                                    <option value="all">Todos os níveis</option>
+                                    <option value="issues">Somente Críticos & Alertas</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Atalhos:</span>
+                                <button type="button" data-loc-type="country" data-loc-code="BR" data-loc-label="Brasil (Nacional)" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇧🇷 Brasil</button>
+                                <button type="button" data-loc-type="region" data-loc-code="478" data-loc-label="São Paulo" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">São Paulo</button>
+                                <button type="button" data-loc-type="region" data-loc-code="499" data-loc-label="Rio de Janeiro" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">Rio de Janeiro</button>
+                                <button type="button" data-loc-type="region" data-loc-code="488" data-loc-label="Minas Gerais" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">Minas Gerais</button>
+                                <button type="button" data-loc-type="country" data-loc-code="US" data-loc-label="Estados Unidos" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇺🇸 EUA</button>
+                                <button type="button" data-loc-type="country" data-loc-code="PT" data-loc-label="Portugal" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇵🇹 Portugal</button>
+                                <button type="button" data-loc-type="country" data-loc-code="AR" data-loc-label="Argentina" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇦🇷 Argentina</button>
+                                <button type="button" data-loc-type="country" data-loc-code="DE" data-loc-label="Alemanha" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇩🇪 Alemanha</button>
+                                <button type="button" data-loc-type="country" data-loc-code="JP" data-loc-label="Japão" class="ioda-loc-preset-btn px-2 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition">🇯🇵 Japão</button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
-                                <div class="text-[11px] font-semibold text-slate-400">Brasil (Nacional)</div>
+                                <div id="ioda-loc-kpi-title" class="text-[11px] font-semibold text-slate-400">Brasil (País)</div>
                                 <div id="ioda-br-status-val" class="text-sm font-extrabold mt-1 text-slate-600 dark:text-slate-200">--</div>
                             </div>
                             <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
-                                <div class="text-[11px] font-semibold text-slate-400">Rotas BGP (BR)</div>
+                                <div id="ioda-loc-bgp-title" class="text-[11px] font-semibold text-slate-400">Rotas BGP (Brasil)</div>
                                 <div id="ioda-br-bgp-val" class="text-sm font-extrabold mt-1 font-mono text-slate-700 dark:text-slate-200">--</div>
                             </div>
                             <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
-                                <div class="text-[11px] font-semibold text-slate-400">Blocos Ping /24 (BR)</div>
+                                <div id="ioda-loc-ping-title" class="text-[11px] font-semibold text-slate-400">Blocos Ping /24 (Brasil)</div>
                                 <div id="ioda-br-ping-val" class="text-sm font-extrabold mt-1 font-mono text-slate-700 dark:text-slate-200">--</div>
                             </div>
                             <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 px-4 py-3 border border-slate-100 dark:border-slate-800">
-                                <div class="text-[11px] font-semibold text-slate-400">Tráfego GTR (BR)</div>
+                                <div id="ioda-loc-gtr-title" class="text-[11px] font-semibold text-slate-400">Tráfego GTR (Brasil)</div>
                                 <div id="ioda-br-gtr-val" class="text-sm font-extrabold mt-1 font-mono text-slate-700 dark:text-slate-200">--</div>
+                            </div>
+                        </div>
+
+                        <div id="ioda-map-section" class="rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 p-3.5 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+                                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">Mapa ao Vivo · Apagões Globais &amp; Hubs OpenCDN</h3>
+                                    <span id="ioda-map-stats" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-200/70 dark:bg-slate-700/70 text-slate-600 dark:text-slate-300">--</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" id="ioda-map-zoom-world" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[11px] font-semibold transition flex items-center gap-1">
+                                        <i class="fas fa-globe text-cyan-500"></i> Mundo
+                                    </button>
+                                    <button type="button" id="ioda-map-zoom-br" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-[11px] font-semibold transition flex items-center gap-1">
+                                        <i class="fas fa-map-marker-alt text-emerald-500"></i> Brasil &amp; OpenCDN
+                                    </button>
+                                    <button type="button" id="ioda-map-fit-issues" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[11px] font-bold transition flex items-center gap-1">
+                                        <i class="fas fa-crosshairs"></i> Focar Problemas
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="ioda-live-map" class="h-[320px] sm:h-[380px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-slate-200 dark:bg-slate-900 relative z-0"></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-500/30 inline-block"></span>Crítico (IODA)</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-500/30 inline-block"></span>Alerta (IODA)</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/30 inline-block"></span>OpenCDN OK</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500 ring-2 ring-orange-500/30 inline-block"></span>OpenCDN Degradado</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500 ring-2 ring-cyan-500/40 inline-block"></span>Localidade Selecionada</span>
+                                </div>
+                                <span id="ioda-map-unmapped-note" class="text-[10px] font-mono text-slate-400">Clique em qualquer pino para detalhes e filtro</span>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                             <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 p-3.5 space-y-2">
                                 <h3 class="font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center justify-between gap-2">
-                                    <span><i class="fas fa-flag text-emerald-500 mr-1.5"></i>Alertas no Brasil (Regiões & ASNs · 24h)</span>
+                                    <span><i class="fas fa-flag text-emerald-500 mr-1.5"></i><span id="ioda-loc-alerts-heading">Alertas em Brasil (ASNs & Redes · 24h)</span></span>
                                     <span id="ioda-br-alerts-count" class="text-[10px] font-mono text-slate-400">--</span>
                                 </h3>
-                                <div id="ioda-br-alerts-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs">
-                                    <div class="text-slate-400 text-[11px] py-2">Carregando alertas no Brasil...</div>
+                                <div id="ioda-br-alerts-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 text-xs">
+                                    <div class="text-slate-400 text-[11px] py-2">Carregando alertas da localidade...</div>
                                 </div>
                             </div>
 
@@ -1450,9 +1567,25 @@
                                     <span><i class="fas fa-exclamation-circle text-amber-500 mr-1.5"></i>Instabilidades Globais em Grande Escala</span>
                                     <span id="ioda-world-events-count" class="text-[10px] font-mono text-slate-400">--</span>
                                 </h3>
-                                <div id="ioda-world-events-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-1 text-xs">
+                                <div id="ioda-world-events-list" class="space-y-1.5 max-h-72 overflow-y-auto pr-1 text-xs">
                                     <div class="text-slate-400 text-[11px] py-2">Carregando incidentes globais...</div>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Infraestrutura Nacional OpenCDN NIC.br (IX.br, Trânsito, Transporte & CDNs) -->
+                        <div id="ioda-opencdn-section" class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-emerald-500/20 p-3.5 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                                    <i class="fas fa-network-wired text-emerald-500"></i>
+                                    <span>Infraestrutura Nacional · Status OpenCDN (NIC.br / IX.br)</span>
+                                </h3>
+                                <span id="ioda-opencdn-summary-count" class="text-[10px] font-mono text-slate-400">Consultando hubs regionais...</span>
+                            </div>
+                            <div id="ioda-opencdn-hubs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Últimos Incidentes Registrados (OpenCDN NIC.br)</div>
+                                <div id="ioda-opencdn-incidents" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
                             </div>
                         </div>
                     </div>
@@ -3750,6 +3883,9 @@
                 GoogleAuth.renderButton();
             }
             if (typeof MediaDeck !== 'undefined') MediaDeck.syncSliderFills();
+            if (typeof IodaHealthMonitor !== 'undefined' && typeof IodaHealthMonitor.syncMapTheme === 'function') {
+                IodaHealthMonitor.syncMapTheme();
+            }
         }
 
         function applyAccent(hex) {
@@ -11222,9 +11358,275 @@
 
         const IodaHealthMonitor = {
             baseUrl: 'https://api.ioda.inetintel.cc.gatech.edu/v2',
+            openCdnBase: 'https://status.opencdn.nic.br/api/v1',
             lastFetchedAt: 0,
             cacheTtlMs: 120000,
             loading: false,
+            catalogLoaded: false,
+            selectedLocality: { type: 'country', code: 'BR', label: 'Brasil (Nacional)' },
+            filterQuery: '',
+            levelFilter: 'all',
+            lastLocalityAlerts: [],
+            lastWorldOutages: [],
+            lastOpenCdn: null,
+            map: null,
+            tileLayer: null,
+            markerLayer: null,
+            issueBounds: null,
+            mapThemeDark: null,
+
+            COUNTRY_COORDS: {
+                AD:[42.5,1.6],AE:[24.0,54.0],AF:[33.0,65.0],AG:[17.05,-61.8],AI:[18.25,-63.17],AL:[41.0,20.0],AM:[40.0,45.0],AO:[-12.5,18.5],
+                AQ:[-75.0,0.0],AR:[-34.0,-64.0],AS:[-14.33,-170.0],AT:[47.33,13.33],AU:[-27.0,133.0],AW:[12.5,-69.97],AX:[60.12,19.9],AZ:[40.5,47.5],
+                BA:[44.0,18.0],BB:[13.17,-59.53],BD:[24.0,90.0],BE:[50.83,4.0],BF:[13.0,-2.0],BG:[43.0,25.0],BH:[26.0,50.55],BI:[-3.5,30.0],
+                BJ:[9.5,2.25],BL:[17.9,-62.83],BM:[32.33,-64.75],BN:[4.5,114.67],BO:[-17.0,-65.0],BQ:[12.18,-68.25],BR:[-14.24,-51.93],BS:[24.25,-76.0],
+                BT:[27.5,90.5],BV:[-54.43,3.4],BW:[-22.0,24.0],BY:[53.0,28.0],BZ:[17.25,-88.75],CA:[56.13,-106.35],CC:[-12.5,96.83],CD:[-2.9,23.7],
+                CF:[7.0,21.0],CG:[-1.0,15.0],CH:[47.0,8.0],CI:[7.54,-5.55],CK:[-21.23,-159.77],CL:[-30.0,-71.0],CM:[6.0,12.0],CN:[35.0,105.0],
+                CO:[4.0,-72.0],CR:[10.0,-84.0],CU:[21.5,-80.0],CV:[16.0,-24.0],CW:[12.17,-69.0],CX:[-10.5,105.67],CY:[35.0,33.0],CZ:[49.75,15.5],
+                DE:[51.17,10.45],DJ:[11.5,43.0],DK:[56.0,10.0],DM:[15.42,-61.33],DO:[19.0,-70.67],DZ:[28.0,3.0],EC:[-2.0,-77.5],EE:[59.0,26.0],
+                EG:[27.0,30.0],EH:[24.5,-13.0],ER:[15.0,39.0],ES:[40.0,-4.0],ET:[8.0,38.0],FI:[64.0,26.0],FJ:[-18.0,175.0],FK:[-51.75,-59.0],
+                FM:[6.92,158.25],FO:[62.0,-7.0],FR:[46.0,2.0],GA:[-1.0,11.75],GB:[54.0,-2.0],GD:[12.12,-61.67],GE:[42.0,43.5],GF:[4.0,-53.0],
+                GG:[49.46,-2.58],GH:[8.0,-2.0],GI:[36.13,-5.35],GL:[72.0,-40.0],GM:[13.47,-16.57],GN:[11.0,-10.0],GP:[16.25,-61.58],GQ:[2.0,10.0],
+                GR:[39.0,22.0],GS:[-54.5,-37.0],GT:[15.5,-90.25],GU:[13.47,144.78],GW:[12.0,-15.0],GY:[5.0,-59.0],HK:[22.25,114.17],HM:[-53.1,72.52],
+                HN:[15.0,-86.5],HR:[45.17,15.5],HT:[19.0,-72.42],HU:[47.0,20.0],ID:[-5.0,120.0],IE:[53.0,-8.0],IL:[31.5,34.75],IM:[54.23,-4.55],
+                IN:[20.0,77.0],IO:[-6.0,71.5],IQ:[33.0,44.0],IR:[32.0,53.0],IS:[65.0,-18.0],IT:[42.83,12.83],JE:[49.21,-2.13],JM:[18.25,-77.5],
+                JO:[31.0,36.0],JP:[36.0,138.0],KE:[1.0,38.0],KG:[41.0,75.0],KH:[13.0,105.0],KI:[1.42,173.0],KM:[-12.17,44.25],KN:[17.33,-62.75],
+                KP:[40.0,127.0],KR:[37.0,127.5],KW:[29.34,47.66],KY:[19.5,-80.5],KZ:[48.0,68.0],LA:[18.0,105.0],LB:[33.83,35.83],LC:[13.88,-61.13],
+                LI:[47.17,9.53],LK:[7.0,81.0],LR:[6.5,-9.5],LS:[-29.5,28.5],LT:[56.0,24.0],LU:[49.75,6.17],LV:[57.0,25.0],LY:[25.0,17.0],
+                MA:[32.0,-5.0],MC:[43.73,7.4],MD:[47.0,29.0],ME:[42.5,19.3],MF:[18.08,-63.05],MG:[-20.0,47.0],MH:[9.0,168.0],MK:[41.83,22.0],
+                ML:[17.0,-4.0],MM:[22.0,98.0],MN:[46.0,105.0],MO:[22.17,113.55],MP:[15.2,145.75],MQ:[14.67,-61.0],MR:[20.0,-12.0],MS:[16.75,-62.2],
+                MT:[35.83,14.58],MU:[-20.28,57.55],MV:[3.25,73.0],MW:[-13.5,34.0],MX:[23.0,-102.0],MY:[2.5,112.5],MZ:[-18.25,35.0],NA:[-22.0,17.0],
+                NC:[-21.5,165.5],NE:[16.0,8.0],NF:[-29.03,167.95],NG:[10.0,8.0],NI:[13.0,-85.0],NL:[52.5,5.75],NO:[62.0,10.0],NP:[28.0,84.0],
+                NR:[-0.53,166.92],NU:[-19.03,-169.87],NZ:[-41.0,174.0],OM:[21.0,57.0],PA:[9.0,-80.0],PE:[-10.0,-76.0],PF:[-15.0,-140.0],PG:[-6.0,147.0],
+                PH:[13.0,122.0],PK:[30.0,70.0],PL:[52.0,20.0],PM:[46.83,-56.33],PN:[-24.7,-127.4],PR:[18.25,-66.5],PS:[31.9,35.2],PT:[39.5,-8.0],
+                PW:[7.5,134.5],PY:[-23.0,-58.0],QA:[25.5,51.25],RE:[-21.1,55.6],RO:[46.0,25.0],RS:[44.0,21.0],RU:[60.0,100.0],RW:[-2.0,30.0],
+                SA:[25.0,45.0],SB:[-8.0,159.0],SC:[-4.58,55.67],SD:[15.0,30.0],SE:[62.0,15.0],SG:[1.37,103.8],SH:[-15.95,-5.7],SI:[46.0,15.0],
+                SJ:[78.0,20.0],SK:[48.67,19.5],SL:[8.5,-11.5],SM:[43.77,12.42],SN:[14.0,-14.0],SO:[10.0,49.0],SR:[4.0,-56.0],SS:[6.88,31.3],
+                ST:[1.0,7.0],SV:[13.83,-88.92],SX:[18.03,-63.05],SY:[35.0,38.0],SZ:[-26.5,31.5],TC:[21.75,-71.58],TD:[15.0,19.0],TF:[-43.0,67.0],
+                TG:[8.0,1.17],TH:[15.0,100.0],TJ:[39.0,71.0],TK:[-9.0,-172.0],TL:[-8.55,125.52],TM:[40.0,60.0],TN:[34.0,9.0],TO:[-20.0,-175.0],
+                TR:[39.0,35.0],TT:[11.0,-61.0],TV:[-8.0,178.0],TW:[23.5,121.0],TZ:[-6.0,35.0],UA:[49.0,32.0],UG:[1.0,32.0],UM:[19.28,166.6],
+                US:[38.0,-97.0],UY:[-33.0,-56.0],UZ:[41.0,64.0],VA:[41.9,12.45],VC:[13.25,-61.2],VE:[8.0,-66.0],VG:[18.5,-64.5],VI:[18.33,-64.83],
+                VN:[16.0,106.0],VU:[-16.0,167.0],WF:[-13.3,-176.2],WS:[-13.58,-172.33],XK:[42.6,20.9],YE:[15.0,48.0],YT:[-12.83,45.17],ZA:[-29.0,24.0],
+                ZM:[-15.0,30.0],ZW:[-20.0,30.0]
+            },
+
+            BR_REGION_COORDS: {
+                '477':[-16.68,-49.25,'Goiás (GO)'],'478':[-23.55,-46.63,'São Paulo (SP)'],'479':[-8.05,-34.90,'Pernambuco (PE)'],
+                '480':[-9.97,-67.81,'Acre (AC)'],'481':[-3.12,-60.02,'Amazonas (AM)'],'482':[-2.53,-44.30,'Maranhão (MA)'],
+                '483':[-1.46,-48.50,'Pará (PA)'],'484':[-8.76,-63.90,'Rondônia (RO)'],'485':[-10.18,-48.33,'Tocantins (TO)'],
+                '486':[-15.79,-47.88,'Distrito Federal (DF)'],'487':[-20.47,-54.62,'Mato Grosso do Sul (MS)'],'488':[-19.92,-43.94,'Minas Gerais (MG)'],
+                '489':[-15.60,-56.10,'Mato Grosso (MT)'],'490':[-30.03,-51.23,'Rio Grande do Sul (RS)'],'491':[-25.43,-49.27,'Paraná (PR)'],
+                '492':[-27.59,-48.55,'Santa Catarina (SC)'],'493':[-3.73,-38.52,'Ceará (CE)'],'494':[-5.09,-42.80,'Piauí (PI)'],
+                '495':[-9.67,-35.74,'Alagoas (AL)'],'496':[-12.97,-38.50,'Bahia (BA)'],'497':[-20.32,-40.34,'Espírito Santo (ES)'],
+                '498':[-7.12,-34.86,'Paraíba (PB)'],'499':[-22.91,-43.17,'Rio de Janeiro (RJ)'],'500':[-5.79,-35.21,'Rio Grande do Norte (RN)'],
+                '501':[-10.95,-37.07,'Sergipe (SE)'],'502':[2.82,-60.67,'Roraima (RR)'],'503':[0.03,-51.07,'Amapá (AP)']
+            },
+
+            OPENCDN_HUB_COORDS: {
+                'salvador': [-12.97, -38.50],
+                'manaus': [-3.12, -60.02],
+                'brasilia': [-15.79, -47.88],
+                'belo horizonte': [-19.92, -43.94],
+                'recife': [-8.05, -34.90],
+                'feira de santana': [-12.27, -38.97],
+                'belem': [-1.46, -48.50],
+                'caruaru': [-8.28, -35.98],
+                'goiania': [-16.68, -49.25]
+            },
+
+            normalizeGeoKey(str) {
+                return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            },
+
+            initMap() {
+                const container = document.getElementById('ioda-live-map');
+                if (!container) return false;
+                if (typeof L === 'undefined') {
+                    container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Biblioteca de mapa (Leaflet) indisponível no momento.</div>';
+                    return false;
+                }
+                if (!this.map) {
+                    this.map = L.map(container, {
+                        center: [12, -12],
+                        zoom: 2,
+                        minZoom: 2,
+                        maxZoom: 12,
+                        worldCopyJump: true
+                    });
+                    this.markerLayer = L.layerGroup().addTo(this.map);
+                    this.map.on('popupopen', e => {
+                        const popupEl = e.popup?.getElement?.();
+                        if (!popupEl) return;
+                        popupEl.querySelectorAll('[data-ioda-map-pick]').forEach(btn => {
+                            btn.addEventListener('click', () => {
+                                const [type, code] = String(btn.dataset.iodaMapPick || '').split(':');
+                                const label = btn.dataset.iodaMapLabel || code;
+                                if (type && code) {
+                                    this.setLocality(type, code, label);
+                                    this.map?.closePopup();
+                                }
+                            });
+                        });
+                    });
+                }
+                this.syncMapTheme();
+                return true;
+            },
+
+            syncMapTheme() {
+                if (!this.map || typeof L === 'undefined') return;
+                const isDark = document.documentElement.classList.contains('dark');
+                if (this.tileLayer && this.mapThemeDark === isDark) return;
+                if (this.tileLayer) {
+                    this.map.removeLayer(this.tileLayer);
+                }
+                const style = isDark ? 'dark_all' : 'light_all';
+                this.tileLayer = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, {
+                    subdomains: 'abcd',
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap &copy; CARTO'
+                }).addTo(this.map);
+                this.mapThemeDark = isDark;
+            },
+
+            invalidateMapSize() {
+                if (!this.initMap()) return;
+                setTimeout(() => {
+                    this.map?.invalidateSize();
+                }, 60);
+            },
+
+            zoomMap(mode) {
+                if (!this.initMap()) return;
+                this.map.invalidateSize();
+                if (mode === 'br') {
+                    this.map.flyTo([-14.2, -51.9], 4, { duration: 0.7 });
+                } else if (mode === 'issues' && this.issueBounds && this.issueBounds.isValid()) {
+                    this.map.flyToBounds(this.issueBounds, { padding: [36, 36], maxZoom: 6, duration: 0.7 });
+                } else {
+                    this.map.flyTo([14, -10], 2, { duration: 0.7 });
+                }
+            },
+
+            createPinIcon(colorHex, sizePx, pulse = false) {
+                const pulseHtml = pulse ? `<span class="ioda-pin-pulse" style="background:${colorHex};"></span>` : '';
+                return L.divIcon({
+                    className: 'ioda-pin-icon',
+                    iconSize: [sizePx, sizePx],
+                    iconAnchor: [sizePx / 2, sizePx / 2],
+                    popupAnchor: [0, -(sizePx / 2)],
+                    html: `<div class="ioda-pin-wrap" style="width:${sizePx}px;height:${sizePx}px;">${pulseHtml}<span class="ioda-pin-core" style="background:${colorHex};"></span></div>`
+                });
+            },
+
+            renderMapMarkers() {
+                if (!this.initMap() || !this.markerLayer) return;
+                this.markerLayer.clearLayers();
+
+                const q = (this.filterQuery || '').trim().toLowerCase();
+                const sev = this.levelFilter || 'all';
+                const bounds = L.latLngBounds([]);
+                let plottedCountries = 0;
+                let plottedHubs = 0;
+                let skippedCountries = 0;
+
+                // 1. Selected locality ring highlight (when Brazil state or specific country)
+                const loc = this.selectedLocality || { type: 'country', code: 'BR', label: 'Brasil' };
+                let selCoord = null;
+                let selTitle = loc.label;
+                if (loc.type === 'region' && this.BR_REGION_COORDS[loc.code]) {
+                    const r = this.BR_REGION_COORDS[loc.code];
+                    selCoord = [r[0], r[1]];
+                    selTitle = r[2] || loc.label;
+                } else if (loc.type === 'country' && this.COUNTRY_COORDS[String(loc.code).toUpperCase()]) {
+                    selCoord = this.COUNTRY_COORDS[String(loc.code).toUpperCase()];
+                }
+                if (selCoord) {
+                    L.circleMarker(selCoord, {
+                        radius: 14,
+                        color: '#06b6d4',
+                        weight: 2.5,
+                        dashArray: '4 3',
+                        fillColor: '#06b6d4',
+                        fillOpacity: 0.14
+                    })
+                    .bindPopup(`<div class="text-xs space-y-1"><div class="font-bold text-cyan-600 dark:text-cyan-400">Localidade Selecionada</div><div class="font-semibold">${escapeHtml(selTitle)}</div></div>`)
+                    .addTo(this.markerLayer);
+                }
+
+                // 2. Global IODA outages
+                let worldItems = [...(this.lastWorldOutages || [])];
+                if (sev === 'issues') worldItems = worldItems.filter(ev => ev.level === 'critical');
+                if (q) worldItems = worldItems.filter(ev => `${ev.name} ${ev.code} ${ev.datasource} ${ev.detail}`.toLowerCase().includes(q));
+
+                for (const ev of worldItems) {
+                    const code = String(ev.code || '').toUpperCase();
+                    const coord = this.COUNTRY_COORDS[code];
+                    if (!coord) { skippedCountries++; continue; }
+                    plottedCountries++;
+                    bounds.extend(coord);
+                    const isCrit = ev.level === 'critical';
+                    const colorHex = isCrit ? '#f43f5e' : '#f59e0b';
+                    const marker = L.marker(coord, {
+                        icon: this.createPinIcon(colorHex, isCrit ? 16 : 13, isCrit),
+                        zIndexOffset: isCrit ? 600 : 300
+                    });
+                    const extHref = `https://ioda.inetintel.cc.gatech.edu/country/${encodeURIComponent(code)}`;
+                    marker.bindPopup(`
+                        <div class="text-xs space-y-1.5 min-w-[180px]">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold">${escapeHtml(ev.name)} (${escapeHtml(code)})</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${isCrit ? 'bg-rose-500/20 text-rose-500' : 'bg-amber-500/20 text-amber-500'}">${isCrit ? 'Crítico' : 'Alerta'}</span>
+                            </div>
+                            <div class="text-[11px] opacity-80 font-mono">${escapeHtml(ev.datasource)} · ${escapeHtml(ev.detail)}</div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="button" data-ioda-map-pick="country:${escapeHtml(code)}" data-ioda-map-label="${escapeHtml(ev.name)}" class="px-2 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-bold transition">Filtrar localidade</button>
+                                <a href="${extHref}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-semibold text-cyan-500 hover:underline">Abrir IODA ↗</a>
+                            </div>
+                        </div>
+                    `);
+                    marker.addTo(this.markerLayer);
+                }
+
+                // 3. OpenCDN NIC.br Hubs in Brazil
+                const hubs = this.lastOpenCdn?.hubs || [];
+                for (const h of hubs) {
+                    const normName = this.normalizeGeoKey(h.name);
+                    if (q && !`${normName} opencdn nic.br`.includes(q)) continue;
+                    const coord = this.OPENCDN_HUB_COORDS[normName];
+                    if (!coord) continue;
+                    plottedHubs++;
+                    if (h.hasIssue) bounds.extend(coord);
+                    const colorHex = h.maxStatus >= 4 ? '#f43f5e' : h.hasIssue ? '#f97316' : '#10b981';
+                    const marker = L.marker(coord, {
+                        icon: this.createPinIcon(colorHex, h.hasIssue ? 15 : 11, h.hasIssue),
+                        zIndexOffset: h.hasIssue ? 550 : 150
+                    });
+                    const compsHtml = (h.components || []).slice(0, 6).map(c =>
+                        `<div class="flex justify-between gap-2 text-[10px]"><span class="truncate">${escapeHtml(c.name)}</span><span class="font-bold ${c.status > 1 ? 'text-amber-500' : 'text-emerald-500'}">${escapeHtml(c.statusName)}</span></div>`
+                    ).join('');
+                    marker.bindPopup(`
+                        <div class="text-xs space-y-1.5 min-w-[190px]">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold">OpenCDN · ${escapeHtml(h.name)}</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ${h.hasIssue ? 'bg-amber-500/20 text-amber-500' : 'bg-emerald-500/20 text-emerald-500'}">${h.hasIssue ? 'Degradado' : 'OK'}</span>
+                            </div>
+                            <div class="space-y-0.5 border-t border-slate-500/20 pt-1">${compsHtml}</div>
+                        </div>
+                    `);
+                    marker.addTo(this.markerLayer);
+                }
+
+                this.issueBounds = bounds;
+                const statsEl = document.getElementById('ioda-map-stats');
+                if (statsEl) statsEl.textContent = `${plottedCountries} países em alerta · ${plottedHubs} hubs OpenCDN`;
+                const noteEl = document.getElementById('ioda-map-unmapped-note');
+                if (noteEl) {
+                    noteEl.textContent = skippedCountries > 0
+                        ? `${skippedCountries} registro(s) sem coordenada · Clique nos pinos para inspecionar`
+                        : 'Clique em qualquer pino para detalhes e filtro';
+                }
+            },
 
             extractLatestSignal(signalsList, datasource) {
                 const entry = (Array.isArray(signalsList) ? signalsList : []).find(s => s?.datasource === datasource);
@@ -11266,6 +11668,9 @@
                     if (a.level !== 'critical' && a.level !== 'warning') continue;
                     const code = a.entity?.code;
                     if (!code) continue;
+                    const pctDrop = (a.historyValue > 0 && typeof a.value === 'number')
+                        ? Math.round(((a.value - a.historyValue) / a.historyValue) * 100)
+                        : null;
                     map.set(code, {
                         code,
                         name: a.entity?.name || code,
@@ -11273,9 +11678,9 @@
                         datasource: a.datasource || 'ioda',
                         time: Number(a.time || 0),
                         detail: a.historyValue
-                            ? `${this.formatCompact(a.value)} vs normal ${this.formatCompact(a.historyValue)} (${a.condition || a.level})`
+                            ? `${this.formatCompact(a.value)} vs normal ${this.formatCompact(a.historyValue)}${pctDrop !== null ? ` (${pctDrop}%)` : ''}`
                             : (a.condition || a.level),
-                        score: a.level === 'critical' ? 2 : 1
+                        score: a.level === 'critical' ? 1000000 : 100000
                     });
                 }
                 for (const ev of (Array.isArray(countryEvents) ? countryEvents : [])) {
@@ -11294,7 +11699,7 @@
                         score: Number(ev.score || 0)
                     });
                 }
-                return [...map.values()].sort((a, b) => (b.score - a.score) || (b.time - a.time)).slice(0, 12);
+                return [...map.values()].sort((a, b) => (b.score - a.score) || (b.time - a.time)).slice(0, 30);
             },
 
             async fetchJson(url) {
@@ -11309,6 +11714,274 @@
                 }
             },
 
+            async loadLocalitiesCatalog() {
+                if (this.catalogLoaded) return;
+                const sel = document.getElementById('ioda-locality-select');
+                if (!sel) return;
+                try {
+                    const [regRes, cntRes] = await Promise.allSettled([
+                        this.fetchJson(`${this.baseUrl}/entities/query?entityType=region&relatedTo=country/BR&limit=35`),
+                        this.fetchJson(`${this.baseUrl}/entities/query?entityType=country&limit=260`)
+                    ]);
+
+                    const brRegions = regRes.status === 'fulfilled'
+                        ? (regRes.value?.data || []).filter(r => r?.code && r?.name && !String(r.name).toLowerCase().includes('unknown')).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+                        : [];
+
+                    const countries = cntRes.status === 'fulfilled'
+                        ? (cntRes.value?.data || []).filter(c => c?.code && c?.name && c.code !== 'BR').sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+                        : [];
+
+                    if (!brRegions.length && !countries.length) return;
+
+                    const featuredCodes = ['US', 'PT', 'AR', 'CL', 'CO', 'MX', 'GB', 'DE', 'FR', 'ES', 'IT', 'JP', 'CN', 'IN', 'AU', 'CA', 'UA', 'IR', 'GE', 'TR', 'CI'];
+                    const featured = featuredCodes
+                        .map(code => countries.find(c => c.code === code))
+                        .filter(Boolean);
+                    const featuredSet = new Set(featured.map(c => c.code));
+                    const others = countries.filter(c => !featuredSet.has(c.code));
+
+                    const brGroup = document.getElementById('ioda-loc-group-br-states');
+                    const worldFeaturedGroup = document.getElementById('ioda-loc-group-world-top');
+                    const worldAllGroup = document.getElementById('ioda-loc-group-world-all');
+
+                    if (brGroup && brRegions.length) {
+                        brGroup.innerHTML = brRegions.map(r => `<option value="region:${escapeHtml(r.code)}">BR · ${escapeHtml(r.name)}</option>`).join('');
+                    }
+                    if (worldFeaturedGroup && featured.length) {
+                        worldFeaturedGroup.innerHTML = featured.map(c => `<option value="country:${escapeHtml(c.code)}">${escapeHtml(c.name)} (${escapeHtml(c.code)})</option>`).join('');
+                    }
+                    if (worldAllGroup && others.length) {
+                        worldAllGroup.innerHTML = others.map(c => `<option value="country:${escapeHtml(c.code)}">${escapeHtml(c.name)} (${escapeHtml(c.code)})</option>`).join('');
+                    }
+
+                    const curVal = `${this.selectedLocality.type}:${this.selectedLocality.code}`;
+                    if ([...sel.options].some(o => o.value === curVal)) sel.value = curVal;
+                    this.catalogLoaded = true;
+                } catch (_) {}
+            },
+
+            async fetchOpenCdnStatus() {
+                const [compRes, grpRes, incRes] = await Promise.allSettled([
+                    this.fetchJson(`${this.openCdnBase}/components?per_page=100`),
+                    this.fetchJson(`${this.openCdnBase}/components/groups?per_page=50`),
+                    this.fetchJson(`${this.openCdnBase}/incidents?per_page=6&sort=id&order=desc`)
+                ]);
+
+                const components = compRes.status === 'fulfilled' ? (compRes.value?.data || []) : [];
+                const groups = grpRes.status === 'fulfilled' ? (grpRes.value?.data || []) : [];
+                const incidents = incRes.status === 'fulfilled' ? (incRes.value?.data || []) : [];
+
+                if (!components.length && !groups.length) return null;
+
+                const groupMap = new Map(groups.map(g => [g.id, g.name || `Hub ${g.id}`]));
+                const hubsMap = new Map();
+                for (const c of components) {
+                    const gName = groupMap.get(c.group_id) || 'OpenCDN Nacional';
+                    if (!hubsMap.has(c.group_id || 0)) {
+                        hubsMap.set(c.group_id || 0, { id: c.group_id || 0, name: gName.replace(/^OpenCDN\s*-\s*/i, ''), fullName: gName, components: [], hasIssue: false, maxStatus: 1 });
+                    }
+                    const hub = hubsMap.get(c.group_id || 0);
+                    hub.components.push({
+                        name: c.name,
+                        status: Number(c.status || 1),
+                        statusName: c.status_name || 'Operacional'
+                    });
+                    if (Number(c.status || 1) > 1) {
+                        hub.hasIssue = true;
+                        hub.maxStatus = Math.max(hub.maxStatus, Number(c.status || 1));
+                    }
+                }
+
+                const hubs = [...hubsMap.values()];
+                const issueHubs = hubs.filter(h => h.hasIssue);
+                const degradedComponents = components.filter(c => Number(c.status || 1) > 1);
+
+                return {
+                    hubs,
+                    issueHubs,
+                    degradedCount: degradedComponents.length,
+                    totalComponents: components.length,
+                    incidents
+                };
+            },
+
+            renderOpenCdnPanel(openCdn) {
+                const badge = document.getElementById('ioda-opencdn-badge');
+                const hubsBox = document.getElementById('ioda-opencdn-hubs');
+                const incBox = document.getElementById('ioda-opencdn-incidents');
+                const countEl = document.getElementById('ioda-opencdn-summary-count');
+
+                if (!openCdn) {
+                    if (badge) {
+                        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500';
+                        badge.textContent = 'OpenCDN: Indisponível';
+                    }
+                    if (hubsBox) hubsBox.innerHTML = `<div class="col-span-full text-[11px] text-slate-400 py-2">Não foi possível consultar status.opencdn.nic.br agora.</div>`;
+                    if (incBox) incBox.innerHTML = '';
+                    return;
+                }
+
+                if (badge) {
+                    if (openCdn.degradedCount > 0) {
+                        const isMajor = openCdn.hubs.some(h => h.maxStatus >= 4);
+                        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${isMajor ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`;
+                        badge.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i>OpenCDN BR: ${openCdn.issueHubs.length} hub(s) com alerta`;
+                    } else {
+                        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                        badge.innerHTML = `<i class="fas fa-server mr-1"></i>OpenCDN NIC.br: ${openCdn.hubs.length}/${openCdn.hubs.length} Hubs OK`;
+                    }
+                }
+
+                if (countEl) {
+                    countEl.textContent = `${openCdn.hubs.length - openCdn.issueHubs.length}/${openCdn.hubs.length} hubs operacionais · ${openCdn.totalComponents} serviços`;
+                }
+
+                if (hubsBox) {
+                    hubsBox.innerHTML = openCdn.hubs.map(hub => {
+                        const borderCls = hub.maxStatus >= 4
+                            ? 'border-rose-500/40 bg-rose-500/5'
+                            : hub.hasIssue
+                                ? 'border-amber-500/40 bg-amber-500/5'
+                                : 'border-slate-200/70 dark:border-slate-700/70 bg-white dark:bg-slate-900';
+                        const statusPill = hub.hasIssue
+                            ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${hub.maxStatus >= 4 ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}">Alerta</span>`
+                            : `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">OK</span>`;
+
+                        const layersHtml = hub.components.map(c => {
+                            const dotCls = c.status >= 4 ? 'bg-rose-500' : c.status > 1 ? 'bg-amber-500' : 'bg-emerald-500';
+                            return `<span class="inline-flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-300" title="${escapeHtml(c.name)}: ${escapeHtml(c.statusName)}"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>${escapeHtml(c.name)}</span>`;
+                        }).join('');
+
+                        return `
+                            <div class="p-2.5 rounded-xl border ${borderCls} space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-xs text-slate-800 dark:text-slate-100 truncate">${escapeHtml(hub.name)}</span>
+                                    ${statusPill}
+                                </div>
+                                <div class="flex flex-wrap gap-x-2.5 gap-y-1">${layersHtml}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (incBox) {
+                    const incs = (openCdn.incidents || []).slice(0, 4);
+                    incBox.innerHTML = incs.length ? incs.map(inc => {
+                        const isResolved = String(inc.human_status || '').toLowerCase().includes('resolv');
+                        const badgeCls = isResolved ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+                        return `
+                            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-[11px] text-slate-800 dark:text-slate-100 truncate">${escapeHtml(inc.name || 'Incidente OpenCDN')}</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(String(inc.occurred_at || '').slice(0, 16))} · ${escapeHtml(stripHtml(inc.message || '').slice(0, 95))}</div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${badgeCls}">${escapeHtml(inc.human_status || 'Registro')}</span>
+                            </div>
+                        `;
+                    }).join('') : `<div class="text-[11px] text-slate-400">Sem incidentes recentes registrados no OpenCDN NIC.br.</div>`;
+                }
+            },
+
+            renderFilteredLists() {
+                const q = (this.filterQuery || '').trim().toLowerCase();
+                const sev = this.levelFilter || 'all';
+
+                const locList = document.getElementById('ioda-br-alerts-list');
+                const locCountEl = document.getElementById('ioda-br-alerts-count');
+                let locItems = [...(this.lastLocalityAlerts || [])];
+                if (sev === 'issues') {
+                    locItems = locItems.filter(a => a.level === 'critical' || a.level === 'warning');
+                }
+                if (q) {
+                    locItems = locItems.filter(a => {
+                        const ent = a.entity || {};
+                        const hay = `${ent.attrs?.org || ''} ${ent.name || ''} AS${ent.code || ''} ${a.datasource || ''}`.toLowerCase();
+                        return hay.includes(q);
+                    });
+                }
+
+                const activeLocCount = locItems.filter(a => a.level === 'critical' || a.level === 'warning').length;
+                if (locCountEl) locCountEl.textContent = `${activeLocCount} alerta(s) · ${locItems.length} exibido(s)`;
+                if (locList) {
+                    const shown = locItems.slice(0, 30);
+                    locList.innerHTML = shown.length ? shown.map(item => {
+                        const ent = item.entity || {};
+                        const label = ent.attrs?.org || ent.name || `${ent.type?.toUpperCase() || 'ENT'} ${ent.code || ''}`;
+                        const codeLabel = ent.type === 'asn' ? `AS${ent.code}` : (ent.code || '');
+                        const isCrit = item.level === 'critical';
+                        const isWarn = item.level === 'warning';
+                        const badgeCls = isCrit ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : isWarn ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                        const timeTxt = item.time ? new Date(item.time * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+                        const valInfo = item.historyValue ? `${this.formatCompact(item.value)}/${this.formatCompact(item.historyValue)}` : '';
+                        const pctDrop = (item.historyValue > 0 && typeof item.value === 'number' && item.value < item.historyValue)
+                            ? ` (${Math.round(((item.value - item.historyValue) / item.historyValue) * 100)}%)`
+                            : '';
+                        const ipEst = ent.attrs?.ip_count ? ` · ~${this.formatCompact(Number(ent.attrs.ip_count))} IPs` : '';
+                        const extHref = ent.type === 'asn' && ent.code
+                            ? `https://ioda.inetintel.cc.gatech.edu/asn/${encodeURIComponent(ent.code)}`
+                            : `https://ioda.inetintel.cc.gatech.edu/${encodeURIComponent(this.selectedLocality.type)}/${encodeURIComponent(this.selectedLocality.code)}`;
+                        return `
+                            <a href="${extHref}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 hover:border-cyan-500/40 transition">
+                                <div class="min-w-0">
+                                    <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(label)}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(codeLabel)} · ${escapeHtml(item.datasource || 'ioda')}${valInfo ? ' · ' + escapeHtml(valInfo + pctDrop) : ''}${escapeHtml(ipEst)} · ${timeTxt}</div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeCls}">${escapeHtml(item.level || 'info')}</span>
+                            </a>
+                        `;
+                    }).join('') : `<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">Nenhuma anomalia encontrada em ${escapeHtml(this.selectedLocality.label)} com o filtro atual.</div>`;
+                }
+
+                const worldList = document.getElementById('ioda-world-events-list');
+                const worldCountEl = document.getElementById('ioda-world-events-count');
+                let worldItems = [...(this.lastWorldOutages || [])];
+                if (sev === 'issues') {
+                    worldItems = worldItems.filter(ev => ev.level === 'critical');
+                }
+                if (q) {
+                    worldItems = worldItems.filter(ev => `${ev.name} ${ev.code} ${ev.datasource} ${ev.detail}`.toLowerCase().includes(q));
+                }
+                if (worldCountEl) worldCountEl.textContent = `${worldItems.length} país(es)`;
+                if (worldList) {
+                    const shownWorld = worldItems.slice(0, 25);
+                    worldList.innerHTML = shownWorld.length ? shownWorld.map(ev => {
+                        const isCrit = ev.level === 'critical';
+                        const badgeCls = isCrit ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+                        const safeCode = encodeURIComponent(ev.code);
+                        return `
+                            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 hover:border-cyan-500/40 transition">
+                                <a href="https://ioda.inetintel.cc.gatech.edu/country/${safeCode}" target="_blank" rel="noopener noreferrer" class="min-w-0 flex-1">
+                                    <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(ev.name)} <span class="text-[10px] font-mono text-slate-400">(${escapeHtml(ev.code)})</span></div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ev.datasource)} · ${escapeHtml(ev.detail)}</div>
+                                </a>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" data-ioda-pick-loc="country:${escapeHtml(ev.code)}" data-ioda-pick-label="${escapeHtml(ev.name)}" title="Inspecionar esta localidade" class="px-2 py-0.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold transition">Filtrar</button>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeCls}">${isCrit ? 'Crítico' : 'Alerta'}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : `<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">Nenhum evento global encontrado com este filtro.</div>`;
+                }
+                this.renderMapMarkers();
+            },
+
+            async setLocality(type, code, label) {
+                this.selectedLocality = { type: type || 'country', code: code || 'BR', label: label || code || 'Brasil' };
+                const sel = document.getElementById('ioda-locality-select');
+                const val = `${this.selectedLocality.type}:${this.selectedLocality.code}`;
+                if (sel && [...sel.options].some(o => o.value === val)) sel.value = val;
+                if (this.map) {
+                    const coord = this.selectedLocality.type === 'region'
+                        ? this.BR_REGION_COORDS[this.selectedLocality.code]
+                        : this.COUNTRY_COORDS[String(this.selectedLocality.code || '').toUpperCase()];
+                    if (coord) {
+                        this.map.flyTo([coord[0], coord[1]], this.selectedLocality.type === 'region' ? 5 : 4, { duration: 0.7 });
+                    }
+                }
+                await this.loadHealth({ force: true });
+            },
+
             async loadHealth({ force = false } = {}) {
                 if (this.loading) return;
                 if (!force && this.lastFetchedAt && (Date.now() - this.lastFetchedAt < this.cacheTtlMs)) return;
@@ -11317,46 +11990,75 @@
                 const icon = document.getElementById('ioda-refresh-icon');
                 icon?.classList.add('fa-spin');
 
+                const loc = this.selectedLocality || { type: 'country', code: 'BR', label: 'Brasil (Nacional)' };
+                const isBrNational = loc.type === 'country' && loc.code === 'BR';
                 const now = Math.floor(Date.now() / 1000);
                 const from6h = now - 6 * 3600;
                 const from24h = now - 24 * 3600;
 
-                try {
-                    const [brSigRes, brCountryAlertsRes, brRelatedAlertsRes, globalAlertsRes, globalEventsRes] = await Promise.allSettled([
-                        this.fetchJson(`${this.baseUrl}/signals/raw/country/BR?from=${from6h}&until=${now}&maxPoints=12`),
-                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from24h}&until=${now}&entityType=country&entityCode=BR&limit=20`),
-                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from24h}&until=${now}&relatedTo=country/BR&limit=40`),
-                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from6h}&until=${now}&entityType=country&limit=50`),
-                        this.fetchJson(`${this.baseUrl}/outages/events?from=${from24h}&until=${now}&entityType=country&limit=20`)
-                    ]);
+                // Carrega catálogo de estados/países em paralelo sem travar UI
+                this.loadLocalitiesCatalog();
 
-                    const brSignals = brSigRes.status === 'fulfilled' ? (brSigRes.value?.data?.[0] || []) : [];
-                    const brCountryAlerts = brCountryAlertsRes.status === 'fulfilled' ? (brCountryAlertsRes.value?.data || []) : [];
-                    const brRelatedAlerts = brRelatedAlertsRes.status === 'fulfilled' ? (brRelatedAlertsRes.value?.data || []) : [];
+                try {
+                    const requests = [
+                        this.fetchJson(`${this.baseUrl}/signals/raw/${encodeURIComponent(loc.type)}/${encodeURIComponent(loc.code)}?from=${from6h}&until=${now}&maxPoints=12`),
+                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from24h}&until=${now}&entityType=${encodeURIComponent(loc.type)}&entityCode=${encodeURIComponent(loc.code)}&limit=30`),
+                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from24h}&until=${now}&relatedTo=${encodeURIComponent(loc.type)}/${encodeURIComponent(loc.code)}&limit=80`),
+                        this.fetchJson(`${this.baseUrl}/outages/alerts?from=${from6h}&until=${now}&entityType=country&limit=100`),
+                        this.fetchJson(`${this.baseUrl}/outages/events?from=${from24h}&until=${now}&entityType=country&limit=40`),
+                        this.fetchOpenCdnStatus().catch(() => null)
+                    ];
+
+                    const [locSigRes, locEntityAlertsRes, locRelatedAlertsRes, globalAlertsRes, globalEventsRes, openCdnRes] = await Promise.allSettled(requests);
+
+                    const locSignals = locSigRes.status === 'fulfilled' ? (locSigRes.value?.data?.[0] || []) : [];
+                    const locEntityAlerts = locEntityAlertsRes.status === 'fulfilled' ? (locEntityAlertsRes.value?.data || []) : [];
+                    const locRelatedAlerts = locRelatedAlertsRes.status === 'fulfilled' ? (locRelatedAlertsRes.value?.data || []) : [];
                     const globalAlerts = globalAlertsRes.status === 'fulfilled' ? (globalAlertsRes.value?.data || []) : [];
                     const globalEvents = globalEventsRes.status === 'fulfilled' ? (globalEventsRes.value?.data || []) : [];
+                    const openCdn = openCdnRes.status === 'fulfilled' ? openCdnRes.value : null;
 
-                    const allFailed = [brSigRes, brCountryAlertsRes, brRelatedAlertsRes, globalAlertsRes, globalEventsRes].every(r => r.status === 'rejected');
-                    if (allFailed) throw new Error('Falha ao consultar API CAIDA IODA.');
+                    const allIodaFailed = [locSigRes, locEntityAlertsRes, locRelatedAlertsRes, globalAlertsRes, globalEventsRes].every(r => r.status === 'rejected');
+                    if (allIodaFailed && !openCdn) throw new Error('Falha ao consultar API CAIDA IODA / OpenCDN.');
 
-                    const bgpVal = this.extractLatestSignal(brSignals, 'bgp');
-                    const pingVal = this.extractLatestSignal(brSignals, 'ping-slash24');
-                    const gtrNorm = this.extractLatestSignal(brSignals, 'gtr-norm');
+                    const bgpVal = this.extractLatestSignal(locSignals, 'bgp');
+                    const pingVal = this.extractLatestSignal(locSignals, 'ping-slash24');
+                    const gtrNorm = this.extractLatestSignal(locSignals, 'gtr-norm');
+                    const meritVal = this.extractLatestSignal(locSignals, 'merit-nt');
 
-                    const brNationalActive = this.summarizeCountryAlerts(brCountryAlerts).filter(a => a.level === 'critical' || a.level === 'warning');
-                    const brRelatedSummarized = this.summarizeCountryAlerts(brRelatedAlerts);
-                    const brRelatedActive = brRelatedSummarized.filter(a => a.level === 'critical' || a.level === 'warning');
+                    const locMacroActive = this.summarizeCountryAlerts(locEntityAlerts).filter(a => a.level === 'critical' || a.level === 'warning');
+                    const locRelatedSummarized = this.summarizeCountryAlerts(locRelatedAlerts);
+                    const locRelatedActive = locRelatedSummarized.filter(a => a.level === 'critical' || a.level === 'warning');
                     const worldOutages = this.mergeGlobalOutages(globalAlerts, globalEvents);
                     const worldCritCount = worldOutages.filter(o => o.level === 'critical').length;
 
-                    // Update KPI cards
+                    this.lastLocalityAlerts = locRelatedSummarized;
+                    this.lastWorldOutages = worldOutages;
+                    this.lastOpenCdn = openCdn;
+
+                    // Update KPI labels & values
+                    const shortLoc = loc.type === 'region' ? loc.label.replace(/^BR · /, '') : (loc.code === 'BR' ? 'Brasil' : loc.code);
+                    const kpiTitleEl = document.getElementById('ioda-loc-kpi-title');
+                    const bgpTitleEl = document.getElementById('ioda-loc-bgp-title');
+                    const pingTitleEl = document.getElementById('ioda-loc-ping-title');
+                    const gtrTitleEl = document.getElementById('ioda-loc-gtr-title');
+                    const alertsPanelTitle = document.getElementById('ioda-loc-alerts-heading');
+                    const exploreLink = document.getElementById('ioda-explore-link');
+
+                    if (kpiTitleEl) kpiTitleEl.textContent = `${shortLoc} (${loc.type === 'region' ? 'Estado' : 'País'})`;
+                    if (bgpTitleEl) bgpTitleEl.textContent = `Rotas BGP (${shortLoc})`;
+                    if (pingTitleEl) pingTitleEl.textContent = `Blocos Ping /24 (${shortLoc})`;
+                    if (gtrTitleEl) gtrTitleEl.textContent = gtrNorm !== null ? `Tráfego GTR (${shortLoc})` : `Telescópio Darknet (${shortLoc})`;
+                    if (alertsPanelTitle) alertsPanelTitle.textContent = `Alertas em ${shortLoc} (ASNs & Redes · 24h)`;
+                    if (exploreLink) exploreLink.href = `https://ioda.inetintel.cc.gatech.edu/${encodeURIComponent(loc.type)}/${encodeURIComponent(loc.code)}`;
+
                     const brStatusEl = document.getElementById('ioda-br-status-val');
                     if (brStatusEl) {
-                        if (brNationalActive.length > 0) {
-                            brStatusEl.textContent = brNationalActive.some(a => a.level === 'critical') ? 'Instabilidade Crítica' : 'Alerta Nacional';
+                        if (locMacroActive.length > 0) {
+                            brStatusEl.textContent = locMacroActive.some(a => a.level === 'critical') ? 'Instabilidade Crítica' : 'Alerta Regional';
                             brStatusEl.className = 'text-sm font-extrabold mt-1 text-rose-600 dark:text-rose-400';
-                        } else if (brRelatedActive.length > 0) {
-                            brStatusEl.textContent = `Estável (${brRelatedActive.length} ASNs em alerta)`;
+                        } else if (locRelatedActive.length > 0) {
+                            brStatusEl.textContent = `Estável (${locRelatedActive.length} ASNs em alerta)`;
                             brStatusEl.className = 'text-sm font-extrabold mt-1 text-amber-600 dark:text-amber-400';
                         } else {
                             brStatusEl.textContent = 'Operacional';
@@ -11369,24 +12071,24 @@
                     const pingEl = document.getElementById('ioda-br-ping-val');
                     if (pingEl) pingEl.textContent = pingVal !== null ? this.formatCompact(pingVal) : '--';
                     const gtrEl = document.getElementById('ioda-br-gtr-val');
-                    if (gtrEl) gtrEl.textContent = gtrNorm !== null ? `${Math.round(gtrNorm * 100)}%` : '--';
+                    if (gtrEl) gtrEl.textContent = gtrNorm !== null ? `${Math.round(gtrNorm * 100)}%` : (meritVal !== null ? this.formatCompact(meritVal) : '--');
 
-                    // Update top badges
+                    // Update collapsed header badges
                     const brBadge = document.getElementById('ioda-br-badge');
                     const worldBadge = document.getElementById('ioda-world-badge');
                     const iconBox = document.getElementById('ioda-status-icon-box');
                     const summaryEl = document.getElementById('ioda-top-summary');
 
                     if (brBadge) {
-                        if (brNationalActive.length > 0) {
+                        if (locMacroActive.length > 0) {
                             brBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400';
-                            brBadge.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i>Brasil: Instabilidade Nacional`;
-                        } else if (brRelatedActive.length > 0) {
+                            brBadge.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i>${escapeHtml(shortLoc)}: Instabilidade`;
+                        } else if (locRelatedActive.length > 0) {
                             brBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400';
-                            brBadge.innerHTML = `<i class="fas fa-signal mr-1"></i>Brasil: ${brRelatedActive.length} alerta(s) regional/ASN`;
+                            brBadge.innerHTML = `<i class="fas fa-signal mr-1"></i>${escapeHtml(shortLoc)}: ${locRelatedActive.length} alerta(s) ASN`;
                         } else {
                             brBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-                            brBadge.innerHTML = `<i class="fas fa-check-circle mr-1"></i>Brasil: Conectividade Normal`;
+                            brBadge.innerHTML = `<i class="fas fa-check-circle mr-1"></i>${escapeHtml(shortLoc)}: Normal`;
                         }
                     }
 
@@ -11403,91 +12105,49 @@
                         }
                     }
 
+                    this.renderOpenCdnPanel(openCdn);
+                    this.renderFilteredLists();
+
                     if (iconBox) {
-                        const hasCritical = brNationalActive.length > 0 || worldCritCount > 0;
-                        const hasWarn = brRelatedActive.length > 0 || worldOutages.length > 0;
+                        const hasCritical = locMacroActive.length > 0 || worldCritCount > 0 || (openCdn?.hubs?.some(h => h.maxStatus >= 4));
+                        const hasWarn = locRelatedActive.length > 0 || worldOutages.length > 0 || (openCdn?.degradedCount > 0);
                         iconBox.className = `w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${hasCritical ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : hasWarn ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`;
                     }
 
                     if (summaryEl) {
-                        const brSignalsTxt = `BR · BGP ${this.formatCompact(bgpVal)} | Ping /24 ${this.formatCompact(pingVal)}${gtrNorm !== null ? ` | GTR ${Math.round(gtrNorm * 100)}%` : ''}`;
-                        const brNames = brRelatedActive.slice(0, 2).map(a => {
+                        const locSignalsTxt = `${shortLoc} · BGP ${this.formatCompact(bgpVal)} | Ping /24 ${this.formatCompact(pingVal)}${gtrNorm !== null ? ` | GTR ${Math.round(gtrNorm * 100)}%` : ''}`;
+                        const asnNames = locRelatedActive.slice(0, 2).map(a => {
                             const ent = a.entity || {};
                             return ent.attrs?.org || (ent.type === 'asn' ? `AS${ent.code}` : ent.name || ent.code);
                         }).filter(Boolean);
-                        const brDetailTxt = brNationalActive.length
-                            ? `Alerta nacional: ${brNationalActive.map(a => a.datasource).join(', ')}`
-                            : (brNames.length ? `Alertas BR: ${brNames.join(', ')}${brRelatedActive.length > 2 ? ` +${brRelatedActive.length - 2}` : ''}` : 'BR sem alertas ASNs');
+                        const locDetailTxt = locMacroActive.length
+                            ? `Alerta ${shortLoc}: ${locMacroActive.map(a => a.datasource).join(', ')}`
+                            : (asnNames.length ? `Alertas ${shortLoc}: ${asnNames.join(', ')}${locRelatedActive.length > 2 ? ` +${locRelatedActive.length - 2}` : ''}` : `${shortLoc} sem alertas ASNs`);
+                        const openCdnTxt = openCdn
+                            ? (openCdn.degradedCount > 0 ? `OpenCDN BR: ${openCdn.issueHubs.map(h => h.name).join(', ')}` : `OpenCDN NIC.br OK (${openCdn.hubs.length} hubs)`)
+                            : '';
                         const topWorldTxt = worldOutages.length
                             ? `Globais: ${worldOutages.slice(0, 3).map(o => `${o.name} (${o.datasource})`).join(', ')}${worldOutages.length > 3 ? ` +${worldOutages.length - 3}` : ''}`
                             : 'Mundo sem apagões ativos (6h)';
-                        summaryEl.textContent = `${brSignalsTxt} · ${brDetailTxt} — ${topWorldTxt}`;
-                    }
-
-                    // Render Brazil alerts list
-                    const brList = document.getElementById('ioda-br-alerts-list');
-                    const brCountEl = document.getElementById('ioda-br-alerts-count');
-                    const brItemsToShow = (brRelatedActive.length ? brRelatedActive : brRelatedSummarized).slice(0, 12);
-                    if (brCountEl) brCountEl.textContent = `${brRelatedActive.length} ativo(s)`;
-                    if (brList) {
-                        brList.innerHTML = brItemsToShow.length ? brItemsToShow.map(item => {
-                            const ent = item.entity || {};
-                            const label = ent.attrs?.org || ent.name || `${ent.type?.toUpperCase() || 'ENT'} ${ent.code || ''}`;
-                            const codeLabel = ent.type === 'asn' ? `AS${ent.code}` : (ent.code || '');
-                            const isCrit = item.level === 'critical';
-                            const isWarn = item.level === 'warning';
-                            const badgeCls = isCrit ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : isWarn ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
-                            const timeTxt = item.time ? new Date(item.time * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-                            const valInfo = item.historyValue ? `${this.formatCompact(item.value)}/${this.formatCompact(item.historyValue)}` : '';
-                            return `
-                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70">
-                                    <div class="min-w-0">
-                                        <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(label)}</div>
-                                        <div class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(codeLabel)} · ${escapeHtml(item.datasource || 'ioda')} ${valInfo ? '· ' + escapeHtml(valInfo) : ''} · ${timeTxt}</div>
-                                    </div>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeCls}">${escapeHtml(item.level || 'info')}</span>
-                                </div>
-                            `;
-                        }).join('') : `<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">Nenhuma anomalia significativa em regiões ou ASNs brasileiros nas últimas 24h.</div>`;
-                    }
-
-                    // Render Global events list
-                    const worldList = document.getElementById('ioda-world-events-list');
-                    const worldCountEl = document.getElementById('ioda-world-events-count');
-                    if (worldCountEl) worldCountEl.textContent = `${worldOutages.length} país(es)`;
-                    if (worldList) {
-                        worldList.innerHTML = worldOutages.length ? worldOutages.map(ev => {
-                            const isCrit = ev.level === 'critical';
-                            const badgeCls = isCrit ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
-                            const safeCode = encodeURIComponent(ev.code);
-                            return `
-                                <a href="https://ioda.inetintel.cc.gatech.edu/country/${safeCode}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70 hover:border-cyan-500/40 transition">
-                                    <div class="min-w-0">
-                                        <div class="font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(ev.name)} <span class="text-[10px] font-mono text-slate-400">(${escapeHtml(ev.code)})</span></div>
-                                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(ev.datasource)} · ${escapeHtml(ev.detail)}</div>
-                                    </div>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeCls}">${isCrit ? 'Crítico' : 'Alerta'}</span>
-                                </a>
-                            `;
-                        }).join('') : `<div class="p-3 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-medium">Nenhuma queda de internet em grande escala detectada globalmente no momento.</div>`;
+                        summaryEl.textContent = [locSignalsTxt, locDetailTxt, openCdnTxt, topWorldTxt].filter(Boolean).join(' · ');
                     }
 
                     const updatedEl = document.getElementById('ioda-last-updated');
-                    if (updatedEl) updatedEl.textContent = `Telemetria CAIDA IODA atualizada às ${new Date().toLocaleTimeString('pt-BR')}`;
+                    if (updatedEl) updatedEl.textContent = `CAIDA IODA (${shortLoc}) & OpenCDN NIC.br atualizados às ${new Date().toLocaleTimeString('pt-BR')}`;
                     this.lastFetchedAt = Date.now();
                 } catch (_) {
                     const brBadge = document.getElementById('ioda-br-badge');
                     const worldBadge = document.getElementById('ioda-world-badge');
                     if (brBadge) {
                         brBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-500';
-                        brBadge.textContent = 'BR: Indisponível';
+                        brBadge.textContent = 'IODA: Indisponível';
                     }
                     if (worldBadge) {
                         worldBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-500';
                         worldBadge.textContent = 'Mundo: Indisponível';
                     }
                     const summaryEl = document.getElementById('ioda-top-summary');
-                    if (summaryEl) summaryEl.textContent = 'Não foi possível consultar a API pública CAIDA IODA no momento.';
+                    if (summaryEl) summaryEl.textContent = 'Não foi possível consultar CAIDA IODA / OpenCDN no momento.';
                 } finally {
                     this.loading = false;
                     icon?.classList.remove('fa-spin');
@@ -11499,6 +12159,35 @@
                     e.stopPropagation();
                     this.loadHealth({ force: true });
                 });
+                document.getElementById('ioda-locality-select')?.addEventListener('change', e => {
+                    const val = e.target.value || 'country:BR';
+                    const [type, code] = val.split(':');
+                    const optText = e.target.selectedOptions?.[0]?.textContent || code;
+                    this.setLocality(type, code, optText);
+                });
+                document.querySelectorAll('.ioda-loc-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.setLocality(btn.dataset.locType || 'country', btn.dataset.locCode || 'BR', btn.dataset.locLabel || btn.textContent.trim());
+                    });
+                });
+                document.getElementById('ioda-search-input')?.addEventListener('input', e => {
+                    this.filterQuery = e.target.value || '';
+                    this.renderFilteredLists();
+                });
+                document.getElementById('ioda-level-filter')?.addEventListener('change', e => {
+                    this.levelFilter = e.target.value || 'all';
+                    this.renderFilteredLists();
+                });
+                document.getElementById('ioda-world-events-list')?.addEventListener('click', e => {
+                    const pickBtn = e.target.closest('[data-ioda-pick-loc]');
+                    if (!pickBtn) return;
+                    const [type, code] = String(pickBtn.dataset.iodaPickLoc || '').split(':');
+                    const label = pickBtn.dataset.iodaPickLabel || code;
+                    if (type && code) this.setLocality(type, code, label);
+                });
+                document.getElementById('ioda-map-zoom-world')?.addEventListener('click', () => this.zoomMap('world'));
+                document.getElementById('ioda-map-zoom-br')?.addEventListener('click', () => this.zoomMap('br'));
+                document.getElementById('ioda-map-fit-issues')?.addEventListener('click', () => this.zoomMap('issues'));
             }
         };
 
@@ -11512,7 +12201,12 @@
                 const willOpen = body.classList.contains('hidden');
                 body.classList.toggle('hidden', !willOpen);
                 if (chev) chev.classList.toggle('rotate-180', willOpen);
-                if (willOpen) this.onOpen(key);
+                if (willOpen) {
+                    this.onOpen(key);
+                    if (key === 'ioda' && typeof IodaHealthMonitor !== 'undefined') {
+                        IodaHealthMonitor.invalidateMapSize();
+                    }
+                }
             },
 
             collapseAll() {

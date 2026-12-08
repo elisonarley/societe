@@ -56,9 +56,18 @@
             --theme-header: rgba(255, 255, 255, 0.84);
         }
 
+        html, body {
+            overflow-x: clip;
+            max-width: 100%;
+        }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
+        }
+
+        #feed-list img, #feed-list video, #feed-list iframe {
+            max-width: 100%;
         }
 
         ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -859,7 +868,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24 lg:pb-10 relative">
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-clip transition-colors duration-200 pb-24 lg:pb-10 relative">
 
     <div id="wallpaper-backdrop" aria-hidden="true"></div>
     <div id="wallpaper-overlay" aria-hidden="true"></div>
@@ -869,7 +878,7 @@
     </a>
 
     <!-- ==================== TOAST NOTIFICATIONS ==================== -->
-    <div id="toast-container" class="fixed top-20 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-20 left-4 right-4 sm:left-auto z-[90] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
     <!-- ==================== MODAL DE LOGIN OBRIGATÓRIO ==================== -->
     <div id="login-required-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
@@ -1069,7 +1078,7 @@
                 </div>
             </button>
 
-            <div id="global-search-wrap" class="flex-1 max-w-md relative">
+            <div id="global-search-wrap" class="flex-1 min-w-0 max-w-md relative">
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                 <input
                     id="global-search-input"
@@ -1083,7 +1092,7 @@
                 <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs" title="Limpar busca">
                     <i class="fas fa-times-circle"></i>
                 </button>
-                <div id="global-search-dropdown" class="hidden absolute left-0 top-full mt-2 w-full sm:w-[490px] max-w-[94vw] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden z-[90]"></div>
+                <div id="global-search-dropdown" class="hidden absolute left-0 top-full mt-2 w-full sm:w-[490px] max-w-[calc(100vw-4.5rem)] sm:max-w-none rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden z-[90]"></div>
             </div>
 
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
@@ -8353,10 +8362,112 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 'https://de2.api.radio-browser.info',
                 'https://all.api.radio-browser.info'
             ],
+            _m3uCatalogCache: new Map(),
+
+            parseRadioPlaylistsM3u(m3uText, fallbackTag = '') {
+                const lines = String(m3uText || '').split(/\r?\n/);
+                const out = [];
+                let pending = null;
+                for (const rawLine of lines) {
+                    const line = rawLine.trim();
+                    if (!line) continue;
+                    if (line.startsWith('#EXTINF:')) {
+                        const commaIdx = line.lastIndexOf(',');
+                        const title = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : 'Rádio';
+                        const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+                        const groupMatch = line.match(/group-title="([^"]*)"/i);
+                        const grp = groupMatch ? groupMatch[1] : 'Brasil';
+                        pending = {
+                            name: title || 'Rádio ao Vivo',
+                            favicon: logoMatch ? logoMatch[1] : '',
+                            country: grp,
+                            countrycode: grp.toLowerCase() === 'brazil' ? 'BR' : '',
+                            state: '',
+                            tags: fallbackTag || 'fm',
+                            bitrate: 128,
+                            codec: 'MP3',
+                            lastcheckok: 1
+                        };
+                    } else if (!line.startsWith('#') && /^https:\/\//i.test(line)) {
+                        if (!/\.(pls|m3u)(\?|$)/i.test(line)) {
+                            out.push({
+                                ...(pending || { name: 'Rádio ao Vivo', favicon: '', country: 'Brasil', countrycode: 'BR', state: '', tags: fallbackTag || 'fm', bitrate: 128, codec: 'MP3', lastcheckok: 1 }),
+                                stationuuid: `cdn_${out.length}`,
+                                url_resolved: line,
+                                hls: /\.m3u8(\?|$)/i.test(line) ? 1 : 0
+                            });
+                        }
+                        pending = null;
+                    } else if (!line.startsWith('#')) {
+                        pending = null;
+                    }
+                }
+                return out;
+            },
+
+            async fetchGithubRadioPlaylistsFallback(pathAndQuery, timeoutMs = 6500) {
+                const qIndex = pathAndQuery.indexOf('?');
+                const pathPart = qIndex === -1 ? pathAndQuery : pathAndQuery.slice(0, qIndex);
+                const params = new URLSearchParams(qIndex === -1 ? '' : pathAndQuery.slice(qIndex + 1));
+
+                let cc = (params.get('countrycode') || '').toLowerCase();
+                if (!cc && pathPart.includes('/bycountrycodeexact/')) {
+                    cc = pathPart.split('/bycountrycodeexact/')[1].split('/')[0].toLowerCase();
+                }
+                const tag = (params.get('tag') || '').toLowerCase();
+                const nameQ = (params.get('name') || '').trim().toLowerCase();
+                const stateQ = (params.get('state') || '').trim().toLowerCase();
+
+                const genreMap = {
+                    lofi: 'genres/chill.m3u',
+                    'lo-fi': 'genres/chillout.m3u',
+                    chill: 'genres/chill.m3u',
+                    chillout: 'genres/chillout.m3u',
+                    gospel: 'genres/gospel.m3u',
+                    christian: 'genres/christian.m3u',
+                    mpb: 'countries/br.m3u',
+                    'bossa nova': 'countries/br.m3u',
+                    rock: 'genres/rock.m3u',
+                    jazz: 'genres/jazz.m3u',
+                    news: 'genres/news.m3u',
+                    electronic: 'genres/electronic.m3u'
+                };
+
+                let relPath = 'top/top-500.m3u';
+                if (tag && genreMap[tag]) relPath = genreMap[tag];
+                else if (cc && cc !== 'world') relPath = `countries/${cc}.m3u`;
+
+                let parsed = this._m3uCatalogCache.get(relPath);
+                if (!parsed) {
+                    const cdnUrl = `https://cdn.jsdelivr.net/gh/AlonDrilich/radio-playlists@main/${relPath}`;
+                    const text = await fetchTextWithTimeout(cdnUrl, timeoutMs);
+                    parsed = this.parseRadioPlaylistsM3u(text, tag || cc);
+                    this._m3uCatalogCache.set(relPath, parsed);
+                }
+
+                let list = parsed;
+                const needle = (nameQ || stateQ).normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+                if (needle) {
+                    const filtered = parsed.filter(s =>
+                        `${s.name} ${s.country} ${s.tags}`.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(needle)
+                    );
+                    if (filtered.length) list = filtered;
+                }
+                return list.slice(0, 24);
+            },
 
             async fetchRadioBrowserJson(pathAndQuery, timeoutMs = 6000) {
+                // 1) Tenta proxy serverless próprio (/api/radio-browser) quando publicado na Vercel
+                if (typeof location !== 'undefined' && /^https?:/i.test(location.protocol) && !['127.0.0.1', 'localhost'].includes(location.hostname)) {
+                    try {
+                        const proxyData = await fetchJsonWithTimeout(`/api/radio-browser?endpoint=${encodeURIComponent(pathAndQuery)}`, timeoutMs);
+                        if (Array.isArray(proxyData) && proxyData.length) return proxyData;
+                    } catch (_) {}
+                }
+
+                // 2) Tenta corrida paralela entre os espelhos HTTPS públicos do Radio Browser
                 const tryBase = async (base) => {
-                    const data = await fetchJsonWithTimeout(`${base}${pathAndQuery}`, timeoutMs);
+                    const data = await fetchJsonWithTimeout(`${base}${pathAndQuery}`, Math.min(timeoutMs, 5000));
                     if (!Array.isArray(data)) throw new Error('Invalid Radio Browser payload');
                     this._rbMirror = base;
                     return data;
@@ -8364,7 +8475,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 try {
                     return await Promise.any(this.RADIO_BROWSER_MIRRORS.map(tryBase));
                 } catch (_) {
-                    return await fetchJsonWithTimeout(`https://all.api.radio-browser.info${pathAndQuery}`, timeoutMs);
+                    // 3) Fallback resiliente via catálogo GitHub AlonDrilich/radio-playlists (CC0 / jsDelivr CDN)
+                    return await this.fetchGithubRadioPlaylistsFallback(pathAndQuery, timeoutMs);
                 }
             },
 
@@ -8791,6 +8903,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             async searchRadios() {
+                const searchSeq = (this._radioSearchSeq = (this._radioSearchSeq || 0) + 1);
                 const grid = document.getElementById('radio-explorer-results');
                 if (!grid) return;
                 const localBar = document.getElementById('radio-local-bar');
@@ -8864,7 +8977,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             if (cc && cc !== 'WORLD') p.set('countrycode', cc);
                             if (stateQuery) p.set('state', stateQuery);
                             if (AppState.radioQuery) p.set('name', AppState.radioQuery);
-                            return this.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
+                            return ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
                         };
 
                         if (targetState) {
@@ -8877,13 +8990,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         if (stations.length < 8 && targetCity) {
                             const pCity = new URLSearchParams({ limit: '14', order: 'clickcount', reverse: 'true', hidebroken: 'true', name: targetCity });
                             if (cc && cc !== 'WORLD') pCity.set('countrycode', cc);
-                            try { pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${pCity.toString()}`, 6500)); } catch (_) {}
+                            try { pushUnique(await ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${pCity.toString()}`, 6500)); } catch (_) {}
                         }
                         if (stations.length < 6) {
                             const pFallback = new URLSearchParams({ limit: '14', order: 'clickcount', reverse: 'true', hidebroken: 'true' });
                             if (cc && cc !== 'WORLD') pFallback.set('countrycode', cc);
                             if (AppState.radioQuery) pFallback.set('name', AppState.radioQuery);
-                            pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${pFallback.toString()}`, 6500));
+                            pushUnique(await ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${pFallback.toString()}`, 6500));
                         }
                         stations = stations.slice(0, 14);
                     } else if (AppState.radioTag === 'gospel') {
@@ -8891,7 +9004,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             const p = new URLSearchParams({ limit: '18', order: 'clickcount', reverse: 'true', hidebroken: 'true', tag: tagVal });
                             if (useCountry && AppState.radioCountry && AppState.radioCountry !== 'WORLD') p.set('countrycode', AppState.radioCountry);
                             if (AppState.radioQuery) p.set('name', AppState.radioQuery);
-                            return this.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
+                            return ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${p.toString()}`, 6500);
                         };
                         try { pushUnique(await fetchByTag('gospel', true)); } catch (_) {}
                         if (stations.length < 10) {
@@ -8919,7 +9032,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             if (tagVal) params.set('tag', tagVal);
                             if (AppState.radioQuery) params.set('name', AppState.radioQuery);
                             try {
-                                pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
+                                pushUnique(await ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
                             } catch (e) { lastErr = e; }
                             if (stations.length >= 12) break;
                         }
@@ -8931,7 +9044,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 if (tagVal) params.set('tag', tagVal);
                                 if (AppState.radioQuery) params.set('name', AppState.radioQuery);
                                 try {
-                                    pushUnique(await this.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
+                                    pushUnique(await ContentProviders.fetchRadioBrowserJson(`/json/stations/search?${params.toString()}`, 6500));
                                 } catch (e) { lastErr = e; }
                                 if (stations.length >= 12) break;
                             }
@@ -8965,6 +9078,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         stations = stations.slice(0, 14);
                     }
 
+                    if (searchSeq !== this._radioSearchSeq) return;
                     if (!stations.length) {
                         grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhuma estação encontrada com esse filtro.</div>`;
                         return;
@@ -9013,6 +9127,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     `).join('');
                 } catch (_) {
+                    if (searchSeq !== this._radioSearchSeq) return;
                     grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Erro ao consultar Radio Browser (todos os espelhos indisponíveis no momento).</div>`;
                 }
             },
@@ -10131,10 +10246,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 `;
 
             return `
-                <article class="mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
-                    <div class="flex items-center justify-between gap-3">
+                <article class="mb-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm min-w-0 overflow-hidden ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
+                    <div class="flex items-center justify-between gap-2 sm:gap-3 min-w-0">
                         ${post.category === 'community' ? `
-                        <button type="button" class="profile-trigger flex items-center gap-3 min-w-0 text-left hover:opacity-85 transition cursor-pointer"
+                        <button type="button" class="profile-trigger flex items-center gap-2.5 sm:gap-3 min-w-0 text-left hover:opacity-85 transition cursor-pointer"
                                 data-profile-sub="${escapeHtml(post.authorSub || '')}"
                                 data-profile-name="${escapeHtml(post.author || 'Usuário')}"
                                 data-profile-picture="${escapeHtml(safeAvatarUrl)}">
@@ -10149,7 +10264,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 </div>
                             </div>
                         </button>` : `
-                        <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <img src="${escapeHtml(safeAvatarUrl)}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
                                  class="w-10 h-10 rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">
@@ -10161,25 +10276,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 </div>
                             </div>
                         </div>`}
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            ${isFresh ? '<span class="fresh-badge px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Novo</span>' : ''}
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
+                        <div class="flex items-center gap-1.5 shrink-0 max-w-[52%] sm:max-w-none">
+                            ${isFresh ? '<span class="fresh-badge px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shrink-0">Novo</span>' : ''}
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold truncate max-w-[135px] sm:max-w-[220px] ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
                                 ${escapeHtml(post.source)}
                             </span>
                             ${owner ? `
-                                <button type="button" class="edit-post-btn w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" data-id="${escapeHtml(post.id)}" title="Editar publicação">
+                                <button type="button" class="edit-post-btn w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Editar publicação">
                                     <i class="fas fa-pen text-[10px]"></i>
                                 </button>
-                                <button type="button" class="delete-post-btn w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center transition" data-id="${escapeHtml(post.id)}" title="Excluir publicação">
+                                <button type="button" class="delete-post-btn w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Excluir publicação">
                                     <i class="fas fa-trash text-[10px]"></i>
                                 </button>
                             ` : ''}
                         </div>
                     </div>
 
-                    <div class="mt-3 space-y-1.5">
-                        ${displayTitle ? `<h2 class="font-bold text-base leading-snug">${escapeHtml(displayTitle)}</h2>` : ''}
-                        ${displayBody ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(displayBody)}</p>` : ''}
+                    <div class="mt-3 space-y-1.5 min-w-0">
+                        ${displayTitle ? `<h2 class="font-bold text-base leading-snug break-words [overflow-wrap:anywhere]">${escapeHtml(displayTitle)}</h2>` : ''}
+                        ${displayBody ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words [overflow-wrap:anywhere]">${escapeHtml(displayBody)}</p>` : ''}
                         <div class="pt-1 flex items-center gap-2">
                             <button type="button" class="translate-post-btn inline-flex items-center gap-1.5 text-[11px] font-semibold accent-text hover:underline" data-id="${escapeHtml(post.id)}">
                                 <i class="fas ${isTranslating ? 'fa-circle-notch fa-spin' : 'fa-language'}"></i>
@@ -10191,19 +10306,19 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     ${mediaHtml}
                     ${attachmentHtml}
 
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 sm:gap-2">
-                            <button type="button" class="like-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="like-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}">
                                 <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i><span>${likeCount}</span>
                             </button>
-                            <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
                                 <i class="far fa-comment"></i><span>${comments.length}</span>
                             </button>
-                            <button type="button" class="save-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="save-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
                                 <i class="${isSaved ? 'fas' : 'far'} fa-bookmark"></i><span class="hidden sm:inline">${isSaved ? 'Salvo' : 'Salvar'}</span>
                             </button>
                         </div>
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center gap-1 shrink-0">
                             ${safeLink && safeLink !== '#' ? `
                                 <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(safeLink)}">
                                     <i class="fas fa-share-alt"></i>
@@ -11486,7 +11601,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 } catch (_) {}
             },
 
-            playRadio(track) {
+            playRadio(track, autoHop = 0) {
                 if (!GoogleAuth.requireAuth('Faça login com sua conta Google para ouvir rádios e usar o player Société AMP.')) return;
                 if (!track || !track.url) return;
                 const safeUrl = sanitizeUrl(track.url, '');
@@ -11572,7 +11687,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     this.startRdsPolling();
                     showToast(`Tocando: ${track.title}`, 'info');
                 };
-                const onStartErr = () => {
+                const onStartErr = (err) => {
+                    if (track.isLive !== false && AppState.radioPlaylist.length > 1 && autoHop < 2 && err?.name !== 'NotAllowedError') {
+                        const idx = AppState.radioPlaylist.findIndex(item => item.url === track.url);
+                        const nextTrack = AppState.radioPlaylist[(idx + 1 + AppState.radioPlaylist.length) % AppState.radioPlaylist.length];
+                        if (nextTrack && nextTrack.url !== track.url) {
+                            showToast(`Estação offline (${track.title}) — sintonizando próxima...`, 'warning');
+                            this.playRadio(nextTrack, autoHop + 1);
+                            return;
+                        }
+                    }
                     this.updateTransportButtons('paused');
                     showToast('Não foi possível iniciar esta transmissão.', 'error');
                 };

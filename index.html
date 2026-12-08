@@ -3091,6 +3091,438 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         <div id="fex-list-container" class="space-y-1.5 max-h-[380px] overflow-y-auto"></div>
                     </div>
                 </div>
+
+                <!-- 18. SUBNETPLANNER & IP CALCULATOR -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="subnetplanner" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0"><i class="fas fa-network-wired text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Sub-rede &amp; IPAM · IPv4 / IPv6 &amp; VLSM</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Fusão otimizada (<code class="font-mono text-[10px]">Dabblecraft2DevTeam/SubnetPlanner</code> + <code class="font-mono text-[10px]">m3hr4nn/ip-calculator</code>) · RFC 3021 &amp; NetBox CSV</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="subnetplanner" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-subnetplanner" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-sub-tab="calc" class="sub-tab-btn px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Calculadora IPv4/IPv6</button>
+                            <button type="button" data-sub-tab="vlsm" class="sub-tab-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Divisor VLSM</button>
+                            <button type="button" data-sub-tab="ipam" class="sub-tab-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">IPAM &amp; NetBox CSV</button>
+                            <button type="button" data-sub-tab="table" class="sub-tab-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Tabela CIDR /8–/32</button>
+                        </div>
+
+                        <div data-sub-pane="calc" class="sub-pane space-y-3">
+                            <form id="sub-calc-form" class="flex flex-wrap gap-2">
+                                <input id="sub-calc-input" type="text" value="192.168.10.0/24" placeholder="Ex: 192.168.1.0/24, 10.0.0.0/31 ou 2001:db8::/48" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Calcular</button>
+                            </form>
+                            <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                <button type="button" data-sub-preset="192.168.10.0/24" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono hover:bg-slate-200 dark:hover:bg-slate-700">192.168.10.0/24</button>
+                                <button type="button" data-sub-preset="10.10.0.0/31" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono hover:bg-slate-200 dark:hover:bg-slate-700">10.10.0.0/31 (RFC 3021)</button>
+                                <button type="button" data-sub-preset="172.16.0.0/20" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono hover:bg-slate-200 dark:hover:bg-slate-700">172.16.0.0/20</button>
+                                <button type="button" data-sub-preset="2001:db8:abcd::/48" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono hover:bg-slate-200 dark:hover:bg-slate-700">2001:db8:abcd::/48</button>
+                            </div>
+                            <div id="sub-calc-result" class="space-y-2"></div>
+                        </div>
+
+                        <div data-sub-pane="vlsm" class="sub-pane hidden space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                <input id="sub-vlsm-base" type="text" value="10.20.0.0/22" placeholder="Bloco base (ex: 10.20.0.0/22)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <input id="sub-vlsm-reqs" type="text" value="Corp:120, VoIP:60, Guests:30, P2P:2" placeholder="Nome:hosts separados por vírgula" class="md:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                            </div>
+                            <button id="sub-vlsm-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Calcular Alocação VLSM</button>
+                            <div id="sub-vlsm-result" class="space-y-2"></div>
+                        </div>
+
+                        <div data-sub-pane="ipam" class="sub-pane hidden space-y-3">
+                            <form id="sub-ipam-form" class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+                                <input id="sub-ipam-prefix" type="text" required placeholder="Prefixo (ex: 10.10.1.0/24)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <input id="sub-ipam-site" type="text" placeholder="Site (SP-DC1)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <input id="sub-ipam-vlan" type="text" placeholder="VLAN (100)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <select id="sub-ipam-status" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <option value="active">active</option>
+                                    <option value="reserved">reserved</option>
+                                    <option value="deprecated">deprecated</option>
+                                </select>
+                                <button type="submit" class="px-3 py-2 rounded-xl accent-bg text-white text-xs font-bold">+ Salvar</button>
+                                <input id="sub-ipam-desc" type="text" placeholder="Descrição / Finalidade da sub-rede" class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <button id="sub-netbox-csv-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar NetBox CSV</button>
+                            </form>
+                            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-400">
+                                        <tr><th class="p-2.5">Prefixo</th><th class="p-2.5">Site</th><th class="p-2.5">VLAN</th><th class="p-2.5">Status</th><th class="p-2.5">Descrição</th><th class="p-2.5 text-right">Ações</th></tr>
+                                    </thead>
+                                    <tbody id="sub-ipam-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div data-sub-pane="table" class="sub-pane hidden">
+                            <div class="overflow-x-auto max-h-[360px] rounded-2xl border border-slate-200 dark:border-slate-800">
+                                <table class="w-full text-left text-xs font-mono">
+                                    <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-400 sticky top-0">
+                                        <tr><th class="p-2.5">CIDR</th><th class="p-2.5">Máscara</th><th class="p-2.5">Wildcard</th><th class="p-2.5">Endereços</th><th class="p-2.5">Hosts Úteis</th></tr>
+                                    </thead>
+                                    <tbody id="sub-cidr-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 19. LOGLENS · ANALISADOR DE LOGS & ANOMALIAS -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="loglens" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0"><i class="fas fa-stream text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">LogLens · Observabilidade &amp; Anomalias Z-Score</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Parser JSON/Syslog/Apache, clustering de erros e detecção de picos (<code class="font-mono text-[10px]">SysAdminDoc/LogLens</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="loglens" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-loglens" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button id="ll-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Carregar Exemplo</button>
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+                                    <i class="fas fa-upload"></i><span>Importar Arquivo</span>
+                                    <input id="ll-file-input" type="file" accept=".log,.txt,.json,.ndjson" class="hidden">
+                                </label>
+                            </div>
+                            <button id="ll-analyze-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Analisar Logs</button>
+                        </div>
+                        <textarea id="ll-raw-input" rows="5" placeholder="Cole logs em JSON/NDJSON, Syslog ou Apache/Nginx..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><div class="text-[10px] text-slate-400 uppercase font-bold">Total Eventos</div><div id="ll-kpi-total" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400"><div class="text-[10px] uppercase font-bold">Erros</div><div id="ll-kpi-errors" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400"><div class="text-[10px] uppercase font-bold">Alertas/Warn</div><div id="ll-kpi-warns" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"><div class="text-[10px] uppercase font-bold">Picos Z-Score</div><div id="ll-kpi-anomalies" class="text-lg font-black">0</div></div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
+                                <div class="text-xs font-bold text-slate-500">Timeline (10 janelas) &amp; Anomalias</div>
+                                <div id="ll-timeline-bars" class="flex items-end gap-1.5 h-24 pt-2"></div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
+                                <div class="text-xs font-bold text-slate-500">Clusters de Erros / Templates</div>
+                                <div id="ll-clusters-list" class="space-y-1.5 max-h-28 overflow-y-auto text-xs"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <input id="ll-search-input" type="text" placeholder="Filtrar mensagem ou serviço..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <div class="flex gap-1">
+                                <button type="button" data-ll-lvl="ALL" class="ll-lvl-btn px-2.5 py-1 rounded-lg accent-bg text-white text-[11px] font-bold">ALL</button>
+                                <button type="button" data-ll-lvl="ERROR" class="ll-lvl-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">ERROR</button>
+                                <button type="button" data-ll-lvl="WARN" class="ll-lvl-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">WARN</button>
+                                <button type="button" data-ll-lvl="INFO" class="ll-lvl-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">INFO</button>
+                            </div>
+                        </div>
+                        <div id="ll-events-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 20. SOC LOG VIEWER · MITRE ATT&CK & UEBA -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="soclogs" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0"><i class="fas fa-shield-virus text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">SOC Log Viewer · MITRE ATT&amp;CK &amp; UEBA</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Threat Hunting offline, extração de IOCs, UEBA e redação LGPD (<code class="font-mono text-[10px]">Hariom5X/Soc-log-viewer</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="soclogs" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-soclogs" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button id="soc-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Carregar Telemetria SOC</button>
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+                                    <i class="fas fa-file-import"></i><span>Importar Logs</span>
+                                    <input id="soc-file-input" type="file" accept=".log,.txt,.json,.csv" class="hidden">
+                                </label>
+                                <button id="soc-redact-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">Modo Redação PII</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="soc-analyze-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Executar Regras MITRE</button>
+                                <button id="soc-export-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar Relatório MD</button>
+                            </div>
+                        </div>
+                        <textarea id="soc-raw-input" rows="5" placeholder="Cole logs de SIEM, Windows Event/Sysmon, Auth/SSH, Firewall ou Proxy..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70"><div class="text-[10px] text-slate-400 uppercase font-bold">Eventos Lidos</div><div id="soc-kpi-events" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400"><div class="text-[10px] uppercase font-bold">Detecções MITRE</div><div id="soc-kpi-alerts" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-orange-500/10 text-orange-600 dark:text-orange-400"><div class="text-[10px] uppercase font-bold">Entidades UEBA</div><div id="soc-kpi-ueba" class="text-lg font-black">0</div></div>
+                            <div class="p-3 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400"><div class="text-[10px] uppercase font-bold">IOCs Extraídos</div><div id="soc-kpi-iocs" class="text-lg font-black">0</div></div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold text-slate-500">Alertas MITRE ATT&amp;CK</div>
+                                <div id="soc-detections-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold text-slate-500">Score de Risco UEBA &amp; IOCs</div>
+                                <div id="soc-ueba-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 21. SIMPLECONFIGDIFF · DIFF ESTRUTURAL -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="configdiff" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><i class="fas fa-code-branch text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">SimpleConfigDiff · Comparação Semântica Multi-Formato</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Diff estrutural de JSON, YAML, INI/TOML/ENV &amp; XML com regras de ignorar (<code class="font-mono text-[10px]">eladser/SimpleConfigDiff</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="configdiff" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-configdiff" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-2">
+                                <button id="cfg-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Exemplo JSON vs YAML</button>
+                                <button id="cfg-reset-ignore-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Limpar Ignorados</button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="cfg-compare-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Comparar Estruturas</button>
+                                <button id="cfg-export-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar JSON</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <textarea id="cfg-left-input" rows="7" placeholder="Configuração Base (JSON, YAML, INI/ENV ou XML)..." class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                            <textarea id="cfg-right-input" rows="7" placeholder="Configuração Alvo (JSON, YAML, INI/ENV ou XML)..." class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        </div>
+                        <div id="cfg-error-box" class="hidden p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-mono"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div id="cfg-summary" class="text-xs font-semibold text-slate-500"></div>
+                            <div class="flex gap-1">
+                                <button type="button" data-cfg-filter="all" class="cfg-filter-btn px-2.5 py-1 rounded-lg accent-bg text-white text-[11px] font-bold">Todos</button>
+                                <button type="button" data-cfg-filter="changed" class="cfg-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">Alterados</button>
+                                <button type="button" data-cfg-filter="added" class="cfg-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">Adicionados</button>
+                                <button type="button" data-cfg-filter="removed" class="cfg-filter-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">Removidos</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto max-h-72 rounded-2xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full text-left text-xs font-mono">
+                                <thead class="bg-slate-50 dark:bg-slate-800/70 text-[11px] uppercase text-slate-400 sticky top-0">
+                                    <tr><th class="p-2.5">Caminho</th><th class="p-2.5">Tipo</th><th class="p-2.5">Base</th><th class="p-2.5">Alvo</th><th class="p-2.5 text-right">Ignorar</th></tr>
+                                </thead>
+                                <tbody id="cfg-diff-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 22. PKI TOOLBOX · X.509 & WEB CRYPTO -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="pki" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="fas fa-certificate text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">PKI Toolbox · Decodificador X.509 &amp; Gerador ECDSA</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Parser ASN.1 PEM/DER local, fingerprint SHA-256 e chaves ECDSA P-256 (<code class="font-mono text-[10px]">YouKyi/pki-toolbox</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="pki" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-pki" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+                                <i class="fas fa-file-upload"></i><span>Carregar .pem / .crt / .cer / .der</span>
+                                <input id="pki-file-input" type="file" accept=".pem,.crt,.cer,.der,.txt" class="hidden">
+                            </label>
+                            <div class="flex gap-2">
+                                <button id="pki-decode-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Decodificar X.509</button>
+                                <button id="pki-keygen-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Gerar Par ECDSA P-256</button>
+                            </div>
+                        </div>
+                        <textarea id="pki-input" rows="5" placeholder="-----BEGIN CERTIFICATE----- ..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div id="pki-result-box" class="space-y-2"></div>
+                        <textarea id="pki-keygen-out" rows="7" readonly placeholder="Chaves SPKI (Public) &amp; PKCS#8 (Private) geradas localmente aparecem aqui..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                    </div>
+                </div>
+
+                <!-- 23. INCIDENT CANVAS · POSTMORTEM & MTTD/MTTR -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="incident" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fas fa-fire-extinguisher text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Incident Canvas · Postmortem SRE &amp; MTTD/MTTR</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Gestão de incidentes, timeline, causa raiz, plano de ação e exportação (<code class="font-mono text-[10px]">kyan9400/incident-canvas</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="incident" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-incident" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div class="space-y-2">
+                                <div class="flex gap-1.5">
+                                    <input id="inc-search-input" type="text" placeholder="Buscar incidentes..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <button id="inc-new-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">+ Novo</button>
+                                </div>
+                                <div id="inc-archive-list" class="space-y-1.5 max-h-96 overflow-y-auto"></div>
+                            </div>
+                            <div class="lg:col-span-2 space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                    <input id="inc-title-inp" type="text" placeholder="Título do Incidente" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                    <select id="inc-sev-select" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                        <option value="SEV-1">SEV-1 Crítico</option>
+                                        <option value="SEV-2">SEV-2 Alto</option>
+                                        <option value="SEV-3">SEV-3 Médio</option>
+                                        <option value="SEV-4">SEV-4 Baixo</option>
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <label class="text-[11px] text-slate-400">Início<input id="inc-start-inp" type="datetime-local" class="mt-1 w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 font-mono"></label>
+                                    <label class="text-[11px] text-slate-400">Detecção<input id="inc-detect-inp" type="datetime-local" class="mt-1 w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 font-mono"></label>
+                                    <label class="text-[11px] text-slate-400">Resolução<input id="inc-resolve-inp" type="datetime-local" class="mt-1 w-full px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100 font-mono"></label>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div class="p-3 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400"><div class="text-[10px] uppercase font-bold">MTTD</div><div id="inc-kpi-mttd" class="text-base font-black">-</div></div>
+                                    <div class="p-3 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><div class="text-[10px] uppercase font-bold">MTTR</div><div id="inc-kpi-mttr" class="text-base font-black">-</div></div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                    <textarea id="inc-impact-inp" rows="2" placeholder="Impacto no negócio..." class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+                                    <textarea id="inc-root-inp" rows="2" placeholder="Causa raiz..." class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+                                    <textarea id="inc-res-inp" rows="2" placeholder="Ação de mitigação/resolução..." class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"></textarea>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
+                                    <div class="text-xs font-bold">Timeline do Incidente</div>
+                                    <form id="inc-tl-form" class="flex flex-wrap gap-2">
+                                        <input id="inc-tl-time" type="text" placeholder="14:32" class="w-24 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                        <input id="inc-tl-note" type="text" required placeholder="Evento na timeline..." class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">+ Evento</button>
+                                    </form>
+                                    <div id="inc-timeline-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+                                </div>
+                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 space-y-2">
+                                    <div class="text-xs font-bold">Plano de Ação (Follow-ups)</div>
+                                    <form id="inc-act-form" class="flex flex-wrap gap-2">
+                                        <input id="inc-act-task" type="text" required placeholder="Ação preventiva..." class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <input id="inc-act-owner" type="text" placeholder="Responsável" class="w-28 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                        <input id="inc-act-due" type="date" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">+ Ação</button>
+                                    </form>
+                                    <div id="inc-actions-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+                                </div>
+                                <div class="flex flex-wrap justify-end gap-2">
+                                    <button id="inc-export-md-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar Postmortem MD</button>
+                                    <button id="inc-export-json-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">Exportar JSON</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 24. OFFICE & PDF PRO (EMBEDPDF + UNIVER/XLSX + DOCS A4/CANVAS-EDITOR) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="officepro" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fas fa-file-word text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Office &amp; PDF Pro · Suíte Nativa 3×1</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">PDF Pro (<code class="font-mono text-[10px]">EmbedPDF</code>), Planilhas (<code class="font-mono text-[10px]">Univer/XLSX</code>) &amp; Documentos (<code class="font-mono text-[10px]">Canvas-Editor/DOCX</code>) · Apache-2.0 / MIT</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="officepro" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-officepro" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-off-tab="pdf" class="off-tab-btn px-3.5 py-1.5 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5"><i class="fas fa-file-pdf"></i><span>PDF Pro (EmbedPDF)</span></button>
+                            <button type="button" data-off-tab="sheets" class="off-tab-btn px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5"><i class="fas fa-table"></i><span>Planilhas (Fórmulas &amp; XLSX)</span></button>
+                            <button type="button" data-off-tab="docs" class="off-tab-btn px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5"><i class="fas fa-file-alt"></i><span>Documentos (A4 &amp; DOCX)</span></button>
+                        </div>
+
+                        <!-- Aba 1: PDF Pro -->
+                        <div data-off-pane="pdf" class="off-pane space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
+                                        <i class="fas fa-folder-open"></i><span>Abrir PDF Local</span>
+                                        <input id="off-pdf-file" type="file" accept="application/pdf,.pdf" class="hidden">
+                                    </label>
+                                    <button id="off-pdf-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">PDF de Exemplo</button>
+                                </div>
+                                <span id="off-pdf-meta" class="text-[11px] font-mono text-slate-500"></span>
+                            </div>
+                            <div id="off-pdf-status" class="text-[11px] text-slate-400"></div>
+                            <div id="off-pdf-stage" class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-slate-950 min-h-[520px]"></div>
+                        </div>
+
+                        <!-- Aba 2: Planilhas -->
+                        <div data-off-pane="sheets" class="off-pane hidden space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
+                                        <i class="fas fa-file-excel"></i><span>Importar .xlsx/.csv</span>
+                                        <input id="off-sheet-file" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+                                    </label>
+                                    <button id="off-sheet-addrow" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Linha</button>
+                                    <button id="off-sheet-addcol" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">+ Coluna</button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button id="off-sheet-xlsx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar .xlsx</button>
+                                    <button id="off-sheet-csv-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">Exportar .csv</button>
+                                    <button id="off-univer-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Ativar Univer SDK (Canvas)</button>
+                                </div>
+                            </div>
+                            <div id="off-sheet-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+                            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                                <span id="off-sheet-cellref" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[11px] font-mono font-bold">D2</span>
+                                <span class="text-xs font-serif italic text-slate-400">fx</span>
+                                <input id="off-sheet-formula" type="text" placeholder="Valor ou fórmula (=SUM(B2:B4), =AVERAGE(...), =B2*C2)" class="flex-1 bg-transparent text-xs font-mono outline-none">
+                            </div>
+                            <div id="off-sheet-native-wrap" class="overflow-x-auto max-h-[420px] rounded-2xl border border-slate-200 dark:border-slate-800">
+                                <table id="off-sheet-table" class="w-full border-collapse text-left"></table>
+                            </div>
+                            <div id="off-univer-mount" class="hidden w-full h-[540px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white"></div>
+                        </div>
+
+                        <!-- Aba 3: Documentos -->
+                        <div data-off-pane="docs" class="off-pane hidden space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+                                <input id="off-doc-title" type="text" placeholder="Título do documento" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold cursor-pointer">
+                                        <i class="fas fa-file-upload"></i><span>Abrir .docx/.md/.txt</span>
+                                        <input id="off-doc-file" type="file" accept=".docx,.md,.txt,.html,.htm" class="hidden">
+                                    </label>
+                                    <button id="off-doc-docx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Exportar .docx</button>
+                                    <button id="off-doc-html-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs font-bold">HTML</button>
+                                    <button id="off-doc-print-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Imprimir / PDF</button>
+                                    <button id="off-canvas-ed-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Modo Canvas-Editor (MIT)</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+                                <div class="flex flex-wrap items-center gap-1">
+                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="H1" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">H1</button>
+                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="H2" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">H2</button>
+                                    <button type="button" data-off-cmd="formatBlock" data-off-arg="P" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">Texto</button>
+                                    <button type="button" data-off-cmd="bold" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-black border border-slate-200 dark:border-slate-700">B</button>
+                                    <button type="button" data-off-cmd="italic" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] italic font-serif border border-slate-200 dark:border-slate-700">I</button>
+                                    <button type="button" data-off-cmd="underline" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] underline border border-slate-200 dark:border-slate-700">U</button>
+                                    <button type="button" data-off-cmd="insertUnorderedList" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">• Lista</button>
+                                    <button type="button" data-off-cmd="insertTable" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-[11px] font-bold border border-slate-200 dark:border-slate-700">+ Tabela</button>
+                                    <button type="button" data-off-cmd="watermark" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Marca d'água</button>
+                                </div>
+                                <span id="off-doc-stats" class="text-[11px] font-mono text-slate-400"></span>
+                            </div>
+                            <div id="off-doc-a4-wrap" class="relative p-4 sm:p-8 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center">
+                                <div id="off-doc-watermark" class="hidden pointer-events-none select-none absolute inset-0 flex items-center justify-center text-5xl font-black tracking-widest text-rose-500/10 -rotate-12">CONFIDENCIAL</div>
+                                <div id="off-doc-surface" contenteditable="true" class="relative z-10 w-full max-w-[794px] min-h-[540px] p-8 sm:p-12 rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-md border border-slate-200 dark:border-slate-800 outline-none text-sm leading-relaxed space-y-3 [&_h1]:text-2xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5"></div>
+                            </div>
+                            <div id="off-canvas-ed-mount" class="hidden w-full min-h-[560px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-auto bg-slate-100 p-4 flex justify-center"></div>
+                        </div>
+                    </div>
+                </div>
                 </div><!-- /#apps-stage -->
             </section>
 
@@ -15373,6 +15805,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
                             badge: 'RDAP',
                             keywords: 'osint ip whois rdap geoip asn dominio proprietario'
+                        },
+                        {
+                            key: 'subnetplanner',
+                            name: 'Sub-rede & IPAM',
+                            title: 'SubnetPlanner & IP Calculator · IPv4/IPv6 + VLSM',
+                            desc: 'CIDR RFC 3021, IPv6, VLSM & NetBox',
+                            icon: 'fa-network-wired',
+                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
+                            badge: 'IPv6',
+                            keywords: 'subnet planner ip calculator ipv4 ipv6 vlsm cidr ipam netbox rfc3021'
+                        },
+                        {
+                            key: 'loglens',
+                            name: 'LogLens',
+                            title: 'LogLens · Observabilidade & Anomalias Z-Score',
+                            desc: 'Parser JSON/Syslog & Clustering',
+                            icon: 'fa-stream',
+                            grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
+                            badge: 'Logs',
+                            keywords: 'loglens observability logs json syslog apache z-score clustering anomaly'
                         }
                     ]
                 },
@@ -15420,6 +15872,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
                             badge: 'IOC',
                             keywords: 'cyberchef jwt base64 defang refang sha256 decode hash'
+                        },
+                        {
+                            key: 'soclogs',
+                            name: 'SOC Logs',
+                            title: 'SOC Log Viewer · MITRE ATT&CK & UEBA',
+                            desc: 'Detecção, IOCs & Redação LGPD',
+                            icon: 'fa-shield-virus',
+                            grad: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)',
+                            badge: 'MITRE',
+                            keywords: 'soc log viewer mitre attck ueba siem threat hunting ioc'
+                        },
+                        {
+                            key: 'pki',
+                            name: 'PKI Toolbox',
+                            title: 'PKI Toolbox · X.509 & Chaves ECDSA',
+                            desc: 'ASN.1 PEM/DER & Web Crypto',
+                            icon: 'fa-certificate',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #0f766e 100%)',
+                            badge: 'X.509',
+                            keywords: 'pki toolbox x509 certificate pem der asn1 ecdsa sha256 tls'
                         }
                     ]
                 },
@@ -15457,6 +15929,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
                             badge: 'BR',
                             keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
+                        },
+                        {
+                            key: 'incident',
+                            name: 'Incidentes',
+                            title: 'Incident Canvas · Postmortem & MTTD/MTTR',
+                            desc: 'Timeline, causa raiz e ações',
+                            icon: 'fa-fire-extinguisher',
+                            grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)',
+                            badge: 'MTTD',
+                            keywords: 'incident canvas postmortem mttd mttr timeline sre resposta incidentes'
                         }
                     ]
                 },
@@ -15548,6 +16030,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
                             badge: 'FS',
                             keywords: 'file explorer arquivos pastas local filesystem quick look preview'
+                        },
+                        {
+                            key: 'configdiff',
+                            name: 'ConfigDiff',
+                            title: 'SimpleConfigDiff · Diff Estrutural de Configs',
+                            desc: 'JSON, YAML, INI/ENV & XML',
+                            icon: 'fa-code-branch',
+                            grad: 'linear-gradient(135deg, #6366f1, #4f46e5)',
+                            badge: 'Diff',
+                            keywords: 'configdiff json yaml ini toml env xml diff semantic comparison'
+                        },
+                        {
+                            key: 'officepro',
+                            name: 'Office & PDF Pro',
+                            title: 'Office & PDF Pro · EmbedPDF + Univer/XLSX + Docs A4',
+                            desc: 'PDF Pro, Planilhas & DOCX',
+                            icon: 'fa-file-word',
+                            grad: 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)',
+                            badge: '3×1',
+                            keywords: 'office pdf word excel xlsx csv docx embedpdf univer canvas-editor documentos planilhas'
                         }
                     ]
                 }
@@ -15724,6 +16226,27 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const over = GubbinsAssetsApp.getOverdueCount();
                     gubCorner.textContent = over > 0 ? `! ${over}` : `${GubbinsAssetsApp.state.assets.length}`;
                 }
+                const subCorner = document.querySelector('[data-app-corner-badge="subnetplanner"]');
+                if (subCorner && typeof SubnetPlannerApp !== 'undefined' && Array.isArray(SubnetPlannerApp.state?.ipam)) {
+                    subCorner.textContent = `${SubnetPlannerApp.state.ipam.length}`;
+                }
+                const llCorner = document.querySelector('[data-app-corner-badge="loglens"]');
+                if (llCorner && typeof LogLensApp !== 'undefined' && Array.isArray(LogLensApp.state?.events)) {
+                    const anomalies = LogLensApp.state?.anomalies?.length || 0;
+                    llCorner.textContent = anomalies > 0 ? `! ${anomalies}` : `${LogLensApp.state.events.length}`;
+                }
+                const socCorner = document.querySelector('[data-app-corner-badge="soclogs"]');
+                if (socCorner && typeof SocLogViewerApp !== 'undefined' && Array.isArray(SocLogViewerApp.state?.detections)) {
+                    socCorner.textContent = SocLogViewerApp.state.detections.length > 0 ? `! ${SocLogViewerApp.state.detections.length}` : '0';
+                }
+                const incCorner = document.querySelector('[data-app-corner-badge="incident"]');
+                if (incCorner && typeof IncidentCanvasApp !== 'undefined' && Array.isArray(IncidentCanvasApp.state?.incidents)) {
+                    incCorner.textContent = `${IncidentCanvasApp.state.incidents.length}`;
+                }
+                const offCorner = document.querySelector('[data-app-corner-badge="officepro"]');
+                if (offCorner && typeof OfficeProApp !== 'undefined') {
+                    offCorner.textContent = '3×1';
+                }
             },
 
             onOpen(key) {
@@ -15734,6 +16257,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (key === 'gubbins' && typeof GubbinsAssetsApp !== 'undefined') { GubbinsAssetsApp.render(); return; }
                 if (key === 'explorer' && typeof LocalExplorerApp !== 'undefined') { LocalExplorerApp.render(); return; }
                 if (key === 'justtools' && typeof JustToolsApp !== 'undefined') { JustToolsApp.setTab(JustToolsApp.state.tab || 'image'); return; }
+                if (key === 'subnetplanner' && typeof SubnetPlannerApp !== 'undefined') { SubnetPlannerApp.renderIpam?.(); SubnetPlannerApp.renderCidrTable?.(); return; }
+                if (key === 'loglens' && typeof LogLensApp !== 'undefined') { LogLensApp.render?.(); return; }
+                if (key === 'soclogs' && typeof SocLogViewerApp !== 'undefined') { SocLogViewerApp.render?.(); return; }
+                if (key === 'configdiff' && typeof ConfigDiffApp !== 'undefined') { ConfigDiffApp.render?.(); return; }
+                if (key === 'pki' && typeof PKIToolboxApp !== 'undefined') { PKIToolboxApp.render?.(); return; }
+                if (key === 'incident' && typeof IncidentCanvasApp !== 'undefined') { IncidentCanvasApp.render?.(); return; }
+                if (key === 'officepro' && typeof OfficeProApp !== 'undefined') { OfficeProApp.setTab(OfficeProApp.state.tab || 'pdf'); return; }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -17325,5 +17855,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
         });
     </script>
     <script src="assets/apps-suite.js?v=20261208"></script>
+    <script src="assets/apps-pack-ops.js?v=20261208"></script>
+    <script src="assets/apps-pack-office.js?v=20261208"></script>
 </body>
 </html>

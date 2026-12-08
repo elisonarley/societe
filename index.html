@@ -200,6 +200,33 @@
             100% { transform: translateX(-50%); }
         }
 
+        /* ==================== MODO TELA CHEIA · CENTRAL MULTIMÍDIA (CAR COCKPIT) ==================== */
+        .cockpit-backdrop {
+            background: radial-gradient(circle at 18% 20%, var(--accent-soft) 0%, transparent 45%),
+                        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+                        var(--theme-bg, #0f172a);
+            color: var(--theme-text, #f8fafc);
+        }
+        .cockpit-panel {
+            background: color-mix(in srgb, var(--theme-surface, #0f172a) 84%, transparent);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--theme-border, rgba(148, 163, 184, 0.25));
+        }
+        #sidebar-media-player.in-cockpit {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.55);
+        }
+        #sidebar-media-player.in-cockpit #deck-tv-stage {
+            max-height: 320px;
+        }
+        @keyframes cockpitProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
         .winamp-btn {
             background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
             border: 1px solid #cbd5e1;
@@ -831,17 +858,21 @@
                 </div>
             </button>
 
-            <div class="flex-1 max-w-md relative">
-                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <div id="global-search-wrap" class="flex-1 max-w-md relative">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                 <input
                     id="global-search-input"
                     type="text"
-                    placeholder="Filtrar notícias, CVEs, temas ou serviços..."
-                    class="w-full pl-9 pr-8 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Buscar no Google, Bing, Wikipédia ou filtrar site..."
+                    class="w-full pl-9 pr-14 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
                 >
-                <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs">
+                <i id="global-search-spinner" class="hidden fas fa-circle-notch fa-spin absolute right-8 top-1/2 -translate-y-1/2 text-xs accent-text pointer-events-none"></i>
+                <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs" title="Limpar busca">
                     <i class="fas fa-times-circle"></i>
                 </button>
+                <div id="global-search-dropdown" class="hidden absolute left-0 top-full mt-2 w-full sm:w-[490px] max-w-[94vw] rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden z-[90]"></div>
             </div>
 
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
@@ -2572,6 +2603,7 @@
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
             <div class="sticky top-20 space-y-5">
                 <!-- Card: Reprodutor Clássico Winamp (Rádio & TV) - Habilitado apenas ao selecionar rádio ou TV -->
+                <div id="sidebar-media-anchor">
                 <div id="sidebar-media-player" class="hidden winamp-deck rounded-3xl overflow-hidden fade-in">
                     <!-- Barra de Título Clássica Estilo Winamp -->
                     <div class="winamp-titlebar px-3.5 py-2 flex items-center gap-2 select-none">
@@ -2581,6 +2613,9 @@
                             Société AMP
                         </span>
                         <div class="winamp-ridges"></div>
+                        <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
+                            <i id="deck-fullscreen-icon" class="fas fa-expand text-[9px]"></i>
+                        </button>
                         <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
                             <i class="fas fa-times text-[9px]"></i>
                         </button>
@@ -2732,6 +2767,7 @@
 
                     <audio id="global-audio" class="hidden" preload="none"></audio>
                 </div>
+                </div><!-- /#sidebar-media-anchor -->
 
                 <!-- Card: Últimos Visitantes -->
                 <div class="sidebar-secondary-card hidden lg:block bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
@@ -2862,6 +2898,133 @@
                 </div>
             </div>
         </aside>
+    </div>
+
+    <!-- ==================== MODO TELA CHEIA · CENTRAL MULTIMÍDIA (PLAYER + CARDS DO FEED) ==================== -->
+    <div id="media-cockpit-overlay" class="hidden fixed inset-0 z-[115] cockpit-backdrop overflow-y-auto p-3 sm:p-5 lg:p-6 flex flex-col gap-4 fade-in">
+        <!-- Barra Superior Estilo Central Multimídia -->
+        <div class="cockpit-panel rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
+            <div class="flex items-center gap-3 min-w-0">
+                <img src="/assets/societe-logo.png" alt="Société" class="w-8 h-8 object-contain shrink-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-sm sm:text-base tracking-tight">Central Multimídia</span>
+                        <span id="cockpit-mode-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold accent-bg text-white uppercase tracking-wider">AO VIVO</span>
+                    </div>
+                    <div id="cockpit-now-playing" class="text-[11px] opacity-70 truncate">Player sincronizado com o feed em tempo real</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+                <button type="button" data-cockpit-cat="all" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition shrink-0">Todas</button>
+                <button type="button" data-cockpit-cat="news" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Notícias</button>
+                <button type="button" data-cockpit-cat="security" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">CyberSec</button>
+                <button type="button" data-cockpit-cat="tech" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Tech</button>
+                <button type="button" data-cockpit-cat="football" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Futebol</button>
+                <button type="button" data-cockpit-cat="finance" class="cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition shrink-0">Finanças</button>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="cockpit-clock" class="font-mono text-sm font-extrabold px-2.5 py-1 rounded-xl bg-slate-500/10 tabular-nums">--:--</span>
+                <button id="cockpit-autorotate-btn" type="button" title="Pausar / Retomar rotação automática dos cards" class="px-2.5 py-1.5 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1.5 transition">
+                    <i id="cockpit-autorotate-icon" class="fas fa-play text-[9px] accent-text"></i><span id="cockpit-autorotate-label">Auto 8s</span>
+                </button>
+                <button id="cockpit-native-fs-btn" type="button" title="Tela cheia do navegador (F11)" class="w-8 h-8 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 flex items-center justify-center transition">
+                    <i class="fas fa-desktop text-xs"></i>
+                </button>
+                <button id="cockpit-exit-btn" type="button" title="Sair do modo tela cheia (Esc)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fas fa-compress text-[10px]"></i><span>Minimizar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Corpo Dividido Estilo Painel Multimídia: Cards do Feed (Esquerda) + Player Ativo (Direita) -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-0">
+            <!-- Esquerda: Carrossel de Cards de Notícias do Feed + Atalhos Rápidos -->
+            <div class="lg:col-span-7 flex flex-col gap-4 min-w-0 justify-between">
+                <div id="cockpit-news-card-box" class="cockpit-panel rounded-3xl p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 shadow-xl relative overflow-hidden">
+                    <div id="cockpit-news-hero" class="flex-1 flex flex-col justify-between gap-4">
+                        <div class="text-xs opacity-60 py-12 text-center">Carregando cards do feed...</div>
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        <div class="h-1 w-full rounded-full bg-slate-500/20 overflow-hidden">
+                            <div id="cockpit-progress-fill" class="h-full accent-bg rounded-full" style="width: 0%;"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button id="cockpit-prev-news-btn" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i class="fas fa-chevron-left text-[10px]"></i><span>Anterior</span>
+                                </button>
+                                <button id="cockpit-next-news-btn" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-500/15 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition">
+                                    <span>Próxima</span><i class="fas fa-chevron-right text-[10px]"></i>
+                                </button>
+                                <span id="cockpit-news-counter" class="text-[11px] font-mono opacity-60 ml-1">0 / 0</span>
+                            </div>
+                            <a id="cockpit-news-link" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl accent-bg text-white text-xs font-bold hover:brightness-110 transition flex items-center gap-1.5 shadow-sm">
+                                <span>Ler Matéria</span><i class="fas fa-external-link-alt text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximas Notícias do Feed -->
+                <div id="cockpit-news-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0"></div>
+
+                <!-- Atalhos Estilo Painel Veicular -->
+                <div class="cockpit-panel rounded-3xl px-4 py-2.5 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-60 shrink-0 mr-1">Atalhos</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-cockpit-jump="radio" class="cockpit-shortcut-btn px-3 py-1.5 rounded-2xl bg-slate-500/12 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-broadcast-tower text-pink-500"></i><span>Rádios</span>
+                        </button>
+                        <button type="button" data-cockpit-jump="tv" class="cockpit-shortcut-btn px-3 py-1.5 rounded-2xl bg-slate-500/12 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-tv text-rose-500"></i><span>TV ao Vivo</span>
+                        </button>
+                        <button type="button" data-cockpit-jump="apps" class="cockpit-shortcut-btn px-3 py-1.5 rounded-2xl bg-slate-500/12 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-th text-emerald-500"></i><span>Apps</span>
+                        </button>
+                        <button type="button" data-cockpit-jump="feed" class="cockpit-shortcut-btn px-3 py-1.5 rounded-2xl bg-slate-500/12 hover:bg-slate-500/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-layer-group accent-text"></i><span>Feed</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direita: Equalizador/Arte Expandida (Música) + Slot ao vivo do Reprodutor + Troca Rápida -->
+            <div class="lg:col-span-5 flex flex-col justify-center items-center gap-3 min-w-0">
+                <!-- Palco Visual Expandido (visível apenas no modo Rádio/Música) -->
+                <div id="cockpit-music-stage" class="hidden w-full max-w-[480px] cockpit-panel rounded-3xl p-4 relative overflow-hidden shadow-xl">
+                    <div id="cockpit-art-backdrop" class="absolute inset-0 bg-cover bg-center opacity-25 blur-2xl scale-125 pointer-events-none transition-all duration-500"></div>
+                    <div class="relative z-10 space-y-3">
+                        <div class="flex items-center gap-3.5">
+                            <img id="cockpit-music-cover" src="https://placehold.co/120x120/007AFF/FFFFFF?text=FM" alt="Capa" onerror="this.src='https://placehold.co/120x120/007AFF/FFFFFF?text=FM'" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover shadow-lg border border-white/20 shrink-0 bg-slate-900">
+                            <div class="min-w-0 flex-1">
+                                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-900/60 text-white text-[10px] font-bold uppercase tracking-wider mb-1">
+                                    <span class="w-1.5 h-1.5 rounded-full accent-bg animate-pulse"></span>
+                                    <span id="cockpit-music-badge">ESPECTRO AO VIVO</span>
+                                </div>
+                                <div id="cockpit-music-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Rádio ao Vivo</div>
+                                <div id="cockpit-music-sub" class="text-[11px] opacity-75 truncate mt-0.5">Société Audio</div>
+                            </div>
+                        </div>
+                        <canvas id="cockpit-eq-canvas" width="420" height="72" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Ondas · Espelho)" class="w-full h-[68px] rounded-2xl bg-slate-950/75 border border-white/15 cursor-pointer hover:border-white/30 transition"></canvas>
+                    </div>
+                </div>
+
+                <div id="cockpit-player-slot" class="w-full flex items-center justify-center"></div>
+
+                <!-- Troca Rápida de Estação / Canal dentro do Cockpit -->
+                <div id="cockpit-quick-switcher" class="w-full max-w-[480px] cockpit-panel rounded-3xl p-3 space-y-2 shadow-lg">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <span id="cockpit-switcher-title" class="text-[10px] font-bold uppercase tracking-wider opacity-70 flex items-center gap-1.5">
+                            <i class="fas fa-sliders-h accent-text"></i><span>Troca Rápida</span>
+                        </span>
+                        <span id="cockpit-switcher-count" class="text-[10px] font-mono opacity-60">--</span>
+                    </div>
+                    <div id="cockpit-switcher-list" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
@@ -9005,6 +9168,7 @@
                 const isActive = Boolean(AppState.mediaDeckMode);
 
                 if (deck) deck.classList.toggle('hidden', !isActive);
+                if (this.isCockpitOpen) this.syncCockpitMeta();
 
                 if (AppState.activeTab === 'services') {
                     leftSidebar?.classList.add('hidden');
@@ -9382,6 +9546,76 @@
                     }
 
                     ctx.globalAlpha = 1;
+
+                    // Renderizar também no Equalizador Expandido do Cockpit quando ativo
+                    const cockpitCanvas = this.isCockpitOpen ? document.getElementById('cockpit-eq-canvas') : null;
+                    if (cockpitCanvas) {
+                        const cctx = cockpitCanvas.getContext('2d');
+                        if (cctx) {
+                            const cw = cockpitCanvas.width;
+                            const ch = cockpitCanvas.height;
+                            cctx.clearRect(0, 0, cw, ch);
+                            if (this.eqMode === 'oscilloscope') {
+                                cctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                                cctx.lineWidth = 1;
+                                cctx.beginPath();
+                                cctx.moveTo(0, ch / 2);
+                                cctx.lineTo(cw, ch / 2);
+                                cctx.stroke();
+
+                                cctx.save();
+                                cctx.beginPath();
+                                const camp = isPlaying ? (ch * 0.36) : 2.5;
+                                for (let x = 0; x <= cw; x += 3) {
+                                    const t = x / cw;
+                                    const env = Math.sin(t * Math.PI);
+                                    const yOff = isPlaying
+                                        ? (Math.sin(t * 16 + phase * 1.6) * 0.55 + Math.sin(t * 29 - phase * 2.1) * 0.3) * camp * (0.35 + env * 0.65)
+                                        : Math.sin(t * 8 + phase) * 2;
+                                    const y = ch / 2 + yOff;
+                                    if (x === 0) cctx.moveTo(x, y);
+                                    else cctx.lineTo(x, y);
+                                }
+                                cctx.strokeStyle = accent;
+                                cctx.lineWidth = 2.6;
+                                cctx.shadowColor = accent;
+                                cctx.shadowBlur = isPlaying ? 10 : 2;
+                                cctx.stroke();
+                                cctx.restore();
+                            } else {
+                                const cCount = this.eqBars.length;
+                                const cGap = 6;
+                                const cBarW = Math.floor((cw - (cCount + 1) * cGap) / cCount);
+                                for (let i = 0; i < cCount; i++) {
+                                    const scaleH = Math.max(4, Math.round((this.eqBars[i] / Math.max(1, h)) * ch));
+                                    const cx = cGap + i * (cBarW + cGap);
+                                    if (this.eqMode === 'mirror') {
+                                        const halfH = Math.max(3, Math.round(scaleH * 0.46));
+                                        const midY = Math.floor(ch / 2);
+                                        cctx.fillStyle = accent;
+                                        cctx.globalAlpha = 0.92;
+                                        cctx.fillRect(cx, midY - halfH, cBarW, halfH - 2);
+                                        cctx.globalAlpha = 0.58;
+                                        cctx.fillRect(cx, midY + 2, cBarW, halfH - 2);
+                                    } else {
+                                        const cy = ch - scaleH;
+                                        for (let sy = ch - 5; sy >= cy; sy -= 7) {
+                                            const ratio = 1 - (sy / ch);
+                                            cctx.fillStyle = accent;
+                                            cctx.globalAlpha = 0.45 + ratio * 0.55;
+                                            cctx.fillRect(cx, sy, cBarW, 5);
+                                        }
+                                        cctx.globalAlpha = isPlaying ? 0.95 : 0.35;
+                                        cctx.fillStyle = '#e2e8f0';
+                                        const peakY = Math.max(2, ch - Math.round((this.eqPeaks[i] / Math.max(1, h)) * ch) - 3);
+                                        cctx.fillRect(cx, peakY, cBarW, 3);
+                                    }
+                                }
+                                cctx.globalAlpha = 1;
+                            }
+                        }
+                    }
+
                     this.eqRafId = requestAnimationFrame(draw);
                 };
 
@@ -9750,7 +9984,308 @@
                 }
             },
 
+            isCockpitOpen: false,
+            cockpitCatFilter: 'all',
+            cockpitNewsIdx: 0,
+            cockpitAutoRotate: true,
+            cockpitHoverPaused: false,
+            cockpitRotateTimer: null,
+            cockpitClockTimer: null,
+
+            syncCockpitMeta() {
+                const modePill = document.getElementById('cockpit-mode-pill');
+                const nowEl = document.getElementById('cockpit-now-playing');
+                const musicStage = document.getElementById('cockpit-music-stage');
+                const coverEl = document.getElementById('cockpit-music-cover');
+                const backdropEl = document.getElementById('cockpit-art-backdrop');
+                const mTitleEl = document.getElementById('cockpit-music-title');
+                const mSubEl = document.getElementById('cockpit-music-sub');
+                const mBadgeEl = document.getElementById('cockpit-music-badge');
+
+                if (AppState.mediaDeckMode === 'tv') {
+                    if (modePill) modePill.textContent = 'TV AO VIVO';
+                    if (nowEl) nowEl.textContent = AppState.currentChannel?.name || 'Transmissão de TV ao vivo';
+                    musicStage?.classList.add('hidden');
+                } else if (AppState.mediaDeckMode === 'radio') {
+                    const track = AppState.currentAudioTrack;
+                    if (modePill) modePill.textContent = track?.isLive === false ? 'ÁUDIO' : 'RÁDIO AO VIVO';
+                    if (nowEl) nowEl.textContent = track?.title || 'Rádio ao vivo';
+                    musicStage?.classList.remove('hidden');
+
+                    const coverUrl = track?.cover || buildAvatarUrl('FM', AppState.accent.replace('#', '') || '007AFF');
+                    if (coverEl) coverEl.src = coverUrl;
+                    if (backdropEl) {
+                        backdropEl.style.backgroundImage = track?.cover ? `url("${coverUrl.replace(/"/g, '%22')}")` : 'none';
+                    }
+                    if (mTitleEl) mTitleEl.textContent = track?.title || 'Rádio ao Vivo';
+                    if (mSubEl) mSubEl.textContent = [track?.artist, track?.tags].filter(Boolean).join(' · ') || 'Société Audio';
+                    if (mBadgeEl) mBadgeEl.textContent = track?.isLive === false ? 'FAIXA · ESPECTRO' : `${track?.bitrate || 128} KBPS · ${(track?.codec || 'MP3').toUpperCase()}`;
+                } else {
+                    musicStage?.classList.add('hidden');
+                }
+                this.renderCockpitQuickSwitcher();
+            },
+
+            renderCockpitQuickSwitcher() {
+                if (!this.isCockpitOpen) return;
+                const titleEl = document.getElementById('cockpit-switcher-title');
+                const countEl = document.getElementById('cockpit-switcher-count');
+                const listEl = document.getElementById('cockpit-switcher-list');
+                if (!listEl) return;
+
+                if (AppState.mediaDeckMode === 'tv') {
+                    const channels = (AppState.tvChannels && AppState.tvChannels.length)
+                        ? AppState.tvChannels
+                        : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
+                    if (titleEl) titleEl.innerHTML = `<i class="fas fa-tv text-rose-500"></i><span>Troca Rápida · Canais de TV</span>`;
+                    if (countEl) countEl.textContent = `${channels.length} canais`;
+                    if (!channels.length) {
+                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1">Nenhum canal carregado na guia TV.</div>`;
+                        return;
+                    }
+                    const curUrl = AppState.currentChannel?.url || '';
+                    listEl.innerHTML = channels.slice(0, 24).map((ch, idx) => {
+                        const active = curUrl && ch.url === curUrl;
+                        return `
+                            <button type="button" data-cockpit-switch-tv="${idx}"
+                                    class="px-3 py-2 rounded-2xl border text-left shrink-0 min-w-[140px] max-w-[180px] transition ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-slate-500/10 hover:bg-slate-500/20 border-slate-400/20'}">
+                                <div class="flex items-center justify-between gap-1.5 text-[9px] font-bold uppercase ${active ? 'text-white/90' : 'opacity-65'}">
+                                    <span class="truncate">${escapeHtml(ch.category || 'TV')}</span>
+                                    ${active ? '<span class="px-1 rounded bg-white/25">NO AR</span>' : ''}
+                                </div>
+                                <div class="text-xs font-bold truncate mt-0.5">${escapeHtml(ch.name || 'Canal')}</div>
+                            </button>
+                        `;
+                    }).join('');
+                    return;
+                }
+
+                // Modo Rádio / Música
+                const stations = AppState.radioPlaylist || [];
+                if (titleEl) titleEl.innerHTML = `<i class="fas fa-broadcast-tower text-pink-500"></i><span>Troca Rápida · Rádios &amp; Áudios</span>`;
+                if (countEl) countEl.textContent = `${stations.length} estações`;
+                if (!stations.length) {
+                    listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-1">Adicione mais rádios em Multimídia para alternar rápido aqui.</div>`;
+                    return;
+                }
+                const curTrackUrl = AppState.currentAudioTrack?.url || '';
+                listEl.innerHTML = stations.slice(0, 24).map((st, idx) => {
+                    const active = curTrackUrl && st.url === curTrackUrl;
+                    return `
+                        <button type="button" data-cockpit-switch-radio="${idx}"
+                                class="px-3 py-2 rounded-2xl border text-left shrink-0 min-w-[145px] max-w-[190px] transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-slate-500/10 hover:bg-slate-500/20 border-slate-400/20'}">
+                            ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-800">` : `<span class="w-7 h-7 rounded-lg bg-slate-900/40 flex items-center justify-center shrink-0 text-[10px]"><i class="fas fa-music"></i></span>`}
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[11px] font-bold truncate">${escapeHtml(st.title || 'Rádio')}</div>
+                                <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'opacity-65'}">${active ? '● TOCANDO' : escapeHtml(st.artist || st.tags || `${st.bitrate || 128} kbps`)}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            },
+
+            getCockpitNewsList() {
+                const combined = [...(AppState.userPosts || []), ...(AppState.feeds?.home || [])];
+                const seen = new Set();
+                const items = [];
+                for (const p of combined) {
+                    if (!p || !p.id || seen.has(p.id)) continue;
+                    seen.add(p.id);
+                    if (this.cockpitCatFilter !== 'all' && p.category !== this.cockpitCatFilter) continue;
+                    items.push(p);
+                }
+                items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                return items.slice(0, 24);
+            },
+
+            restartCockpitProgressBar() {
+                const bar = document.getElementById('cockpit-progress-fill');
+                if (!bar) return;
+                bar.style.animation = 'none';
+                void bar.offsetWidth;
+                if (this.cockpitAutoRotate && !this.cockpitHoverPaused && this.isCockpitOpen) {
+                    bar.style.animation = 'cockpitProgress 8s linear forwards';
+                } else {
+                    bar.style.width = '0%';
+                }
+            },
+
+            renderCockpitNews() {
+                if (!this.isCockpitOpen) return;
+                const hero = document.getElementById('cockpit-news-hero');
+                const strip = document.getElementById('cockpit-news-strip');
+                const counter = document.getElementById('cockpit-news-counter');
+                const linkBtn = document.getElementById('cockpit-news-link');
+                const list = this.getCockpitNewsList();
+
+                if (!list.length) {
+                    if (hero) {
+                        hero.innerHTML = `<div class="py-12 text-center text-xs opacity-70">Nenhuma notícia carregada para esta categoria no momento.</div>`;
+                    }
+                    if (strip) strip.innerHTML = '';
+                    if (counter) counter.textContent = '0 / 0';
+                    if (linkBtn) linkBtn.classList.add('hidden');
+                    return;
+                }
+
+                if (this.cockpitNewsIdx < 0 || this.cockpitNewsIdx >= list.length) this.cockpitNewsIdx = 0;
+                const item = list[this.cockpitNewsIdx];
+                const tr = (AppState.translationsCache || {})[item.id];
+                const rawTitle = (tr?.title && !AppState.showOriginalIds?.has(item.id)) ? tr.title : (item.title || item.source || 'Atualização do Feed');
+                const rawBody = (tr?.body && !AppState.showOriginalIds?.has(item.id)) ? tr.body : (item.body || '');
+                const cleanBody = typeof stripHtml === 'function' ? stripHtml(rawBody) : String(rawBody).replace(/<[^>]+>/g, ' ');
+                const imgUrl = item.mediaUrl ? sanitizeUrl(item.mediaUrl, '') : '';
+                const timeTxt = item.createdAt && typeof formatRelativeTime === 'function' ? formatRelativeTime(item.createdAt) : (item.time || 'Agora');
+
+                if (hero) {
+                    hero.innerHTML = `
+                        <div class="flex flex-col sm:flex-row gap-4 items-start justify-between flex-1 min-h-0">
+                            <div class="flex-1 min-w-0 space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                                    <span class="px-2.5 py-0.5 rounded-full font-bold ${escapeHtml(item.badgeClass || 'bg-emerald-500/15 text-emerald-500')}">${escapeHtml(item.source || item.category || 'Feed')}</span>
+                                    <span class="opacity-65 font-medium">${escapeHtml(timeTxt)}</span>
+                                </div>
+                                <h3 class="text-lg sm:text-2xl font-extrabold leading-snug tracking-tight line-clamp-3">${escapeHtml(rawTitle)}</h3>
+                                <p class="text-xs sm:text-sm opacity-80 leading-relaxed line-clamp-4">${escapeHtml(cleanBody || 'Toque em Ler Matéria para abrir o conteúdo completo.')}</p>
+                            </div>
+                            ${imgUrl ? `
+                                <img src="${escapeHtml(imgUrl)}" alt="" referrerpolicy="no-referrer"
+                                     onerror="this.classList.add('hidden')"
+                                     class="w-full sm:w-48 md:w-56 h-36 sm:h-40 rounded-2xl object-cover shrink-0 border border-white/15 shadow-md bg-slate-900/40">
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                if (counter) counter.textContent = `${this.cockpitNewsIdx + 1} / ${list.length}`;
+                if (linkBtn) {
+                    const href = sanitizeUrl(item.link || '#', '#');
+                    linkBtn.href = href;
+                    linkBtn.classList.toggle('hidden', href === '#');
+                }
+
+                if (strip && list.length > 1) {
+                    const upcoming = [];
+                    const maxStrip = Math.min(3, list.length - 1);
+                    for (let step = 1; step <= maxStrip; step++) {
+                        const idx = (this.cockpitNewsIdx + step) % list.length;
+                        upcoming.push({ idx, post: list[idx] });
+                    }
+                    strip.innerHTML = upcoming.map(({ idx, post }) => {
+                        const t = (AppState.translationsCache || {})[post.id]?.title || post.title || post.body || post.source || 'Notícia';
+                        return `
+                            <button type="button" data-cockpit-pick-idx="${idx}" class="cockpit-panel rounded-2xl p-3 text-left hover:brightness-110 transition flex flex-col justify-between gap-1.5 min-w-0">
+                                <div class="flex items-center justify-between gap-1.5 text-[10px] opacity-70">
+                                    <span class="font-bold truncate">${escapeHtml(post.source || post.category || 'Feed')}</span>
+                                    <span class="shrink-0">${escapeHtml(post.createdAt && typeof formatRelativeTime === 'function' ? formatRelativeTime(post.createdAt) : (post.time || ''))}</span>
+                                </div>
+                                <div class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(t)}</div>
+                            </button>
+                        `;
+                    }).join('');
+                } else if (strip) {
+                    strip.innerHTML = '';
+                }
+
+                this.restartCockpitProgressBar();
+            },
+
+            stepCockpitNews(delta = 1) {
+                const list = this.getCockpitNewsList();
+                if (!list.length) return;
+                this.cockpitNewsIdx = (this.cockpitNewsIdx + delta + list.length) % list.length;
+                this.renderCockpitNews();
+            },
+
+            startCockpitTimers() {
+                this.stopCockpitTimers();
+                const updateClock = () => {
+                    const el = document.getElementById('cockpit-clock');
+                    if (el) el.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                };
+                updateClock();
+                this.cockpitClockTimer = setInterval(updateClock, 15000);
+                this.cockpitRotateTimer = setInterval(() => {
+                    if (this.isCockpitOpen && this.cockpitAutoRotate && !this.cockpitHoverPaused && !document.hidden) {
+                        this.stepCockpitNews(1);
+                    }
+                }, 8000);
+            },
+
+            stopCockpitTimers() {
+                if (this.cockpitRotateTimer) { clearInterval(this.cockpitRotateTimer); this.cockpitRotateTimer = null; }
+                if (this.cockpitClockTimer) { clearInterval(this.cockpitClockTimer); this.cockpitClockTimer = null; }
+            },
+
+            enterCockpit() {
+                if (!AppState.mediaDeckMode) return;
+                const overlay = document.getElementById('media-cockpit-overlay');
+                const slot = document.getElementById('cockpit-player-slot');
+                const deck = document.getElementById('sidebar-media-player');
+                if (!overlay || !slot || !deck) return;
+
+                this.isCockpitOpen = true;
+                slot.appendChild(deck);
+                deck.classList.add('in-cockpit');
+                deck.classList.remove('hidden');
+
+                const fsIcon = document.getElementById('deck-fullscreen-icon');
+                const fsBtn = document.getElementById('deck-fullscreen-btn');
+                if (fsIcon) fsIcon.className = 'fas fa-compress text-[9px]';
+                if (fsBtn) fsBtn.title = 'Sair do modo tela cheia';
+
+                overlay.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+
+                this.syncCockpitMeta();
+                this.renderCockpitNews();
+                this.startCockpitTimers();
+                this.syncSliderFills();
+            },
+
+            exitCockpit() {
+                if (!this.isCockpitOpen) return;
+                this.isCockpitOpen = false;
+                this.stopCockpitTimers();
+
+                const overlay = document.getElementById('media-cockpit-overlay');
+                const anchor = document.getElementById('sidebar-media-anchor');
+                const deck = document.getElementById('sidebar-media-player');
+                if (anchor && deck) {
+                    anchor.appendChild(deck);
+                    deck.classList.remove('in-cockpit');
+                }
+                const fsIcon = document.getElementById('deck-fullscreen-icon');
+                const fsBtn = document.getElementById('deck-fullscreen-btn');
+                if (fsIcon) fsIcon.className = 'fas fa-expand text-[9px]';
+                if (fsBtn) fsBtn.title = 'Abrir Central Multimídia em Tela Cheia';
+
+                overlay?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                if (document.fullscreenElement === overlay) {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+                this.syncSidebarLayout();
+                this.syncSliderFills();
+            },
+
+            toggleCockpit() {
+                if (this.isCockpitOpen) this.exitCockpit();
+                else this.enterCockpit();
+            },
+
+            toggleNativeFullscreen() {
+                const overlay = document.getElementById('media-cockpit-overlay');
+                if (!overlay) return;
+                if (document.fullscreenElement) {
+                    document.exitFullscreen?.().catch(() => {});
+                } else {
+                    overlay.requestFullscreen?.().catch(() => {});
+                }
+            },
+
             close() {
+                this.exitCockpit();
                 this.stopRadioOnly();
                 this.stopTvOnly();
                 AppState.mediaDeckMode = null;
@@ -10732,21 +11267,444 @@
                 UserProfileManager.resetDefaults();
             });
 
-            // Busca global
+            // Busca global inteligente (Sugestões Google, Bing, DuckDuckGo, Wikipédia, YouTube + Apps & Serviços locais)
+            const SmartSearchHub = {
+                cache: new Map(),
+                recentKey: 'societe_recent_searches_v1',
+                activeSource: 'all',
+                activeIdx: -1,
+                timer: null,
+                abortCtrl: null,
+                lastSuggestions: [],
+                lastQuery: '',
+
+                getRecent() {
+                    try {
+                        const arr = JSON.parse(localStorage.getItem(this.recentKey) || '[]');
+                        return Array.isArray(arr) ? arr.slice(0, 6) : [];
+                    } catch (_) { return []; }
+                },
+
+                saveRecent(q) {
+                    const clean = String(q || '').trim();
+                    if (!clean || clean.length < 2) return;
+                    const next = [clean, ...this.getRecent().filter(x => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+                    try { localStorage.setItem(this.recentKey, JSON.stringify(next)); } catch (_) {}
+                },
+
+                clearRecent() {
+                    try { localStorage.removeItem(this.recentKey); } catch (_) {}
+                    this.renderDropdown();
+                },
+
+                buildEngineUrl(engine, q) {
+                    const enc = encodeURIComponent(q);
+                    const lang = String(AppState.userLocale || 'pt-BR').toLowerCase().startsWith('en') ? 'en' : 'pt';
+                    switch (engine) {
+                        case 'google': return `https://www.google.com/search?q=${enc}`;
+                        case 'google_ai': return `https://www.google.com/search?udm=50&q=${enc}`;
+                        case 'bing': return `https://www.bing.com/search?q=${enc}`;
+                        case 'ddg': return `https://duckduckgo.com/?q=${enc}`;
+                        case 'wiki': return `https://${lang}.wikipedia.org/w/index.php?search=${enc}`;
+                        case 'youtube': return `https://www.youtube.com/results?search_query=${enc}`;
+                        case 'github': return `https://github.com/search?q=${enc}`;
+                        default: return `https://www.google.com/search?q=${enc}`;
+                    }
+                },
+
+                getLocalMatches(q) {
+                    const needle = String(q || '').trim().toLowerCase();
+                    if (!needle) return { apps: [], services: [] };
+                    const apps = (typeof ToolsAccordion !== 'undefined' ? ToolsAccordion.getAllApps() : [])
+                        .filter(a => `${a.name} ${a.title} ${a.desc} ${a.keywords}`.toLowerCase().includes(needle))
+                        .slice(0, 3);
+                    const allSrv = [...(typeof DEFAULT_SERVICES !== 'undefined' ? DEFAULT_SERVICES : []), ...(AppState.customServices || [])];
+                    const services = allSrv
+                        .filter(s => `${s.name} ${s.desc} ${s.category} ${s.url}`.toLowerCase().includes(needle))
+                        .slice(0, 3);
+                    return { apps, services };
+                },
+
+                sourceBadgeClass(src) {
+                    if (src === 'Google') return 'bg-blue-500/12 text-blue-600 dark:text-blue-400';
+                    if (src === 'Bing') return 'bg-cyan-500/12 text-cyan-600 dark:text-cyan-400';
+                    if (src === 'DuckDuckGo') return 'bg-orange-500/12 text-orange-600 dark:text-orange-400';
+                    if (src === 'Wikipédia') return 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
+                    if (src === 'YouTube') return 'bg-rose-500/12 text-rose-600 dark:text-rose-400';
+                    return 'bg-slate-100 dark:bg-slate-800 text-slate-500';
+                },
+
+                openDropdown() {
+                    this.renderDropdown();
+                    document.getElementById('global-search-dropdown')?.classList.remove('hidden');
+                },
+
+                closeDropdown() {
+                    this.activeIdx = -1;
+                    document.getElementById('global-search-dropdown')?.classList.add('hidden');
+                },
+
+                applyLocalQuery(text) {
+                    const inp = document.getElementById('global-search-input');
+                    const clearBtn = document.getElementById('clear-search-btn');
+                    if (inp) inp.value = text;
+                    AppState.searchQuery = text;
+                    clearBtn?.classList.toggle('hidden', !text);
+                    this.saveRecent(text);
+                    if (AppState.activeTab === 'services') renderServicesGrid();
+                    else renderFeed();
+                    this.closeDropdown();
+                },
+
+                launchExternal(engine, queryText) {
+                    const q = String(queryText || document.getElementById('global-search-input')?.value || '').trim();
+                    if (!q) return;
+                    this.saveRecent(q);
+                    window.open(this.buildEngineUrl(engine, q), '_blank', 'noopener,noreferrer');
+                    this.closeDropdown();
+                },
+
+                async fetchSuggestions(q) {
+                    const clean = String(q || '').trim();
+                    const spin = document.getElementById('global-search-spinner');
+                    if (clean.length < 2) {
+                        this.lastSuggestions = [];
+                        this.lastQuery = clean;
+                        spin?.classList.add('hidden');
+                        this.renderDropdown();
+                        return;
+                    }
+
+                    const lang = AppState.userLocale || 'pt-BR';
+                    const cacheKey = `${lang}|${clean.toLowerCase()}`;
+                    if (this.cache.has(cacheKey)) {
+                        this.lastSuggestions = this.cache.get(cacheKey);
+                        this.lastQuery = clean;
+                        spin?.classList.add('hidden');
+                        this.renderDropdown();
+                        return;
+                    }
+
+                    if (this.abortCtrl) this.abortCtrl.abort();
+                    this.abortCtrl = new AbortController();
+                    spin?.classList.remove('hidden');
+
+                    let list = [];
+                    try {
+                        const res = await fetch(`/api/suggest?q=${encodeURIComponent(clean)}&lang=${encodeURIComponent(lang)}`, {
+                            signal: this.abortCtrl.signal
+                        });
+                        if (res.ok) {
+                            const json = await res.json();
+                            if (json?.ok && Array.isArray(json.suggestions)) {
+                                list = json.suggestions;
+                            }
+                        }
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return;
+                    }
+
+                    // Fallback CORS direto na Wikipédia se /api/suggest não retornar nada
+                    if (!list.length) {
+                        try {
+                            const wikiLang = String(lang).toLowerCase().startsWith('en') ? 'en' : 'pt';
+                            const wRes = await fetch(`https://${wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(clean)}&limit=6&namespace=0&format=json&origin=*`, {
+                                signal: this.abortCtrl.signal
+                            });
+                            if (wRes.ok) {
+                                const wJson = await wRes.json();
+                                const titles = Array.isArray(wJson?.[1]) ? wJson[1] : [];
+                                const urls = Array.isArray(wJson?.[3]) ? wJson[3] : [];
+                                list = titles.map((t, i) => ({ text: String(t), sources: ['Wikipédia'], url: String(urls[i] || '') }));
+                            }
+                        } catch (_) {}
+                    }
+
+                    spin?.classList.add('hidden');
+                    if (String(document.getElementById('global-search-input')?.value || '').trim() !== clean) return;
+                    this.cache.set(cacheKey, list);
+                    this.lastQuery = clean;
+                    this.lastSuggestions = list;
+                    this.activeIdx = -1;
+                    this.renderDropdown();
+                },
+
+                renderDropdown() {
+                    const box = document.getElementById('global-search-dropdown');
+                    const inp = document.getElementById('global-search-input');
+                    if (!box || !inp) return;
+
+                    const q = inp.value.trim();
+                    const recent = this.getRecent();
+
+                    if (!q) {
+                        if (!recent.length) {
+                            box.innerHTML = `
+                                <div class="p-4 text-xs text-slate-500 dark:text-slate-400 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                            <i class="fas fa-bolt accent-text"></i><span>Pesquisa Multi-Fontes Instantânea</span>
+                                        </span>
+                                        <span class="text-[10px] font-mono text-slate-400">Ctrl+K</span>
+                                    </div>
+                                    <p class="text-[11px] leading-relaxed">Digite para receber sugestões ao vivo do <strong>Google</strong>, <strong>Bing</strong>, <strong>DuckDuckGo</strong>, <strong>Wikipédia</strong> e <strong>YouTube</strong>, além de abrir Apps e filtrar o site.</p>
+                                </div>
+                            `;
+                            return;
+                        }
+                        box.innerHTML = `
+                            <div class="p-3 space-y-1.5">
+                                <div class="flex items-center justify-between px-2 py-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Buscas recentes</span>
+                                    <button type="button" data-search-clear-recent class="text-[10px] font-semibold text-rose-500 hover:underline">Limpar</button>
+                                </div>
+                                ${recent.map((item, idx) => `
+                                    <button type="button" data-search-suggest="${escapeHtml(item)}" data-search-idx="${idx}"
+                                            class="search-nav-row w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800/80 transition ${this.activeIdx === idx ? 'bg-slate-100 dark:bg-slate-800' : ''}">
+                                        <span class="flex items-center gap-2.5 min-w-0">
+                                            <i class="fas fa-history text-slate-400 text-[11px] shrink-0"></i>
+                                            <span class="font-medium truncate">${escapeHtml(item)}</span>
+                                        </span>
+                                        <i class="fas fa-arrow-up-right-from-square text-[10px] text-slate-400 shrink-0"></i>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    const { apps, services } = this.getLocalMatches(q);
+                    const sources = ['all', 'Google', 'Bing', 'DuckDuckGo', 'Wikipédia', 'YouTube'];
+                    const sourceTabsHtml = `
+                        <div class="px-3 pt-2.5 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-1 overflow-x-auto no-scrollbar">
+                            ${sources.map(src => {
+                                const active = this.activeSource === src;
+                                const label = src === 'all' ? 'Todas' : src;
+                                return `<button type="button" data-search-src-tab="${escapeHtml(src)}" class="px-2.5 py-1 rounded-xl text-[10px] font-bold shrink-0 transition ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:brightness-95'}">${escapeHtml(label)}</button>`;
+                            }).join('')}
+                        </div>
+                    `;
+
+                    let filteredSug = this.lastQuery.toLowerCase() === q.toLowerCase() ? [...this.lastSuggestions] : [];
+                    if (this.activeSource !== 'all') {
+                        filteredSug = filteredSug.filter(s => Array.isArray(s.sources) && s.sources.includes(this.activeSource));
+                    }
+
+                    let rowIdx = 0;
+                    const suggestHtml = filteredSug.length
+                        ? filteredSug.slice(0, 8).map(s => {
+                            const curIdx = rowIdx++;
+                            const badges = (s.sources || []).slice(0, 3).map(src =>
+                                `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold ${this.sourceBadgeClass(src)}">${escapeHtml(src)}</span>`
+                            ).join('');
+                            const wikiLinkHtml = s.url
+                                ? `<a href="${escapeHtml(sanitizeUrl(s.url, '#'))}" target="_blank" rel="noopener noreferrer" title="Abrir artigo na Wikipédia" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0" onclick="event.stopPropagation()">Wiki ↗</a>`
+                                : '';
+                            return `
+                                <div data-search-row-idx="${curIdx}" class="search-nav-row group flex items-center justify-between gap-2 px-3 py-2 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer ${this.activeIdx === curIdx ? 'bg-slate-100 dark:bg-slate-800 ring-1 ring-emerald-500/40' : ''}">
+                                    <button type="button" data-search-suggest="${escapeHtml(s.text)}" class="flex-1 min-w-0 flex items-center gap-2.5 text-left">
+                                        <i class="fas fa-search text-slate-400 text-[11px] shrink-0"></i>
+                                        <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(s.text)}</span>
+                                    </button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        ${badges}
+                                        ${wikiLinkHtml}
+                                        <button type="button" data-search-open-google="${escapeHtml(s.text)}" title="Pesquisar no Google" class="w-6 h-6 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center text-[10px] transition">
+                                            <i class="fab fa-google"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')
+                        : `<div class="px-3 py-2.5 text-[11px] text-slate-400 flex items-center gap-2"><i class="fas fa-globe"></i><span>Pressione <strong>Enter</strong> para filtrar no site ou escolha um buscador abaixo para "<strong>${escapeHtml(q)}</strong>".</span></div>`;
+
+                    const localItemsHtml = (apps.length || services.length) ? `
+                        <div class="px-3 pt-1.5 pb-1 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Atalhos no Société</div>
+                            ${apps.map(a => `
+                                <button type="button" data-search-launch-app="${escapeHtml(a.key)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left text-xs transition">
+                                    <span class="flex items-center gap-2 min-w-0">
+                                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white text-[10px] shrink-0" style="background: ${a.grad};"><i class="fas ${escapeHtml(a.icon)}"></i></span>
+                                        <span class="font-bold truncate">${escapeHtml(a.name)}</span>
+                                        <span class="text-[10px] text-slate-400 truncate">App · ${escapeHtml(a.desc)}</span>
+                                    </span>
+                                    <span class="text-[10px] font-bold accent-text shrink-0">Abrir</span>
+                                </button>
+                            `).join('')}
+                            ${services.map(s => `
+                                <a href="${escapeHtml(sanitizeUrl(s.url, '#'))}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-left text-xs transition">
+                                    <span class="flex items-center gap-2 min-w-0">
+                                        <span class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[10px] shrink-0" style="color: ${escapeHtml(s.color || '#00A86B')};"><i class="fas ${escapeHtml(s.icon || 'fa-globe')}"></i></span>
+                                        <span class="font-bold truncate">${escapeHtml(s.name)}</span>
+                                        <span class="text-[10px] text-slate-400 truncate">${escapeHtml(s.desc || s.category)}</span>
+                                    </span>
+                                    <i class="fas fa-external-link-alt text-[9px] text-slate-400 shrink-0"></i>
+                                </a>
+                            `).join('')}
+                        </div>
+                    ` : '';
+
+                    const enginesBarHtml = `
+                        <div class="p-2.5 bg-slate-50/90 dark:bg-slate-800/70 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-search-apply-local class="px-2.5 py-1 rounded-xl accent-bg text-white text-[10px] font-bold hover:brightness-110 transition flex items-center gap-1">
+                                <i class="fas fa-filter text-[9px]"></i><span>Filtrar no Site</span>
+                            </button>
+                            <button type="button" data-search-engine="google" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-500/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                                <i class="fab fa-google text-blue-500"></i><span>Google</span>
+                            </button>
+                            <button type="button" data-search-engine="google_ai" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-violet-500/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                                <i class="fas fa-sparkles text-violet-500"></i><span>Google IA</span>
+                            </button>
+                            <button type="button" data-search-engine="bing" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                                <i class="fas fa-search text-cyan-500"></i><span>Bing</span>
+                            </button>
+                            <button type="button" data-search-engine="ddg" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-orange-500/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition">
+                                DuckDuckGo
+                            </button>
+                            <button type="button" data-search-engine="wiki" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-400 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition">
+                                Wikipédia
+                            </button>
+                            <button type="button" data-search-engine="youtube" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-500/50 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition">
+                                YouTube
+                            </button>
+                            <button type="button" data-search-engine="github" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-slate-500 text-[10px] font-bold text-slate-700 dark:text-slate-200 transition">
+                                GitHub
+                            </button>
+                        </div>
+                    `;
+
+                    box.innerHTML = `${sourceTabsHtml}<div class="p-2 max-h-64 overflow-y-auto space-y-0.5">${suggestHtml}</div>${localItemsHtml}${enginesBarHtml}`;
+                }
+            };
+
+            const searchWrap = document.getElementById('global-search-wrap');
             const searchInput = document.getElementById('global-search-input');
             const clearSearchBtn = document.getElementById('clear-search-btn');
+            const searchDropdown = document.getElementById('global-search-dropdown');
+
+            searchInput?.addEventListener('focus', () => {
+                SmartSearchHub.openDropdown();
+                if (searchInput.value.trim().length >= 2) {
+                    SmartSearchHub.fetchSuggestions(searchInput.value.trim());
+                }
+            });
+
             searchInput?.addEventListener('input', () => {
-                AppState.searchQuery = searchInput.value;
-                clearSearchBtn?.classList.toggle('hidden', !searchInput.value);
+                const val = searchInput.value;
+                AppState.searchQuery = val;
+                clearSearchBtn?.classList.toggle('hidden', !val);
                 if (AppState.activeTab === 'services') renderServicesGrid();
                 else renderFeed();
+
+                SmartSearchHub.openDropdown();
+                clearTimeout(SmartSearchHub.timer);
+                SmartSearchHub.timer = setTimeout(() => {
+                    SmartSearchHub.fetchSuggestions(val.trim());
+                }, 170);
             });
+
+            searchInput?.addEventListener('keydown', e => {
+                const rows = [...(searchDropdown?.querySelectorAll('.search-nav-row') || [])];
+                if (e.key === 'ArrowDown' && rows.length) {
+                    e.preventDefault();
+                    SmartSearchHub.activeIdx = (SmartSearchHub.activeIdx + 1) % rows.length;
+                    SmartSearchHub.renderDropdown();
+                    return;
+                }
+                if (e.key === 'ArrowUp' && rows.length) {
+                    e.preventDefault();
+                    SmartSearchHub.activeIdx = SmartSearchHub.activeIdx <= 0 ? rows.length - 1 : SmartSearchHub.activeIdx - 1;
+                    SmartSearchHub.renderDropdown();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    SmartSearchHub.closeDropdown();
+                    searchInput.blur();
+                    return;
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (SmartSearchHub.activeIdx >= 0 && rows[SmartSearchHub.activeIdx]) {
+                        const txt = rows[SmartSearchHub.activeIdx].querySelector('[data-search-suggest]')?.dataset.searchSuggest
+                            || rows[SmartSearchHub.activeIdx].dataset.searchSuggest;
+                        if (txt) {
+                            SmartSearchHub.applyLocalQuery(txt);
+                            return;
+                        }
+                    }
+                    const q = searchInput.value.trim();
+                    if (q) {
+                        if (e.shiftKey) SmartSearchHub.launchExternal('google', q);
+                        else SmartSearchHub.applyLocalQuery(q);
+                    }
+                }
+            });
+
+            searchDropdown?.addEventListener('click', e => {
+                const srcTab = e.target.closest('[data-search-src-tab]');
+                if (srcTab) {
+                    SmartSearchHub.activeSource = srcTab.dataset.searchSrcTab || 'all';
+                    SmartSearchHub.activeIdx = -1;
+                    SmartSearchHub.renderDropdown();
+                    searchInput?.focus();
+                    return;
+                }
+                const gBtn = e.target.closest('[data-search-open-google]');
+                if (gBtn) {
+                    SmartSearchHub.launchExternal('google', gBtn.dataset.searchOpenGoogle);
+                    return;
+                }
+                const sugBtn = e.target.closest('[data-search-suggest]');
+                if (sugBtn) {
+                    SmartSearchHub.applyLocalQuery(sugBtn.dataset.searchSuggest);
+                    return;
+                }
+                const appBtn = e.target.closest('[data-search-launch-app]');
+                if (appBtn) {
+                    const key = appBtn.dataset.searchLaunchApp;
+                    SmartSearchHub.closeDropdown();
+                    switchTab('services');
+                    ToolsAccordion.openApp(key);
+                    return;
+                }
+                const engBtn = e.target.closest('[data-search-engine]');
+                if (engBtn) {
+                    SmartSearchHub.launchExternal(engBtn.dataset.searchEngine, searchInput?.value || '');
+                    return;
+                }
+                if (e.target.closest('[data-search-apply-local]')) {
+                    SmartSearchHub.applyLocalQuery(searchInput?.value || '');
+                    return;
+                }
+                if (e.target.closest('[data-search-clear-recent]')) {
+                    SmartSearchHub.clearRecent();
+                    return;
+                }
+            });
+
+            document.addEventListener('click', e => {
+                if (searchWrap && !searchWrap.contains(e.target)) {
+                    SmartSearchHub.closeDropdown();
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    searchInput?.focus();
+                    searchInput?.select();
+                }
+            });
+
             clearSearchBtn?.addEventListener('click', () => {
                 searchInput.value = '';
                 AppState.searchQuery = '';
                 clearSearchBtn.classList.add('hidden');
                 if (AppState.activeTab === 'services') renderServicesGrid();
                 else renderFeed();
+                SmartSearchHub.lastSuggestions = [];
+                SmartSearchHub.renderDropdown();
+                searchInput?.focus();
             });
 
             document.getElementById('refresh-feed-btn')?.addEventListener('click', () => loadFeed(AppState.activeTab, false));
@@ -11231,8 +12189,90 @@
                 MediaHub.renderOnThisDayEvent();
             });
 
-            // Reprodutor Clássico Lateral (RetroAmp FM & TV ao Vivo)
+            // Reprodutor Clássico Lateral (RetroAmp FM & TV ao Vivo) & Modo Central Multimídia
+            document.getElementById('deck-fullscreen-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
             document.getElementById('deck-close-btn')?.addEventListener('click', () => MediaDeck.close());
+            document.getElementById('cockpit-exit-btn')?.addEventListener('click', () => MediaDeck.exitCockpit());
+            document.getElementById('cockpit-native-fs-btn')?.addEventListener('click', () => MediaDeck.toggleNativeFullscreen());
+            document.getElementById('cockpit-prev-news-btn')?.addEventListener('click', () => MediaDeck.stepCockpitNews(-1));
+            document.getElementById('cockpit-next-news-btn')?.addEventListener('click', () => MediaDeck.stepCockpitNews(1));
+            document.getElementById('cockpit-autorotate-btn')?.addEventListener('click', () => {
+                MediaDeck.cockpitAutoRotate = !MediaDeck.cockpitAutoRotate;
+                const icon = document.getElementById('cockpit-autorotate-icon');
+                const lbl = document.getElementById('cockpit-autorotate-label');
+                if (icon) icon.className = MediaDeck.cockpitAutoRotate ? 'fas fa-play text-[9px] accent-text' : 'fas fa-pause text-[9px] text-amber-500';
+                if (lbl) lbl.textContent = MediaDeck.cockpitAutoRotate ? 'Auto 8s' : 'Pausado';
+                MediaDeck.restartCockpitProgressBar();
+            });
+            document.querySelectorAll('.cockpit-cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    MediaDeck.cockpitCatFilter = btn.dataset.cockpitCat || 'all';
+                    MediaDeck.cockpitNewsIdx = 0;
+                    document.querySelectorAll('.cockpit-cat-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `cockpit-cat-btn px-2.5 py-1 rounded-xl text-[11px] transition shrink-0 ${active ? 'font-bold accent-bg text-white' : 'font-semibold bg-slate-500/15 hover:bg-slate-500/25'}`;
+                    });
+                    MediaDeck.renderCockpitNews();
+                });
+            });
+            document.getElementById('cockpit-news-strip')?.addEventListener('click', e => {
+                const pick = e.target.closest('[data-cockpit-pick-idx]');
+                if (!pick) return;
+                const idx = Number(pick.dataset.cockpitPickIdx);
+                if (Number.isInteger(idx) && idx >= 0) {
+                    MediaDeck.cockpitNewsIdx = idx;
+                    MediaDeck.renderCockpitNews();
+                }
+            });
+            const cockpitHeroBox = document.getElementById('cockpit-news-card-box');
+            cockpitHeroBox?.addEventListener('mouseenter', () => {
+                MediaDeck.cockpitHoverPaused = true;
+                MediaDeck.restartCockpitProgressBar();
+            });
+            cockpitHeroBox?.addEventListener('mouseleave', () => {
+                MediaDeck.cockpitHoverPaused = false;
+                MediaDeck.restartCockpitProgressBar();
+            });
+            document.querySelectorAll('[data-cockpit-jump]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.cockpitJump;
+                    MediaDeck.exitCockpit();
+                    if (target === 'radio') {
+                        switchTab('media');
+                        document.querySelector('.media-filter-btn[data-media-filter="radio"]')?.click();
+                    } else if (target === 'tv') {
+                        switchTab('media');
+                        document.querySelector('.media-filter-btn[data-media-filter="tv"]')?.click();
+                    } else if (target === 'apps') {
+                        switchTab('services');
+                    } else {
+                        switchTab('home');
+                    }
+                });
+            });
+            document.getElementById('cockpit-switcher-list')?.addEventListener('click', e => {
+                const tvBtn = e.target.closest('[data-cockpit-switch-tv]');
+                if (tvBtn) {
+                    const idx = Number(tvBtn.dataset.cockpitSwitchTv);
+                    const channels = (AppState.tvChannels && AppState.tvChannels.length)
+                        ? AppState.tvChannels
+                        : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
+                    const ch = channels[idx];
+                    if (ch) playTvChannel({ ...ch, _triedFallback: false }, true);
+                    return;
+                }
+                const radBtn = e.target.closest('[data-cockpit-switch-radio]');
+                if (radBtn) {
+                    const idx = Number(radBtn.dataset.cockpitSwitchRadio);
+                    const st = (AppState.radioPlaylist || [])[idx];
+                    if (st) MediaDeck.playRadio(st);
+                }
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && MediaDeck.isCockpitOpen) {
+                    MediaDeck.exitCockpit();
+                }
+            });
             document.getElementById('deck-prev-btn')?.addEventListener('click', () => MediaDeck.stepRadio(-1));
             document.getElementById('deck-play-btn')?.addEventListener('click', () => MediaDeck.resumeRadio());
             document.getElementById('deck-pause-btn')?.addEventListener('click', () => MediaDeck.pauseRadio());
@@ -11240,12 +12280,15 @@
             document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.stepRadio(1));
             document.getElementById('deck-rds-refresh-btn')?.addEventListener('click', () => MediaDeck.fetchRdsMetadata(true));
             const eqCanvasEl = document.getElementById('winamp-eq-canvas');
-            eqCanvasEl?.addEventListener('click', () => MediaDeck.cycleVisualizerMode());
-            eqCanvasEl?.addEventListener('keydown', e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    MediaDeck.cycleVisualizerMode();
-                }
+            const cockpitEqEl = document.getElementById('cockpit-eq-canvas');
+            [eqCanvasEl, cockpitEqEl].forEach(el => {
+                el?.addEventListener('click', () => MediaDeck.cycleVisualizerMode());
+                el?.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        MediaDeck.cycleVisualizerMode();
+                    }
+                });
             });
 
             document.getElementById('deck-radio-volume')?.addEventListener('input', e => {

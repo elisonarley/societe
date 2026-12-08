@@ -3613,6 +3613,347 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     </div>
                 </div>
+
+                <!-- 27. DIAGRAMAS MERMAID -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="mermaid" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0"><i class="fas fa-diagram-project text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Diagramas de Arquitetura · Mermaid Live</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Fluxogramas, VPC AWS, sequência &amp; ER com exportação SVG/PNG (<code class="font-mono text-[10px]">mermaid-js/mermaid</code>)</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="mermaid" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-mermaid" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-mmd-preset="aws" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">AWS VPC</button>
+                                <button type="button" data-mmd-preset="incident" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Fluxo SRE</button>
+                                <button type="button" data-mmd-preset="oauth" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Sequência OAuth2</button>
+                                <button type="button" data-mmd-preset="er" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">ER IPAM</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button id="mmd-render-btn" type="button" class="px-3.5 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Renderizar</button>
+                                <button id="mmd-svg-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold">SVG</button>
+                                <button id="mmd-png-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">PNG</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            <textarea id="mmd-input" rows="10" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                            <div id="mmd-preview" class="p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 min-h-[260px] flex items-center justify-center overflow-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 28. WHITEBOARD VETORIAL -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="whiteboard" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0"><i class="fas fa-chalkboard text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Whiteboard Vetorial · Quadro Branco</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Desenho livre, formas, setas, texto e exportação PNG 100% offline</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="whiteboard" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-whiteboard" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-wb-tool="pen" class="px-2.5 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Lápis</button>
+                                <button type="button" data-wb-tool="rect" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Retângulo</button>
+                                <button type="button" data-wb-tool="circle" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Círculo</button>
+                                <button type="button" data-wb-tool="arrow" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Seta</button>
+                                <button type="button" data-wb-tool="text" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Texto</button>
+                                <input id="wb-text-inp" type="text" placeholder="Texto..." class="w-28 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+                                <input id="wb-color" type="color" value="#2563eb" class="w-8 h-8 rounded-lg cursor-pointer">
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button id="wb-undo-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Desfazer</button>
+                                <button id="wb-clear-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-bold">Limpar</button>
+                                <button id="wb-png-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Exportar PNG</button>
+                            </div>
+                        </div>
+                        <canvas id="wb-canvas" width="960" height="440" class="w-full h-auto rounded-2xl border border-slate-200 dark:border-slate-700 bg-white cursor-crosshair"></canvas>
+                    </div>
+                </div>
+
+                <!-- 29. POMODORO STUDIO -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="pomodoro" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fas fa-stopwatch text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Focus &amp; Pomodoro Studio</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Ciclos 25/5/15m/Deep Work, aviso sonoro e histórico de sessões</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="pomodoro" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-pomodoro" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                            <div class="flex flex-col items-center p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-pomo-mode="focus" class="px-2.5 py-1 rounded-lg accent-bg text-white text-xs font-bold">Foco 25m</button>
+                                    <button type="button" data-pomo-mode="short" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Pausa 5m</button>
+                                    <button type="button" data-pomo-mode="long" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Pausa 15m</button>
+                                    <button type="button" data-pomo-mode="deep" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Deep 50m</button>
+                                </div>
+                                <div class="relative w-36 h-36 flex items-center justify-center">
+                                    <svg viewBox="0 0 120 120" class="w-36 h-36 -rotate-90">
+                                        <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-700" stroke-width="8"></circle>
+                                        <circle id="pomo-arc" cx="60" cy="60" r="54" fill="none" stroke="#f43f5e" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="0"></circle>
+                                    </svg>
+                                    <div id="pomo-clock" class="absolute text-2xl font-black font-mono">25:00</div>
+                                </div>
+                                <input id="pomo-task-inp" type="text" placeholder="Meta (ex: Estudar AWS IAM / Revisar PR)" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-center">
+                                <div class="flex gap-2">
+                                    <button id="pomo-toggle-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Iniciar</button>
+                                    <button id="pomo-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold">Resetar</button>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="text-xs font-bold text-slate-500">Sessões Concluídas</div>
+                                <div id="pomo-sessions-list" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 30. AWS CLOUD LAB -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="awslab" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0"><i class="fas fa-cloud text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">AWS Cloud Lab · Validador IAM &amp; Simulado CLF-C02</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Auditoria de políticas IAM Least Privilege e questões comentadas AWS</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="awslab" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-awslab" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-xs font-bold">Auditor IAM Policy JSON</span>
+                                    <div class="flex gap-1">
+                                        <button type="button" data-aws-iam-preset="risky" class="px-2 py-1 rounded-lg bg-rose-500/10 text-rose-600 text-[11px] font-bold">Admin *</button>
+                                        <button type="button" data-aws-iam-preset="s3" class="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 text-[11px] font-bold">S3 TLS</button>
+                                        <button type="button" data-aws-iam-preset="mfa" class="px-2 py-1 rounded-lg bg-sky-500/10 text-sky-600 text-[11px] font-bold">Deny sem MFA</button>
+                                    </div>
+                                </div>
+                                <textarea id="aws-iam-input" rows="7" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                                <button id="aws-iam-audit-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Auditar Política IAM</button>
+                                <div id="aws-iam-result" class="space-y-1.5"></div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-3">
+                                <div class="text-xs font-bold uppercase tracking-wider text-amber-600">Simulado AWS Certified Cloud Practitioner</div>
+                                <div id="aws-quiz-box" class="space-y-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 31. CRON & EPOCH STUDIO -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="cron" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0"><i class="fas fa-clock text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Cron &amp; Timestamp Studio</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Expressões Cron (Linux / AWS EventBridge), próximas execuções e Unix Epoch</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="cron" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-cron" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2.5">
+                                <div class="flex gap-2">
+                                    <input id="cron-expr-input" type="text" value="*/15 * * * *" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold">
+                                    <button id="cron-eval-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Calcular</button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" data-cron-preset="*/15 * * * *" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono">*/15 * * * *</button>
+                                    <button type="button" data-cron-preset="0 3 * * *" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono">0 3 * * *</button>
+                                    <button type="button" data-cron-preset="0 9 * * 1-5" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-mono">0 9 * * 1-5</button>
+                                </div>
+                                <div id="cron-runs-list" class="space-y-1"></div>
+                            </div>
+                            <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs font-bold">Conversor Unix Epoch ↔ BRT / ISO</div>
+                                <div class="flex gap-2">
+                                    <input id="cron-epoch-input" type="text" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                    <button id="cron-epoch-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Converter</button>
+                                </div>
+                                <div id="cron-epoch-out" class="p-3 rounded-xl bg-white dark:bg-slate-900 font-mono text-xs break-all"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 32. PHISHING .EML ANALYZER -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="eml" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fas fa-envelope-open-text text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Analisador de Phishing &amp; Cabeçalhos .eml</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Inspeção 100% local de SPF, DKIM, DMARC, spoofing e URLs suspeitas</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="eml" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-eml" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap justify-between gap-2">
+                            <div class="flex gap-2">
+                                <button id="eml-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Exemplo Phishing</button>
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">
+                                    <i class="fas fa-upload"></i><span>Abrir .eml</span>
+                                    <input id="eml-file-input" type="file" accept=".eml,.txt" class="hidden">
+                                </label>
+                            </div>
+                            <button id="eml-analyze-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Analisar Cabeçalhos</button>
+                        </div>
+                        <textarea id="eml-raw-input" rows="5" placeholder="Cole o código-fonte completo do e-mail (.eml)..." class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div id="eml-result-box" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- 33. REGEX LAB -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="regex" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0"><i class="fas fa-asterisk text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Regex Lab · Expressões Regulares</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Destaque ao vivo com presets para IPv4, SHA-256, JWT e E-mail</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="regex" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-regex" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" data-rx-preset="ipv4" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">IPv4</button>
+                            <button type="button" data-rx-preset="email" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">E-mail</button>
+                            <button type="button" data-rx-preset="sha256" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">SHA-256</button>
+                            <button type="button" data-rx-preset="jwt" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">JWT</button>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="rx-pattern-input" type="text" placeholder="Padrão RegEx..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                            <input id="rx-flags-input" type="text" value="g" class="w-16 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-center">
+                        </div>
+                        <textarea id="rx-text-input" rows="4" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div id="rx-result-box" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- 34. SECURITY HTTP HEADERS AUDITOR -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="headers" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0"><i class="fas fa-shield-halved text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Auditor de Security HTTP Headers</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Avaliação HSTS, CSP, X-Frame-Options &amp; recomendações de hardening</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="headers" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-headers" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex justify-between gap-2">
+                            <button id="hdr-sample-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Exemplo Hardening A+</button>
+                            <button id="hdr-audit-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Auditar Headers</button>
+                        </div>
+                        <textarea id="hdr-raw-input" rows="5" placeholder="Cole os cabeçalhos HTTP (curl -I https://...)" class="w-full p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                        <div id="hdr-result-box" class="space-y-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- 35. PIX & BOLETOS -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="pix" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="fas fa-qrcode text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Decodificador PIX EMV &amp; Leitor de Boletos</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Parser TLV + CRC-16 PIX, gerador BR Code e linha digitável de boleto</p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="pix" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-pix" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="space-y-2.5">
+                                <div class="text-xs font-bold">Decodificar PIX Copia e Cola</div>
+                                <textarea id="pix-emv-input" rows="3" placeholder="00020126..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+                                <button id="pix-decode-btn" type="button" class="px-4 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Decodificar PIX</button>
+                                <div id="pix-decode-result" class="space-y-2"></div>
+                            </div>
+                            <div class="space-y-2.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+                                <div class="text-xs font-bold">Gerar PIX Estático Local</div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input id="pix-gen-key" type="text" placeholder="Chave PIX (CPF/Email/Aleatória)" class="col-span-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <input id="pix-gen-name" type="text" placeholder="Recebedor" value="SOCIETE" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <input id="pix-gen-city" type="text" placeholder="Cidade" value="SAO PAULO" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <input id="pix-gen-val" type="text" placeholder="Valor ex: 49.90" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <button id="pix-gen-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">Gerar BR Code</button>
+                                </div>
+                                <textarea id="pix-gen-out" rows="2" readonly class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono"></textarea>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                            <div class="text-xs font-bold">Leitor de Linha Digitável de Boleto (47/48 dígitos)</div>
+                            <div class="flex gap-2">
+                                <input id="bol-line-input" type="text" placeholder="Digite os 47 ou 48 dígitos do boleto..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button id="bol-decode-btn" type="button" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Ler Boleto</button>
+                            </div>
+                            <div id="bol-result-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 36. BRASIL UTILS -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
+                    <button type="button" data-tool-toggle="brutils" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-green-500/15 text-green-600 dark:text-green-400 flex items-center justify-center shrink-0"><i class="fas fa-map-location-dot text-sm"></i></span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm leading-tight">Brasil Utilidades · CEP, Tabela FIPE, Feriados &amp; DDD</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Consultas públicas diretas na <code class="font-mono text-[10px]">BrasilAPI</code></p>
+                            </div>
+                        </div>
+                        <i data-tool-chevron="brutils" class="fas fa-chevron-down text-xs text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="tool-body-brutils" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                            <div class="flex gap-1.5">
+                                <input id="bru-cep-inp" type="text" placeholder="CEP ex: 01001000" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button id="bru-cep-btn" type="button" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold shrink-0">CEP</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <input id="bru-ddd-inp" type="text" placeholder="DDD ex: 11" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button id="bru-ddd-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">DDD</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <input id="bru-year-inp" type="number" value="2026" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                                <button id="bru-hol-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Feriados</button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <select id="bru-fipe-tipo" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                    <option value="carros">Carros</option>
+                                    <option value="motos">Motos</option>
+                                    <option value="caminhoes">Caminhões</option>
+                                </select>
+                                <button id="bru-fipe-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">FIPE</button>
+                            </div>
+                        </div>
+                        <div id="bru-result-box" class="space-y-2"></div>
+                    </div>
+                </div>
                 </div><!-- /#apps-stage -->
             </section>
 
@@ -16060,6 +16401,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
         const ToolsAccordion = {
             initializedSections: new Set(),
             activeAppKey: null,
+            expandedFolderId: null,
             searchQuery: '',
 
             APP_FOLDERS: [
@@ -16214,6 +16556,56 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #10b981 0%, #0f766e 100%)',
                             badge: 'X.509',
                             keywords: 'pki toolbox x509 certificate pem der asn1 ecdsa sha256 tls'
+                        },
+                        {
+                            key: 'awslab',
+                            name: 'AWS Cloud Lab',
+                            title: 'AWS Cloud Lab · Validador IAM JSON & Simulado CLF-C02',
+                            desc: 'Least Privilege & Quiz AWS',
+                            icon: 'fa-cloud',
+                            grad: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
+                            badge: 'AWS',
+                            keywords: 'aws cloud practitioner clf-c02 iam policy json simulator least privilege quiz'
+                        },
+                        {
+                            key: 'cron',
+                            name: 'Cron & Epoch',
+                            title: 'Cron & Timestamp Studio (Linux / AWS EventBridge)',
+                            desc: 'Próximas execuções & Unix Epoch',
+                            icon: 'fa-clock',
+                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+                            badge: 'Cron',
+                            keywords: 'cron crontab eventbridge timestamp unix epoch brt utc devops'
+                        },
+                        {
+                            key: 'eml',
+                            name: 'Phishing .eml',
+                            title: 'Analisador de Phishing & Cabeçalhos .eml',
+                            desc: 'SPF, DKIM, DMARC, hops & links',
+                            icon: 'fa-envelope-open-text',
+                            grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+                            badge: 'EML',
+                            keywords: 'phishing eml email header spf dkim dmarc received spoofing soc'
+                        },
+                        {
+                            key: 'regex',
+                            name: 'Regex Lab',
+                            title: 'Regex Lab · Expressões Regulares & Presets',
+                            desc: 'Destaque em tempo real & logs',
+                            icon: 'fa-asterisk',
+                            grad: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+                            badge: 'RegEx',
+                            keywords: 'regex regexp expressao regular match ipv4 sha256 jwt email logs'
+                        },
+                        {
+                            key: 'headers',
+                            name: 'Headers TLS',
+                            title: 'Auditor de Security HTTP Headers',
+                            desc: 'HSTS, CSP, X-Frame & nota A+',
+                            icon: 'fa-shield-halved',
+                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
+                            badge: 'HTTP',
+                            keywords: 'security headers hsts csp x-frame-options hardening nota tls'
                         }
                     ]
                 },
@@ -16261,6 +16653,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)',
                             badge: 'MTTD',
                             keywords: 'incident canvas postmortem mttd mttr timeline sre resposta incidentes'
+                        },
+                        {
+                            key: 'pix',
+                            name: 'PIX & Boletos',
+                            title: 'Decodificador PIX EMV BR Code & Boletos',
+                            desc: 'Parser CRC-16, QR PIX & linha digitável',
+                            icon: 'fa-qrcode',
+                            grad: 'linear-gradient(135deg, #059669 0%, #14b8a6 100%)',
+                            badge: 'PIX',
+                            keywords: 'pix emv brcode qrcode crc16 boleto linha digitavel banco brasil'
+                        },
+                        {
+                            key: 'brutils',
+                            name: 'Brasil Utils',
+                            title: 'Brasil Utilidades · CEP, Tabela FIPE, Feriados & DDD',
+                            desc: 'Consultas oficiais BrasilAPI',
+                            icon: 'fa-map-location-dot',
+                            grad: 'linear-gradient(135deg, #22c55e 0%, #eab308 100%)',
+                            badge: 'CEP',
+                            keywords: 'brasilapi cep fipe tabela carros feriados ddd cidades brasil'
                         }
                     ]
                 },
@@ -16325,6 +16737,36 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #eab308 0%, #ca8a04 100%)',
                             badge: '0',
                             keywords: 'locamo notas memo bloco markdown caderno anotacoes offline'
+                        },
+                        {
+                            key: 'mermaid',
+                            name: 'Diagramas',
+                            title: 'Diagramas de Arquitetura · Mermaid Live',
+                            desc: 'Fluxogramas, AWS VPC & SVG/PNG',
+                            icon: 'fa-diagram-project',
+                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)',
+                            badge: 'SVG',
+                            keywords: 'mermaid diagramas arquitetura flowchart sequencia aws vpc er svg png'
+                        },
+                        {
+                            key: 'whiteboard',
+                            name: 'Whiteboard',
+                            title: 'Quadro Branco Vetorial · Estilo Excalidraw',
+                            desc: 'Desenho livre, formas, setas & PNG',
+                            icon: 'fa-chalkboard',
+                            grad: 'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)',
+                            badge: 'Draw',
+                            keywords: 'whiteboard quadro branco desenho excalidraw canvas esboco topologia'
+                        },
+                        {
+                            key: 'pomodoro',
+                            name: 'Pomodoro',
+                            title: 'Focus & Pomodoro Studio',
+                            desc: 'Ciclos 25/5/15m, metas & estudo',
+                            icon: 'fa-stopwatch',
+                            grad: 'linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)',
+                            badge: '25m',
+                            keywords: 'pomodoro foco timer estudo produtividade deep work ciclos'
                         }
                     ]
                 },
@@ -16398,6 +16840,21 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 });
             },
 
+            renderAppTile(app) {
+                return `
+                    <button type="button" data-launch-app="${escapeHtml(app.key)}" title="${escapeHtml(app.title)}" class="app-tile group flex flex-col items-center text-center gap-2 focus:outline-none">
+                        <div class="relative w-14 h-14 sm:w-[68px] sm:h-[68px] app-squircle flex items-center justify-center text-white" style="background: ${app.grad};">
+                            <i class="fas ${escapeHtml(app.icon)} text-xl sm:text-2xl drop-shadow-sm"></i>
+                            <span data-app-corner-badge="${escapeHtml(app.key)}" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-900/90 text-white border border-white/40 shadow-sm">${escapeHtml(app.badge)}</span>
+                        </div>
+                        <div class="min-w-0 w-full">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(app.name)}</div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">${escapeHtml(app.desc)}</div>
+                        </div>
+                    </button>
+                `;
+            },
+
             renderDrawer() {
                 const grid = document.getElementById('apps-folders-grid');
                 if (!grid) return;
@@ -16408,25 +16865,53 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         ? folder.apps.filter(a => `${a.name} ${a.title} ${a.desc} ${a.keywords}`.toLowerCase().includes(q))
                         : folder.apps;
                     if (!apps.length) return '';
-                    return `
-                        <div class="app-folder-pod rounded-[28px] p-4 sm:p-5 bg-gradient-to-br ${folder.tint} flex flex-col justify-between gap-4">
-                            <div class="grid grid-cols-2 gap-4 sm:gap-5">
-                                ${apps.map(app => `
-                                    <button type="button" data-launch-app="${escapeHtml(app.key)}" title="${escapeHtml(app.title)}" class="app-tile group flex flex-col items-center text-center gap-2 focus:outline-none">
-                                        <div class="relative w-16 h-16 sm:w-[74px] sm:h-[74px] app-squircle flex items-center justify-center text-white" style="background: ${app.grad};">
-                                            <i class="fas ${escapeHtml(app.icon)} text-2xl sm:text-[26px] drop-shadow-sm"></i>
-                                            <span data-app-corner-badge="${escapeHtml(app.key)}" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-900/90 text-white border border-white/40 shadow-sm">${escapeHtml(app.badge)}</span>
-                                        </div>
-                                        <div class="min-w-0 w-full">
-                                            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(app.name)}</div>
-                                            <div class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">${escapeHtml(app.desc)}</div>
-                                        </div>
-                                    </button>
+
+                    const isExpanded = Boolean(q) || this.expandedFolderId === folder.id;
+                    const needsCluster = !isExpanded && apps.length > 4;
+                    const visibleApps = isExpanded ? apps : (needsCluster ? apps.slice(0, 3) : apps);
+                    const hiddenApps = needsCluster ? apps.slice(3) : [];
+
+                    const clusterTileHtml = needsCluster ? `
+                        <button type="button" data-toggle-folder="${escapeHtml(folder.id)}" title="Abrir pasta ${escapeHtml(folder.name)} (+${hiddenApps.length} apps)" class="app-tile group flex flex-col items-center text-center gap-2 focus:outline-none">
+                            <div class="relative w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-[20px] p-1.5 bg-slate-900/10 dark:bg-white/10 border border-slate-400/25 grid grid-cols-2 gap-1 place-items-center backdrop-blur-sm group-hover:scale-105 transition">
+                                ${hiddenApps.slice(0, 4).map(ha => `
+                                    <span class="w-full h-full rounded-[7px] flex items-center justify-center text-white shadow-xs" style="background: ${ha.grad};">
+                                        <i class="fas ${escapeHtml(ha.icon)} text-[9px] sm:text-[10px]"></i>
+                                    </span>
                                 `).join('')}
+                                <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold accent-bg text-white border border-white/50 shadow-sm">+${hiddenApps.length}</span>
                             </div>
-                            <div class="pt-2 border-t border-slate-400/15 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                                <span>${escapeHtml(folder.name)}</span>
-                                <span class="text-[10px] font-mono text-slate-400">${apps.length} app${apps.length > 1 ? 's' : ''}</span>
+                            <div class="min-w-0 w-full">
+                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Ver todos</div>
+                                <div class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">Expandir ${apps.length} apps</div>
+                            </div>
+                        </button>
+                    ` : '';
+
+                    return `
+                        <div data-folder-pod="${escapeHtml(folder.id)}" data-folder-expanded="${isExpanded ? 'true' : 'false'}"
+                             class="app-folder-pod rounded-[28px] p-4 sm:p-5 bg-gradient-to-br ${folder.tint} flex flex-col justify-between gap-4 transition-all duration-200 ${isExpanded ? 'col-span-full ring-2 ring-emerald-500/35 shadow-lg' : 'cursor-pointer hover:shadow-md'}">
+                            ${isExpanded && !q ? `
+                                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-400/15">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(folder.name)}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/10 dark:bg-white/10 text-slate-600 dark:text-slate-300">${apps.length} apps</span>
+                                    </div>
+                                    <button type="button" data-toggle-folder="${escapeHtml(folder.id)}" class="px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-800/90 hover:brightness-95 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fas fa-compress-alt text-[10px]"></i><span>Recolher</span>
+                                    </button>
+                                </div>
+                            ` : ''}
+                            <div class="grid ${isExpanded ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 sm:gap-5' : 'grid-cols-2 gap-3.5 sm:gap-4'}">
+                                ${visibleApps.map(app => this.renderAppTile(app)).join('')}
+                                ${clusterTileHtml}
+                            </div>
+                            <div data-toggle-folder="${escapeHtml(folder.id)}" class="pt-2 border-t border-slate-400/15 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <span class="truncate">${escapeHtml(folder.name)}</span>
+                                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
+                                    <span>${apps.length} app${apps.length > 1 ? 's' : ''}</span>
+                                    ${!q ? `<i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px] opacity-70"></i>` : ''}
+                                </span>
                             </div>
                         </div>
                     `;
@@ -16436,7 +16921,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     <div class="col-span-full app-folder-pod rounded-[28px] p-10 text-center text-xs text-slate-400 space-y-2">
                         <i class="fas fa-search text-2xl opacity-40 block"></i>
                         <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
-                        <p>Tente buscar por IODA, Monitor, CyberChef, BrasilAPI, Inventário, Kanban, Notas, Gastos, JustTools ou Arquivos.</p>
+                        <p>Tente buscar por IODA, AWS, Cron, Phishing, PIX, Speedtest, Mermaid, Pomodoro ou Office.</p>
                     </div>
                 `;
                 this.syncLivePills();
@@ -16606,6 +17091,18 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     SpeedTestApp.renderHistory?.();
                     return;
                 }
+                if (key === 'mermaid' && typeof DiagramasApp !== 'undefined') { DiagramasApp.renderDiagram?.(); return; }
+                if (key === 'whiteboard' && typeof WhiteboardApp !== 'undefined') { WhiteboardApp.redraw?.(); return; }
+                if (key === 'pomodoro' && typeof PomodoroApp !== 'undefined') { PomodoroApp.render?.(); return; }
+                if (key === 'awslab' && typeof AwsLabApp !== 'undefined') { AwsLabApp.auditIam?.(); return; }
+                if (key === 'cron' && typeof CronStudioApp !== 'undefined') { CronStudioApp.renderCron?.(); return; }
+                if (key === 'regex' && typeof RegexLabApp !== 'undefined') { RegexLabApp.evaluate?.(); return; }
+                if (key === 'headers' && typeof SecurityHeadersApp !== 'undefined') { SecurityHeadersApp.audit?.(); return; }
+                if (key === 'brutils' && typeof BrasilUtilsApp !== 'undefined') {
+                    const box = document.getElementById('bru-result-box');
+                    if (box && !box.innerHTML.trim()) BrasilUtilsApp.lookupHolidays?.();
+                    return;
+                }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -16630,6 +17127,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             },
 
+            toggleFolder(folderId) {
+                this.expandedFolderId = (this.expandedFolderId === folderId) ? null : folderId;
+                this.renderDrawer();
+                if (this.expandedFolderId) {
+                    const pod = document.querySelector(`[data-folder-pod="${CSS.escape(this.expandedFolderId)}"]`);
+                    pod?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+                }
+            },
+
             bindEvents() {
                 this.indexAppCards();
                 this.renderDrawer();
@@ -16638,6 +17144,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const launchBtn = e.target.closest('[data-launch-app]');
                     if (launchBtn) {
                         this.openApp(launchBtn.dataset.launchApp);
+                        return;
+                    }
+                    const folderBtn = e.target.closest('[data-toggle-folder]');
+                    if (folderBtn) {
+                        this.toggleFolder(folderBtn.dataset.toggleFolder);
+                        return;
+                    }
+                    const podEl = e.target.closest('[data-folder-pod]');
+                    if (podEl && podEl.dataset.folderExpanded !== 'true') {
+                        this.toggleFolder(podEl.dataset.folderPod);
                     }
                 });
                 document.getElementById('apps-back-btn')?.addEventListener('click', () => this.closeApp());
@@ -16654,8 +17170,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     this.renderDrawer();
                 });
                 document.addEventListener('keydown', e => {
-                    if (e.key === 'Escape' && AppState.activeTab === 'services' && this.activeAppKey) {
-                        this.closeApp();
+                    if (e.key === 'Escape' && AppState.activeTab === 'services') {
+                        if (this.activeAppKey) this.closeApp();
+                        else if (this.expandedFolderId) { this.expandedFolderId = null; this.renderDrawer(); }
                     }
                 });
                 const obs = new MutationObserver(() => this.syncLivePills());
@@ -18131,5 +18648,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-pack-ops.js?v=20261208"></script>
     <script src="assets/apps-pack-office.js?v=20261208"></script>
     <script src="assets/apps-pack-net.js?v=20261208"></script>
+    <script src="assets/apps-pack-pro.js?v=20261208"></script>
 </body>
 </html>

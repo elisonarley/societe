@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11371,6 +11372,8 @@
             lastOpenCdn: null,
             map: null,
             tileLayer: null,
+            tileRefLayer: null,
+            vectorLayer: null,
             markerLayer: null,
             issueBounds: null,
             mapThemeDark: null,
@@ -11473,19 +11476,67 @@
                 return true;
             },
 
+            async ensureVectorBaseLayer(isDark) {
+                if (!this.map || typeof L === 'undefined') return;
+                const styleFn = () => ({
+                    color: isDark ? '#334155' : '#94a3b8',
+                    weight: 0.9,
+                    fillColor: isDark ? '#1e293b' : '#e2e8f0',
+                    fillOpacity: 0.72
+                });
+                if (this.vectorLayer) {
+                    this.vectorLayer.setStyle(styleFn);
+                    return;
+                }
+                if (typeof topojson === 'undefined') return;
+                try {
+                    const topo = await this.fetchJson('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+                    if (!topo?.objects?.countries || !this.map) return;
+                    const geo = topojson.feature(topo, topo.objects.countries);
+                    this.vectorLayer = L.geoJSON(geo, {
+                        style: styleFn,
+                        interactive: false
+                    }).addTo(this.map);
+                    this.vectorLayer.bringToBack();
+                } catch (_) {}
+            },
+
             syncMapTheme() {
                 if (!this.map || typeof L === 'undefined') return;
                 const isDark = document.documentElement.classList.contains('dark');
+                const container = this.map.getContainer?.();
+                if (container) {
+                    container.style.background = isDark ? '#0f172a' : '#dbeafe';
+                }
                 if (this.tileLayer && this.mapThemeDark === isDark) return;
                 if (this.tileLayer) {
                     this.map.removeLayer(this.tileLayer);
+                    this.tileLayer = null;
                 }
-                const style = isDark ? 'dark_all' : 'light_all';
-                this.tileLayer = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png`, {
-                    subdomains: 'abcd',
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap &copy; CARTO'
+                if (this.tileRefLayer) {
+                    this.map.removeLayer(this.tileRefLayer);
+                    this.tileRefLayer = null;
+                }
+                const baseSvc = isDark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+                const refSvc = isDark ? 'World_Dark_Gray_Reference' : 'World_Light_Gray_Reference';
+                let tileErrors = 0;
+                this.tileLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${baseSvc}/MapServer/tile/{z}/{y}/{x}`, {
+                    maxZoom: 16,
+                    attribution: '&copy; Esri &copy; OpenStreetMap'
+                });
+                this.tileLayer.on('tileerror', () => {
+                    tileErrors++;
+                    if (tileErrors >= 4) {
+                        if (this.tileLayer) { this.map?.removeLayer(this.tileLayer); this.tileLayer = null; }
+                        if (this.tileRefLayer) { this.map?.removeLayer(this.tileRefLayer); this.tileRefLayer = null; }
+                    }
+                });
+                this.tileLayer.addTo(this.map);
+                this.tileRefLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${refSvc}/MapServer/tile/{z}/{y}/{x}`, {
+                    maxZoom: 16,
+                    opacity: 0.85
                 }).addTo(this.map);
+                this.ensureVectorBaseLayer(isDark);
                 this.mapThemeDark = isDark;
             },
 

@@ -1,4 +1,4 @@
-import { put, list } from '@vercel/blob';
+import { put, list, get } from '@vercel/blob';
 
 const BLOB_PATH = 'societe/universal-state.json';
 
@@ -203,7 +203,7 @@ function mergeStates(base, incoming) {
   };
 }
 
-function resolveBlobToken() {
+function resolveStaticBlobToken() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN.trim();
   if (process.env.BLOB_TOKEN) return process.env.BLOB_TOKEN.trim();
   for (const [k, v] of Object.entries(process.env)) {
@@ -214,32 +214,52 @@ function resolveBlobToken() {
   return '';
 }
 
-// Lê estado do Vercel Blob sem cache de CDN (suporta store privada ou pública)
-async function readCloudState() {
-  const token = resolveBlobToken();
-  if (!token) {
+function getBlobAuthContext(req) {
+  const staticToken = resolveStaticBlobToken();
+  const oidcHeader = String(req?.headers?.['x-vercel-oidc-token'] || '').trim();
+  const storeId = String(process.env.BLOB_STORE_ID || '').trim();
+  const hasOidc = Boolean(storeId && (process.env.VERCEL_OIDC_TOKEN || oidcHeader || process.env.VERCEL));
+  const authOpts = {};
+  if (hasOidc) {
+    if (!process.env.VERCEL_OIDC_TOKEN && oidcHeader) {
+      authOpts.oidcToken = oidcHeader;
+      authOpts.storeId = storeId;
+    }
+  } else if (staticToken) {
+    authOpts.token = staticToken;
+  }
+  return { enabled: hasOidc || Boolean(staticToken), authOpts };
+}
+
+// Lê estado do Vercel Blob sem cache de CDN (suporta OIDC ou token estático e store privada ou pública)
+async function readCloudState(req) {
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) {
     return { data: memoryStore, storage: 'memory' };
   }
   try {
-    const { blobs } = await list({ prefix: BLOB_PATH, token });
+    const { blobs } = await list({ prefix: BLOB_PATH, ...blobCtx.authOpts });
     const latest = blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))[0];
     if (!latest) return { data: memoryStore, storage: 'vercel-blob' };
 
-    const sep = latest.url.includes('?') ? '&' : '?';
-    const freshUrl = `${latest.url}${sep}t=${Date.now()}`;
-
-    const attemptHeaders = preferredBlobAccess === 'public'
-      ? [{ 'Cache-Control': 'no-cache, no-store' }, { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }]
-      : [{ Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }, { 'Cache-Control': 'no-cache, no-store' }];
-
-    let res = null;
-    for (const headers of attemptHeaders) {
-      res = await fetch(freshUrl, { cache: 'no-store', headers });
-      if (res.ok) break;
+    const primary = preferredBlobAccess;
+    const fallback = primary === 'private' ? 'public' : 'private';
+    let blobRes = null;
+    try {
+      blobRes = await get(latest.pathname || BLOB_PATH, { ...blobCtx.authOpts, access: primary, useCache: false });
+    } catch {
+      try {
+        blobRes = await get(latest.pathname || BLOB_PATH, { ...blobCtx.authOpts, access: fallback, useCache: false });
+        preferredBlobAccess = fallback;
+      } catch {}
     }
-    if (!res || !res.ok) return { data: memoryStore, storage: 'memory' };
 
-    const data = await res.json();
+    if (!blobRes || blobRes.statusCode !== 200 || !blobRes.stream) {
+      return { data: memoryStore, storage: 'memory' };
+    }
+
+    const rawText = await new Response(blobRes.stream).text();
+    const data = JSON.parse(rawText);
     memoryStore = mergeStates(memoryStore, data);
     return { data: memoryStore, storage: 'vercel-blob' };
   } catch {
@@ -248,10 +268,10 @@ async function readCloudState() {
 }
 
 // Persiste estado no Vercel Blob com cacheControlMaxAge: 0 para leitura imediata por outros usuários
-async function writeCloudState(nextState) {
+async function writeCloudState(nextState, req) {
   memoryStore = nextState;
-  const token = resolveBlobToken();
-  if (!token) {
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) {
     return 'memory';
   }
   const commonOpts = {
@@ -259,7 +279,7 @@ async function writeCloudState(nextState) {
     allowOverwrite: true,
     cacheControlMaxAge: 0,
     contentType: 'application/json',
-    token
+    ...blobCtx.authOpts
   };
   const primary = preferredBlobAccess;
   const fallback = primary === 'private' ? 'public' : 'private';
@@ -291,7 +311,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    const { data, storage } = await readCloudState();
+    const { data, storage } = await readCloudState(req);
     return res.status(200).json({ ok: true, storage, data });
   }
 
@@ -307,9 +327,9 @@ export default async function handler(req, res) {
     }
 
     try {
-      const { data: current } = await readCloudState();
+      const { data: current } = await readCloudState(req);
       const merged = mergeStates(current, incoming);
-      const storage = await writeCloudState(merged);
+      const storage = await writeCloudState(merged, req);
       return res.status(200).json({ ok: true, storage, data: merged });
     } catch (err) {
       return res.status(500).json({ ok: false, error: err.message || 'Erro ao sincronizar' });

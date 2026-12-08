@@ -1,7 +1,35 @@
-import { put, list } from '@vercel/blob';
+import { put, get } from '@vercel/blob';
 
 const UPLOAD_PREFIX = 'societe/uploads/';
 let preferredBlobAccess = 'private';
+
+function resolveStaticBlobToken() {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN.trim();
+  if (process.env.BLOB_TOKEN) return process.env.BLOB_TOKEN.trim();
+  for (const [k, v] of Object.entries(process.env)) {
+    if (k.endsWith('_READ_WRITE_TOKEN') && typeof v === 'string' && v.trim()) {
+      return v.trim();
+    }
+  }
+  return '';
+}
+
+function getBlobAuthContext(req) {
+  const staticToken = resolveStaticBlobToken();
+  const oidcHeader = String(req?.headers?.['x-vercel-oidc-token'] || '').trim();
+  const storeId = String(process.env.BLOB_STORE_ID || '').trim();
+  const hasOidc = Boolean(storeId && (process.env.VERCEL_OIDC_TOKEN || oidcHeader || process.env.VERCEL));
+  const authOpts = {};
+  if (hasOidc) {
+    if (!process.env.VERCEL_OIDC_TOKEN && oidcHeader) {
+      authOpts.oidcToken = oidcHeader;
+      authOpts.storeId = storeId;
+    }
+  } else if (staticToken) {
+    authOpts.token = staticToken;
+  }
+  return { enabled: hasOidc || Boolean(staticToken), authOpts };
+}
 
 function clampStr(val, maxLen = 200) {
   if (typeof val !== 'string') return '';
@@ -38,16 +66,11 @@ export default async function handler(req, res) {
     return res.status(204).end();
   }
 
-  const token = (
-    process.env.BLOB_READ_WRITE_TOKEN ||
-    process.env.BLOB_TOKEN ||
-    Object.entries(process.env).find(([k, v]) => k.endsWith('_READ_WRITE_TOKEN') && typeof v === 'string' && v.trim())?.[1] ||
-    ''
-  ).trim();
-  if (!token) {
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) {
     return res.status(503).json({
       ok: false,
-      error: 'Armazenamento Vercel Blob (BLOB_READ_WRITE_TOKEN) não configurado neste servidor.'
+      error: 'Armazenamento Vercel Blob (OIDC ou BLOB_READ_WRITE_TOKEN) não configurado neste servidor.'
     });
   }
 
@@ -57,28 +80,37 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Caminho de arquivo inválido.' });
     }
     try {
-      const { blobs } = await list({ prefix: rawPath, limit: 5, token });
-      const target = blobs.find((b) => b.pathname === rawPath) || blobs[0];
-      if (!target) {
-        return res.status(404).json({ ok: false, error: 'Arquivo não encontrado.' });
+      const primary = preferredBlobAccess;
+      const fallback = primary === 'private' ? 'public' : 'private';
+      let blobRes = null;
+      let lastErr = null;
+      try {
+        blobRes = await get(rawPath, { ...blobCtx.authOpts, access: primary });
+      } catch (err) {
+        lastErr = err;
+        try {
+          blobRes = await get(rawPath, { ...blobCtx.authOpts, access: fallback });
+          preferredBlobAccess = fallback;
+        } catch (err2) {
+          lastErr = err2;
+        }
       }
-      const attemptHeaders = preferredBlobAccess === 'public'
-        ? [{}, { Authorization: `Bearer ${token}` }]
-        : [{ Authorization: `Bearer ${token}` }, {}];
 
-      let upstream = null;
-      for (const headers of attemptHeaders) {
-        upstream = await fetch(target.url, { headers });
-        if (upstream.ok) break;
+      if (!blobRes) {
+        const notFound = lastErr?.name === 'BlobNotFoundError' || lastErr?.status === 404;
+        return res.status(notFound ? 404 : 502).json({
+          ok: false,
+          error: notFound ? 'Arquivo não encontrado.' : 'Não foi possível ler o arquivo armazenado.'
+        });
       }
-      if (!upstream || !upstream.ok) {
-        return res.status(502).json({ ok: false, error: 'Não foi possível ler o arquivo armazenado.' });
+      if (blobRes.statusCode !== 200 || !blobRes.stream) {
+        return res.status(404).json({ ok: false, error: 'Arquivo não encontrado.' });
       }
 
       const filename = sanitizeFilename(rawPath.split('/').pop() || 'arquivo');
-      const mime = sanitizeMime(upstream.headers.get('content-type') || '', filename);
+      const mime = sanitizeMime(blobRes.blob?.contentType || '', filename);
       const isSafeInline = mime.startsWith('image/') || mime === 'application/pdf' || mime.startsWith('video/') || mime.startsWith('audio/');
-      const buf = Buffer.from(await upstream.arrayBuffer());
+      const buf = Buffer.from(await new Response(blobRes.stream).arrayBuffer());
 
       res.setHeader('Content-Type', mime);
       res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -118,7 +150,7 @@ export default async function handler(req, res) {
       addRandomSuffix: false,
       contentType: mimeType,
       cacheControlMaxAge: 31536000,
-      token
+      ...blobCtx.authOpts
     };
     const primary = preferredBlobAccess;
     const fallback = primary === 'private' ? 'public' : 'private';

@@ -1,4 +1,4 @@
-import { put, list } from '@vercel/blob';
+import { put, list, get } from '@vercel/blob';
 
 const PROFILE_PREFIX = 'societe/user-profiles/';
 const memoryProfiles = new Map();
@@ -210,7 +210,7 @@ function decodeJwtPayloadUnsafe(token) {
   }
 }
 
-function resolveBlobToken() {
+function resolveStaticBlobToken() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return process.env.BLOB_READ_WRITE_TOKEN.trim();
   if (process.env.BLOB_TOKEN) return process.env.BLOB_TOKEN.trim();
   for (const [k, v] of Object.entries(process.env)) {
@@ -221,33 +221,54 @@ function resolveBlobToken() {
   return '';
 }
 
-async function readUserRecord(subKey) {
+function getBlobAuthContext(req) {
+  const staticToken = resolveStaticBlobToken();
+  const oidcHeader = String(req?.headers?.['x-vercel-oidc-token'] || '').trim();
+  const storeId = String(process.env.BLOB_STORE_ID || '').trim();
+  const hasOidc = Boolean(storeId && (process.env.VERCEL_OIDC_TOKEN || oidcHeader || process.env.VERCEL));
+  const authOpts = {};
+  if (hasOidc) {
+    if (!process.env.VERCEL_OIDC_TOKEN && oidcHeader) {
+      authOpts.oidcToken = oidcHeader;
+      authOpts.storeId = storeId;
+    }
+  } else if (staticToken) {
+    authOpts.token = staticToken;
+  }
+  return { enabled: hasOidc || Boolean(staticToken), authOpts };
+}
+
+async function readUserRecord(subKey, req) {
   const cached = memoryProfiles.get(subKey);
-  const token = resolveBlobToken();
-  if (!token) {
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) {
     return { record: cached || null, storage: 'memory' };
   }
 
   const blobPath = `${PROFILE_PREFIX}${subKey}.json`;
   try {
-    const { blobs } = await list({ prefix: blobPath, token });
+    const { blobs } = await list({ prefix: blobPath, ...blobCtx.authOpts });
     const exact = blobs.find((b) => b.pathname === blobPath) || blobs[0];
     if (!exact) return { record: cached || null, storage: 'vercel-blob' };
 
-    const sep = exact.url.includes('?') ? '&' : '?';
-    const freshUrl = `${exact.url}${sep}t=${Date.now()}`;
-    const attemptHeaders = preferredBlobAccess === 'public'
-      ? [{ 'Cache-Control': 'no-cache, no-store' }, { Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }]
-      : [{ Authorization: `Bearer ${token}`, 'Cache-Control': 'no-cache, no-store' }, { 'Cache-Control': 'no-cache, no-store' }];
-
-    let res = null;
-    for (const headers of attemptHeaders) {
-      res = await fetch(freshUrl, { cache: 'no-store', headers });
-      if (res.ok) break;
+    const primary = preferredBlobAccess;
+    const fallback = primary === 'private' ? 'public' : 'private';
+    let blobRes = null;
+    try {
+      blobRes = await get(exact.pathname || blobPath, { ...blobCtx.authOpts, access: primary, useCache: false });
+    } catch {
+      try {
+        blobRes = await get(exact.pathname || blobPath, { ...blobCtx.authOpts, access: fallback, useCache: false });
+        preferredBlobAccess = fallback;
+      } catch {}
     }
-    if (!res || !res.ok) return { record: cached || null, storage: 'memory' };
 
-    const data = await res.json();
+    if (!blobRes || blobRes.statusCode !== 200 || !blobRes.stream) {
+      return { record: cached || null, storage: 'memory' };
+    }
+
+    const rawText = await new Response(blobRes.stream).text();
+    const data = JSON.parse(rawText);
     if (data && typeof data === 'object') {
       memoryProfiles.set(subKey, data);
       return { record: data, storage: 'vercel-blob' };
@@ -258,10 +279,10 @@ async function readUserRecord(subKey) {
   }
 }
 
-async function writeUserRecord(subKey, record) {
+async function writeUserRecord(subKey, record, req) {
   memoryProfiles.set(subKey, record);
-  const token = resolveBlobToken();
-  if (!token) return 'memory';
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) return 'memory';
 
   const blobPath = `${PROFILE_PREFIX}${subKey}.json`;
   const commonOpts = {
@@ -269,7 +290,7 @@ async function writeUserRecord(subKey, record) {
     allowOverwrite: true,
     cacheControlMaxAge: 0,
     contentType: 'application/json',
-    token
+    ...blobCtx.authOpts
   };
   const primary = preferredBlobAccess;
   const fallback = primary === 'private' ? 'public' : 'private';
@@ -309,7 +330,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: 'Identificador de usuário (sub) ausente' });
     }
 
-    const { record, storage } = await readUserRecord(subKey);
+    const { record, storage } = await readUserRecord(subKey, req);
     if (!record) {
       return res.status(200).json({
         ok: true,
@@ -371,7 +392,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, error: 'Autenticação Google necessária para salvar preferências' });
     }
 
-    const { record: existing } = await readUserRecord(subKey);
+    const { record: existing } = await readUserRecord(subKey, req);
     const now = Date.now();
     const incomingProfile = body.profile && typeof body.profile === 'object' ? body.profile : {};
     const nextPrefs = body.preferences
@@ -392,7 +413,7 @@ export default async function handler(req, res) {
       preferences: nextPrefs
     };
 
-    const storage = await writeUserRecord(subKey, nextRecord);
+    const storage = await writeUserRecord(subKey, nextRecord, req);
     return res.status(200).json({
       ok: true,
       hasRecord: true,

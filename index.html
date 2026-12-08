@@ -863,6 +863,26 @@
         .app-tile:active .app-squircle {
             transform: scale(0.94);
         }
+        .app-launcher-folder {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(241, 245, 249, 0.62));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 12px 26px -14px rgba(15, 23, 42, 0.22);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+        }
+        .dark .app-launcher-folder {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.7));
+            border: 1px solid rgba(71, 85, 105, 0.55);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.55);
+        }
+        .app-folder-card:hover .app-launcher-folder {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 18px 32px -12px rgba(15, 23, 42, 0.28);
+        }
+        .app-folder-card:active .app-launcher-folder {
+            transform: scale(0.96);
+        }
         #apps-stage.apps-single-mode .tool-card-header {
             display: none !important;
         }
@@ -1706,7 +1726,29 @@
                         </div>
                     </div>
 
-                    <div id="apps-folders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                    <div id="apps-quick-row" class="app-folder-pod rounded-[24px] px-4 py-3.5 space-y-2.5"></div>
+
+                    <div id="apps-folders-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5"></div>
+
+                    <div id="apps-folder-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md fade-in" role="dialog" aria-modal="true" aria-labelledby="apps-folder-modal-title">
+                        <div class="app-folder-pod rounded-[32px] max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-white/60 dark:border-slate-700/60 space-y-5 max-h-[85vh] overflow-y-auto">
+                            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-400/15">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span id="apps-folder-modal-badge" class="w-9 h-9 rounded-2xl accent-bg text-white flex items-center justify-center shadow-sm shrink-0">
+                                        <i class="fas fa-folder-open text-sm"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <h2 id="apps-folder-modal-title" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-800 dark:text-slate-100 truncate">Pasta</h2>
+                                        <p id="apps-folder-modal-count" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">0 apps</p>
+                                    </div>
+                                </div>
+                                <button id="apps-folder-modal-close" type="button" class="w-9 h-9 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0" title="Fechar pasta (Esc)">
+                                    <i class="fas fa-times text-sm"></i>
+                                </button>
+                            </div>
+                            <div id="apps-folder-modal-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5"></div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Barra do App Aberto + Dock Rápido -->
@@ -16401,13 +16443,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
         const ToolsAccordion = {
             initializedSections: new Set(),
             activeAppKey: null,
-            expandedFolderId: null,
+            openFolderId: null,
             searchQuery: '',
+            RECENT_STORAGE_KEY: 'societe_recent_apps_v1',
 
             APP_FOLDERS: [
                 {
                     id: 'infra',
-                    name: 'Rede & Infraestrutura',
+                    name: 'Rede & Infra',
+                    icon: 'fa-network-wired',
+                    grad: 'linear-gradient(135deg, #06b6d4 0%, #2563eb 100%)',
                     tint: 'from-cyan-500/12 to-emerald-500/10 border-cyan-500/20',
                     apps: [
                         {
@@ -16455,20 +16500,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             name: 'Sub-rede & IPAM',
                             title: 'SubnetPlanner & IP Calculator · IPv4/IPv6 + VLSM',
                             desc: 'CIDR RFC 3021, IPv6, VLSM & NetBox',
-                            icon: 'fa-network-wired',
+                            icon: 'fa-diagram-next',
                             grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
                             badge: 'IPv6',
                             keywords: 'subnet planner ip calculator ipv4 ipv6 vlsm cidr ipam netbox rfc3021'
-                        },
-                        {
-                            key: 'loglens',
-                            name: 'LogLens',
-                            title: 'LogLens · Observabilidade & Anomalias Z-Score',
-                            desc: 'Parser JSON/Syslog & Clustering',
-                            icon: 'fa-stream',
-                            grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
-                            badge: 'Logs',
-                            keywords: 'loglens observability logs json syslog apache z-score clustering anomaly'
                         },
                         {
                             key: 'myip',
@@ -16493,126 +16528,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     ]
                 },
                 {
-                    id: 'devsecops',
-                    name: 'Cibersegurança & DevSecOps',
-                    tint: 'from-violet-500/12 to-rose-500/10 border-violet-500/20',
-                    apps: [
-                        {
-                            key: 'osv',
-                            name: 'Google OSV',
-                            title: 'Verificador de Pacotes Vulneráveis (Google OSV.dev)',
-                            desc: 'Falhas conhecidas em npm, PyPI, Go, Maven e Debian',
-                            icon: 'fa-box-open',
-                            grad: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
-                            badge: 'OSV',
-                            keywords: 'osv pacotes npm pypi maven go vulnerabilidades dependencias'
-                        },
-                        {
-                            key: 'eol',
-                            name: 'Radar EOL',
-                            title: 'Radar EOL · Fim de Suporte (EndOfLife.date)',
-                            desc: 'Ciclo de vida Windows, Ubuntu, Node, Python e Docker',
-                            icon: 'fa-hourglass-half',
-                            grad: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                            badge: 'EOL',
-                            keywords: 'eol endoflife suporte versoes node python ubuntu windows docker'
-                        },
-                        {
-                            key: 'hibp',
-                            name: 'Senhas HIBP',
-                            title: 'Verificador de Senhas Vazadas & Gerador Crypto',
-                            desc: 'k-Anonymity SHA-1 privado + Web Crypto API',
-                            icon: 'fa-user-secret',
-                            grad: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
-                            badge: 'SHA1',
-                            keywords: 'hibp pwned senha vazada gerador password crypto'
-                        },
-                        {
-                            key: 'cyberchef',
-                            name: 'CyberChef',
-                            title: 'Mini-Bancada IOC & Crypto (Estilo CyberChef)',
-                            desc: 'Defang/Refang URLs, JWT, Base64, SHA-256 e IPs',
-                            icon: 'fa-flask',
-                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
-                            badge: 'IOC',
-                            keywords: 'cyberchef jwt base64 defang refang sha256 decode hash'
-                        },
-                        {
-                            key: 'soclogs',
-                            name: 'SOC Logs',
-                            title: 'SOC Log Viewer · MITRE ATT&CK & UEBA',
-                            desc: 'Detecção, IOCs & Redação LGPD',
-                            icon: 'fa-shield-virus',
-                            grad: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)',
-                            badge: 'MITRE',
-                            keywords: 'soc log viewer mitre attck ueba siem threat hunting ioc'
-                        },
-                        {
-                            key: 'pki',
-                            name: 'PKI Toolbox',
-                            title: 'PKI Toolbox · X.509 & Chaves ECDSA',
-                            desc: 'ASN.1 PEM/DER & Web Crypto',
-                            icon: 'fa-certificate',
-                            grad: 'linear-gradient(135deg, #10b981 0%, #0f766e 100%)',
-                            badge: 'X.509',
-                            keywords: 'pki toolbox x509 certificate pem der asn1 ecdsa sha256 tls'
-                        },
-                        {
-                            key: 'awslab',
-                            name: 'AWS Cloud Lab',
-                            title: 'AWS Cloud Lab · Validador IAM JSON & Simulado CLF-C02',
-                            desc: 'Least Privilege & Quiz AWS',
-                            icon: 'fa-cloud',
-                            grad: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
-                            badge: 'AWS',
-                            keywords: 'aws cloud practitioner clf-c02 iam policy json simulator least privilege quiz'
-                        },
-                        {
-                            key: 'cron',
-                            name: 'Cron & Epoch',
-                            title: 'Cron & Timestamp Studio (Linux / AWS EventBridge)',
-                            desc: 'Próximas execuções & Unix Epoch',
-                            icon: 'fa-clock',
-                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
-                            badge: 'Cron',
-                            keywords: 'cron crontab eventbridge timestamp unix epoch brt utc devops'
-                        },
-                        {
-                            key: 'eml',
-                            name: 'Phishing .eml',
-                            title: 'Analisador de Phishing & Cabeçalhos .eml',
-                            desc: 'SPF, DKIM, DMARC, hops & links',
-                            icon: 'fa-envelope-open-text',
-                            grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
-                            badge: 'EML',
-                            keywords: 'phishing eml email header spf dkim dmarc received spoofing soc'
-                        },
-                        {
-                            key: 'regex',
-                            name: 'Regex Lab',
-                            title: 'Regex Lab · Expressões Regulares & Presets',
-                            desc: 'Destaque em tempo real & logs',
-                            icon: 'fa-asterisk',
-                            grad: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
-                            badge: 'RegEx',
-                            keywords: 'regex regexp expressao regular match ipv4 sha256 jwt email logs'
-                        },
-                        {
-                            key: 'headers',
-                            name: 'Headers TLS',
-                            title: 'Auditor de Security HTTP Headers',
-                            desc: 'HSTS, CSP, X-Frame & nota A+',
-                            icon: 'fa-shield-halved',
-                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
-                            badge: 'HTTP',
-                            keywords: 'security headers hsts csp x-frame-options hardening nota tls'
-                        }
-                    ]
-                },
-                {
-                    id: 'intel',
-                    name: 'Ameaças & Brasil',
-                    tint: 'from-rose-500/12 to-amber-500/10 border-rose-500/20',
+                    id: 'cybersec',
+                    name: 'Ciber & Ameaças',
+                    icon: 'fa-shield-halved',
+                    grad: 'linear-gradient(135deg, #f43f5e 0%, #991b1b 100%)',
+                    tint: 'from-rose-500/12 to-orange-500/10 border-rose-500/20',
                     apps: [
                         {
                             key: 'cve',
@@ -16635,14 +16555,44 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             keywords: 'threatfox ioc malware botnet c2 abuso ip hash'
                         },
                         {
-                            key: 'brasilapi',
-                            name: 'BrasilAPI',
-                            title: 'Consulta Rápida BrasilAPI · CNPJ & Bancos / ISPB',
-                            desc: 'Receita Federal, situação cadastral e códigos PIX',
-                            icon: 'fa-building-shield',
-                            grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
-                            badge: 'BR',
-                            keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
+                            key: 'soclogs',
+                            name: 'SOC Logs',
+                            title: 'SOC Log Viewer · MITRE ATT&CK & UEBA',
+                            desc: 'Detecção, IOCs & Redação LGPD',
+                            icon: 'fa-shield-virus',
+                            grad: 'linear-gradient(135deg, #f97316 0%, #dc2626 100%)',
+                            badge: 'MITRE',
+                            keywords: 'soc log viewer mitre attck ueba siem threat hunting ioc'
+                        },
+                        {
+                            key: 'eml',
+                            name: 'Phishing .eml',
+                            title: 'Analisador de Phishing & Cabeçalhos .eml',
+                            desc: 'SPF, DKIM, DMARC, hops & links',
+                            icon: 'fa-envelope-open-text',
+                            grad: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+                            badge: 'EML',
+                            keywords: 'phishing eml email header spf dkim dmarc received spoofing soc'
+                        },
+                        {
+                            key: 'hibp',
+                            name: 'Senhas HIBP',
+                            title: 'Verificador de Senhas Vazadas & Gerador Crypto',
+                            desc: 'k-Anonymity SHA-1 privado + Web Crypto API',
+                            icon: 'fa-user-secret',
+                            grad: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+                            badge: 'SHA1',
+                            keywords: 'hibp pwned senha vazada gerador password crypto'
+                        },
+                        {
+                            key: 'cyberchef',
+                            name: 'CyberChef',
+                            title: 'Mini-Bancada IOC & Crypto (Estilo CyberChef)',
+                            desc: 'Defang/Refang URLs, JWT, Base64, SHA-256 e IPs',
+                            icon: 'fa-flask',
+                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0f766e 100%)',
+                            badge: 'IOC',
+                            keywords: 'cyberchef jwt base64 defang refang sha256 decode hash'
                         },
                         {
                             key: 'incident',
@@ -16653,6 +16603,104 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)',
                             badge: 'MTTD',
                             keywords: 'incident canvas postmortem mttd mttr timeline sre resposta incidentes'
+                        }
+                    ]
+                },
+                {
+                    id: 'devcloud',
+                    name: 'Cloud & Hardening',
+                    icon: 'fa-cloud',
+                    grad: 'linear-gradient(135deg, #f59e0b 0%, #7c3aed 100%)',
+                    tint: 'from-amber-500/12 to-violet-500/10 border-amber-500/20',
+                    apps: [
+                        {
+                            key: 'awslab',
+                            name: 'AWS Cloud Lab',
+                            title: 'AWS Cloud Lab · Validador IAM JSON & Simulado CLF-C02',
+                            desc: 'Least Privilege & Quiz AWS',
+                            icon: 'fa-cloud',
+                            grad: 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
+                            badge: 'AWS',
+                            keywords: 'aws cloud practitioner clf-c02 iam policy json simulator least privilege quiz'
+                        },
+                        {
+                            key: 'osv',
+                            name: 'Google OSV',
+                            title: 'Verificador de Pacotes Vulneráveis (Google OSV.dev)',
+                            desc: 'Falhas conhecidas em npm, PyPI, Go, Maven e Debian',
+                            icon: 'fa-box-open',
+                            grad: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                            badge: 'OSV',
+                            keywords: 'osv pacotes npm pypi maven go vulnerabilidades dependencias'
+                        },
+                        {
+                            key: 'eol',
+                            name: 'Radar EOL',
+                            title: 'Radar EOL · Fim de Suporte (EndOfLife.date)',
+                            desc: 'Ciclo de vida Windows, Ubuntu, Node, Python e Docker',
+                            icon: 'fa-hourglass-half',
+                            grad: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                            badge: 'EOL',
+                            keywords: 'eol endoflife suporte versoes node python ubuntu windows docker'
+                        },
+                        {
+                            key: 'pki',
+                            name: 'PKI Toolbox',
+                            title: 'PKI Toolbox · X.509 & Chaves ECDSA',
+                            desc: 'ASN.1 PEM/DER & Web Crypto',
+                            icon: 'fa-certificate',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #0f766e 100%)',
+                            badge: 'X.509',
+                            keywords: 'pki toolbox x509 certificate pem der asn1 ecdsa sha256 tls'
+                        },
+                        {
+                            key: 'headers',
+                            name: 'Headers TLS',
+                            title: 'Auditor de Security HTTP Headers',
+                            desc: 'HSTS, CSP, X-Frame & nota A+',
+                            icon: 'fa-shield-halved',
+                            grad: 'linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)',
+                            badge: 'HTTP',
+                            keywords: 'security headers hsts csp x-frame-options hardening nota tls'
+                        },
+                        {
+                            key: 'cron',
+                            name: 'Cron & Epoch',
+                            title: 'Cron & Timestamp Studio (Linux / AWS EventBridge)',
+                            desc: 'Próximas execuções & Unix Epoch',
+                            icon: 'fa-clock',
+                            grad: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+                            badge: 'Cron',
+                            keywords: 'cron crontab eventbridge timestamp unix epoch brt utc devops'
+                        },
+                        {
+                            key: 'loglens',
+                            name: 'LogLens',
+                            title: 'LogLens · Observabilidade & Anomalias Z-Score',
+                            desc: 'Parser JSON/Syslog & Clustering',
+                            icon: 'fa-stream',
+                            grad: 'linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)',
+                            badge: 'Logs',
+                            keywords: 'loglens observability logs json syslog apache z-score clustering anomaly'
+                        }
+                    ]
+                },
+                {
+                    id: 'brasilfin',
+                    name: 'Brasil & Gestão',
+                    icon: 'fa-landmark',
+                    grad: 'linear-gradient(135deg, #16a34a 0%, #f97316 100%)',
+                    tint: 'from-emerald-500/12 to-amber-500/10 border-emerald-500/20',
+                    apps: [
+                        {
+                            key: 'brasilapi',
+                            name: 'BrasilAPI',
+                            title: 'Consulta Rápida BrasilAPI · CNPJ & Bancos / ISPB',
+                            desc: 'Receita Federal, situação cadastral e códigos PIX',
+                            icon: 'fa-building-shield',
+                            grad: 'linear-gradient(135deg, #16a34a 0%, #047857 100%)',
+                            badge: 'BR',
+                            keywords: 'brasilapi cnpj receita federal banco ispb pix compe'
                         },
                         {
                             key: 'pix',
@@ -16673,14 +16721,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #22c55e 0%, #eab308 100%)',
                             badge: 'CEP',
                             keywords: 'brasilapi cep fipe tabela carros feriados ddd cidades brasil'
-                        }
-                    ]
-                },
-                {
-                    id: 'management',
-                    name: 'Gestão, Estoque & Finanças',
-                    tint: 'from-orange-500/12 to-emerald-500/10 border-orange-500/20',
-                    apps: [
+                        },
+                        {
+                            key: 'expenses',
+                            name: 'Gastos',
+                            title: 'Gastos & Orçamento Pessoal · Expense Tracker',
+                            desc: 'Despesas mensais, categorias, metas e recibo visual',
+                            icon: 'fa-wallet',
+                            grad: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
+                            badge: '0',
+                            keywords: 'gastos despesas financas orcamento expense tracker grafico mensal pix'
+                        },
                         {
                             key: 'inventory',
                             name: 'Inventário',
@@ -16700,22 +16751,14 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #0d9488 0%, #115e59 100%)',
                             badge: '0',
                             keywords: 'gubbins patrimonio ativos hardware lab emprestimos garantia qr etiqueta'
-                        },
-                        {
-                            key: 'expenses',
-                            name: 'Gastos',
-                            title: 'Gastos & Orçamento Pessoal · Expense Tracker',
-                            desc: 'Despesas mensais, categorias, metas e recibo visual',
-                            icon: 'fa-wallet',
-                            grad: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
-                            badge: '0',
-                            keywords: 'gastos despesas financas orcamento expense tracker grafico mensal pix'
                         }
                     ]
                 },
                 {
                     id: 'productivity',
-                    name: 'Produtividade & Notas',
+                    name: 'Produtividade',
+                    icon: 'fa-layer-group',
+                    grad: 'linear-gradient(135deg, #6366f1 0%, #ec4899 100%)',
                     tint: 'from-indigo-500/12 to-sky-500/10 border-indigo-500/20',
                     apps: [
                         {
@@ -16772,9 +16815,21 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 },
                 {
                     id: 'files',
-                    name: 'Arquivos & Ferramentas',
+                    name: 'Arquivos & Texto',
+                    icon: 'fa-folder-open',
+                    grad: 'linear-gradient(135deg, #ec4899 0%, #2563eb 100%)',
                     tint: 'from-fuchsia-500/12 to-blue-500/10 border-fuchsia-500/20',
                     apps: [
+                        {
+                            key: 'officepro',
+                            name: 'Office & PDF Pro',
+                            title: 'Office & PDF Pro · EmbedPDF + Univer/XLSX + Docs A4',
+                            desc: 'PDF Pro, Planilhas & DOCX',
+                            icon: 'fa-file-word',
+                            grad: 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)',
+                            badge: '3×1',
+                            keywords: 'office pdf word excel xlsx csv docx embedpdf univer canvas-editor documentos planilhas'
+                        },
                         {
                             key: 'justtools',
                             name: 'JustTools',
@@ -16806,14 +16861,14 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             keywords: 'configdiff json yaml ini toml env xml diff semantic comparison'
                         },
                         {
-                            key: 'officepro',
-                            name: 'Office & PDF Pro',
-                            title: 'Office & PDF Pro · EmbedPDF + Univer/XLSX + Docs A4',
-                            desc: 'PDF Pro, Planilhas & DOCX',
-                            icon: 'fa-file-word',
-                            grad: 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)',
-                            badge: '3×1',
-                            keywords: 'office pdf word excel xlsx csv docx embedpdf univer canvas-editor documentos planilhas'
+                            key: 'regex',
+                            name: 'Regex Lab',
+                            title: 'Regex Lab · Expressões Regulares & Presets',
+                            desc: 'Destaque em tempo real & logs',
+                            icon: 'fa-asterisk',
+                            grad: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%)',
+                            badge: 'RegEx',
+                            keywords: 'regex regexp expressao regular match ipv4 sha256 jwt email logs'
                         }
                     ]
                 }
@@ -16855,75 +16910,135 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 `;
             },
 
+            getRecentKeys() {
+                const defaults = ['monitor', 'myip', 'speedtest', 'pix', 'kanban', 'officepro'];
+                try {
+                    const saved = JSON.parse(localStorage.getItem(this.RECENT_STORAGE_KEY) || 'null');
+                    if (Array.isArray(saved) && saved.length) {
+                        const valid = saved.filter(k => this.findAppMeta(k));
+                        defaults.forEach(d => { if (valid.length < 6 && !valid.includes(d)) valid.push(d); });
+                        return valid.slice(0, 6);
+                    }
+                } catch (_) {}
+                return defaults;
+            },
+
+            recordRecent(key) {
+                try {
+                    const next = [key, ...this.getRecentKeys().filter(k => k !== key)].slice(0, 6);
+                    localStorage.setItem(this.RECENT_STORAGE_KEY, JSON.stringify(next));
+                } catch (_) {}
+            },
+
+            renderQuickRow(show) {
+                const row = document.getElementById('apps-quick-row');
+                if (!row) return;
+                if (!show) {
+                    row.classList.add('hidden');
+                    return;
+                }
+                row.classList.remove('hidden');
+                const apps = this.getRecentKeys().map(k => this.findAppMeta(k)).filter(Boolean);
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i class="fas fa-bolt text-amber-500 text-[10px]"></i><span>Acesso Rápido</span>
+                        </span>
+                        <span class="text-[10px] text-slate-400 font-medium">${this.getAllApps().length} apps em ${this.APP_FOLDERS.length} pastas</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                        ${apps.map(app => `
+                            <button type="button" data-launch-app="${escapeHtml(app.key)}" title="${escapeHtml(app.title)}"
+                                    class="app-tile group flex items-center gap-2.5 p-2 rounded-2xl bg-white/60 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/50 transition text-left focus:outline-none">
+                                <span class="w-9 h-9 rounded-xl app-squircle flex items-center justify-center text-white shrink-0 shadow-sm" style="background: ${app.grad};">
+                                    <i class="fas ${escapeHtml(app.icon)} text-sm"></i>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(app.name)}</span>
+                                    <span data-app-corner-badge="${escapeHtml(app.key)}" class="block text-[9px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(app.badge)}</span>
+                                </span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            },
+
+            renderLauncherFolder(folder) {
+                const miniIcons = folder.apps.slice(0, 9);
+                return `
+                    <button type="button" data-open-folder="${escapeHtml(folder.id)}" data-folder-pod="${escapeHtml(folder.id)}"
+                            title="Abrir pasta ${escapeHtml(folder.name)} (${folder.apps.length} apps)"
+                            class="app-folder-card group flex flex-col items-center text-center gap-2.5 py-2 focus:outline-none">
+                        <div class="relative w-28 h-28 sm:w-32 sm:h-32 app-launcher-folder rounded-[28px] p-3 bg-gradient-to-br ${folder.tint} grid grid-cols-3 grid-rows-3 gap-1.5 place-items-center">
+                            ${miniIcons.map(app => `
+                                <span class="w-full h-full rounded-[9px] flex items-center justify-center text-white shadow-xs" style="background: ${app.grad};">
+                                    <i class="fas ${escapeHtml(app.icon)} text-[11px] sm:text-xs drop-shadow-xs"></i>
+                                </span>
+                            `).join('')}
+                            <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-900/85 dark:bg-slate-100/90 text-white dark:text-slate-900 border border-white/40 shadow-sm">${folder.apps.length}</span>
+                        </div>
+                        <div class="min-w-0 w-full px-1">
+                            <div class="text-xs sm:text-[13px] font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(folder.name)}</div>
+                            <div class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">${folder.apps.length} apps</div>
+                        </div>
+                    </button>
+                `;
+            },
+
+            openFolder(folderId) {
+                const folder = this.APP_FOLDERS.find(f => f.id === folderId);
+                const modal = document.getElementById('apps-folder-modal');
+                if (!folder || !modal) return;
+                this.openFolderId = folderId;
+
+                const badgeEl = document.getElementById('apps-folder-modal-badge');
+                const titleEl = document.getElementById('apps-folder-modal-title');
+                const countEl = document.getElementById('apps-folder-modal-count');
+                const gridEl = document.getElementById('apps-folder-modal-grid');
+
+                if (badgeEl) {
+                    badgeEl.style.background = folder.grad || '';
+                    badgeEl.innerHTML = `<i class="fas ${escapeHtml(folder.icon || 'fa-folder-open')} text-sm"></i>`;
+                }
+                if (titleEl) titleEl.textContent = folder.name;
+                if (countEl) countEl.textContent = `${folder.apps.length} aplicativos`;
+                if (gridEl) gridEl.innerHTML = folder.apps.map(app => this.renderAppTile(app)).join('');
+
+                modal.classList.remove('hidden');
+                this.syncLivePills();
+            },
+
+            closeFolder() {
+                this.openFolderId = null;
+                document.getElementById('apps-folder-modal')?.classList.add('hidden');
+            },
+
             renderDrawer() {
                 const grid = document.getElementById('apps-folders-grid');
                 if (!grid) return;
                 const q = (this.searchQuery || '').trim().toLowerCase();
 
-                const renderedFolders = this.APP_FOLDERS.map(folder => {
-                    const apps = q
-                        ? folder.apps.filter(a => `${a.name} ${a.title} ${a.desc} ${a.keywords}`.toLowerCase().includes(q))
-                        : folder.apps;
-                    if (!apps.length) return '';
-
-                    const isExpanded = Boolean(q) || this.expandedFolderId === folder.id;
-                    const needsCluster = !isExpanded && apps.length > 4;
-                    const visibleApps = isExpanded ? apps : (needsCluster ? apps.slice(0, 3) : apps);
-                    const hiddenApps = needsCluster ? apps.slice(3) : [];
-
-                    const clusterTileHtml = needsCluster ? `
-                        <button type="button" data-toggle-folder="${escapeHtml(folder.id)}" title="Abrir pasta ${escapeHtml(folder.name)} (+${hiddenApps.length} apps)" class="app-tile group flex flex-col items-center text-center gap-2 focus:outline-none">
-                            <div class="relative w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-[20px] p-1.5 bg-slate-900/10 dark:bg-white/10 border border-slate-400/25 grid grid-cols-2 gap-1 place-items-center backdrop-blur-sm group-hover:scale-105 transition">
-                                ${hiddenApps.slice(0, 4).map(ha => `
-                                    <span class="w-full h-full rounded-[7px] flex items-center justify-center text-white shadow-xs" style="background: ${ha.grad};">
-                                        <i class="fas ${escapeHtml(ha.icon)} text-[9px] sm:text-[10px]"></i>
-                                    </span>
-                                `).join('')}
-                                <span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold accent-bg text-white border border-white/50 shadow-sm">+${hiddenApps.length}</span>
+                if (q) {
+                    this.closeFolder();
+                    this.renderQuickRow(false);
+                    const matches = this.getAllApps().filter(a => `${a.name} ${a.title} ${a.desc} ${a.keywords}`.toLowerCase().includes(q));
+                    grid.className = 'grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 sm:gap-5 app-folder-pod rounded-[28px] p-4 sm:p-5';
+                    grid.innerHTML = matches.length
+                        ? matches.map(app => this.renderAppTile(app)).join('')
+                        : `
+                            <div class="col-span-full py-8 text-center text-xs text-slate-400 space-y-2">
+                                <i class="fas fa-search text-2xl opacity-40 block"></i>
+                                <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
+                                <p>Tente buscar por IODA, AWS, Cron, Phishing, PIX, Speedtest, Mermaid, Pomodoro ou Office.</p>
                             </div>
-                            <div class="min-w-0 w-full">
-                                <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">Ver todos</div>
-                                <div class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 leading-tight">Expandir ${apps.length} apps</div>
-                            </div>
-                        </button>
-                    ` : '';
+                        `;
+                    this.syncLivePills();
+                    return;
+                }
 
-                    return `
-                        <div data-folder-pod="${escapeHtml(folder.id)}" data-folder-expanded="${isExpanded ? 'true' : 'false'}"
-                             class="app-folder-pod rounded-[28px] p-4 sm:p-5 bg-gradient-to-br ${folder.tint} flex flex-col justify-between gap-4 transition-all duration-200 ${isExpanded ? 'col-span-full ring-2 ring-emerald-500/35 shadow-lg' : 'cursor-pointer hover:shadow-md'}">
-                            ${isExpanded && !q ? `
-                                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-400/15">
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-extrabold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(folder.name)}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/10 dark:bg-white/10 text-slate-600 dark:text-slate-300">${apps.length} apps</span>
-                                    </div>
-                                    <button type="button" data-toggle-folder="${escapeHtml(folder.id)}" class="px-3 py-1 rounded-xl bg-white/80 dark:bg-slate-800/90 hover:brightness-95 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-sm transition">
-                                        <i class="fas fa-compress-alt text-[10px]"></i><span>Recolher</span>
-                                    </button>
-                                </div>
-                            ` : ''}
-                            <div class="grid ${isExpanded ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 sm:gap-5' : 'grid-cols-2 gap-3.5 sm:gap-4'}">
-                                ${visibleApps.map(app => this.renderAppTile(app)).join('')}
-                                ${clusterTileHtml}
-                            </div>
-                            <div data-toggle-folder="${escapeHtml(folder.id)}" class="pt-2 border-t border-slate-400/15 flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
-                                <span class="truncate">${escapeHtml(folder.name)}</span>
-                                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1 shrink-0">
-                                    <span>${apps.length} app${apps.length > 1 ? 's' : ''}</span>
-                                    ${!q ? `<i class="fas ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px] opacity-70"></i>` : ''}
-                                </span>
-                            </div>
-                        </div>
-                    `;
-                }).filter(Boolean).join('');
-
-                grid.innerHTML = renderedFolders || `
-                    <div class="col-span-full app-folder-pod rounded-[28px] p-10 text-center text-xs text-slate-400 space-y-2">
-                        <i class="fas fa-search text-2xl opacity-40 block"></i>
-                        <div class="font-bold text-slate-600 dark:text-slate-300">Nenhum app encontrado para "${escapeHtml(this.searchQuery)}"</div>
-                        <p>Tente buscar por IODA, AWS, Cron, Phishing, PIX, Speedtest, Mermaid, Pomodoro ou Office.</p>
-                    </div>
-                `;
+                this.renderQuickRow(true);
+                grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 py-1';
+                grid.innerHTML = this.APP_FOLDERS.map(folder => this.renderLauncherFolder(folder)).join('');
                 this.syncLivePills();
             },
 
@@ -16945,6 +17060,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             openApp(key) {
                 const meta = this.findAppMeta(key);
                 if (!meta) return;
+                this.closeFolder();
+                this.recordRecent(key);
                 this.activeAppKey = key;
 
                 document.getElementById('apps-drawer-view')?.classList.add('hidden');
@@ -16992,6 +17109,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             collapseAll() {
+                this.closeFolder();
                 this.closeApp();
             },
 
@@ -17010,59 +17128,70 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const baseTxt = monOnline.textContent.trim();
                     if (baseTxt) monPill.querySelector('span').textContent = `${baseTxt}${issuesTxt}`;
                 }
-                const invCorner = document.querySelector('[data-app-corner-badge="inventory"]');
-                if (invCorner && typeof SingleInventoryApp !== 'undefined') {
+                const invCorner = document.querySelectorAll('[data-app-corner-badge="inventory"]');
+                if (invCorner.length && typeof SingleInventoryApp !== 'undefined') {
                     const count = SingleInventoryApp.state.inventory.length;
                     const low = SingleInventoryApp.getLowStockCount();
-                    invCorner.textContent = low > 0 ? `! ${low}` : `${count}`;
+                    const txt = low > 0 ? `! ${low}` : `${count}`;
+                    invCorner.forEach(el => { el.textContent = txt; });
                 }
-                const kbCorner = document.querySelector('[data-app-corner-badge="kanban"]');
-                if (kbCorner && typeof KanbanApp !== 'undefined') {
-                    kbCorner.textContent = `${KanbanApp.getTotalCardsCount()}`;
+                const kbCorner = document.querySelectorAll('[data-app-corner-badge="kanban"]');
+                if (kbCorner.length && typeof KanbanApp !== 'undefined') {
+                    const txt = `${KanbanApp.getTotalCardsCount()}`;
+                    kbCorner.forEach(el => { el.textContent = txt; });
                 }
-                const ntCorner = document.querySelector('[data-app-corner-badge="notes"]');
-                if (ntCorner && typeof LocamoNotesApp !== 'undefined') {
-                    ntCorner.textContent = `${LocamoNotesApp.state.notes.length}`;
+                const ntCorner = document.querySelectorAll('[data-app-corner-badge="notes"]');
+                if (ntCorner.length && typeof LocamoNotesApp !== 'undefined') {
+                    const txt = `${LocamoNotesApp.state.notes.length}`;
+                    ntCorner.forEach(el => { el.textContent = txt; });
                 }
-                const expCorner = document.querySelector('[data-app-corner-badge="expenses"]');
-                if (expCorner && typeof ExpenseTrackerApp !== 'undefined') {
-                    expCorner.textContent = `${ExpenseTrackerApp.getMonthExpenses().length}`;
+                const expCorner = document.querySelectorAll('[data-app-corner-badge="expenses"]');
+                if (expCorner.length && typeof ExpenseTrackerApp !== 'undefined') {
+                    const txt = `${ExpenseTrackerApp.getMonthExpenses().length}`;
+                    expCorner.forEach(el => { el.textContent = txt; });
                 }
-                const gubCorner = document.querySelector('[data-app-corner-badge="gubbins"]');
-                if (gubCorner && typeof GubbinsAssetsApp !== 'undefined') {
+                const gubCorner = document.querySelectorAll('[data-app-corner-badge="gubbins"]');
+                if (gubCorner.length && typeof GubbinsAssetsApp !== 'undefined') {
                     const over = GubbinsAssetsApp.getOverdueCount();
-                    gubCorner.textContent = over > 0 ? `! ${over}` : `${GubbinsAssetsApp.state.assets.length}`;
+                    const txt = over > 0 ? `! ${over}` : `${GubbinsAssetsApp.state.assets.length}`;
+                    gubCorner.forEach(el => { el.textContent = txt; });
                 }
-                const subCorner = document.querySelector('[data-app-corner-badge="subnetplanner"]');
-                if (subCorner && typeof SubnetPlannerApp !== 'undefined' && Array.isArray(SubnetPlannerApp.state?.ipam)) {
-                    subCorner.textContent = `${SubnetPlannerApp.state.ipam.length}`;
+                const subCorner = document.querySelectorAll('[data-app-corner-badge="subnetplanner"]');
+                if (subCorner.length && typeof SubnetPlannerApp !== 'undefined' && Array.isArray(SubnetPlannerApp.state?.ipam)) {
+                    const txt = `${SubnetPlannerApp.state.ipam.length}`;
+                    subCorner.forEach(el => { el.textContent = txt; });
                 }
-                const llCorner = document.querySelector('[data-app-corner-badge="loglens"]');
-                if (llCorner && typeof LogLensApp !== 'undefined' && Array.isArray(LogLensApp.state?.events)) {
+                const llCorner = document.querySelectorAll('[data-app-corner-badge="loglens"]');
+                if (llCorner.length && typeof LogLensApp !== 'undefined' && Array.isArray(LogLensApp.state?.events)) {
                     const anomalies = LogLensApp.state?.anomalies?.length || 0;
-                    llCorner.textContent = anomalies > 0 ? `! ${anomalies}` : `${LogLensApp.state.events.length}`;
+                    const txt = anomalies > 0 ? `! ${anomalies}` : `${LogLensApp.state.events.length}`;
+                    llCorner.forEach(el => { el.textContent = txt; });
                 }
-                const socCorner = document.querySelector('[data-app-corner-badge="soclogs"]');
-                if (socCorner && typeof SocLogViewerApp !== 'undefined' && Array.isArray(SocLogViewerApp.state?.detections)) {
-                    socCorner.textContent = SocLogViewerApp.state.detections.length > 0 ? `! ${SocLogViewerApp.state.detections.length}` : '0';
+                const socCorner = document.querySelectorAll('[data-app-corner-badge="soclogs"]');
+                if (socCorner.length && typeof SocLogViewerApp !== 'undefined' && Array.isArray(SocLogViewerApp.state?.detections)) {
+                    const txt = SocLogViewerApp.state.detections.length > 0 ? `! ${SocLogViewerApp.state.detections.length}` : '0';
+                    socCorner.forEach(el => { el.textContent = txt; });
                 }
-                const incCorner = document.querySelector('[data-app-corner-badge="incident"]');
-                if (incCorner && typeof IncidentCanvasApp !== 'undefined' && Array.isArray(IncidentCanvasApp.state?.incidents)) {
-                    incCorner.textContent = `${IncidentCanvasApp.state.incidents.length}`;
+                const incCorner = document.querySelectorAll('[data-app-corner-badge="incident"]');
+                if (incCorner.length && typeof IncidentCanvasApp !== 'undefined' && Array.isArray(IncidentCanvasApp.state?.incidents)) {
+                    const txt = `${IncidentCanvasApp.state.incidents.length}`;
+                    incCorner.forEach(el => { el.textContent = txt; });
                 }
-                const offCorner = document.querySelector('[data-app-corner-badge="officepro"]');
-                if (offCorner && typeof OfficeProApp !== 'undefined') {
-                    offCorner.textContent = '3×1';
+                const offCorner = document.querySelectorAll('[data-app-corner-badge="officepro"]');
+                if (offCorner.length && typeof OfficeProApp !== 'undefined') {
+                    offCorner.forEach(el => { el.textContent = '3×1'; });
                 }
-                const myipCorner = document.querySelector('[data-app-corner-badge="myip"]');
-                if (myipCorner && typeof NetworkIPApp !== 'undefined') {
+                const myipCorner = document.querySelectorAll('[data-app-corner-badge="myip"]');
+                if (myipCorner.length && typeof NetworkIPApp !== 'undefined') {
                     const asn = NetworkIPApp.state?.info?.asn;
-                    myipCorner.textContent = asn || (NetworkIPApp.state?.ipv4 ? 'v4' : 'IP');
+                    const txt = asn || (NetworkIPApp.state?.ipv4 ? 'v4' : 'IP');
+                    myipCorner.forEach(el => { el.textContent = txt; });
                 }
-                const spdCorner = document.querySelector('[data-app-corner-badge="speedtest"]');
-                if (spdCorner && typeof SpeedTestApp !== 'undefined') {
+                const spdCorner = document.querySelectorAll('[data-app-corner-badge="speedtest"]');
+                if (spdCorner.length && typeof SpeedTestApp !== 'undefined') {
                     const last = SpeedTestApp.state?.history?.[0];
-                    spdCorner.textContent = last?.download ? `${Math.round(last.download)}M` : 'Mbps';
+                    const txt = last?.download ? `${Math.round(last.download)}M` : 'Mbps';
+                    spdCorner.forEach(el => { el.textContent = txt; });
                 }
             },
 
@@ -17128,12 +17257,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             toggleFolder(folderId) {
-                this.expandedFolderId = (this.expandedFolderId === folderId) ? null : folderId;
-                this.renderDrawer();
-                if (this.expandedFolderId) {
-                    const pod = document.querySelector(`[data-folder-pod="${CSS.escape(this.expandedFolderId)}"]`);
-                    pod?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
-                }
+                if (this.openFolderId === folderId) this.closeFolder();
+                else this.openFolder(folderId);
             },
 
             bindEvents() {
@@ -17146,15 +17271,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         this.openApp(launchBtn.dataset.launchApp);
                         return;
                     }
-                    const folderBtn = e.target.closest('[data-toggle-folder]');
-                    if (folderBtn) {
-                        this.toggleFolder(folderBtn.dataset.toggleFolder);
+                    const openFolderBtn = e.target.closest('[data-open-folder]');
+                    if (openFolderBtn) {
+                        this.openFolder(openFolderBtn.dataset.openFolder);
                         return;
                     }
-                    const podEl = e.target.closest('[data-folder-pod]');
-                    if (podEl && podEl.dataset.folderExpanded !== 'true') {
-                        this.toggleFolder(podEl.dataset.folderPod);
-                    }
+                });
+                document.getElementById('apps-folder-modal-close')?.addEventListener('click', () => this.closeFolder());
+                document.getElementById('apps-folder-modal')?.addEventListener('click', e => {
+                    if (e.target === e.currentTarget) this.closeFolder();
                 });
                 document.getElementById('apps-back-btn')?.addEventListener('click', () => this.closeApp());
                 document.getElementById('apps-search-input')?.addEventListener('input', e => {
@@ -17171,8 +17296,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 });
                 document.addEventListener('keydown', e => {
                     if (e.key === 'Escape' && AppState.activeTab === 'services') {
-                        if (this.activeAppKey) this.closeApp();
-                        else if (this.expandedFolderId) { this.expandedFolderId = null; this.renderDrawer(); }
+                        if (this.openFolderId) this.closeFolder();
+                        else if (this.activeAppKey) this.closeApp();
                     }
                 });
                 const obs = new MutationObserver(() => this.syncLivePills());

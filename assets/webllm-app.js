@@ -23,26 +23,33 @@
         if (typeof window.showToast === 'function') window.showToast(msg, type);
     };
 
+    const LEGACY_MODEL_ALIASES = {
+        'SmolLM2-135M-Instruct-q4f16_1-MLC': 'SmolLM2-135M-Instruct-q0f16-MLC',
+        'SmolLM2-135M-Instruct-q4f32_1-MLC': 'SmolLM2-135M-Instruct-q0f32-MLC',
+        'gemma-3-1b-it-q4f16_1-MLC': 'gemma3-1b-it-q4f16_1-MLC',
+        'gemma-3-1b-it-q4f32_1-MLC': 'Llama-3.2-1B-Instruct-q4f32_1-MLC'
+    };
+
     const CURATED_MODELS = [
         {
-            id: 'SmolLM2-135M-Instruct-q4f16_1-MLC',
-            fallbackF32: 'SmolLM2-135M-Instruct-q4f32_1-MLC',
+            id: 'SmolLM2-135M-Instruct-q0f16-MLC',
+            fallbackF32: 'SmolLM2-135M-Instruct-q0f32-MLC',
             name: 'SmolLM2 135M Instruct',
             tier: 'Ultra-Leve (Padrão)',
-            downloadMb: 85,
-            vramMb: 310,
+            downloadMb: 270,
+            vramMb: 360,
             lowResource: true,
-            desc: 'Mais leve do catálogo: download instantâneo, ideal para celulares, notebooks modestos e testes rápidos.'
+            desc: 'Mais leve do catálogo (135M): carregamento rápido, ideal para celulares, notebooks modestos e respostas instantâneas.'
         },
         {
             id: 'SmolLM2-360M-Instruct-q4f16_1-MLC',
             fallbackF32: 'SmolLM2-360M-Instruct-q4f32_1-MLC',
             name: 'SmolLM2 360M Instruct',
-            tier: 'Compacto Rápido',
+            tier: 'Compacto Rápido (Q4)',
             downloadMb: 204,
             vramMb: 376,
             lowResource: true,
-            desc: 'Respostas rápidas com melhor estrutura de frases mantendo consumo baixo de VRAM.'
+            desc: 'Menor tamanho de download (quantização Q4 ~204 MB) com ótima fluência mantendo consumo baixo de VRAM.'
         },
         {
             id: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
@@ -55,8 +62,8 @@
             desc: 'Ótimo entendimento de português e instruções curtas em placas integradas.'
         },
         {
-            id: 'gemma-3-1b-it-q4f16_1-MLC',
-            fallbackF32: 'gemma-3-1b-it-q4f32_1-MLC',
+            id: 'gemma3-1b-it-q4f16_1-MLC',
+            fallbackF32: 'Llama-3.2-1B-Instruct-q4f32_1-MLC',
             name: 'Gemma 3 1B Instruct',
             tier: 'Leve Moderno',
             downloadMb: 563,
@@ -252,6 +259,7 @@
         bound: false,
 
         loadPersisted() {
+            let migrated = false;
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -259,9 +267,14 @@
                     if (parsed && typeof parsed === 'object') {
                         Object.assign(this.state, parsed);
                         if (!Array.isArray(this.state.customPresets)) this.state.customPresets = [];
+                        if (this.state.modelId && LEGACY_MODEL_ALIASES[this.state.modelId]) {
+                            this.state.modelId = LEGACY_MODEL_ALIASES[this.state.modelId];
+                            migrated = true;
+                        }
                     }
                 }
             } catch (_) {}
+            if (migrated) this.saveConfig();
             try {
                 const hRaw = localStorage.getItem(HISTORY_KEY);
                 if (hRaw) {
@@ -316,13 +329,15 @@
                     info.hasF16 = Boolean(adapter.features?.has?.('shader-f16'));
                     const desc = adapter.info || (await adapter.requestAdapterInfo?.().catch(() => null)) || {};
                     info.adapterName = [desc.vendor, desc.architecture, desc.description].filter(Boolean).join(' · ') || 'WebGPU Ativo';
-                    // Ajusta automaticamente q4f16 -> q4f32 se dispositivo não tiver shader-f16
-                    if (!info.hasF16 && this.state.modelId.includes('q4f16_1')) {
+                    // Ajusta automaticamente q4f16/q0f16 -> q4f32/q0f32 se dispositivo não tiver shader-f16
+                    if (!info.hasF16 && (this.state.modelId.includes('q4f16_1') || this.state.modelId.includes('q0f16'))) {
                         const cur = CURATED_MODELS.find(m => m.id === this.state.modelId);
                         if (cur?.fallbackF32) {
                             this.state.modelId = cur.fallbackF32;
                         } else {
-                            this.state.modelId = this.state.modelId.replace('q4f16_1', 'q4f32_1');
+                            this.state.modelId = this.state.modelId
+                                .replace('q4f16_1', 'q4f32_1')
+                                .replace('q0f16', 'q0f32');
                         }
                     }
                 }
@@ -342,6 +357,32 @@
                 this.catalogModels = preList;
             }
             return this.webllmMod;
+        },
+
+        resolveValidModelId(webllm, candidateId, hasF16 = true) {
+            const list = Array.isArray(webllm?.prebuiltAppConfig?.model_list) ? webllm.prebuiltAppConfig.model_list : [];
+            if (!list.length) return candidateId;
+            let aliased = LEGACY_MODEL_ALIASES[candidateId] || candidateId;
+            if (!hasF16 && (aliased.includes('q4f16_1') || aliased.includes('q0f16'))) {
+                const cur = CURATED_MODELS.find(m => m.id === aliased);
+                aliased = cur?.fallbackF32 || aliased.replace('q4f16_1', 'q4f32_1').replace('q0f16', 'q0f32');
+            }
+            if (list.some(m => m.model_id === aliased)) return aliased;
+
+            const basePrefix = aliased.replace(/-q\df\d+(?:_\d+)?-MLC.*$/i, '');
+            const quantPref = hasF16 ? ['q4f16_1', 'q0f16', 'q4f32_1', 'q0f32'] : ['q4f32_1', 'q0f32'];
+            for (const q of quantPref) {
+                const match = list.find(m => m.model_id.startsWith(basePrefix) && m.model_id.includes(q));
+                if (match) return match.model_id;
+            }
+            const prefixAny = list.find(m => m.model_id.startsWith(basePrefix));
+            if (prefixAny) return prefixAny.model_id;
+
+            const safeDefault = list.find(m => m.model_id === 'SmolLM2-135M-Instruct-q0f16-MLC')
+                || list.find(m => m.model_id === 'SmolLM2-135M-Instruct-q0f32-MLC')
+                || list.find(m => m.low_resource_required)
+                || list[0];
+            return safeDefault?.model_id || aliased;
         },
 
         buildEngineConfig() {
@@ -392,6 +433,13 @@
 
             try {
                 const webllm = await this.ensureWebLLMModule();
+                const validId = this.resolveValidModelId(webllm, this.state.modelId, hw.hasF16);
+                if (validId !== this.state.modelId) {
+                    this.state.modelId = validId;
+                    this.saveConfig();
+                    this.progressText = `Inicializando WebLLM (${this.state.modelId})...`;
+                    this.renderStatusHeader();
+                }
                 const cfg = this.buildEngineConfig();
                 if (this.engine && !forceReload && typeof this.engine.reload === 'function') {
                     await this.engine.reload(this.state.modelId);
@@ -623,16 +671,16 @@
                 <div class="space-y-3">
                     ${hwWarn}
                     <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
-                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5">
+                        <div class="flex flex-wrap items-center gap-1.5 max-w-full py-0.5">
                             ${this.getAllPresets().slice(0, 6).map(p => `
                                 <button type="button" data-webllm-preset="${esc(p.id)}"
-                                        class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 inline-flex items-center gap-1 transition ${p.id === activePreset.id ? 'accent-bg text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:brightness-95'}">
+                                        class="px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 transition ${p.id === activePreset.id ? 'accent-bg text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:brightness-95'}">
                                     <i class="fas ${esc(p.icon || 'fa-sliders')} text-[10px]"></i>
                                     <span>${esc(p.name.split(' (')[0])}</span>
                                 </button>
                             `).join('')}
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             <button id="webllm-load-btn" type="button" ${this.loadingModel ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition">
                                 <i class="fas ${this.loadingModel ? 'fa-circle-notch fa-spin' : 'fa-bolt'} text-[10px]"></i>
                                 <span>${this.loadedModelId === this.state.modelId ? 'Recarregar' : (this.loadingModel ? 'Carregando...' : 'Carregar IA')}</span>
@@ -643,7 +691,7 @@
                         </div>
                     </div>
 
-                    <div id="webllm-chat-scroll" class="h-[310px] sm:h-[360px] overflow-y-auto rounded-2xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-3">
+                    <div id="webllm-chat-scroll" class="h-[310px] sm:h-[360px] overflow-y-auto overflow-x-hidden rounded-2xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3 space-y-3">
                         ${this.messages.length ? this.messages.map((m) => {
                             const isUser = m.role === 'user';
                             const bubbleId = m.streaming ? 'id="webllm-stream-bubble"' : '';
@@ -659,17 +707,17 @@
                                 </div>
                             `;
                         }).join('') : `
-                            <div class="h-full flex flex-col items-center justify-center text-center gap-3 px-4">
-                                <span class="w-12 h-12 rounded-2xl accent-bg text-white flex items-center justify-center shadow-md"><i class="fas fa-brain text-lg"></i></span>
+                            <div class="min-h-full flex flex-col items-center justify-start py-1.5 text-center gap-2.5 px-1.5">
+                                <span class="w-10 h-10 rounded-2xl accent-bg text-white flex items-center justify-center shadow-md shrink-0"><i class="fas fa-brain text-base"></i></span>
                                 <div>
-                                    <div class="text-sm font-extrabold">IA Local Privada no Navegador (WebLLM)</div>
+                                    <div class="text-xs sm:text-sm font-extrabold leading-snug">IA Local Privada no Navegador (WebLLM)</div>
                                     <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-md mt-1">
                                         Pré-configurada com <strong>${esc(this.state.modelId.replace(/-q4f\d+_\d+-MLC|-MLC/g, ''))}</strong> e preset <strong>${esc(activePreset.name)}</strong>. Nada sai do seu dispositivo.
                                     </p>
                                 </div>
-                                <div class="flex flex-wrap justify-center gap-1.5 max-w-xl">
+                                <div class="flex flex-wrap justify-center gap-1.5 max-w-xl w-full">
                                     ${QUICK_PROMPTS.map(q => `
-                                        <button type="button" data-webllm-quick="${esc(q)}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-[11px] font-medium text-left transition">
+                                        <button type="button" data-webllm-quick="${esc(q)}" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/50 text-[11px] font-medium text-left transition max-w-full">
                                             ${esc(q)}
                                         </button>
                                     `).join('')}

@@ -688,7 +688,7 @@
                 </div>
             `;
             const scroller = document.getElementById('webllm-chat-scroll');
-            if (scroller) scroller.scrollTop = scroller.scrollHeight;
+            if (scroller) scroller.scrollTop = this.messages.length ? scroller.scrollHeight : 0;
         },
 
         renderModelsPanel() {

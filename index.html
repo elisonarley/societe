@@ -720,6 +720,33 @@
         #services-view .tool-card > .tool-card-header {
             background: rgba(148, 163, 184, 0.04);
         }
+        .awm-sidebar-hosted {
+            border-radius: 1.5rem !important;
+            overflow: hidden;
+        }
+        .awm-sidebar-hosted > .tool-card-header {
+            display: none !important;
+        }
+        .awm-sidebar-hosted > [id^="tool-body-"] {
+            display: block !important;
+            padding: 0.75rem 0.9rem 0.95rem 0.9rem !important;
+            max-height: 540px;
+            overflow-y: auto;
+        }
+        .awm-sidebar-hosted [class*="sm:grid-cols-"],
+        .awm-sidebar-hosted [class*="md:grid-cols-"],
+        .awm-sidebar-hosted [class*="lg:grid-cols-"],
+        .awm-sidebar-hosted [class*="xl:grid-cols-"] {
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+        }
+        .awm-sidebar-hosted #webllm-chat-scroll {
+            height: auto !important;
+            min-height: 170px;
+            max-height: 255px !important;
+        }
+        .awm-sidebar-hosted [id^="tool-body-"] {
+            scrollbar-width: thin;
+        }
         @keyframes cockpitProgress {
             from { width: 0%; }
             to { width: 100%; }
@@ -1507,11 +1534,11 @@
     </header>
 
     <!-- ==================== CONTEÚDO PRINCIPAL (3 COLUNAS ADAPTÁVEIS) ==================== -->
-    <div id="main-layout-shell" class="max-w-[1440px] mx-auto px-4 lg:pl-[84px] pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 transition-[padding] duration-200">
+    <div id="main-layout-shell" class="max-w-[1440px] mx-auto px-4 lg:pl-[84px] pt-6 pb-28 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 transition-[padding] duration-200">
 
         <!-- SIDEBAR ESQUERDA -->
         <aside id="left-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
-            <div class="sticky top-20 space-y-5">
+            <div class="sticky top-20 lg:max-h-[calc(100dvh-5.75rem)] lg:overflow-y-auto no-scrollbar pb-4 space-y-5">
                 <!-- Card de Login para Visitantes (fica oculto quando conectado, pois conta/perfil vão para o menu superior e Perfil) -->
                 <div id="profile-auth-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm transition">
                     <div class="flex items-center gap-3">
@@ -4982,9 +5009,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <img id="mp-app-cover" src="https://placehold.co/64x64/64748B/FFFFFF?text=AMP" alt="Player" class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-slate-300/60 dark:border-white/10 shadow-sm">
                                     <div class="min-w-0 flex-1">
-                                        <div class="flex items-center gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
                                             <span id="mp-app-mode-badge" class="px-2 py-0.5 rounded-md accent-bg text-white text-[10px] font-extrabold uppercase tracking-wider">OFFLINE</span>
                                             <span class="text-[11px] opacity-65 font-semibold">Société AMP MediaDeck</span>
+                                            <span id="mp-net-pill" class="px-2 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800/80 text-[10px] font-mono font-bold text-emerald-400">Auto · Buffer 25s</span>
                                         </div>
                                         <div id="mp-app-status-title" class="text-sm font-extrabold truncate mt-0.5">Nenhum stream ativo</div>
                                         <div id="mp-app-status-sub" class="text-[11px] opacity-70 truncate">Busque no YouTube, Audius, iTunes ou Rádios para iniciar</div>
@@ -5018,6 +5046,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                         </button>
                                         <button id="mp-repeat-btn" type="button" class="winamp-btn px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1" title="Repetição">
                                             <i class="fas fa-redo text-[10px]"></i><span></span>
+                                        </button>
+                                        <button id="mp-road-btn" type="button" class="winamp-btn px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1" title="Modo Estrada / Rede Instável (Auto / Estrada ON / Alta)">
+                                            <i class="fas fa-route text-[10px]"></i><span>Rede Auto</span>
                                         </button>
                                         <button id="mp-stats-btn" type="button" class="winamp-btn px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1" title="Stats for Nerds">
                                             <i class="fas fa-microchip text-[10px]"></i><span>Tech</span>
@@ -5643,7 +5674,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
         <!-- SIDEBAR DIREITA -->
         <aside id="right-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
-            <div class="sticky top-20 space-y-5">
+            <div class="sticky top-20 lg:max-h-[calc(100dvh-5.75rem)] lg:overflow-y-auto no-scrollbar pb-4 space-y-5">
                 <!-- Card: Player Unificado Société AMP (Rádio, Áudio & TV ao Vivo + Playlist Rápida) -->
                 <div id="sidebar-media-anchor">
                 <div id="sidebar-media-player" class="hidden winamp-deck rounded-3xl overflow-hidden fade-in relative">
@@ -5684,6 +5715,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                                 <span id="deck-radio-state-label" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 truncate">AO VIVO · FM</span>
                                             </div>
                                             <div class="flex items-center gap-1 text-[9px] font-mono uppercase shrink-0">
+                                                <span id="deck-net-pill" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-emerald-400 font-bold truncate max-w-[110px]" title="Perfil de conexão e buffer em movimento">Auto·25s</span>
                                                 <span id="deck-radio-bitrate" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-200 font-bold">128k</span>
                                                 <span id="deck-radio-codec" class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
                                             </div>
@@ -5815,6 +5847,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             </button>
                             <button id="deck-dsp-btn" type="button" title="Áudio Surround DSP (Dolby Car / DTS 5.1 / 3D / Bass)" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
                                 <i class="fas fa-wave-square text-[9px]"></i><span>Off</span>
+                            </button>
+                            <button id="deck-road-btn" type="button" title="Modo Estrada / Rede Instável (Auto / Estrada / Alta)" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
+                                <i class="fas fa-route text-[9px]"></i><span>Auto</span>
                             </button>
                             <button id="deck-stats-btn" type="button" title="Informações técnicas (Stats for Nerds)" class="winamp-btn w-7 h-7 rounded-lg inline-flex items-center justify-center">
                                 <i class="fas fa-microchip text-[10px]"></i>
@@ -6023,6 +6058,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 <span id="cockpit-battery-pill" class="hidden items-center gap-1 px-2 py-1 rounded-xl bg-slate-500/10 text-[10px] lg:text-[11px] font-bold shrink-0"></span>
                 <button id="cockpit-gps-pill" type="button" title="Velocímetro GPS opcional (km/h)" class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-500/12 hover:bg-slate-500/25 text-[10px] lg:text-[11px] font-bold transition shrink-0">
                     <i class="fas fa-gauge-high text-[10px] opacity-70"></i><span>GPS</span>
+                </button>
+                <button id="cockpit-road-btn" type="button" title="Modo Estrada / Rede Instável (Auto / Estrada ON / Alta)" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-500/12 hover:bg-slate-500/25 text-[10px] lg:text-[11px] font-bold transition shrink-0">
+                    <i class="fas fa-route text-[10px]"></i><span class="hidden sm:inline">Rede Auto</span>
                 </button>
                 <button id="cockpit-wakelock-btn" type="button" title="Não desligar a tela enquanto estiver na Central Multimídia" class="px-2 py-1 rounded-xl accent-bg text-white text-[10px] lg:text-[11px] font-bold flex items-center gap-1 transition shadow-sm shrink-0">
                     <i id="cockpit-wakelock-icon" class="fas fa-sun text-[10px]"></i><span id="cockpit-wakelock-label" class="hidden sm:inline">Tela Ativa</span>
@@ -13627,6 +13665,20 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         if (mpSeekEl) mpSeekEl.value = pct;
                         this.syncSliderFills();
                         this.syncLyricsProgress(cur);
+
+                        const tKey = AppState.currentAudioTrack.videoId || AppState.currentAudioTrack.id || AppState.currentAudioTrack.url;
+                        if (dur - cur <= 25 && tKey && this._prefetchedForKey !== tKey) {
+                            this._prefetchedForKey = tKey;
+                            const q = AppState.musicQueue || [];
+                            const curIdx = q.findIndex(item => (item.videoId || item.id || item.url) === tKey);
+                            const nextItem = curIdx >= 0 ? q[curIdx + 1] : null;
+                            if (nextItem?.url && nextItem.playableType === 'audio') {
+                                window.PlayerResilience?.prefetchAudioUrl?.(nextItem.url);
+                            }
+                            if (AppState.currentAudioTrack.videoId && (curIdx === -1 || curIdx >= q.length - 2)) {
+                                this.fetchUpNextForVideo(AppState.currentAudioTrack.videoId);
+                            }
+                        }
                     } else if (Date.now() - (this._lastClockTick || 0) >= 950) {
                         this._lastClockTick = Date.now();
                         this.elapsedSeconds++;
@@ -13884,16 +13936,20 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const rect = wrap ? wrap.getBoundingClientRect() : null;
                 const wrapHidden = !wrap || wrap.classList.contains('hidden') || !rect || rect.width < 10 || rect.height < 10 || rect.bottom < 0 || rect.top > window.innerHeight;
                 if (wrapHidden) {
-                    // Mantém iframe ativo fora da vista (1x1) para nunca pausar áudio
-                    portal.style.top = '0px';
-                    portal.style.left = '-4px';
-                    portal.style.width = '1px';
-                    portal.style.height = '1px';
+                    // Mantém iframe ativo >= 24x24px no viewport para que Android/iOS nunca suspenda o áudio em segundo plano ou ao rolar
+                    portal.style.top = 'auto';
+                    portal.style.left = 'auto';
+                    portal.style.right = '4px';
+                    portal.style.bottom = '4px';
+                    portal.style.width = '24px';
+                    portal.style.height = '24px';
                     portal.style.opacity = '0.01';
                     portal.style.pointerEvents = 'none';
                     return;
                 }
 
+                portal.style.right = 'auto';
+                portal.style.bottom = 'auto';
                 portal.style.top = `${Math.round(rect.top)}px`;
                 portal.style.left = `${Math.round(rect.left)}px`;
                 portal.style.width = `${Math.round(rect.width)}px`;
@@ -13947,6 +14003,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             stopYtPlayer() {
+                window.PlayerResilience?.stopYtWatchdog?.();
                 if (this.ytPlayer) {
                     try { this.ytPlayer.stopVideo?.(); } catch (_) {}
                     try { this.ytPlayer.destroy?.(); } catch (_) {}
@@ -14180,6 +14237,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     source = `${tr.sourceLabel || tr.artist || 'Rádio'} · ${dspNote}`;
                 }
                 const wake = (this.isCockpitOpen && this.wakeLockSentinel && !this.wakeLockSentinel.released) ? 'Ativo' : (this.wakeLockDesired ? 'Pronto' : 'Off');
+                const netInfo = typeof PlayerResilience !== 'undefined' ? PlayerResilience.getConnectionInfo() : null;
+                const bufTarget = typeof PlayerResilience !== 'undefined'
+                    ? PlayerResilience.getBufferTargetSec(AppState.mediaDeckMode === 'tv' ? 'tv' : 'radio')
+                    : 25;
+                const netLine = netInfo ? `${netInfo.netBadge} · Buf ${bufTarget}s` : 'Padrão';
                 const html = `
                     <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-mono">
                         <div><span class="opacity-60">Motor:</span> <strong>${escapeHtml(engine)}</strong></div>
@@ -14187,9 +14249,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         <div><span class="opacity-60">Bitrate:</span> <strong>${escapeHtml(bitrate)}</strong></div>
                         <div><span class="opacity-60">Velocidade:</span> <strong>${this.playbackSpeed}x</strong></div>
                         <div class="truncate"><span class="opacity-60">Fonte:</span> <strong>${escapeHtml(source)}</strong></div>
-                        <div><span class="opacity-60">WakeLock:</span> <strong>${escapeHtml(wake)}</strong></div>
+                        <div><span class="opacity-60">Rede/Buf:</span> <strong>${escapeHtml(netLine)} · Wake: ${escapeHtml(wake)}</strong></div>
                     </div>
                 `;
+                if (typeof PlayerResilience !== 'undefined') PlayerResilience.updateUiBadges();
                 const dBox = document.getElementById('deck-stats-content');
                 const mpBox = document.getElementById('mp-stats-box');
                 if (dBox) dBox.innerHTML = html;
@@ -14301,6 +14364,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             stopRadioOnly() {
+                window.PlayerResilience?.resetAudioRetries?.();
                 this.stopRdsPolling();
                 this.stopClock();
                 this.stopVisualizer();
@@ -14309,6 +14373,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.useDspAudio = false;
                 this.applyCoverArtworkTint('');
                 if (this._radioHls) {
+                    try { this._radioHls.__cleanupResilience?.(); } catch (_) {}
                     try { this._radioHls.destroy(); } catch (_) {}
                     this._radioHls = null;
                 }
@@ -14323,7 +14388,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             stopTvOnly() {
                 if (AppState.hls) {
-                    AppState.hls.destroy();
+                    try { AppState.hls.__cleanupResilience?.(); } catch (_) {}
+                    try { AppState.hls.destroy(); } catch (_) {}
                     AppState.hls = null;
                 }
                 const video = document.getElementById('hls-video');
@@ -14434,13 +14500,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             async playYoutubeTrack(track) {
                 if (!track || !track.videoId) return;
+                this._userPausedIntent = false;
+                this._prefetchedForKey = null;
+                window.PlayerResilience?.resetAudioRetries?.();
                 this.stopTvOnly();
                 this.stopRdsPolling();
                 this.stopClock();
-                this.stopYtPlayer();
                 this._radioPlayToken++;
                 this.useDspAudio = false;
                 if (this._radioHls) {
+                    try { this._radioHls.__cleanupResilience?.(); } catch (_) {}
                     try { this._radioHls.destroy(); } catch (_) {}
                     this._radioHls = null;
                 }
@@ -14462,10 +14531,22 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 const ytWrap = document.getElementById('deck-yt-wrap');
                 const ytHost = document.getElementById('deck-yt-player-host');
-                if (ytWrap && ytHost) {
+                const canReuseYt = Boolean(
+                    this.ytPlayer
+                    && typeof this.ytPlayer.loadVideoById === 'function'
+                    && ytHost
+                    && ytHost.querySelector('iframe')
+                );
+                if (!canReuseYt) {
+                    this.stopYtPlayer();
+                    if (ytWrap && ytHost) {
+                        ytWrap.classList.remove('hidden');
+                        ytWrap.classList.toggle('yt-audio-only', !this.ytVideoVisible);
+                        ytHost.innerHTML = `<div id="deck-yt-mount" class="w-full h-full"></div>`;
+                    }
+                } else if (ytWrap) {
                     ytWrap.classList.remove('hidden');
                     ytWrap.classList.toggle('yt-audio-only', !this.ytVideoVisible);
-                    ytHost.innerHTML = `<div id="deck-yt-mount" class="w-full h-full"></div>`;
                 }
                 this.syncYtPortalRect();
 
@@ -14519,7 +14600,28 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.syncYtPortalRect();
                 if (typeof MediaHub !== 'undefined') MediaHub.renderMusicQueue?.();
 
+                const lowBw = Boolean(window.PlayerResilience?.isLowBandwidth?.());
+                const targetQuality = (lowBw && !this.ytVideoVisible) ? 'small' : 'default';
+
                 try {
+                    if (canReuseYt) {
+                        try {
+                            this.ytPlayer.setVolume?.(AppState.playerMuted ? 0 : AppState.playerVolume);
+                            if (this.playbackSpeed !== 1) this.ytPlayer.setPlaybackRate?.(this.playbackSpeed);
+                            this.ytPlayer.setPlaybackQuality?.(targetQuality);
+                            this.ytPlayer.loadVideoById({ videoId: track.videoId, suggestedQuality: targetQuality });
+                            this.ytPlayer.playVideo?.();
+                            window.PlayerResilience?.startYtWatchdog?.();
+                            return;
+                        } catch (_) {
+                            this.stopYtPlayer();
+                            if (ytWrap && ytHost) {
+                                ytWrap.classList.remove('hidden');
+                                ytHost.innerHTML = `<div id="deck-yt-mount" class="w-full h-full"></div>`;
+                            }
+                        }
+                    }
+
                     const YT = await this.ensureYtApi();
                     if (this.activeAudioEngine !== 'youtube-iframe' || AppState.currentAudioTrack?.videoId !== track.videoId) return;
                     this.ytPlayer = new YT.Player('deck-yt-mount', {
@@ -14538,14 +14640,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 try {
                                     ev.target.setVolume(AppState.playerMuted ? 0 : AppState.playerVolume);
                                     if (this.playbackSpeed !== 1) ev.target.setPlaybackRate(this.playbackSpeed);
+                                    ev.target.setPlaybackQuality?.(targetQuality);
                                     ev.target.playVideo();
+                                    window.PlayerResilience?.startYtWatchdog?.();
                                 } catch (_) {}
                             },
                             onStateChange: (ev) => {
                                 if (this.activeAudioEngine !== 'youtube-iframe') return;
                                 const st = ev.data;
                                 if (st === YT.PlayerState.PLAYING) {
+                                    this._ytErrorStreak = 0;
+                                    window.PlayerResilience?.setTransientStatus?.('');
+                                    window.PlayerResilience?.startYtWatchdog?.();
+                                    try {
+                                        if (window.PlayerResilience?.isLowBandwidth?.() && !this.ytVideoVisible) {
+                                            ev.target.setPlaybackQuality?.('small');
+                                        }
+                                    } catch (_) {}
                                     this.updateTransportButtons('playing');
+                                    this.syncMediaSession();
                                     this.startClock();
                                     this.startVisualizer();
                                     if (typeof MediaHub !== 'undefined') MediaHub.renderPlayerApp?.();
@@ -14554,13 +14667,24 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     if (typeof MediaHub !== 'undefined') MediaHub.renderPlayerApp?.();
                                 } else if (st === YT.PlayerState.BUFFERING) {
                                     this.updateTransportButtons('loading');
+                                } else if (st === YT.PlayerState.CUED) {
+                                    if (!this._userPausedIntent) {
+                                        try { ev.target.playVideo(); } catch (_) {}
+                                    }
                                 } else if (st === YT.PlayerState.ENDED) {
                                     this.handleTrackEnded();
                                 }
                             },
                             onError: () => {
-                                showToast('Faixa restrita para reprodução externa no YouTube — avançando...', 'warning');
-                                this.stepRadio(1);
+                                this._ytErrorStreak = (this._ytErrorStreak || 0) + 1;
+                                const q = AppState.musicQueue || [];
+                                if (this._ytErrorStreak <= 6 && q.length > 1) {
+                                    window.PlayerResilience?.setTransientStatus?.(`Pulando faixa restrita (${this._ytErrorStreak}/6)...`);
+                                    this.stepRadio(1, true);
+                                    return;
+                                }
+                                this.updateTransportButtons('paused');
+                                showToast('Faixas consecutivas restritas no YouTube — tente outra busca.', 'warning');
                             }
                         }
                     });
@@ -14603,7 +14727,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.syncSliderFills();
             },
 
-            handleTrackEnded() {
+            async handleTrackEnded() {
                 if (this.sleepMode === 'afterTrack') {
                     this.sleepMode = 'off';
                     this.sleepEndAt = 0;
@@ -14617,12 +14741,39 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     this.resumeRadio();
                     return;
                 }
+                const cur = AppState.currentAudioTrack;
+                const q = AppState.musicQueue || [];
+                const curKey = cur?.videoId || cur?.id || cur?.url;
+                const curIdx = q.findIndex(item => (item.videoId || item.id || item.url) === curKey || (item.url && item.url === cur?.url));
+
+                // Reprodução contínua YouTube: se chegou no fim da fila ou fila curta, busca próximas faixas automaticamente
+                if (this.deckPlaylistTab === 'music' && cur?.videoId && (q.length <= 1 || (curIdx >= q.length - 1 && this.repeatMode === 'off'))) {
+                    const beforeLen = q.length;
+                    await this.fetchUpNextForVideo(cur.videoId);
+                    if ((AppState.musicQueue || []).length <= beforeLen) {
+                        try {
+                            const seedQ = `${cur.artist || ''} ${cur.title || ''}`.trim() || 'music mix';
+                            const res = await fetchJsonWithTimeout(`/api/music?action=search&source=youtube&q=${encodeURIComponent(seedQ)}`, 7000);
+                            const tracks = Array.isArray(res?.tracks) ? res.tracks : [];
+                            const seen = new Set((AppState.musicQueue || []).map(t => t.videoId || t.id));
+                            for (const t of tracks) {
+                                const k = t.videoId || t.id;
+                                if (k && !seen.has(k)) {
+                                    seen.add(k);
+                                    AppState.musicQueue.push(t);
+                                }
+                            }
+                            this.renderDeckPlaylist();
+                        } catch (_) {}
+                    }
+                }
+
                 if (this.deckPlaylistTab === 'music' && (AppState.musicQueue || []).length > 1) {
-                    this.stepRadio(1);
+                    this.stepRadio(1, true);
                     return;
                 }
                 if (this.repeatMode === 'all' && AppState.currentAudioTrack) {
-                    this.stepRadio(1);
+                    this.stepRadio(1, true);
                     return;
                 }
                 this.updateTransportButtons('stopped');
@@ -14639,6 +14790,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
                 track = { ...track, url: safeUrl, cover: sanitizeUrl(track.cover || '', '') };
 
+                this._userPausedIntent = false;
+                this._prefetchedForKey = null;
+                window.PlayerResilience?.resetAudioRetries?.();
                 this.stopTvOnly();
                 this.stopRdsPolling();
                 this.stopClock();
@@ -14724,6 +14878,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (typeof MediaHub !== 'undefined') MediaHub.renderMusicQueue?.();
 
                 if (this._radioHls) {
+                    try { this._radioHls.__cleanupResilience?.(); } catch (_) {}
                     try { this._radioHls.destroy(); } catch (_) {}
                     this._radioHls = null;
                 }
@@ -14751,6 +14906,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                     const onStartOk = () => {
                         if (playToken !== this._radioPlayToken) return;
+                        window.PlayerResilience?.resetAudioRetries?.();
                         this.updateTransportButtons('playing');
                         this.startClock();
                         this.startVisualizer();
@@ -14770,10 +14926,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             globalAudio.play().then(onStartOk).catch(e2 => onStartErr(e2));
                             return;
                         }
+                        if (err?.name !== 'NotAllowedError' && window.PlayerResilience?.attemptAudioReconnect?.(track, targetEl, onStartOk, () => {
+                            if (!isMusicTrack && AppState.radioPlaylist.length > 1 && autoHop < 2) {
+                                const pool = window.PlayerResilience?.pickPreferredRadioStreams?.(AppState.radioPlaylist) || AppState.radioPlaylist;
+                                const nextTrack = pool.find(item => item.url !== track.url);
+                                if (nextTrack) {
+                                    window.PlayerResilience?.setTransientStatus?.(`Alternando para ${nextTrack.title}...`);
+                                    this.playRadio(nextTrack, autoHop + 1);
+                                    return;
+                                }
+                            }
+                            this.updateTransportButtons('paused');
+                            showToast('Não foi possível iniciar esta transmissão.', 'error');
+                        })) {
+                            return;
+                        }
                         if (!isMusicTrack && AppState.radioPlaylist.length > 1 && autoHop < 2 && err?.name !== 'NotAllowedError') {
-                            const idx = AppState.radioPlaylist.findIndex(item => item.url === track.url);
-                            const nextTrack = AppState.radioPlaylist[(idx + 1 + AppState.radioPlaylist.length) % AppState.radioPlaylist.length];
-                            if (nextTrack && nextTrack.url !== track.url) {
+                            const pool = window.PlayerResilience?.pickPreferredRadioStreams?.(AppState.radioPlaylist) || AppState.radioPlaylist;
+                            const nextTrack = pool.find(item => item.url !== track.url);
+                            if (nextTrack) {
                                 showToast(`Estação offline (${track.title}) — sintonizando próxima...`, 'warning');
                                 this.playRadio(nextTrack, autoHop + 1);
                                 return;
@@ -14784,19 +14955,32 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     };
 
                     if (isHlsStream && typeof Hls !== 'undefined' && Hls.isSupported()) {
-                        const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+                        const hlsCfg = window.PlayerResilience?.getHlsConfig?.('radio') || { enableWorker: true, lowLatencyMode: false, maxBufferLength: 35 };
+                        const hls = new Hls(hlsCfg);
                         this._radioHls = hls;
                         hls.loadSource(track.url);
                         hls.attachMedia(targetEl);
+                        if (window.PlayerResilience?.attachHlsRecovery) {
+                            window.PlayerResilience.attachHlsRecovery(hls, 'radio', {
+                                onWaitingNetwork: () => this.updateTransportButtons('loading'),
+                                onRecovering: () => this.updateTransportButtons('loading'),
+                                onFatalExhausted: () => {
+                                    try { hls.destroy(); } catch (_) {}
+                                    if (this._radioHls === hls) this._radioHls = null;
+                                    onStartErr();
+                                }
+                            });
+                        } else {
+                            hls.on(Hls.Events.ERROR, (_, data) => {
+                                if (data?.fatal) {
+                                    try { hls.destroy(); } catch (_) {}
+                                    if (this._radioHls === hls) this._radioHls = null;
+                                    onStartErr();
+                                }
+                            });
+                        }
                         hls.on(Hls.Events.MANIFEST_PARSED, () => {
                             targetEl.play().then(onStartOk).catch(onStartErr);
-                        });
-                        hls.on(Hls.Events.ERROR, (_, data) => {
-                            if (data?.fatal) {
-                                try { hls.destroy(); } catch (_) {}
-                                if (this._radioHls === hls) this._radioHls = null;
-                                onStartErr();
-                            }
                         });
                     } else {
                         targetEl.src = track.url;
@@ -14808,6 +14992,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             pauseRadio() {
                 if (AppState.mediaDeckMode !== 'radio') return;
+                this._userPausedIntent = true;
+                window.PlayerResilience?.clearAudioTimers?.();
                 if (this.activeAudioEngine === 'youtube-iframe' && this.ytPlayer && typeof this.ytPlayer.pauseVideo === 'function') {
                     try { this.ytPlayer.pauseVideo(); } catch (_) {}
                     this.updateTransportButtons('paused');
@@ -14820,10 +15006,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             resumeRadio() {
                 if (AppState.mediaDeckMode !== 'radio' || !AppState.currentAudioTrack) return;
+                this._userPausedIntent = false;
                 if (this.activeAudioEngine === 'youtube-iframe') {
                     if (this.ytPlayer && typeof this.ytPlayer.playVideo === 'function') {
                         try {
                             this.ytPlayer.playVideo();
+                            window.PlayerResilience?.startYtWatchdog?.();
                             this.updateTransportButtons('playing');
                             this.startClock();
                             this.startVisualizer();
@@ -14842,21 +15030,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
                 el.play()
                     .then(() => {
+                        window.PlayerResilience?.resetAudioRetries?.();
                         this.updateTransportButtons('playing');
                         this.startClock();
                         this.startVisualizer();
                     })
-                    .catch(() => showToast('Não foi possível retomar a transmissão.', 'error'));
+                    .catch(() => this.playRadio(AppState.currentAudioTrack));
             },
 
             stopRadio() {
                 if (AppState.mediaDeckMode !== 'radio') return;
+                this._userPausedIntent = true;
+                window.PlayerResilience?.resetAudioRetries?.();
                 this.stopRdsPolling();
                 this.stopClock();
                 this.stopYtPlayer();
                 this.activeAudioEngine = 'audio';
                 this.useDspAudio = false;
                 if (this._radioHls) {
+                    try { this._radioHls.__cleanupResilience?.(); } catch (_) {}
                     try { this._radioHls.destroy(); } catch (_) {}
                     this._radioHls = null;
                 }
@@ -14878,18 +15070,21 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             stepRadio(delta) {
+                this._userPausedIntent = false;
                 const useMusicQueue = this.deckPlaylistTab === 'music' && (AppState.musicQueue || []).length > 0;
                 const list = useMusicQueue ? AppState.musicQueue : (AppState.radioPlaylist || []);
                 if (!list.length) return;
+                const itemKey = (it) => it?.videoId || it?.id || it?.url;
+                const curKey = itemKey(AppState.currentAudioTrack);
                 if (this.shuffleEnabled && list.length > 1) {
-                    const randIdx = Math.floor(Math.random() * list.length);
-                    const picked = list[randIdx];
+                    const pool = list.filter(item => itemKey(item) !== curKey);
+                    const srcPool = pool.length ? pool : list;
+                    const picked = srcPool[Math.floor(Math.random() * srcPool.length)];
                     if (useMusicQueue) this.playMusicTrack(picked);
                     else this.playRadio(picked);
                     return;
                 }
-                const curKey = AppState.currentAudioTrack?.id || AppState.currentAudioTrack?.url;
-                const idx = list.findIndex(item => (item.id || item.url) === curKey || item.url === AppState.currentAudioTrack?.url);
+                const idx = list.findIndex(item => (curKey && itemKey(item) === curKey) || (AppState.currentAudioTrack?.url && item.url === AppState.currentAudioTrack.url));
                 const nextIdx = idx === -1
                     ? 0
                     : (idx + delta + list.length) % list.length;
@@ -15029,16 +15224,36 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 };
 
                 if (window.Hls && Hls.isSupported()) {
-                    const hls = new Hls({
+                    const tvCfg = window.PlayerResilience?.getHlsConfig?.('tv') || {
                         enableWorker: true,
-                        lowLatencyMode: true,
-                        maxLoadingDelay: 6,
-                        manifestLoadingTimeOut: 9000,
-                        fragLoadingTimeOut: 10000
-                    });
+                        lowLatencyMode: false,
+                        maxBufferLength: 24,
+                        manifestLoadingTimeOut: 14000,
+                        fragLoadingTimeOut: 16000
+                    };
+                    const hls = new Hls(tvCfg);
                     AppState.hls = hls;
                     hls.loadSource(channel.url);
                     hls.attachMedia(video);
+                    if (window.PlayerResilience?.attachHlsRecovery) {
+                        window.PlayerResilience.attachHlsRecovery(hls, 'tv', {
+                            onWaitingNetwork: () => this.updateTransportButtons('loading'),
+                            onRecovering: () => this.updateTransportButtons('loading'),
+                            onFatalExhausted: () => {
+                                try { hls.destroy(); } catch (_) {}
+                                if (AppState.hls === hls) AppState.hls = null;
+                                tryFallbackOrShowError();
+                            }
+                        });
+                    } else {
+                        hls.on(Hls.Events.ERROR, (_, data) => {
+                            if (data.fatal) {
+                                try { hls.destroy(); } catch (_) {}
+                                if (AppState.hls === hls) AppState.hls = null;
+                                tryFallbackOrShowError();
+                            }
+                        });
+                    }
                     hls.on(Hls.Events.MANIFEST_PARSED, () => {
                         if (this._playToken !== playToken) return;
                         channel.status = 'online';
@@ -15047,13 +15262,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             video.play()
                                 .then(() => this.updateTransportButtons('playing'))
                                 .catch(() => this.updateTransportButtons('paused'));
-                        }
-                    });
-                    hls.on(Hls.Events.ERROR, (_, data) => {
-                        if (data.fatal) {
-                            try { hls.destroy(); } catch (_) {}
-                            if (AppState.hls === hls) AppState.hls = null;
-                            tryFallbackOrShowError();
                         }
                     });
                 } else if (video && video.canPlayType('application/vnd.apple.mpegurl')) {
@@ -18493,6 +18701,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
             document.getElementById('deck-stop-btn')?.addEventListener('click', () => MediaDeck.unifiedStop());
             document.getElementById('deck-next-btn')?.addEventListener('click', () => MediaDeck.unifiedNext());
             document.getElementById('deck-dsp-btn')?.addEventListener('click', () => MediaDeck.cycleDspMode());
+            ['deck-road-btn', 'mp-road-btn', 'cockpit-road-btn'].forEach(btnId => {
+                document.getElementById(btnId)?.addEventListener('click', () => window.PlayerResilience?.cycleMode?.());
+            });
             document.getElementById('deck-playlist-toggle')?.addEventListener('click', () => MediaDeck.toggleDeckPlaylist());
             document.getElementById('deck-playlist-more-btn')?.addEventListener('click', () => MediaDeck.loadMorePlaylistRadios());
             document.getElementById('deck-playlist-filter')?.addEventListener('input', e => {
@@ -18573,7 +18784,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (!el) return;
                 el.addEventListener('playing', () => {
                     const active = MediaDeck.getActiveAudioEl();
-                    if (AppState.mediaDeckMode === 'radio' && el === active) MediaDeck.updateTransportButtons('playing');
+                    if (AppState.mediaDeckMode === 'radio' && el === active) {
+                        window.PlayerResilience?.resetAudioRetries?.();
+                        MediaDeck.updateTransportButtons('playing');
+                    }
                 });
                 el.addEventListener('pause', () => {
                     const active = MediaDeck.getActiveAudioEl();
@@ -18581,19 +18795,41 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         MediaDeck.updateTransportButtons('paused');
                     }
                 });
-                el.addEventListener('waiting', () => {
+                const onBufferLag = () => {
                     const active = MediaDeck.getActiveAudioEl();
-                    if (AppState.mediaDeckMode === 'radio' && el === active) MediaDeck.updateTransportButtons('loading');
-                });
-                el.addEventListener('stalled', () => {
-                    const active = MediaDeck.getActiveAudioEl();
-                    if (AppState.mediaDeckMode === 'radio' && el === active && !el.paused) {
-                        MediaDeck.updateTransportButtons('loading');
-                    }
-                });
+                    if (AppState.mediaDeckMode !== 'radio' || el !== active || el.paused || MediaDeck._userPausedIntent) return;
+                    MediaDeck.updateTransportButtons('loading');
+                    window.PlayerResilience?.setTransientStatus?.('Bufferizando sinal...');
+                    window.PlayerResilience?.scheduleStallCheck?.(el, () => {
+                        if (!AppState.currentAudioTrack || MediaDeck._userPausedIntent || MediaDeck.activeAudioEngine !== 'audio') return;
+                        if (MediaDeck._radioHls) {
+                            try { MediaDeck._radioHls.startLoad(); } catch (_) {}
+                            return;
+                        }
+                        window.PlayerResilience.attemptAudioReconnect(
+                            AppState.currentAudioTrack,
+                            el,
+                            () => {
+                                MediaDeck.updateTransportButtons('playing');
+                                MediaDeck.startClock();
+                                MediaDeck.startVisualizer();
+                            },
+                            () => {
+                                if (AppState.currentAudioTrack?.isLive !== false && (AppState.radioPlaylist || []).length > 1) {
+                                    const pool = window.PlayerResilience.pickPreferredRadioStreams(AppState.radioPlaylist);
+                                    const alt = pool.find(item => item.url !== AppState.currentAudioTrack?.url);
+                                    if (alt) { MediaDeck.playRadio(alt, 1); return; }
+                                }
+                                MediaDeck.updateTransportButtons('paused');
+                            }
+                        );
+                    });
+                };
+                el.addEventListener('waiting', onBufferLag);
+                el.addEventListener('stalled', onBufferLag);
                 el.addEventListener('error', () => {
                     const active = MediaDeck.getActiveAudioEl();
-                    if (AppState.mediaDeckMode !== 'radio' || el !== active || !el.currentSrc) return;
+                    if (AppState.mediaDeckMode !== 'radio' || el !== active || !el.currentSrc || MediaDeck._userPausedIntent) return;
                     if (isDsp && AppState.currentAudioTrack?.url) {
                         if (typeof AudioSurroundDSP !== 'undefined') AudioSurroundDSP.markCorsBlocked(AppState.currentAudioTrack.url);
                         MediaDeck.useDspAudio = false;
@@ -18601,6 +18837,26 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         el.removeAttribute('src');
                         el.load();
                         MediaDeck.playRadio(AppState.currentAudioTrack);
+                        return;
+                    }
+                    if (AppState.currentAudioTrack && !MediaDeck._radioHls && window.PlayerResilience?.attemptAudioReconnect?.(
+                        AppState.currentAudioTrack,
+                        el,
+                        () => {
+                            MediaDeck.updateTransportButtons('playing');
+                            MediaDeck.startClock();
+                            MediaDeck.startVisualizer();
+                        },
+                        () => {
+                            if (AppState.currentAudioTrack?.isLive !== false && (AppState.radioPlaylist || []).length > 1) {
+                                const pool = window.PlayerResilience.pickPreferredRadioStreams(AppState.radioPlaylist);
+                                const alt = pool.find(item => item.url !== AppState.currentAudioTrack?.url);
+                                if (alt) { MediaDeck.playRadio(alt, 1); return; }
+                            }
+                            MediaDeck.updateTransportButtons('stopped');
+                            window.PlayerResilience.setTransientStatus('Sinal indisponível');
+                        }
+                    )) {
                         return;
                     }
                     MediaDeck.updateTransportButtons('stopped');
@@ -22630,6 +22886,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             renderHomeSubfilters();
             MediaDeck.setVolume(AppState.playerVolume, false);
             MediaDeck.renderPowerControlsUI?.();
+            if (typeof PlayerResilience !== 'undefined') PlayerResilience.install(MediaDeck, AppState);
             bindEvents();
             MarketAssetsManager.bindEvents();
             MarketAssetsManager.render();
@@ -22663,6 +22920,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-pack-retro.js?v=20261208"></script>
     <script src="assets/apps-pack-kali.js?v=20261209"></script>
     <script src="assets/audio-dsp.js?v=20261209"></script>
+    <script src="assets/player-resilience.js?v=20261209"></script>
     <script src="assets/cockpit-nav.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261209"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>

@@ -10,7 +10,8 @@
 (function () {
     'use strict';
 
-    const STORAGE_KEY = 'societe_app_wm_v1';
+    const STORAGE_KEY = 'societe_app_wm_v2';
+    const LEGACY_STORAGE_KEY = 'societe_app_wm_v1';
 
     const esc = (v) => (typeof window.escapeHtml === 'function'
         ? window.escapeHtml(String(v ?? ''))
@@ -32,7 +33,7 @@
     };
 
     const DEFAULT_PINS = {
-        left: [],
+        left: ['webllm'],
         right: ['widget_visitors', 'widget_market', 'widget_status']
     };
 
@@ -94,26 +95,43 @@
     };
 
     const AppWindowManager = {
-        pins: { left: [], right: [...DEFAULT_PINS.right] },
-        modes: {}, // appKey -> 'icon' | 'widget'
+        pins: { left: [...DEFAULT_PINS.left], right: [...DEFAULT_PINS.right] },
+        modes: {}, // appKey -> 'widget' | 'icon' (default 'widget' = exibicao completa smartphone)
+        sidebarTabMap: {}, // multi-tab appKey -> current tabKey inside sidebar
         windows: new Map(), // canonical appKey -> { key, tabKey, minimized, scrollTop, history: [], histIdx }
         maximized: false,
         pinMenuOpen: false,
         initialized: false,
         _hookedTools: false,
+        _hookedSwitchTab: false,
         _stageObserver: null,
         _extraRegistry: new Map(),
 
         loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
+                const rawV2 = localStorage.getItem(STORAGE_KEY);
+                if (rawV2) {
+                    const parsed = JSON.parse(rawV2);
                     if (parsed && typeof parsed === 'object') {
-                        const left = Array.isArray(parsed.left) ? [...new Set(parsed.left.filter(Boolean))] : [];
+                        const left = Array.isArray(parsed.left) ? [...new Set(parsed.left.filter(Boolean))] : [...DEFAULT_PINS.left];
                         const right = Array.isArray(parsed.right) ? [...new Set(parsed.right.filter(k => k && !left.includes(k)))] : [...DEFAULT_PINS.right];
                         this.pins = { left, right };
                         this.modes = (parsed.modes && typeof parsed.modes === 'object') ? parsed.modes : {};
+                        return;
+                    }
+                }
+                // Migra estado legado (v1): preserva selecao do usuario e garante o card da IA Local pre-fixado na barra esquerda
+                const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (rawV1) {
+                    const parsed = JSON.parse(rawV1);
+                    if (parsed && typeof parsed === 'object') {
+                        const prevLeft = Array.isArray(parsed.left) ? parsed.left.filter(Boolean) : [];
+                        const prevRight = Array.isArray(parsed.right) ? parsed.right.filter(Boolean) : [...DEFAULT_PINS.right];
+                        const left = [...new Set(['webllm', ...prevLeft.filter(k => k !== 'webllm')])];
+                        const right = [...new Set(prevRight.filter(k => k && !left.includes(k)))];
+                        this.pins = { left, right };
+                        this.modes = {}; // redefine todos para visualizacao completa smartphone
+                        this.saveState();
                         return;
                     }
                 }
@@ -136,7 +154,32 @@
             if (this.modes && (this.modes[key] === 'icon' || this.modes[key] === 'widget')) {
                 return this.modes[key];
             }
-            return NATIVE_CARD_IDS[key] ? 'widget' : 'icon';
+            return 'widget';
+        },
+
+        reclaimHostedCards() {
+            const stage = document.getElementById('apps-stage');
+            if (!stage) return;
+            const TA = window.ToolsAccordion;
+            const activeTabKey = TA?.activeSuiteTab || TA?.activeAppKey || null;
+            const servicesOpen = window.AppState?.activeTab === 'services';
+            const hosted = document.querySelectorAll('.tool-card.awm-sidebar-hosted');
+            hosted.forEach(card => {
+                card.classList.remove('awm-sidebar-hosted', 'sidebar-secondary-card', 'glass-surface');
+                card.querySelectorAll('.awm-hosted-bar').forEach(b => b.remove());
+                const cardTabKey = card.dataset?.appKey || '';
+                const body = card.querySelector('[id^="tool-body-"]');
+                if (card.parentElement !== stage) {
+                    stage.appendChild(card);
+                }
+                if (servicesOpen && activeTabKey && cardTabKey === activeTabKey) {
+                    card.classList.remove('hidden');
+                    if (body) body.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                    if (body) body.classList.add('hidden');
+                }
+            });
         },
 
         togglePinMode(key) {
@@ -351,6 +394,132 @@
             `;
         },
 
+        mountAppCardInSidebar(key, side) {
+            const meta = this.getCanonicalMeta(key);
+            if (!meta) return null;
+
+            const list = this.pins[side] || [];
+            const idx = list.indexOf(key);
+            const otherSideLabel = side === 'left' ? 'Direita' : 'Esquerda';
+            const tabs = Array.isArray(meta.tabs) ? meta.tabs : [];
+            const defaultTab = tabs[0]?.key || meta.tabKey || key;
+            const activeSubTab = (this.sidebarTabMap[key] && tabs.some(t => t.key === this.sidebarTabMap[key]))
+                ? this.sidebarTabMap[key]
+                : defaultTab;
+
+            const servicesOpen = window.AppState?.activeTab === 'services';
+            const activeMainKey = window.ToolsAccordion?.activeAppKey || null;
+            const win = this.windows.get(key);
+
+            // Se o app está aberto agora na área principal (#apps-stage), mantém um card de vínculo com botão para recolher de volta à barra
+            if (servicesOpen && activeMainKey === key) {
+                const holder = document.createElement('div');
+                holder.dataset.pinnedCard = key;
+                holder.className = 'sidebar-secondary-card glass-surface bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-2.5 fade-in';
+                holder.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0" style="background: ${meta.grad};">
+                                <i class="fas ${esc(meta.icon)} text-[11px]"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold leading-tight truncate">${esc(meta.name)}</div>
+                                <div class="text-[10px] text-emerald-500 font-semibold truncate">Aberto na janela principal</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" data-awm-toggle-mode="${esc(key)}" title="Alternar modo compacto (ícone)" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                                <i class="fas fa-th-large text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-up="${esc(key)}" title="Mover acima" ${idx <= 0 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                                <i class="fas fa-chevron-up text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-down="${esc(key)}" title="Mover abaixo" ${idx >= list.length - 1 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                                <i class="fas fa-chevron-down text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-swap="${esc(key)}" title="Mover para barra ${otherSideLabel}" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                                <i class="fas fa-arrows-alt-h text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-unpin="${esc(key)}" title="Remover da barra lateral" class="w-5 h-5 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
+                                <i class="fas fa-times text-[9px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" data-awm-reclaim="${esc(key)}" class="w-full py-1.5 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-compress-arrows-alt text-[10px] accent-text"></i>
+                        <span>Trazer para Barra ${side === 'left' ? 'Esquerda' : 'Direita'}</span>
+                    </button>
+                `;
+                return holder;
+            }
+
+            const card = document.querySelector(`#apps-stage .tool-card[data-app-key="${activeSubTab}"]`)
+                || document.querySelector(`.tool-card[data-app-key="${activeSubTab}"]`);
+            if (!card) return null;
+
+            card.classList.remove('hidden');
+            card.classList.add('awm-sidebar-hosted', 'sidebar-secondary-card', 'glass-surface');
+            const body = card.querySelector('[id^="tool-body-"]');
+            if (body) body.classList.remove('hidden');
+
+            card.querySelectorAll('.awm-hosted-bar').forEach(b => b.remove());
+            const bar = document.createElement('div');
+            bar.className = 'awm-hosted-bar px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800/80 space-y-2 bg-slate-50/70 dark:bg-slate-900/70';
+            bar.innerHTML = `
+                <div class="flex items-center justify-between gap-1.5">
+                    <button type="button" data-awm-open="${esc(key)}" data-awm-tab="${esc(activeSubTab)}" title="Expandir na área principal" class="flex items-center gap-2 min-w-0 flex-1 text-left group">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white shadow-xs shrink-0 group-hover:scale-105 transition" style="background: ${meta.grad};">
+                            <i class="fas ${esc(meta.icon)} text-[10px]"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-extrabold leading-tight truncate flex items-center gap-1.5 text-slate-800 dark:text-slate-100">
+                                <span class="truncate">${esc(meta.name)}</span>
+                                ${win ? `<span class="w-1.5 h-1.5 rounded-full ${win.minimized ? 'bg-amber-500' : 'bg-emerald-500'} shrink-0" title="${win.minimized ? 'Minimizado' : 'Aberto'}"></span>` : ''}
+                            </div>
+                            <div class="text-[9px] text-slate-400 truncate">Fixado · ${side === 'left' ? 'Esquerda' : 'Direita'}</div>
+                        </div>
+                    </button>
+                    <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" data-awm-toggle-mode="${esc(key)}" title="Recolher para ícone compacto" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-200/70 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                            <i class="fas fa-th-large text-[9px]"></i>
+                        </button>
+                        <button type="button" data-awm-up="${esc(key)}" title="Mover acima" ${idx <= 0 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                            <i class="fas fa-chevron-up text-[9px]"></i>
+                        </button>
+                        <button type="button" data-awm-down="${esc(key)}" title="Mover abaixo" ${idx >= list.length - 1 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                            <i class="fas fa-chevron-down text-[9px]"></i>
+                        </button>
+                        <button type="button" data-awm-swap="${esc(key)}" title="Mover para barra ${otherSideLabel}" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-200/70 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                            <i class="fas fa-arrows-alt-h text-[9px]"></i>
+                        </button>
+                        <button type="button" data-awm-open-max="${esc(key)}" title="Maximizar aplicação" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-200/70 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                            <i class="fas fa-expand text-[9px]"></i>
+                        </button>
+                        <button type="button" data-awm-unpin="${esc(key)}" title="Remover da barra lateral" class="w-5 h-5 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
+                            <i class="fas fa-times text-[9px]"></i>
+                        </button>
+                    </div>
+                </div>
+                ${tabs.length > 1 ? `
+                    <div class="awm-hosted-tabs flex flex-wrap gap-1">
+                        ${tabs.map(t => {
+                            const active = t.key === activeSubTab;
+                            return `<button type="button" data-awm-sidebar-tab="${esc(key)}:${esc(t.key)}" class="px-2 py-0.5 rounded-lg text-[10px] font-bold transition truncate max-w-[125px] ${active ? 'accent-bg text-white shadow-xs' : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'}">${esc(t.label)}</button>`;
+                        }).join('')}
+                    </div>
+                ` : ''}
+            `;
+            card.prepend(bar);
+
+            if (!card.dataset.awmBooted) {
+                card.dataset.awmBooted = '1';
+                try {
+                    window.ToolsAccordion?.onOpen?.(activeSubTab);
+                } catch (_) {}
+            }
+            return card;
+        },
+
         renderSidebarWidgetCard(key, side) {
             const meta = this.getCanonicalMeta(key);
             if (!meta) return null;
@@ -365,6 +534,10 @@
                     return nativeCard;
                 }
             }
+
+            // Monta o card real da aplicacao na barra lateral em visualizacao completa estilo smartphone
+            const hostedNode = this.mountAppCardInSidebar(key, side);
+            if (hostedNode) return hostedNode;
 
             const win = this.windows.get(key);
             const list = this.pins[side] || [];
@@ -508,11 +681,12 @@
             const vault = document.getElementById('sidebar-widget-vault');
             if (!leftSlot || !rightSlot || !vault) return;
 
-            // Recolhe cards nativos no cofre antes de remontar ordem atual
+            // Recolhe cards nativos e cards reais hospedados nas barras antes de remontar ordem atual
             Object.entries(NATIVE_CARD_IDS).forEach(([, domId]) => {
                 const el = document.getElementById(domId);
                 if (el && el.parentElement !== vault) vault.appendChild(el);
             });
+            this.reclaimHostedCards();
 
             this.renderSidebarSlot(leftSlot, this.pins.left, 'left');
             this.renderSidebarSlot(rightSlot, this.pins.right, 'right');
@@ -935,6 +1109,16 @@
 
         // ---------- BRIDGE WITH TOOLS ACCORDION & WIDGET APPS ----------
         hookToolsAccordion() {
+            if (typeof window.switchTab === 'function' && !this._hookedSwitchTab) {
+                this._hookedSwitchTab = true;
+                const origSwitchTab = window.switchTab;
+                const selfSwitch = this;
+                window.switchTab = function (...args) {
+                    const res = origSwitchTab.apply(this, args);
+                    try { selfSwitch.renderSidebars(); } catch (_) {}
+                    return res;
+                };
+            }
             if (this._hookedTools || typeof window.ToolsAccordion === 'undefined') return;
             this._hookedTools = true;
             const TA = window.ToolsAccordion;
@@ -958,7 +1142,8 @@
                     self.pushHistory(route.meta.key, route.tabKey);
                 }
 
-                // Chama implementação original, mas sem scroll forçado caso esteja restaurando posição
+                // Recolhe cards hospedados nas barras de volta para #apps-stage antes de abrir no palco principal
+                self.reclaimHostedCards();
                 origOpenApp(key, explicitTab);
                 self.pinMenuOpen = false;
                 self.renderToolbar();
@@ -1127,6 +1312,10 @@
             this.syncAllPinIndicators();
             this.renderTaskbar();
 
+            if ((this.pins.left.includes('webllm') || this.pins.right.includes('webllm')) && typeof window.WebLLMApp !== 'undefined') {
+                try { window.WebLLMApp.onOpen?.(); } catch (_) {}
+            }
+
             // Auto-registro de futuras aplicações injetadas no #apps-stage
             const stage = document.getElementById('apps-stage');
             if (stage && typeof MutationObserver !== 'undefined') {
@@ -1140,6 +1329,31 @@
                 if (this.pinMenuOpen && !e.target.closest('#awm-pin-menu-btn') && !e.target.closest('#awm-pin-popover')) {
                     this.pinMenuOpen = false;
                     document.getElementById('awm-pin-popover')?.classList.add('hidden');
+                }
+
+                const sidebarTabBtn = e.target.closest('[data-awm-sidebar-tab]');
+                if (sidebarTabBtn) {
+                    const raw = sidebarTabBtn.dataset.awmSidebarTab || '';
+                    const sep = raw.indexOf(':');
+                    if (sep > 0) {
+                        const appKey = raw.slice(0, sep);
+                        const tabKey = raw.slice(sep + 1);
+                        this.sidebarTabMap[appKey] = tabKey;
+                        this.renderSidebars();
+                        try { window.ToolsAccordion?.onOpen?.(tabKey); } catch (_) {}
+                    }
+                    return;
+                }
+
+                const reclaimBtn = e.target.closest('[data-awm-reclaim]');
+                if (reclaimBtn) {
+                    const reclaimKey = reclaimBtn.dataset.awmReclaim;
+                    if (window.ToolsAccordion?.activeAppKey === reclaimKey) {
+                        this.minimizeWindow(reclaimKey);
+                    } else {
+                        this.renderSidebars();
+                    }
+                    return;
                 }
 
                 const openBtn = e.target.closest('[data-awm-open]');

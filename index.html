@@ -1873,16 +1873,16 @@
 
             <!-- ==================== SEÇÃO: APPS (GAVETA DE APLICATIVOS ESTILO SMARTPHONE) ==================== -->
             <section id="services-view" class="hidden space-y-4">
-                <!-- Barra Global de Janelas Abertas & Minimizadas (Preserva Estado) -->
-                <div id="awm-taskbar" class="hidden app-folder-pod rounded-2xl px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
-                        <i class="fas fa-window-restore accent-text"></i><span>Janelas:</span>
-                    </span>
-                    <div id="awm-taskbar-list" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-                </div>
-
                 <!-- Gaveta de Apps (Home Screen / App Library) -->
-                <div id="apps-drawer-view" class="space-y-5 fade-in">
+                <div id="apps-drawer-view" class="space-y-4 fade-in">
+                    <!-- Barra de janelas minimizadas/abertas quando na Gaveta -->
+                    <div id="awm-taskbar" class="hidden app-folder-pod rounded-2xl px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
+                            <i class="fas fa-window-restore accent-text"></i><span>Abertos:</span>
+                        </span>
+                        <div id="awm-taskbar-list" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                    </div>
+
                     <div class="app-folder-pod rounded-[28px] p-4 sm:p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
@@ -1907,7 +1907,7 @@
                         </div>
                         <div class="relative">
                             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, CyberChef, BrasilAPI, Inventário, Kanban, Notas, Gastos, Mercado, Visitantes, Status...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
+                            <input id="apps-search-input" type="text" placeholder="Buscar na Biblioteca de Apps (IODA, CyberChef, BrasilAPI, Inventário, Kanban, Notas, Gastos, Mercado, Visitantes, Status, IA Local...)..." class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 text-xs sm:text-sm focus:outline-none accent-ring transition">
                             <button id="apps-search-clear" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 flex items-center justify-center transition" title="Limpar busca">
                                 <i class="fas fa-times text-[10px]"></i>
                             </button>
@@ -1939,33 +1939,39 @@
                     </div>
                 </div>
 
-                <!-- Barra Unificada de Janela, Navegação, Pinagem & Dock Rápido -->
-                <div id="apps-active-bar" class="hidden app-folder-pod rounded-3xl px-4 py-3 flex flex-col gap-2.5 fade-in">
-                    <div class="flex flex-wrap items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <button id="apps-back-btn" type="button" title="Voltar para a Biblioteca de Apps (Esc)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                                <i class="fas fa-th text-[11px]"></i><span class="hidden sm:inline">Gaveta</span>
+                <!-- Barra Unificada Estilo Navegador/OS (1 card compacto: Abas + Navegação + Título + Controles) -->
+                <div id="apps-active-bar" class="hidden app-folder-pod rounded-3xl overflow-visible fade-in">
+                    <!-- Faixa superior integrada de janelas abertas/minimizadas (oculta se houver só 1 janela sem minimizadas) -->
+                    <div id="awm-window-tabs-strip" class="hidden px-3 pt-2 pb-1.5 border-b border-slate-200/50 dark:border-slate-700/50 bg-slate-500/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-t-3xl"></div>
+
+                    <!-- Linha principal compacta sem quebra de botões -->
+                    <div class="px-3 py-2.5 flex items-center justify-between gap-2 min-w-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                            <button id="apps-back-btn" type="button" title="Voltar para a Biblioteca de Apps (Esc)" class="w-8 h-8 sm:w-auto sm:px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+                                <i class="fas fa-th text-[11px]"></i><span class="hidden md:inline">Gaveta</span>
                             </button>
-                            <div id="apps-active-icon" class="w-9 h-9 rounded-[12px] flex items-center justify-center text-white shadow-sm shrink-0">
-                                <i class="fas fa-th text-sm"></i>
+                            <div id="awm-nav-cluster-host" class="shrink-0"></div>
+                            <div id="apps-active-icon" class="w-8 h-8 rounded-[10px] flex items-center justify-center text-white shadow-sm shrink-0">
+                                <i class="fas fa-th text-xs"></i>
                             </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h2 id="apps-active-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">App</h2>
-                                    <span id="awm-pin-indicator" class="hidden px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <h2 id="apps-active-title" class="text-xs sm:text-sm font-extrabold leading-tight truncate">App</h2>
+                                    <span id="awm-pin-indicator" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0"></span>
                                 </div>
-                                <div class="flex items-center gap-2 text-[11px] text-slate-400 truncate">
+                                <div class="flex items-center gap-1.5 text-[10px] text-slate-400 truncate">
                                     <span id="awm-breadcrumb" class="font-semibold text-slate-500 dark:text-slate-300 truncate"></span>
-                                    <span class="opacity-40">·</span>
-                                    <p id="apps-active-subtitle" class="truncate">--</p>
+                                    <span class="hidden lg:inline opacity-40">·</span>
+                                    <p id="apps-active-subtitle" class="hidden lg:block truncate">--</p>
                                 </div>
                             </div>
                         </div>
-                        <!-- Controles Globais de Navegação, Pinagem Lateral, Minimizar & Maximizar -->
-                        <div id="awm-window-controls-host" class="flex items-center gap-1.5 flex-wrap"></div>
+                        <!-- Controles de Pinagem & Janela fixos à direita -->
+                        <div id="awm-window-controls-host" class="flex items-center gap-1 shrink-0"></div>
                     </div>
-                    <div id="apps-quick-dock" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full py-0.5 pt-1 border-t border-slate-200/40 dark:border-slate-700/40"></div>
-                    <div id="apps-suite-tabs" class="hidden w-full pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap items-center gap-1.5"></div>
+
+                    <div id="apps-quick-dock" class="hidden" aria-hidden="true"></div>
+                    <div id="apps-suite-tabs" class="hidden w-full px-3 pb-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 flex flex-wrap items-center gap-1.5"></div>
                 </div>
 
                 <!-- Palco dos Apps (abre um app por vez dentro da página mantendo todos os IDs originais) -->
@@ -2069,6 +2075,45 @@
                             <input id="app-status-search" type="search" placeholder="Filtrar serviços (Sefaz, PIX, Receita, Azure, AWS, Itaú...)..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
                         </div>
                         <div id="app-status-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- APP WEBLLM: IA LOCAL NO NAVEGADOR (mlc-ai/web-llm) -->
+                <div id="tool-card-webllm" class="tool-card bg-white dark:bg-slate-900 border border-violet-500/30 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-brain text-sm"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm">IA Local (WebLLM · WebGPU)</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Pré-configurada para todos os usuários · 100% privada no navegador</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-webllm" class="hidden px-5 pb-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span id="webllm-gpu-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-500">Detectando WebGPU...</span>
+                                    <span id="webllm-active-model-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300">SmolLM2-135M</span>
+                                    <span id="webllm-speed-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"></span>
+                                </div>
+                                <p id="webllm-progress-text" class="text-[11px] text-slate-400 truncate">Pré-configurada para todos os usuários · 100% privada no navegador</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                                <button type="button" data-webllm-tab="chat" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold accent-bg text-white transition"><i class="fas fa-comments mr-1"></i>Chat</button>
+                                <button type="button" data-webllm-tab="models" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-microchip mr-1"></i>Modelos</button>
+                                <button type="button" data-webllm-tab="presets" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-sliders mr-1"></i>Pre-sets (10)</button>
+                                <button type="button" data-webllm-tab="settings" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-cog mr-1"></i>Ajustes</button>
+                            </div>
+                        </div>
+                        <div id="webllm-progress-wrap" class="hidden">
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                <div id="webllm-progress-fill" class="h-full accent-bg transition-all duration-200" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div id="webllm-panel-host"></div>
                     </div>
                 </div>
 
@@ -20368,6 +20413,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             grad: 'linear-gradient(135deg, #10b981 0%, #0ea5e9 100%)',
                             badge: 'LIVE',
                             keywords: 'ultimos visitantes usuarios online comunidade perfil presence widget'
+                        },
+                        {
+                            key: 'webllm',
+                            name: 'IA Local',
+                            title: 'IA Local WebLLM · Modelos no Navegador (WebGPU)',
+                            desc: 'SmolLM2-135M padrão, 10 presets & offline cache',
+                            icon: 'fa-brain',
+                            grad: 'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)',
+                            badge: 'AI',
+                            keywords: 'ia ai webllm llm chatbot local webgpu smollm llama qwen phi gemma offline'
                         }
                     ]
                 },
@@ -20673,9 +20728,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const subEl = document.getElementById('apps-active-subtitle');
                 if (iconEl) {
                     iconEl.style.background = meta.grad;
-                    iconEl.innerHTML = `<i class="fas ${escapeHtml(meta.icon)} text-sm"></i>`;
+                    iconEl.innerHTML = `<i class="fas ${escapeHtml(meta.icon)} text-xs"></i>`;
                 }
-                if (titleEl) titleEl.textContent = meta.title;
+                if (titleEl) {
+                    titleEl.textContent = meta.name || meta.title;
+                    titleEl.title = meta.title || meta.name;
+                }
                 if (subEl) subEl.textContent = meta.desc;
 
                 this.renderSuiteTabs(meta, tabKey);
@@ -20817,6 +20875,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (key === 'mediaplayer' && typeof MediaHub !== 'undefined') {
                     MediaHub.renderPlayerApp?.();
                     if (!AppState.musicCatalogTracks?.length) MediaHub.searchMusicLibrary?.();
+                    return;
+                }
+                if (key === 'webllm' && typeof WebLLMApp !== 'undefined') {
+                    WebLLMApp.bindEvents();
+                    WebLLMApp.detectHardware();
+                    if (!document.getElementById('webllm-panel-host')?.innerHTML?.trim()) {
+                        WebLLMApp.render();
+                    } else {
+                        WebLLMApp.renderStatusHeader();
+                    }
                     return;
                 }
                 if (this.initializedSections.has(key)) return;
@@ -22597,5 +22665,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/cockpit-nav.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261209"></script>
+    <script src="assets/webllm-app.js?v=20261209"></script>
 </body>
 </html>

@@ -86,11 +86,16 @@
         expenses: () => window.ExpenseTrackerApp?.render?.(),
         inventory: () => window.SingleInventoryApp?.render?.(),
         gubbins: () => window.GubbinsAssetsApp?.render?.(),
-        explorer: () => window.LocalExplorerApp?.render?.()
+        explorer: () => window.LocalExplorerApp?.render?.(),
+        webllm: () => {
+            window.WebLLMApp?.detectHardware?.();
+            window.WebLLMApp?.refreshCacheStatus?.().then(() => window.WebLLMApp?.render?.());
+        }
     };
 
     const AppWindowManager = {
         pins: { left: [], right: [...DEFAULT_PINS.right] },
+        modes: {}, // appKey -> 'icon' | 'widget'
         windows: new Map(), // canonical appKey -> { key, tabKey, minimized, scrollTop, history: [], histIdx }
         maximized: false,
         pinMenuOpen: false,
@@ -108,20 +113,38 @@
                         const left = Array.isArray(parsed.left) ? [...new Set(parsed.left.filter(Boolean))] : [];
                         const right = Array.isArray(parsed.right) ? [...new Set(parsed.right.filter(k => k && !left.includes(k)))] : [...DEFAULT_PINS.right];
                         this.pins = { left, right };
+                        this.modes = (parsed.modes && typeof parsed.modes === 'object') ? parsed.modes : {};
                         return;
                     }
                 }
             } catch (_) {}
             this.pins = { left: [...DEFAULT_PINS.left], right: [...DEFAULT_PINS.right] };
+            this.modes = {};
         },
 
         saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     left: this.pins.left,
-                    right: this.pins.right
+                    right: this.pins.right,
+                    modes: this.modes
                 }));
             } catch (_) {}
+        },
+
+        getPinMode(key) {
+            if (this.modes && (this.modes[key] === 'icon' || this.modes[key] === 'widget')) {
+                return this.modes[key];
+            }
+            return NATIVE_CARD_IDS[key] ? 'widget' : 'icon';
+        },
+
+        togglePinMode(key) {
+            const canon = this.getCanonicalMeta(key)?.key || key;
+            const cur = this.getPinMode(canon);
+            this.modes[canon] = cur === 'icon' ? 'widget' : 'icon';
+            this.saveState();
+            this.renderSidebars();
         },
 
         getCanonicalMeta(keyOrTab) {
@@ -287,10 +310,45 @@
                     if (window.AppState?.mediaDeckMode === 'tv' && ch) return `TV: ${ch}`;
                     if (window.AppState?.mediaDeckMode === 'radio' && tr) return `Tocando: ${tr}`;
                 }
+                if (key === 'webllm' && typeof window.WebLLMApp !== 'undefined') {
+                    const m = (window.WebLLMApp.state?.modelId || 'SmolLM2-135M').replace(/-q4f\d+_\d+-MLC|-MLC/g, '');
+                    const n = window.WebLLMApp.messages?.length || 0;
+                    return `${m} · ${n} msg(s)`;
+                }
             } catch (_) {}
             const win = this.windows.get(key);
             if (win) return win.minimized ? 'Minimizado · Estado preservado' : 'Em execução';
             return this.getCanonicalMeta(key)?.desc || 'Acesso rápido fixado';
+        },
+
+        renderSidebarIconTile(key, side) {
+            const meta = this.getCanonicalMeta(key);
+            if (!meta) return '';
+            const win = this.windows.get(key);
+            const otherSideLabel = side === 'left' ? 'Direita' : 'Esquerda';
+            return `
+                <div data-pinned-icon="${esc(key)}" class="relative group flex flex-col items-center text-center">
+                    <button type="button" data-awm-open="${esc(key)}" title="${esc(meta.title || meta.name)}"
+                            class="w-full flex flex-col items-center gap-1 focus:outline-none">
+                        <span class="relative w-12 h-12 rounded-[16px] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition" style="background: ${meta.grad};">
+                            <i class="fas ${esc(meta.icon)} text-lg drop-shadow-sm"></i>
+                            ${win ? `<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ${win.minimized ? 'bg-amber-400' : 'bg-emerald-400'} border-2 border-white dark:border-slate-900" title="${win.minimized ? 'Minimizado' : 'Aberto'}"></span>` : (meta.badge ? `<span class="absolute -top-1 -right-1 px-1 py-0.2 rounded-full text-[8px] font-extrabold bg-slate-900/90 text-white border border-white/30">${esc(meta.badge)}</span>` : '')}
+                        </span>
+                        <span class="text-[10px] font-bold leading-tight text-slate-700 dark:text-slate-200 truncate w-full px-0.5">${esc(meta.name)}</span>
+                    </button>
+                    <div class="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-slate-900/90 text-white border border-white/20 shadow-lg z-10">
+                        <button type="button" data-awm-toggle-mode="${esc(key)}" title="Expandir como Card Widget" class="w-4 h-4 rounded-full hover:bg-white/20 flex items-center justify-center text-[8px]">
+                            <i class="fas fa-expand-alt"></i>
+                        </button>
+                        <button type="button" data-awm-swap="${esc(key)}" title="Mover para barra ${otherSideLabel}" class="w-4 h-4 rounded-full hover:bg-white/20 flex items-center justify-center text-[8px]">
+                            <i class="fas fa-arrows-alt-h"></i>
+                        </button>
+                        <button type="button" data-awm-unpin="${esc(key)}" title="Remover da barra" class="w-4 h-4 rounded-full hover:bg-rose-500 flex items-center justify-center text-[8px]">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
         },
 
         renderSidebarWidgetCard(key, side) {
@@ -328,10 +386,13 @@
                                 <span>${esc(meta.name)}</span>
                                 ${win ? `<span class="w-1.5 h-1.5 rounded-full ${win.minimized ? 'bg-amber-500' : 'bg-emerald-500'} shrink-0" title="${win.minimized ? 'Minimizado' : 'Aberto'}"></span>` : ''}
                             </div>
-                            <div class="text-[10px] text-slate-400 truncate">${side === 'left' ? 'Fixado · Esq' : 'Fixado · Dir'}</div>
+                            <div class="text-[10px] text-slate-400 truncate">${side === 'left' ? 'Widget · Esq' : 'Widget · Dir'}</div>
                         </div>
                     </button>
                     <div class="flex items-center gap-0.5 shrink-0">
+                        <button type="button" data-awm-toggle-mode="${esc(key)}" title="Recolher para ícone estilo smartphone" class="w-6 h-6 rounded-lg text-[10px] text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                            <i class="fas fa-th-large"></i>
+                        </button>
                         <button type="button" data-awm-up="${esc(key)}" title="Mover acima" ${idx <= 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg text-[10px] text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
                             <i class="fas fa-chevron-up"></i>
                         </button>
@@ -386,6 +447,9 @@
                     <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[9px] font-semibold">Abrir</span>
                 </button>
                 <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-awm-toggle-mode="${esc(key)}" title="Recolher para ícone estilo smartphone" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                        <i class="fas fa-th-large text-[9px]"></i>
+                    </button>
                     <button type="button" data-awm-up="${esc(key)}" title="Mover acima" ${idx <= 0 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
                         <i class="fas fa-chevron-up text-[9px]"></i>
                     </button>
@@ -405,6 +469,39 @@
             `;
         },
 
+        renderSidebarSlot(slotEl, keys, side) {
+            slotEl.innerHTML = '';
+            const iconKeys = [];
+            const widgetKeys = [];
+            keys.forEach(k => {
+                if (this.getPinMode(k) === 'icon') iconKeys.push(k);
+                else widgetKeys.push(k);
+            });
+
+            if (iconKeys.length) {
+                const pod = document.createElement('div');
+                pod.className = 'sidebar-secondary-card glass-surface bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3 fade-in';
+                pod.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i class="fas fa-th accent-text text-[10px]"></i>
+                            <span>Apps Fixados · ${side === 'left' ? 'Esq' : 'Dir'}</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">${iconKeys.length}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-x-2 gap-y-3 pt-0.5">
+                        ${iconKeys.map(k => this.renderSidebarIconTile(k, side)).join('')}
+                    </div>
+                `;
+                slotEl.appendChild(pod);
+            }
+
+            widgetKeys.forEach(key => {
+                const node = this.renderSidebarWidgetCard(key, side);
+                if (node) slotEl.appendChild(node);
+            });
+        },
+
         renderSidebars() {
             const leftSlot = document.getElementById('left-sidebar-pinned');
             const rightSlot = document.getElementById('right-sidebar-pinned');
@@ -417,17 +514,8 @@
                 if (el && el.parentElement !== vault) vault.appendChild(el);
             });
 
-            leftSlot.innerHTML = '';
-            rightSlot.innerHTML = '';
-
-            this.pins.left.forEach(key => {
-                const node = this.renderSidebarWidgetCard(key, 'left');
-                if (node) leftSlot.appendChild(node);
-            });
-            this.pins.right.forEach(key => {
-                const node = this.renderSidebarWidgetCard(key, 'right');
-                if (node) rightSlot.appendChild(node);
-            });
+            this.renderSidebarSlot(leftSlot, this.pins.left, 'left');
+            this.renderSidebarSlot(rightSlot, this.pins.right, 'right');
 
             leftSlot.classList.toggle('hidden', this.pins.left.length === 0);
             rightSlot.classList.toggle('hidden', this.pins.right.length === 0);
@@ -692,10 +780,11 @@
             const meta = this.getCanonicalMeta(activeKey);
             if (!meta) return;
 
-            const navHost = document.getElementById('awm-window-controls-host');
+            const navCluster = document.getElementById('awm-nav-cluster-host');
+            const ctrlHost = document.getElementById('awm-window-controls-host');
             const breadcrumbEl = document.getElementById('awm-breadcrumb');
             const pinBadgeEl = document.getElementById('awm-pin-indicator');
-            if (!navHost) return;
+            if (!ctrlHost) return;
 
             const folder = this.getFolderForApp(activeKey);
             const win = this.windows.get(activeKey);
@@ -708,7 +797,7 @@
             if (pinBadgeEl) {
                 if (pinSide) {
                     pinBadgeEl.classList.remove('hidden');
-                    pinBadgeEl.innerHTML = `<i class="fas fa-thumbtack text-[9px] mr-1"></i>Fixado · ${pinSide === 'left' ? 'Esquerda' : 'Direita'}`;
+                    pinBadgeEl.innerHTML = `<i class="fas fa-thumbtack text-[8px] mr-0.5"></i>${pinSide === 'left' ? 'Esq' : 'Dir'}`;
                 } else {
                     pinBadgeEl.classList.add('hidden');
                 }
@@ -719,92 +808,87 @@
             const sideList = pinSide ? this.pins[pinSide] : [];
             const pinIdx = pinSide ? sideList.indexOf(activeKey) : -1;
 
-            navHost.innerHTML = `
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <!-- Navegação padronizada -->
+            if (navCluster) {
+                navCluster.innerHTML = `
                     <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
                         <button id="awm-nav-back" type="button" title="Voltar no histórico do app" ${backDisabled ? 'disabled' : ''}
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition">
-                            <i class="fas fa-arrow-left text-[11px]"></i>
+                            <i class="fas fa-arrow-left text-[10px]"></i>
                         </button>
                         <button id="awm-nav-fwd" type="button" title="Avançar no histórico do app" ${fwdDisabled ? 'disabled' : ''}
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 disabled:pointer-events-none transition">
-                            <i class="fas fa-arrow-right text-[11px]"></i>
+                            <i class="fas fa-arrow-right text-[10px]"></i>
                         </button>
                         <button id="awm-nav-home" type="button" title="Voltar à tela inicial da aplicação"
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:accent-text transition">
-                            <i class="fas fa-home text-[11px]"></i>
+                            <i class="fas fa-home text-[10px]"></i>
                         </button>
                         <button id="awm-nav-refresh" type="button" title="Atualizar conteúdo da aplicação"
                                 class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:accent-text transition">
-                            <i id="awm-nav-refresh-icon" class="fas fa-sync-alt text-[11px]"></i>
+                            <i id="awm-nav-refresh-icon" class="fas fa-sync-alt text-[10px]"></i>
                         </button>
                     </div>
+                `;
+            }
 
-                    <!-- Fixação Lateral -->
-                    <div class="relative">
-                        <button id="awm-pin-menu-btn" type="button" title="Fixar / Gerenciar nas barras laterais"
-                                class="px-2.5 h-8 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 border transition ${pinSide ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70'}">
-                            <i class="fas fa-thumbtack text-[10px]"></i>
-                            <span class="hidden sm:inline">${pinSide ? (pinSide === 'left' ? 'Esq' : 'Dir') : 'Fixar'}</span>
-                            <i class="fas fa-chevron-down text-[8px] opacity-75"></i>
+            ctrlHost.innerHTML = `
+                <div class="relative">
+                    <button id="awm-pin-menu-btn" type="button" title="Fixar / Gerenciar nas barras laterais"
+                            class="px-2 h-8 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 border transition ${pinSide ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200/70 dark:border-slate-700/70'}">
+                        <i class="fas fa-thumbtack text-[10px]"></i>
+                        <span class="hidden md:inline">${pinSide ? (pinSide === 'left' ? 'Esq' : 'Dir') : 'Fixar'}</span>
+                        <i class="fas fa-chevron-down text-[8px] opacity-75"></i>
+                    </button>
+                    <div id="awm-pin-popover" class="${this.pinMenuOpen ? '' : 'hidden'} absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-1.5 space-y-1 z-[80] fade-in">
+                        <button type="button" data-awm-pin-side="left" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left ${pinSide === 'left' ? 'accent-text font-bold' : ''}">
+                            <span><i class="fas fa-arrow-to-left w-4 mr-1.5 opacity-70"></i>Fixar à Esquerda</span>
+                            ${pinSide === 'left' ? '<i class="fas fa-check text-[10px]"></i>' : ''}
                         </button>
-                        <div id="awm-pin-popover" class="${this.pinMenuOpen ? '' : 'hidden'} absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-1.5 space-y-1 z-[80] fade-in">
-                            <button type="button" data-awm-pin-side="left" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left ${pinSide === 'left' ? 'accent-text font-bold' : ''}">
-                                <span><i class="fas fa-arrow-to-left w-4 mr-1.5 opacity-70"></i>Fixar à Esquerda</span>
-                                ${pinSide === 'left' ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                        <button type="button" data-awm-pin-side="right" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left ${pinSide === 'right' ? 'accent-text font-bold' : ''}">
+                            <span><i class="fas fa-arrow-to-right w-4 mr-1.5 opacity-70"></i>Fixar à Direita</span>
+                            ${pinSide === 'right' ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                        </button>
+                        ${pinSide ? `
+                            <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
+                            <button type="button" data-awm-toggle-mode="${esc(activeKey)}" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                                <span><i class="fas fa-th-large w-4 mr-1.5 opacity-70"></i>${this.getPinMode(activeKey) === 'icon' ? 'Exibir como Card Widget' : 'Exibir como Ícone'}</span>
                             </button>
-                            <button type="button" data-awm-pin-side="right" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left ${pinSide === 'right' ? 'accent-text font-bold' : ''}">
-                                <span><i class="fas fa-arrow-to-right w-4 mr-1.5 opacity-70"></i>Fixar à Direita</span>
-                                ${pinSide === 'right' ? '<i class="fas fa-check text-[10px]"></i>' : ''}
+                            <div class="flex items-center gap-1 px-1">
+                                <button type="button" data-awm-up="${esc(activeKey)}" ${pinIdx <= 0 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:brightness-95 disabled:opacity-30">↑ Subir</button>
+                                <button type="button" data-awm-down="${esc(activeKey)}" ${pinIdx >= sideList.length - 1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:brightness-95 disabled:opacity-30">↓ Descer</button>
+                            </div>
+                            <button type="button" data-awm-unpin="${esc(activeKey)}" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 flex items-center gap-2 transition text-left">
+                                <i class="fas fa-trash-alt w-4 text-center"></i><span>Remover da Barra</span>
                             </button>
-                            ${pinSide ? `
-                                <div class="border-t border-slate-100 dark:border-slate-800 my-1"></div>
-                                <div class="flex items-center gap-1 px-1">
-                                    <button type="button" data-awm-up="${esc(activeKey)}" ${pinIdx <= 0 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:brightness-95 disabled:opacity-30">↑ Subir</button>
-                                    <button type="button" data-awm-down="${esc(activeKey)}" ${pinIdx >= sideList.length - 1 ? 'disabled' : ''} class="flex-1 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:brightness-95 disabled:opacity-30">↓ Descer</button>
-                                </div>
-                                <button type="button" data-awm-unpin="${esc(activeKey)}" class="w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 flex items-center gap-2 transition text-left">
-                                    <i class="fas fa-trash-alt w-4 text-center"></i><span>Remover da Barra</span>
-                                </button>
-                            ` : ''}
-                        </div>
+                        ` : ''}
                     </div>
+                </div>
 
-                    <!-- Controles de Janela: Minimizar, Maximizar/Restaurar, Fechar -->
-                    <div class="inline-flex items-center gap-1 p-0.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
-                        <button id="awm-min-btn" type="button" title="Minimizar aplicação (mantém estado)"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500/15 hover:text-amber-600 dark:hover:text-amber-400 transition">
-                            <i class="fas fa-window-minimize text-[11px] -translate-y-0.5"></i>
-                        </button>
-                        <button id="awm-max-btn" type="button" title="${this.maximized ? 'Restaurar tamanho da janela' : 'Maximizar para toda a área de trabalho'}"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center ${this.maximized ? 'accent-bg text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:accent-text'} transition">
-                            <i class="fas ${this.maximized ? 'fa-compress' : 'fa-expand'} text-[11px]"></i>
-                        </button>
-                        <button id="awm-close-btn" type="button" title="Fechar aplicação"
-                                class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-rose-500 hover:text-white transition">
-                            <i class="fas fa-times text-[11px]"></i>
-                        </button>
-                    </div>
+                <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+                    <button id="awm-min-btn" type="button" title="Minimizar aplicação (mantém estado)"
+                            class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500/15 hover:text-amber-600 dark:hover:text-amber-400 transition">
+                        <i class="fas fa-window-minimize text-[10px] -translate-y-0.5"></i>
+                    </button>
+                    <button id="awm-max-btn" type="button" title="${this.maximized ? 'Restaurar tamanho da janela' : 'Maximizar para toda a área de trabalho'}"
+                            class="w-7 h-7 rounded-lg flex items-center justify-center ${this.maximized ? 'accent-bg text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:accent-text'} transition">
+                        <i class="fas ${this.maximized ? 'fa-compress' : 'fa-expand'} text-[10px]"></i>
+                    </button>
+                    <button id="awm-close-btn" type="button" title="Fechar aplicação"
+                            class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-rose-500 hover:text-white transition">
+                        <i class="fas fa-times text-[10px]"></i>
+                    </button>
                 </div>
             `;
         },
 
         renderTaskbar() {
-            const bar = document.getElementById('awm-taskbar');
-            const listEl = document.getElementById('awm-taskbar-list');
-            if (!bar || !listEl) return;
-
+            const drawerBar = document.getElementById('awm-taskbar');
+            const drawerListEl = document.getElementById('awm-taskbar-list');
+            const tabsStrip = document.getElementById('awm-window-tabs-strip');
             const items = [...this.windows.values()];
-            if (!items.length) {
-                bar.classList.add('hidden');
-                listEl.innerHTML = '';
-                return;
-            }
-
             const activeKey = window.ToolsAccordion?.activeAppKey;
-            bar.classList.remove('hidden');
-            listEl.innerHTML = items.map(win => {
+
+            const buildPills = () => items.map(win => {
                 const meta = this.getCanonicalMeta(win.key);
                 if (!meta) return '';
                 const isCur = activeKey === win.key && !win.minimized;
@@ -815,16 +899,38 @@
                             <span class="w-4 h-4 rounded-md flex items-center justify-center text-white text-[9px] shrink-0" style="background: ${meta.grad};">
                                 <i class="fas ${esc(meta.icon)}"></i>
                             </span>
-                            <span class="max-w-[115px] truncate">${esc(meta.name)}</span>
+                            <span class="max-w-[120px] truncate">${esc(meta.name)}</span>
                             ${win.minimized ? `<span class="px-1 py-0.2 rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 text-[9px] font-mono">Min</span>` : ''}
                             ${pinSide ? `<i class="fas fa-thumbtack text-[8px] opacity-75"></i>` : ''}
                         </button>
-                        <button type="button" data-awm-close-win="${esc(win.key)}" title="Fechar ${esc(meta.name)}" class="w-5 h-5 rounded-lg flex items-center justify-center text-[10px] opacity-70 hover:opacity-100 ${isCur ? 'hover:bg-white/20' : 'hover:bg-rose-500/15 hover:text-rose-500'} transition">
+                        <button type="button" data-awm-close-win="${esc(win.key)}" title="Fechar ${esc(meta.name)}" class="w-4 h-4 rounded-md flex items-center justify-center text-[9px] opacity-70 hover:opacity-100 ${isCur ? 'hover:bg-white/20' : 'hover:bg-rose-500/15 hover:text-rose-500'} transition">
                             <i class="fas fa-times"></i>
                         </button>
                     </div>
                 `;
             }).join('');
+
+            // Na Gaveta: exibe #awm-taskbar apenas quando existem apps minimizados/abertos e nenhum app aberto na tela
+            if (drawerBar && drawerListEl) {
+                if (!items.length || activeKey) {
+                    drawerBar.classList.add('hidden');
+                    drawerListEl.innerHTML = '';
+                } else {
+                    drawerBar.classList.remove('hidden');
+                    drawerListEl.innerHTML = buildPills();
+                }
+            }
+
+            // Dentro da Barra da Janela: exibe abas estilo navegador apenas quando há 2+ janelas (ou minimizadas)
+            if (tabsStrip) {
+                if (!activeKey || items.length < 2) {
+                    tabsStrip.classList.add('hidden');
+                    tabsStrip.innerHTML = '';
+                } else {
+                    tabsStrip.classList.remove('hidden');
+                    tabsStrip.innerHTML = `${buildPills()}<button id="awm-tabs-add-btn" type="button" title="Minimizar atual e abrir outro app" class="px-2 py-1 rounded-xl text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white bg-slate-200/60 dark:bg-slate-800/70 hover:brightness-95 shrink-0 transition"><i class="fas fa-plus mr-1"></i>Abrir</button>`;
+                }
+            }
         },
 
         // ---------- BRIDGE WITH TOOLS ACCORDION & WIDGET APPS ----------
@@ -1067,6 +1173,19 @@
                 const swapBtn = e.target.closest('[data-awm-swap]');
                 if (swapBtn) { this.movePinSide(swapBtn.dataset.awmSwap); return; }
 
+                const modeBtn = e.target.closest('[data-awm-toggle-mode]');
+                if (modeBtn) {
+                    this.pinMenuOpen = false;
+                    this.togglePinMode(modeBtn.dataset.awmToggleMode);
+                    this.renderToolbar();
+                    return;
+                }
+
+                if (e.target.closest('#awm-tabs-add-btn')) {
+                    this.minimizeWindow();
+                    return;
+                }
+
                 const unpinBtn = e.target.closest('[data-awm-unpin]');
                 if (unpinBtn) { this.unpinApp(unpinBtn.dataset.awmUnpin); return; }
 
@@ -1108,7 +1227,7 @@
 
                 // Rastreia sub-abas internas dentro de #apps-stage para histórico Back/Forward
                 if (!this._replaying && window.ToolsAccordion?.activeAppKey) {
-                    const innerTabBtn = e.target.closest('#apps-stage [data-jt-tab], #apps-stage [data-office-tab], #apps-stage [data-ws-tab], #apps-stage [data-subtab], #apps-stage [data-arcade-game]');
+                    const innerTabBtn = e.target.closest('#apps-stage [data-jt-tab], #apps-stage [data-office-tab], #apps-stage [data-ws-tab], #apps-stage [data-subtab], #apps-stage [data-arcade-game], #apps-stage [data-webllm-tab]');
                     if (innerTabBtn) {
                         if (!innerTabBtn.id) {
                             innerTabBtn.dataset.awmInner = innerTabBtn.dataset.awmInner || `awm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;

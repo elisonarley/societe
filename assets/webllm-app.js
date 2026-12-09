@@ -396,6 +396,7 @@
                     if (Number.isFinite(p)) this.progressPct = Math.round(p * 100);
                     this.progressText = report?.text || 'Preparando modelo local...';
                     this.renderStatusHeader();
+                    try { this.onExternalProgress?.(this.progressText, this.progressPct); } catch (_) {}
                 }
             };
         },
@@ -547,6 +548,113 @@
             this.generating = false;
             notify('Geração interrompida.', 'info');
             this.renderChatPanel();
+        },
+
+        isReady() {
+            return Boolean(this.engine && this.loadedModelId);
+        },
+
+        async askOneShot({
+            prompt,
+            presetId = 'assistant',
+            systemPrompt = '',
+            temperature = null,
+            max_tokens = null,
+            autoLoad = true,
+            onToken = null,
+            onProgress = null
+        } = {}) {
+            const clean = String(prompt || '').trim();
+            if (!clean) throw new Error('Prompt vazio.');
+
+            if (!this.isReady()) {
+                if (!autoLoad) throw new Error('MODEL_NOT_LOADED');
+                const origHook = this.onExternalProgress;
+                this.onExternalProgress = (txt, pct) => {
+                    onProgress?.(txt, pct);
+                };
+                try {
+                    const ok = await this.loadSelectedModel(false);
+                    if (!ok || !this.engine) {
+                        throw new Error(this.gpuInfo?.reason || 'Não foi possível carregar o modelo WebLLM.');
+                    }
+                } finally {
+                    this.onExternalProgress = origHook || null;
+                }
+            }
+
+            if (this.generating) throw new Error('A IA local está ocupada gerando outra resposta.');
+            this.generating = true;
+            try {
+                const preset = this.getAllPresets().find(item => item.id === presetId) || BUILTIN_PRESETS[0];
+                const sys = systemPrompt || preset?.systemPrompt || this.state.systemPrompt;
+                const req = {
+                    messages: [
+                        { role: 'system', content: sys },
+                        { role: 'user', content: clean }
+                    ],
+                    temperature: temperature !== null ? Number(temperature) : Number(preset?.temperature ?? this.state.temperature),
+                    top_p: Number(preset?.top_p ?? this.state.top_p),
+                    max_tokens: max_tokens !== null ? Number(max_tokens) : Number(preset?.max_tokens ?? 512),
+                    stream: true
+                };
+                const chunks = await this.engine.chat.completions.create(req);
+                let reply = '';
+                for await (const chunk of chunks) {
+                    const delta = chunk?.choices?.[0]?.delta?.content || '';
+                    if (delta) {
+                        reply += delta;
+                        onToken?.(reply, delta);
+                    }
+                }
+                if (!reply && typeof this.engine.getMessage === 'function') {
+                    reply = await this.engine.getMessage();
+                    if (reply) onToken?.(reply, reply);
+                }
+                return reply.trim();
+            } finally {
+                this.generating = false;
+            }
+        },
+
+        openChatWithPrompt(text = '', presetId = 'assistant', autoSend = false) {
+            if (presetId) {
+                const p = this.getAllPresets().find(item => item.id === presetId);
+                if (p) {
+                    this.state.presetId = p.id;
+                    this.state.systemPrompt = p.systemPrompt;
+                    this.state.temperature = p.temperature;
+                    this.state.top_p = p.top_p;
+                    this.state.max_tokens = p.max_tokens;
+                    this.state.jsonMode = Boolean(p.jsonMode);
+                }
+            }
+            this.state.tab = 'chat';
+            this.draftPrompt = String(text || '');
+            this.saveConfig();
+
+            const card = document.getElementById('tool-card-webllm');
+            const isHostedVisible = card && card.classList.contains('awm-sidebar-hosted') && card.offsetParent !== null;
+            if (!isHostedVisible) {
+                if (typeof window.switchTab === 'function' && window.AppState?.activeTab !== 'services') {
+                    window.switchTab('services');
+                }
+                if (typeof window.ToolsAccordion?.openApp === 'function') {
+                    window.ToolsAccordion.openApp('webllm');
+                }
+            } else {
+                card.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            this.render();
+            const inp = document.getElementById('webllm-prompt-input');
+            if (inp) {
+                inp.value = String(text || '');
+                inp.focus();
+            }
+            if (autoSend && String(text || '').trim()) {
+                setTimeout(() => this.sendMessage(String(text || '').trim()), 60);
+            }
         },
 
         applyPreset(presetId) {

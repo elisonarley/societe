@@ -2059,7 +2059,12 @@
                             </div>
                         </div>
                         <!-- Controles de Pinagem & Janela fixos à direita -->
-                        <div id="awm-window-controls-host" class="flex items-center gap-1 shrink-0"></div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button id="societe-ai-app-btn" type="button" title="Analisar conteúdo deste App com IA Local" class="h-7 px-2 rounded-xl bg-violet-600/15 hover:bg-violet-600 text-violet-600 dark:text-violet-300 hover:text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0">
+                                <i class="fas fa-brain text-[10px]"></i><span class="hidden sm:inline">IA</span>
+                            </button>
+                            <div id="awm-window-controls-host" class="flex items-center gap-1 shrink-0"></div>
+                        </div>
                     </div>
 
                     <div id="apps-quick-dock" class="hidden" aria-hidden="true"></div>
@@ -12597,6 +12602,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             </button>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-ai-summarize-post class="px-2.5 py-1.5 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 transition flex items-center gap-1" title="Resumir com IA Local">
+                                <i class="fas fa-sparkles text-[10px]"></i><span class="hidden sm:inline">Resumir</span>
+                            </button>
                             ${safeLink && safeLink !== '#' ? `
                                 <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(safeLink)}">
                                     <i class="fas fa-share-alt"></i>
@@ -17849,9 +17857,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     `;
 
-                    box.innerHTML = `${sourceTabsHtml}<div class="p-2 max-h-64 overflow-y-auto space-y-0.5">${suggestHtml}</div>${localItemsHtml}${enginesBarHtml}`;
+                    const aiBannerHtml = (typeof SocieteAI !== 'undefined' && SocieteAI.renderSearchBanner) ? SocieteAI.renderSearchBanner(q) : '';
+                    box.innerHTML = `${aiBannerHtml}${sourceTabsHtml}<div class="p-2 max-h-64 overflow-y-auto space-y-0.5">${suggestHtml}</div>${localItemsHtml}${enginesBarHtml}`;
                 }
             };
+            window.SmartSearchHub = SmartSearchHub;
 
             const searchWrap = document.getElementById('global-search-wrap');
             const searchInput = document.getElementById('global-search-input');
@@ -17917,8 +17927,37 @@ Escreva **Markdown** com preview instantâneo e seguro.
             });
 
             searchDropdown?.addEventListener('click', e => {
+                const execIntentBtn = e.target.closest('[data-ai-exec-intent]');
+                if (execIntentBtn) {
+                    e.stopPropagation();
+                    const intent = typeof SocieteAI !== 'undefined' ? SocieteAI.parseCommandIntent(execIntentBtn.dataset.aiExecIntent) : null;
+                    if (intent) SocieteAI.executeIntent(intent);
+                    return;
+                }
+                const askAiBtn = e.target.closest('[data-ai-search-ask]');
+                if (askAiBtn) {
+                    e.stopPropagation();
+                    if (typeof SocieteAI !== 'undefined') SocieteAI.answerInDropdown(askAiBtn.dataset.aiSearchAsk);
+                    return;
+                }
+                const copyAiBtn = e.target.closest('[data-ai-copy-search]');
+                if (copyAiBtn) {
+                    e.stopPropagation();
+                    if (typeof SocieteAI !== 'undefined' && SocieteAI._lastSearchAnswer) {
+                        copyTextToClipboard(SocieteAI._lastSearchAnswer);
+                    }
+                    return;
+                }
+                const openChatAiBtn = e.target.closest('[data-ai-open-chat]');
+                if (openChatAiBtn) {
+                    e.stopPropagation();
+                    SmartSearchHub.closeDropdown();
+                    window.WebLLMApp?.openChatWithPrompt?.(openChatAiBtn.dataset.aiOpenChat || searchInput?.value || '', 'assistant', false);
+                    return;
+                }
                 const srcTab = e.target.closest('[data-search-src-tab]');
                 if (srcTab) {
+                    e.stopPropagation();
                     SmartSearchHub.activeSource = srcTab.dataset.searchSrcTab || 'all';
                     SmartSearchHub.activeIdx = -1;
                     SmartSearchHub.renderDropdown();
@@ -17954,6 +17993,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     return;
                 }
                 if (e.target.closest('[data-search-clear-recent]')) {
+                    e.stopPropagation();
                     SmartSearchHub.clearRecent();
                     return;
                 }
@@ -22964,6 +23004,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             }
             DevSecOpsTools.bindEvents();
             SingleInventoryApp.bindEvents();
+            if (typeof SocieteAI !== 'undefined') SocieteAI.init();
             switchTab('home');
             SharedRealtimeStore.init();
             CloudSync.pull(false);
@@ -22989,5 +23030,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/cockpit-nav.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261209"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>
+    <script src="assets/societe-ai.js?v=20261209"></script>
 </body>
 </html>

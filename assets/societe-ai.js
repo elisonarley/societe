@@ -648,14 +648,23 @@
             const title = document.getElementById('apps-active-title')?.textContent?.trim() || activeKey || 'Aplicativo';
             const rawText = String(body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 1400);
 
-            let presetId = 'assistant';
-            if (/websec|forensics|kali|inframon|netdiag/i.test(activeKey)) presetId = 'devsec';
+            const useAuto = window.WebLLMApp?.state?.autoPreset !== false;
+            let presetId = useAuto ? 'auto' : 'assistant';
+            if (/websec|forensics|kali/i.test(activeKey)) presetId = 'devsecops';
+            else if (/inframon|netdiag/i.test(activeKey)) presetId = 'net_diag';
             else if (/finance|market/i.test(activeKey)) presetId = 'finance';
-            else if (/office|calc/i.test(activeKey)) presetId = 'spreadsheet';
+            else if (/office|calc/i.test(activeKey)) presetId = 'sheets';
+
+            const presetObj = presetId === 'auto'
+                ? null
+                : window.WebLLMApp?.getAllPresets?.().find(p => p.id === presetId);
+            const subtitle = presetId === 'auto'
+                ? 'Preset: ✨ Identificação Automática'
+                : `Preset sugerido: ${presetObj?.name || presetId}`;
 
             this.openAssistantModal({
                 title: `Analisar "${title}" com IA`,
-                subtitle: `Preset sugerido: ${presetId}`,
+                subtitle,
                 presetId,
                 prompt: `Analise os dados atuais exibidos na ferramenta "${title}" e destaque pontos importantes ou próximos passos práticos em português:\n\n${rawText}`,
                 autoRun: Boolean(window.WebLLMApp?.isReady?.())
@@ -707,7 +716,7 @@
             this.openAssistantModal({
                 title: 'Assistente de Fórmulas (Planilhas)',
                 subtitle: 'Descreva o cálculo desejado em português',
-                presetId: 'spreadsheet',
+                presetId: 'sheets',
                 prompt: current
                     ? `Gere a fórmula de Excel/planilha para: "${current}". Responda começando pela fórmula com = e uma breve explicação de 1 linha.`
                     : 'Crie uma fórmula de Excel em português (ex: somar valores da coluna B quando a coluna A for "Vendas") e explique em 1 linha.',

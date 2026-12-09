@@ -91,7 +91,8 @@
         webllm: () => {
             window.WebLLMApp?.detectHardware?.();
             window.WebLLMApp?.refreshCacheStatus?.().then(() => window.WebLLMApp?.render?.());
-        }
+        },
+        sync: () => window.SocieteSync?.syncAll?.(null)
     };
 
     const AppWindowManager = {
@@ -357,6 +358,11 @@
                     const m = (window.WebLLMApp.state?.modelId || 'SmolLM2-135M').replace(/-q4f\d+_\d+-MLC|-MLC/g, '');
                     const n = window.WebLLMApp.messages?.length || 0;
                     return `${m} · ${n} msg(s)`;
+                }
+                if (key === 'sync' && typeof window.SocieteSync !== 'undefined') {
+                    const folders = (window.SocieteSync.FOLDER_CATALOG || []).filter(f => window.SocieteSync.meta?.enabledFolders?.[f.id]).length;
+                    const peers = [...(window.SocieteSync.peers?.values?.() || [])].filter(p => p.status === 'online' || p.status === 'connected').length;
+                    return `${folders} pastas · ${peers} nó(s)`;
                 }
             } catch (_) {}
             const win = this.windows.get(key);
@@ -1441,7 +1447,7 @@
 
                 // Rastreia sub-abas internas dentro de #apps-stage para histórico Back/Forward
                 if (!this._replaying && window.ToolsAccordion?.activeAppKey) {
-                    const innerTabBtn = e.target.closest('#apps-stage [data-jt-tab], #apps-stage [data-office-tab], #apps-stage [data-ws-tab], #apps-stage [data-subtab], #apps-stage [data-arcade-game], #apps-stage [data-webllm-tab]');
+                    const innerTabBtn = e.target.closest('#apps-stage [data-jt-tab], #apps-stage [data-office-tab], #apps-stage [data-ws-tab], #apps-stage [data-subtab], #apps-stage [data-arcade-game], #apps-stage [data-webllm-tab], #apps-stage [data-sync-tab]');
                     if (innerTabBtn) {
                         if (!innerTabBtn.id) {
                             innerTabBtn.dataset.awmInner = innerTabBtn.dataset.awmInner || `awm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;

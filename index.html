@@ -2214,6 +2214,37 @@
                     </div>
                 </div>
 
+                <!-- APP SOCIÉTÉ SYNC: SINCRONIZAÇÃO ESTILO SYNCTHING -->
+                <div id="tool-card-sync" class="tool-card bg-white dark:bg-slate-900 border border-teal-500/30 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-rotate text-sm"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm">Sync Hub (Estilo Syncthing · P2P, Pasta &amp; Drive)</div>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Sincronização contínua entre abas, pasta local, WebRTC P2P e Google Drive</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-sync" class="hidden px-5 pb-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                                <span id="sync-summary-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">13 pastas monitoradas</span>
+                                <span id="sync-dir-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Pasta Local: não vinculada</span>
+                                <span id="sync-peers-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-500/15 text-teal-600 dark:text-teal-300">0 nó(s) ativo(s)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap max-w-full">
+                                <button type="button" data-sync-tab="folders" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold accent-bg text-white transition"><i class="fas fa-folder-tree mr-1"></i>Pastas (13)</button>
+                                <button type="button" data-sync-tab="peers" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-diagram-project mr-1"></i>P2P &amp; Nós</button>
+                                <button type="button" data-sync-tab="conflicts" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-code-merge mr-1"></i>Conflitos &amp; Log</button>
+                                <button type="button" data-sync-tab="settings" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 transition"><i class="fas fa-cog mr-1"></i>Ajustes</button>
+                            </div>
+                        </div>
+                        <div id="sync-panel-host"></div>
+                    </div>
+                </div>
+
                 <!-- 0. IODA (CAIDA) · SAÚDE DA INTERNET BRASIL & MUNDO -->
                 <div id="ioda-health-card" class="tool-card bg-white dark:bg-slate-900 border border-cyan-500/30 rounded-3xl shadow-sm overflow-hidden">
                     <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -9341,6 +9372,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 showToast(`"${file.name}" importado do Google Drive!`, 'success');
             }
         };
+        window.GoogleDriveManager = GoogleDriveManager;
 
         // =====================================================================
         // TRADUÇÃO AUTOMÁTICA DE POSTAGENS (MYMEMORY API + CACHE LOCAL)
@@ -20779,11 +20811,21 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             key: 'webllm',
                             name: 'IA Local',
                             title: 'IA Local WebLLM · Modelos no Navegador (WebGPU)',
-                            desc: 'SmolLM2-135M padrão, 10 presets & offline cache',
+                            desc: 'SmolLM2-135M padrão, 54 presets & offline cache',
                             icon: 'fa-brain',
                             grad: 'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)',
                             badge: 'AI',
                             keywords: 'ia ai webllm llm chatbot local webgpu smollm llama qwen phi gemma offline'
+                        },
+                        {
+                            key: 'sync',
+                            name: 'Sync Hub',
+                            title: 'Sync Hub · Sincronização Contínua Estilo Syncthing',
+                            desc: 'Sincronize pastas, abas, P2P WebRTC e Google Drive',
+                            icon: 'fa-rotate',
+                            grad: 'linear-gradient(135deg, #0d9488 0%, #0284c7 100%)',
+                            badge: 'SYNC',
+                            keywords: 'sync syncthing sincronizar p2p webrtc pasta local drive backup conflito'
                         }
                     ]
                 },
@@ -21246,6 +21288,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     } else {
                         WebLLMApp.renderStatusHeader();
                     }
+                    return;
+                }
+                if (key === 'sync' && typeof SocieteSync !== 'undefined') {
+                    SocieteSync.onOpen?.();
                     return;
                 }
                 if (this.initializedSections.has(key)) return;
@@ -23031,5 +23077,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/app-window-manager.js?v=20261209"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>
     <script src="assets/societe-ai.js?v=20261209"></script>
+    <script src="assets/societe-sync.js?v=20261209"></script>
 </body>
 </html>

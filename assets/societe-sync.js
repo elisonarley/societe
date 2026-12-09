@@ -168,6 +168,15 @@
             storageKeys: ['societe_app_wm_v2'],
             btnSelector: null,
             refresh: () => { try { if (window.AppWindowManager) { window.AppWindowManager.loadState?.(); window.AppWindowManager.renderSidebars?.(); } } catch (_) {} }
+        },
+        {
+            id: 'messenger',
+            name: 'Messenger & DMs E2EE',
+            cat: 'Comunicação',
+            icon: 'fa-comments',
+            storageKeys: ['societe_messenger_dms_v1', 'societe_messenger_prefs_v1', 'societe_chat_history'],
+            btnSelector: null,
+            refresh: () => { try { window.SocieteMessenger?.reloadFromStorage?.(); } catch (_) {} }
         }
     ];
 
@@ -342,6 +351,7 @@
         folderTimer: null,
         roomTimer: null,
         roomPollBusy: false,
+        roomPushBusy: false,
         driveDebounceTimer: null,
         _p2pPendingOffer: null,
         _p2pLastAnswerToken: '',
@@ -381,7 +391,9 @@
                     this.meta.enabledFolders[f.id] = true;
                 }
                 if (!this.meta.folders[f.id]) {
-                    this.meta.folders[f.id] = { rev: 0, hash: '', lastSyncedHash: '', updatedAt: 0, sizeBytes: 0, updatedBy: this.meta.deviceName };
+                    this.meta.folders[f.id] = { rev: 0, hash: '', lastSyncedHash: '', supersededHashes: [], updatedAt: 0, sizeBytes: 0, updatedBy: this.meta.deviceName };
+                } else if (!Array.isArray(this.meta.folders[f.id].supersededHashes)) {
+                    this.meta.folders[f.id].supersededHashes = [];
                 }
             });
             try {
@@ -441,13 +453,18 @@
                 const serialized = this.serializeFolderCanonical(f.id);
                 const hash = serialized ? await sha256Hex(serialized) : '';
                 const sizeBytes = serialized ? serialized.length : 0;
-                const cur = this.meta.folders[f.id] || { rev: 0, hash: '', lastSyncedHash: '', updatedAt: 0, sizeBytes: 0 };
+                const cur = this.meta.folders[f.id] || { rev: 0, hash: '', lastSyncedHash: '', supersededHashes: [], updatedAt: 0, sizeBytes: 0 };
 
                 if (hash !== cur.hash) {
+                    const prevSup = Array.isArray(cur.supersededHashes) ? cur.supersededHashes : [];
+                    const nextSup = [...prevSup, ...(cur.hash ? [cur.hash] : [])]
+                        .filter((h, idx, arr) => h && h !== hash && arr.indexOf(h) === idx)
+                        .slice(-15);
                     this.meta.folders[f.id] = {
                         rev: (cur.rev || 0) + 1,
                         hash,
                         lastSyncedHash: cur.lastSyncedHash || (cur.rev === 0 ? hash : cur.lastSyncedHash),
+                        supersededHashes: nextSup,
                         updatedAt: Date.now(),
                         sizeBytes,
                         updatedBy: this.meta.deviceName
@@ -494,9 +511,11 @@
             if (!remoteSerialized) return { status: 'empty' };
 
             const remoteHash = incomingObj.hash || await sha256Hex(remoteSerialized);
+            const remoteRev = Math.max(1, Number(incomingObj.rev || 1));
             const remoteUpdatedAt = Number(incomingObj.updatedAt || Date.now());
             const localSerialized = this.serializeFolderCanonical(folderId);
-            const localState = this.meta.folders[folderId] || { rev: 0, hash: '', lastSyncedHash: '', updatedAt: 0 };
+            const localState = this.meta.folders[folderId] || { rev: 0, hash: '', lastSyncedHash: '', supersededHashes: [], updatedAt: 0 };
+            const superseded = Array.isArray(localState.supersededHashes) ? localState.supersededHashes : [];
 
             if (remoteHash === localState.hash) {
                 if (localState.lastSyncedHash !== remoteHash) {
@@ -506,8 +525,21 @@
                 return { status: 'up_to_date' };
             }
 
+            const remotePrev = Array.isArray(incomingObj.prevHashes) ? incomingObj.prevHashes : [];
+            if (remoteHash && superseded.includes(remoteHash) && (!localState.hash || !remotePrev.includes(localState.hash))) {
+                return { status: 'stale_ignored' };
+            }
+
             const localDirty = Boolean(localState.hash && localState.lastSyncedHash && localState.hash !== localState.lastSyncedHash);
             const remoteDirty = Boolean(remoteHash && localState.lastSyncedHash && remoteHash !== localState.lastSyncedHash);
+
+            if (!localDirty && localState.lastSyncedHash && localState.hash) {
+                const isOlderRevAndTime = remoteRev < (localState.rev || 0) && remoteUpdatedAt <= (localState.updatedAt || 0);
+                const isSameRevOlderTime = remoteRev === (localState.rev || 0) && remoteUpdatedAt < (localState.updatedAt || 0);
+                if (isOlderRevAndTime || isSameRevOlderTime) {
+                    return { status: 'stale_ignored' };
+                }
+            }
 
             let winner = 'remote';
             if (localDirty && remoteDirty) {
@@ -541,30 +573,92 @@
             }
 
             if (winner === 'remote') {
+                clearTimeout(this._storageDebouncedTimer);
                 this._isApplyingRemote = true;
                 try {
+                    let mergedExtraLocal = false;
+                    const mergeMsgMaps = (existingRaw, incomingRaw) => {
+                        try {
+                            const ex = existingRaw ? JSON.parse(existingRaw) : {};
+                            const inc = incomingRaw ? JSON.parse(incomingRaw) : {};
+                            if (!ex || typeof ex !== 'object' || !inc || typeof inc !== 'object') return { raw: incomingRaw, hadExtra: false };
+                            const out = { ...inc };
+                            let hadExtra = false;
+                            Object.keys(ex).forEach(tKey => {
+                                const exArr = Array.isArray(ex[tKey]) ? ex[tKey] : [];
+                                const incArr = Array.isArray(out[tKey]) ? out[tKey] : [];
+                                if (!exArr.length) return;
+                                const byId = new Map();
+                                exArr.forEach(m => { if (m?.id) byId.set(m.id, m); });
+                                incArr.forEach(m => {
+                                    if (!m?.id) return;
+                                    const prev = byId.get(m.id);
+                                    if (!prev || (m.editedAt || 0) >= (prev.editedAt || 0) || (m.deleted && !prev.deleted)) {
+                                        byId.set(m.id, prev ? { ...prev, ...m } : m);
+                                    }
+                                });
+                                if (byId.size > incArr.length) hadExtra = true;
+                                out[tKey] = [...byId.values()].sort((a, b) => (a.ts || a.time || 0) - (b.ts || b.time || 0)).slice(-200);
+                            });
+                            return { raw: JSON.stringify(out), hadExtra };
+                        } catch (_) {
+                            return { raw: incomingRaw, hadExtra: false };
+                        }
+                    };
+
                     def.storageKeys.forEach(k => {
                         if (typeof ordered[k] === 'string') {
-                            localStorage.setItem(k, ordered[k]);
+                            if (folderId === 'messenger' && (k === 'societe_messenger_dms_v1' || k === 'societe_chat_history')) {
+                                const mRes = mergeMsgMaps(localStorage.getItem(k), ordered[k]);
+                                if (mRes.hadExtra) mergedExtraLocal = true;
+                                localStorage.setItem(k, mRes.raw);
+                            } else {
+                                localStorage.setItem(k, ordered[k]);
+                            }
                         }
                     });
+
+                    let finalHash = remoteHash;
+                    let finalLastSynced = remoteHash;
+                    let finalRev = Math.max(remoteRev, localState.rev || 1);
+                    let finalSize = remoteSerialized.length;
+                    if (mergedExtraLocal) {
+                        const reSerialized = this.serializeFolderCanonical(folderId);
+                        if (reSerialized) {
+                            finalHash = await sha256Hex(reSerialized);
+                            finalRev = finalRev + 1;
+                            finalSize = reSerialized.length;
+                        }
+                    }
+
+                    const nextSuperseded = [...superseded, ...remotePrev, ...(localState.hash ? [localState.hash] : []), ...(mergedExtraLocal ? [remoteHash] : [])]
+                        .filter((h, idx, arr) => h && h !== finalHash && arr.indexOf(h) === idx)
+                        .slice(-15);
                     this.meta.folders[folderId] = {
-                        rev: Math.max((localState.rev || 0) + 1, Number(incomingObj.rev || 1)),
-                        hash: remoteHash,
-                        lastSyncedHash: remoteHash,
-                        updatedAt: remoteUpdatedAt,
-                        sizeBytes: remoteSerialized.length,
+                        rev: finalRev,
+                        hash: finalHash,
+                        lastSyncedHash: finalLastSynced,
+                        supersededHashes: nextSuperseded,
+                        updatedAt: mergedExtraLocal ? Date.now() : remoteUpdatedAt,
+                        sizeBytes: finalSize,
                         updatedBy: sourceLabel
                     };
                     this.saveMeta();
                     def.refresh?.();
                     this.addLog(`"${def.name}" atualizado via ${sourceLabel}`, 'sync');
                 } finally {
-                    setTimeout(() => { this._isApplyingRemote = false; }, 150);
+                    setTimeout(() => { this._isApplyingRemote = false; }, 180);
                 }
                 return { status: localDirty ? 'conflict_remote_kept' : 'updated' };
             } else {
-                // Local venceu; marca último sync como remoto se aplicável e empurra de volta depois
+                // Local venceu; marca último sync como remoto para empurrar de volta sem loop
+                localState.lastSyncedHash = remoteHash;
+                if ((localState.rev || 0) <= remoteRev) {
+                    localState.rev = remoteRev + 1;
+                }
+                if (remoteHash && !superseded.includes(remoteHash)) {
+                    localState.supersededHashes = [...superseded, remoteHash].slice(-15);
+                }
                 this.saveMeta();
                 return { status: 'conflict_local_kept' };
             }
@@ -1463,67 +1557,120 @@
         async syncRoomPush(specificIds = null, includeAllIfEmpty = false) {
             const room = this.meta.room;
             if (!room?.active || !room.roomId || !room.roomKey) return false;
-
-            await this.scanFolders({ triggerAutoTargets: false });
-            const ids = Array.isArray(specificIds) && specificIds.length
-                ? specificIds
-                : FOLDER_CATALOG.filter(f => this.meta.enabledFolders[f.id]).map(f => f.id);
-
-            const foldersPayload = {};
-            for (const id of ids) {
-                if (!this.meta.enabledFolders[id]) continue;
-                const data = this.readFolderData(id);
-                if (!data || data.empty) continue;
-                const st = this.meta.folders[id] || {};
-                const plain = JSON.stringify({
-                    folderId: id,
-                    rev: st.rev || 1,
-                    hash: st.hash,
-                    updatedAt: st.updatedAt || Date.now(),
-                    updatedBy: this.meta.deviceName,
-                    entries: data.entries
-                });
-                const cipher = await encryptPayloadIfNeeded(plain, room.roomKey);
-                foldersPayload[id] = {
-                    rev: st.rev || 1,
-                    hash: st.hash,
-                    updatedAt: st.updatedAt || Date.now(),
-                    updatedBy: this.meta.deviceName,
-                    cipher
-                };
-            }
-
-            if (!includeAllIfEmpty && !Object.keys(foldersPayload).length && specificIds) {
+            if (this._isApplyingRemote) return false;
+            if (this.roomPushBusy) {
+                this._pendingPushIds = new Set([...(this._pendingPushIds || []), ...(Array.isArray(specificIds) ? specificIds : [])]);
                 return false;
             }
 
-            const body = {
-                devices: {
-                    [this.meta.deviceId]: {
-                        id: this.meta.deviceId,
-                        name: this.meta.deviceName,
-                        lastSeen: Date.now()
-                    }
-                },
-                folders: foldersPayload
-            };
+            this.roomPushBusy = true;
+            try {
+                await this.scanFolders({ triggerAutoTargets: false });
+                const ids = Array.isArray(specificIds) && specificIds.length
+                    ? specificIds
+                    : FOLDER_CATALOG.filter(f => this.meta.enabledFolders[f.id]).map(f => f.id);
 
-            const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const json = await res.json();
-            if (json?.ok && json.room) {
-                await this.ingestRoomSnapshot(json.room);
+                const foldersPayload = {};
+                const pushedHashes = {};
+                for (const id of ids) {
+                    if (!this.meta.enabledFolders[id]) continue;
+                    const data = this.readFolderData(id);
+                    if (!data || data.empty) continue;
+                    const st = this.meta.folders[id] || {};
+                    const plain = JSON.stringify({
+                        folderId: id,
+                        rev: st.rev || 1,
+                        hash: st.hash,
+                        prevHashes: Array.isArray(st.supersededHashes) ? st.supersededHashes.slice(-15) : [],
+                        updatedAt: st.updatedAt || Date.now(),
+                        updatedBy: this.meta.deviceName,
+                        entries: data.entries
+                    });
+                    const cipher = await encryptPayloadIfNeeded(plain, room.roomKey);
+                    foldersPayload[id] = {
+                        rev: st.rev || 1,
+                        hash: st.hash,
+                        prevHashes: Array.isArray(st.supersededHashes) ? st.supersededHashes.slice(-15) : [],
+                        updatedAt: st.updatedAt || Date.now(),
+                        updatedBy: this.meta.deviceName,
+                        cipher
+                    };
+                    pushedHashes[id] = st.hash;
+                }
+
+                if (!includeAllIfEmpty && !Object.keys(foldersPayload).length && specificIds) {
+                    return false;
+                }
+
+                const body = {
+                    devices: {
+                        [this.meta.deviceId]: {
+                            id: this.meta.deviceId,
+                            name: this.meta.deviceName,
+                            lastSeen: Date.now()
+                        }
+                    },
+                    folders: foldersPayload
+                };
+
+                const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                Object.entries(pushedHashes).forEach(([fid, h]) => {
+                    if (this.meta.folders[fid] && this.meta.folders[fid].hash === h) {
+                        this.meta.folders[fid].lastSyncedHash = h;
+                    }
+                });
+                this.saveMeta();
+                const json = await res.json();
+                if (json?.ok && json.room) {
+                    await this.ingestRoomSnapshot(json.room);
+                }
+                return true;
+            } finally {
+                this.roomPushBusy = false;
+                if (this._pendingPushIds?.size) {
+                    const queued = [...this._pendingPushIds];
+                    this._pendingPushIds.clear();
+                    this.syncRoomPush(queued, false).catch(() => {});
+                }
             }
-            return true;
+        },
+
+        async sendRoomHeartbeat() {
+            const room = this.meta.room;
+            if (!room?.active || !room.roomId || !room.roomKey || this.roomPushBusy || this._isApplyingRemote) return false;
+            try {
+                const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        devices: {
+                            [this.meta.deviceId]: {
+                                id: this.meta.deviceId,
+                                name: this.meta.deviceName,
+                                lastSeen: Date.now()
+                            }
+                        }
+                    })
+                });
+                if (!res.ok) return false;
+                const json = await res.json();
+                if (json?.ok && json.room && !this.roomPushBusy && !this._isApplyingRemote) {
+                    await this.ingestRoomSnapshot(json.room);
+                }
+                return true;
+            } catch (_) {
+                return false;
+            }
         },
 
         async syncRoomPull(force = false) {
             const room = this.meta.room;
-            if (!room?.active || !room.roomId || !room.roomKey || this.roomPollBusy) return false;
+            if (!room?.active || !room.roomId || !room.roomKey || this.roomPollBusy || this.roomPushBusy || this._isApplyingRemote) return false;
             this.roomPollBusy = true;
             try {
                 const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}${force ? '&force=1' : ''}&_=${Date.now()}`, {
@@ -1533,7 +1680,7 @@
                 });
                 if (!res.ok) return false;
                 const json = await res.json();
-                if (json?.ok && json.room) {
+                if (json?.ok && json.room && !this.roomPushBusy && !this._isApplyingRemote) {
                     this.meta.room.lastPullAt = Date.now();
                     await this.ingestRoomSnapshot(json.room);
                     return true;
@@ -1582,6 +1729,11 @@
                     try {
                         const plain = await decryptPayloadIfNeeded(remoteMeta.cipher, room.roomKey);
                         const folderObj = JSON.parse(plain);
+                        const mergedPrev = [
+                            ...(Array.isArray(folderObj.prevHashes) ? folderObj.prevHashes : []),
+                            ...(Array.isArray(remoteMeta.prevHashes) ? remoteMeta.prevHashes : [])
+                        ];
+                        folderObj.prevHashes = mergedPrev;
                         const applyRes = await this.applyIncomingFolder(fid, folderObj, remoteMeta.updatedBy || 'Sala QR');
                         if (applyRes.status === 'updated' || applyRes.status === 'conflict_remote_kept') {
                             updatedAny = true;
@@ -1697,15 +1849,15 @@
             if (this.roomTimer) clearInterval(this.roomTimer);
             if (!this.meta.room?.active || !this.meta.room.roomId) return;
 
-            // Anuncia presença e puxa a cada 2s em segundo plano enquanto a aba está visível
+            // Anuncia presença (apenas status do dispositivo, sem reenviar pastas) e puxa a cada 2s em segundo plano
             let heartbeatCounter = 0;
             this.roomTimer = setInterval(() => {
                 if (!this.meta.room?.active || document.hidden) return;
                 heartbeatCounter++;
                 if (heartbeatCounter % 10 === 0) {
-                    this.syncRoomPush([], true).catch(() => {});
+                    this.sendRoomHeartbeat().catch(() => {});
                 } else {
-                    this.syncRoomPull(false).catch(() => {});
+                    this.syncRoomPull(heartbeatCounter % 2 === 0).catch(() => {});
                 }
             }, 2000);
         },

@@ -1540,7 +1540,8 @@
                     <i class="fas fa-th"></i><span>Apps</span>
                 </button>
                 <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-comments"></i><span>Chat</span>
+                    <i class="fas fa-comments"></i><span>Messenger</span>
+                    <span data-chat-unread-badge class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span>
                 </button>
             </nav>
 
@@ -1584,6 +1585,9 @@
                             <button id="dropdown-open-saved-btn" type="button" class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between transition text-left">
                                 <span class="flex items-center gap-2.5"><i class="fas fa-bookmark text-amber-500 w-4 text-center"></i><span>Meus Salvos</span></span>
                                 <span id="dropdown-saved-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                            </button>
+                            <button id="dropdown-open-about-btn" type="button" class="w-full px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2.5 transition text-left">
+                                <i class="fas fa-circle-info text-sky-500 w-4 text-center"></i><span>Sobre &amp; Referências</span>
                             </button>
                         </div>
 
@@ -1645,8 +1649,9 @@
                             <div class="text-[10px] text-slate-400 font-normal">Gaveta · Rádio, TV ao Vivo, Infra &amp; Office</div>
                         </div>
                     </button>
-                    <button data-tab="chat" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                        <i class="fas fa-comments w-5 text-center text-sky-500"></i><span>Chat Global</span>
+                    <button data-tab="chat" class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                        <span class="flex items-center gap-3"><i class="fas fa-comments w-5 text-center text-sky-500"></i><span>Chat &amp; Messenger</span></span>
+                        <span data-chat-unread-badge class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">0</span>
                     </button>
                     <button data-tab="profile" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-user-circle w-5 text-center accent-text"></i><span>Perfil & Temas</span>
@@ -1655,6 +1660,9 @@
                     <button data-tab="saved" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <span class="flex items-center gap-3"><i class="fas fa-bookmark w-5 text-center text-amber-500"></i><span>Meus Salvos</span></span>
                         <span id="saved-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    </button>
+                    <button data-tab="about" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                        <i class="fas fa-circle-info w-5 text-center text-sky-500"></i><span>Sobre &amp; Referências</span>
                     </button>
                     <div id="sidebar-menu-locked-hint" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
                         <i class="fas fa-lock text-amber-500 shrink-0"></i>
@@ -1673,7 +1681,7 @@
             <div class="flex xl:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-tab="home" class="nav-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Feed Principal</button>
                 <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Apps</button>
-                <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Chat</button>
+                <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 inline-flex items-center gap-1.5"><span>Messenger</span><span data-chat-unread-badge class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span></button>
                 <button data-tab="profile" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Perfil</button>
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
@@ -4677,57 +4685,19 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     </div>
                 </div>
 
-                <!-- 39. Societe Messenger (Estilo ICQ / MSN Live P2P) -->
+                <!-- 39. Societe Messenger Unificado (Chat Global + ICQ/MSN + DMs E2EE) -->
                 <div class="tool-card bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden">
                     <div class="px-5 py-4 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="w-9 h-9 rounded-2xl bg-sky-600/15 text-sky-600 flex items-center justify-center shrink-0"><i class="fas fa-user-friends"></i></span>
                             <div class="min-w-0">
-                                <h2 class="font-extrabold text-sm sm:text-base truncate">Société Messenger · ICQ & MSN P2P</h2>
-                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Presença ao vivo via Gun.js, emoticons, som "uh-oh" e Chamar Atenção!</p>
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Société Messenger · Chat &amp; DMs E2EE</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Salas da comunidade, DMs cifradas, áudio/imagem, IA (/resumir), som "uh-oh" e Nudge!</p>
                             </div>
                         </div>
                     </div>
-                    <div id="tool-body-messenger" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                        <div id="msn-chat-card" class="rounded-2xl border border-sky-200 dark:border-slate-700 overflow-hidden bg-gradient-to-b from-sky-50/70 to-white dark:from-slate-800/70 dark:to-slate-900">
-                            <div class="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-teal-500 text-white flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <i class="fas fa-comment-dots"></i>
-                                    <span id="msn-peer-title" class="font-extrabold text-xs sm:text-sm truncate">MSN Lounge #geral</span>
-                                </div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <select id="msn-my-status" class="px-2 py-1 rounded-lg bg-white/20 text-white text-[11px] font-bold focus:outline-none">
-                                        <option value="online" class="text-slate-900">🟢 Online</option>
-                                        <option value="away" class="text-slate-900">🟡 Ausente</option>
-                                        <option value="busy" class="text-slate-900">🔴 Ocupado</option>
-                                        <option value="offline" class="text-slate-900">⚪ Invisível</option>
-                                    </select>
-                                    <input id="msn-subnick-inp" type="text" placeholder="Seu subnick..." value="Online no Société Universal ✨" class="w-40 px-2.5 py-1 rounded-lg bg-white/20 placeholder-white/75 text-white text-[11px] focus:outline-none">
-                                    <button id="msn-sound-btn" type="button" class="w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs" title="Alternar som"><i class="fas fa-volume-up text-emerald-200"></i></button>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 min-h-[340px]">
-                                <div id="msn-contacts-list" class="p-2.5 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 space-y-1.5 max-h-[340px] overflow-y-auto bg-slate-50/60 dark:bg-slate-950/30"></div>
-                                <div class="md:col-span-2 flex flex-col justify-between">
-                                    <div id="msn-messages" class="p-3.5 space-y-2.5 h-[265px] overflow-y-auto"></div>
-                                    <div id="msn-emo-bar" class="hidden px-3 py-1.5 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-1.5 bg-white/80 dark:bg-slate-900">
-                                        <button type="button" data-msn-emo=":)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😊 :)</button>
-                                        <button type="button" data-msn-emo=":D" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😄 :D</button>
-                                        <button type="button" data-msn-emo=";)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😉 ;)</button>
-                                        <button type="button" data-msn-emo="(H)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">😎 (H)</button>
-                                        <button type="button" data-msn-emo="(L)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">❤️ (L)</button>
-                                        <button type="button" data-msn-emo="(*)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">⭐ (*)</button>
-                                        <button type="button" data-msn-emo="(rock)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-xs">🤘 (rock)</button>
-                                    </div>
-                                    <form id="msn-form" class="p-2.5 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2 bg-white/90 dark:bg-slate-900">
-                                        <button id="msn-emo-btn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" title="Emoticons">😊</button>
-                                        <button id="msn-nudge-btn" type="button" class="px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold shrink-0" title="Chamar atenção!">⚡ Nudge</button>
-                                        <input id="msn-input" type="text" placeholder="Digite sua mensagem..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none">
-                                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0">Enviar</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
+                    <div id="tool-body-messenger" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <div id="msn-unified-host"></div>
                     </div>
                 </div>
 
@@ -5297,57 +5267,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 </div><!-- /#apps-stage -->
             </section>
 
-            <!-- ==================== SEÇÃO CHAT GLOBAL ==================== -->
+            <!-- ==================== SEÇÃO CHAT & MESSENGER UNIFICADO ==================== -->
             <section id="chat-view" class="hidden">
-                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-sm overflow-hidden flex flex-col h-[72vh] min-h-[480px]">
-                    <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
-                            <h2 class="font-bold text-sm">Chat Global <span id="chat-room-label" class="accent-text">#geral</span></h2>
-                            <span id="chat-history-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0 msgs</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="chat-rooms">
-                            <button data-room="geral" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold accent-bg text-white">#geral</button>
-                            <button data-room="cybersec" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#cybersec</button>
-                            <button data-room="noticias" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#noticias</button>
-                            <button data-room="futebol" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#futebol</button>
-                            <button data-room="financas" class="chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#financas</button>
-                        </div>
-                    </div>
-
-                    <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
-
-                    <div id="chat-emoji-bar" class="hidden px-4 py-2 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 text-lg">
-                        <button type="button" class="emoji-pick hover:scale-125 transition">😀</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🛡️</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🚨</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">⚽</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🔥</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">❤️</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">📈</button>
-                        <button type="button" class="emoji-pick hover:scale-125 transition">🚀</button>
-                    </div>
-
-                    <form id="chat-form" class="hidden p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
-                        <button id="chat-emoji-toggle" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                            <i class="far fa-smile text-lg"></i>
-                        </button>
-                        <input id="chat-input" type="text" maxlength="300" placeholder="Escreva uma mensagem..." class="flex-1 px-4 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none accent-ring">
-                        <button type="submit" class="px-4 py-2 rounded-2xl accent-bg text-white text-xs font-bold hover:brightness-110 transition">
-                            Enviar
-                        </button>
-                    </form>
-
-                    <div id="chat-login-lock" class="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
-                            <i class="fas fa-lock text-amber-500"></i>
-                            <span>Apenas usuários autenticados com Google podem enviar mensagens no chat.</span>
-                        </div>
-                        <button type="button" id="chat-require-login-btn" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-semibold hover:brightness-110 transition">
-                            Entrar com Google
-                        </button>
-                    </div>
-                </div>
+                <div id="chat-unified-host"></div>
             </section>
 
             <!-- ==================== SEÇÃO PERFIL & PERSONALIZAÇÃO ==================== -->
@@ -5770,6 +5692,40 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- SEÇÃO SOBRE & REFERÊNCIAS DO PROJETO -->
+            <section id="about-view" class="hidden space-y-5">
+                <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-12 h-12 rounded-2xl accent-bg text-white flex items-center justify-center shadow-md shrink-0">
+                                <i class="fas fa-compass text-xl"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="text-lg sm:text-xl font-black tracking-tight">Sobre o Société Universal</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Ecossistema Web Local-First: Feed em Tempo Real, Multimídia, IA Local (WebLLM), Sync Estilo Syncthing &amp; Suítes Produtivas/SecOps.</p>
+                            </div>
+                        </div>
+                        <button id="about-back-home-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:brightness-95 text-xs font-bold inline-flex items-center gap-1.5 transition shrink-0">
+                            <i class="fas fa-arrow-left text-[11px]"></i><span>Voltar ao Feed</span>
+                        </button>
+                    </div>
+
+                    <div id="about-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+                        <div class="relative flex-1 min-w-0">
+                            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                            <input id="about-search-input" type="search" placeholder="Filtrar funções, bibliotecas, APIs ou projetos GitHub (ex: WebLLM, Syncthing, Kanban, PDF)..."
+                                class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none accent-ring">
+                        </div>
+                    </div>
+
+                    <div id="about-filter-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+
+                <div id="about-content-host" class="space-y-4"></div>
             </section>
         </main>
 
@@ -6432,8 +6388,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
         <button data-tab="services" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-th text-base"></i><span>Apps</span>
         </button>
-        <button data-tab="chat" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <button data-tab="chat" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-comments text-base"></i><span>Chat</span>
+            <span data-chat-unread-badge class="hidden absolute top-0.5 right-1 px-1 py-0.2 rounded-full bg-rose-500 text-white text-[8px] font-extrabold leading-tight">0</span>
         </button>
         <button id="mobile-nav-login-btn" type="button" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold accent-text">
             <i class="fab fa-google text-base"></i><span>Entrar</span>
@@ -7341,33 +7298,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             subscribeChatRoom(roomName) {
-                const gun = this.getGun();
-                if (!gun || this.subscribedChatRooms.has(roomName)) return;
-                this.subscribedChatRooms.add(roomName);
-
-                gun.get('societe_universal_v2_shared_v1').get(`chat_room_${roomName}`).map().on((msg, msgId) => {
-                    if (!msg || !msg.text || !msgId) return;
-                    const list = AppState.chatHistoryMap[roomName] || [];
-                    if (list.some(m => m.id === msgId)) return;
-
-                    list.push({
-                        id: msgId,
-                        author: msg.author || 'Usuário',
-                        avatar: msg.avatar || '',
-                        text: msg.text,
-                        time: Number(msg.time) || Date.now()
-                    });
-                    list.sort((a, b) => (a.time || 0) - (b.time || 0));
-                    AppState.chatHistoryMap[roomName] = list.slice(-150);
-                    localStorage.setItem('societe_chat_history', JSON.stringify(AppState.chatHistoryMap));
-
-                    if (AppState.activeTab === 'chat' && AppState.chatRoom === roomName) {
-                        renderChatMessages(roomName);
-                    }
-                });
+                if (window.SocieteMessenger) {
+                    window.SocieteMessenger.subscribeThread(`room:${roomName || 'geral'}`);
+                    return;
+                }
             },
 
             sendChatMessage(roomName, msgObj) {
+                if (window.SocieteMessenger) {
+                    window.SocieteMessenger.persistAndDispatch(`room:${roomName || 'geral'}`, msgObj);
+                    return;
+                }
                 this.broadcastLocal({ type: 'chat', room: roomName, msg: msgObj });
                 const gun = this.getGun();
                 if (!gun || !roomName || !msgObj) return;
@@ -7502,18 +7443,31 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 Object.entries(chatHistoryMap).forEach(([room, msgs]) => {
                     if (!Array.isArray(msgs)) return;
                     const existing = AppState.chatHistoryMap[room] || [];
-                    const seen = new Set();
-                    const merged = [];
-                    [...existing, ...msgs].forEach(m => {
+                    const mapByKey = new Map();
+                    existing.forEach(m => {
                         const key = m.id || `${m.author}|${m.time}|${m.text}`;
-                        if (!seen.has(key)) { seen.add(key); merged.push(m); }
+                        mapByKey.set(key, m);
                     });
-                    merged.sort((a, b) => (a.time || 0) - (b.time || 0));
-                    const sliced = merged.slice(-150);
-                    if (sliced.length !== existing.length) chatChanged = true;
-                    AppState.chatHistoryMap[room] = sliced;
+                    msgs.forEach(m => {
+                        const key = m.id || `${m.author}|${m.time}|${m.text}`;
+                        const prev = mapByKey.get(key);
+                        if (!prev) {
+                            mapByKey.set(key, m);
+                            chatChanged = true;
+                        } else if ((m.editedAt || 0) > (prev.editedAt || 0) || (m.deleted && !prev.deleted) || JSON.stringify(m.reactions || {}) !== JSON.stringify(prev.reactions || {})) {
+                            mapByKey.set(key, { ...prev, ...m });
+                            chatChanged = true;
+                        }
+                    });
+                    const merged = [...mapByKey.values()].sort((a, b) => (a.time || a.ts || 0) - (b.time || b.ts || 0)).slice(-180);
+                    if (merged.length !== existing.length) chatChanged = true;
+                    AppState.chatHistoryMap[room] = merged;
                 });
-                if (chatChanged && AppState.activeTab === 'chat') renderChatMessages(AppState.chatRoom);
+                if (chatChanged) {
+                    window.SocieteMessenger?.renderMessagesOnly?.();
+                    window.SocieteMessenger?.renderContactsOnly?.();
+                    window.SocieteMessenger?.updateGlobalUnreadBadges?.();
+                }
 
                 const prevSrvCount = AppState.customServices.length;
                 const srvMap = new Map();
@@ -8477,29 +8431,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
         }
 
         function renderChatMessages(roomName) {
-            const box = document.getElementById('chat-messages');
-            const badge = document.getElementById('chat-history-badge');
-            if (!box) return;
-            const msgs = AppState.chatHistoryMap[roomName] || [];
-            if (badge) badge.textContent = `${msgs.length} msgs`;
-
-            if (!msgs.length) {
-                box.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-6">Nenhuma mensagem ainda em <strong>#${escapeHtml(roomName)}</strong>. Seja o primeiro a conversar!</div>`;
-                return;
+            if (window.SocieteMessenger) {
+                window.SocieteMessenger.renderMessagesOnly();
+                window.SocieteMessenger.updateGlobalUnreadBadges();
             }
-
-            box.innerHTML = msgs.map(m => {
-                const isMe = m.author === AppState.username && GoogleAuth.isLoggedIn();
-                return `
-                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} fade-in">
-                        <div class="max-w-[82%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm ${isMe ? 'accent-bg text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-bl-sm'}">
-                            <div class="text-[10px] font-bold opacity-75 mb-0.5">${escapeHtml(m.author)} · ${formatRelativeTime(m.time)}</div>
-                            <div class="break-words">${escapeHtml(m.text)}</div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            box.scrollTop = box.scrollHeight;
         }
 
         // =====================================================================
@@ -8606,9 +8541,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 document.getElementById('visitor-lock-notice')?.classList.add('hidden');
                 document.getElementById('mobile-google-signin-btn')?.classList.add('hidden');
 
-                document.getElementById('chat-form')?.classList.remove('hidden');
-                document.getElementById('chat-login-lock')?.classList.add('hidden');
-
                 const locEl = document.getElementById('user-locale-label');
                 if (locEl) locEl.textContent = `Idioma: ${AppState.userLocale}`;
 
@@ -8617,6 +8549,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 this.syncAuthLocks();
                 SharedRealtimeStore.publishVisitor(profile);
+                window.SocieteMessenger?.publishPresence?.();
+                window.SocieteMessenger?.renderAllMounts?.();
                 this.closeLoginModal();
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
                 renderFeed();
@@ -8641,12 +8575,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (mobText) mobText.textContent = 'Entre com o Google para liberar recursos';
                 document.getElementById('mobile-google-logout-btn')?.classList.add('hidden');
 
-                document.getElementById('chat-form')?.classList.add('hidden');
-                document.getElementById('chat-login-lock')?.classList.remove('hidden');
                 document.getElementById('custom-asset-panel')?.classList.add('hidden');
 
                 this.syncAuthLocks();
                 updateUserUI('Visitante', '');
+                window.SocieteMessenger?.renderAllMounts?.();
                 if (typeof renderHomeSubfilters === 'function') renderHomeSubfilters();
                 renderFeed();
                 if (typeof MediaDeck !== 'undefined') MediaDeck.close();
@@ -16987,11 +16920,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
         // NAVEGAÇÃO ENTRE ABAS
         // =====================================================================
         function initChatRoom(roomName) {
-            AppState.chatRoom = roomName;
-            const label = document.getElementById('chat-room-label');
-            if (label) label.textContent = `#${roomName}`;
-            SharedRealtimeStore.subscribeChatRoom(roomName);
-            renderChatMessages(roomName);
+            const target = roomName || AppState.chatRoom || 'geral';
+            AppState.chatRoom = target;
+            if (window.SocieteMessenger) {
+                window.SocieteMessenger.init();
+                window.SocieteMessenger.selectThread(`room:${target}`);
+            }
             CloudSync.pull(false);
         }
 
@@ -17107,6 +17041,260 @@ Escreva **Markdown** com preview instantâneo e seguro.
             loadHomeTopic(filterKey);
         }
 
+        const AboutPage = {
+            cat: 'all',
+            query: '',
+            ITEMS: [
+                // --- FUNÇÕES DO PROJETO ---
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'FEED', icon: 'fa-layer-group',
+                    title: 'Feed Inteligente, Acervo, Arte & Filtro Família',
+                    desc: 'Agrega notícias em tempo real (Tecnologia, Segurança, Futebol, Finanças, Arte & História, Acervo e Vídeos), publicações da comunidade com Filtro Família, tradução automática (MyMemory + cache) e pesquisa global integrada à IA.',
+                    tags: ['RSS Multi-fonte', 'Filtro Família', 'Tradução Auto', 'Busca IA'],
+                    actionType: 'tab', actionTarget: 'home', actionLabel: 'Ir ao Feed'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'IA LOCAL', icon: 'fa-brain',
+                    title: 'IA Local no Navegador (WebLLM + SocieteAI)',
+                    desc: 'Inferência 100% privada via WebGPU com SmolLM2-135M (ultra-leve padrão), Qwen, Gemma, Llama e Phi, 54 pre-sets especializados em 5 categorias com Identificação Automática do pedido (Auto: ON), integrada à busca global, Planilhas, Docs, Messenger e Feed.',
+                    tags: ['WebGPU', '54 Pre-sets', 'Auto-Preset', '100% Offline Cache'],
+                    actionType: 'app', actionTarget: 'webllm', actionLabel: 'Abrir IA Local'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'SYNC', icon: 'fa-rotate',
+                    title: 'Sync Hub Contínuo (Estilo Syncthing + QR Code)',
+                    desc: 'Sincroniza 15 apps/pastas por hash SHA-256 com política anti-perda .sync-conflict. Suporta Sala em Tempo Real PC ↔ Smartphone via QR Code/Câmera (AES-256-GCM E2EE), WebRTC P2P direto, Multi-aba (BroadcastChannel), Pasta Local (Syncthing Desktop) e Google Drive.',
+                    tags: ['QR Code PC↔Celular', 'AES-256-GCM', 'WebRTC P2P', '15 Pastas'],
+                    actionType: 'app', actionTarget: 'sync', actionLabel: 'Abrir Sync Hub'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'MÍDIA & GPS', icon: 'fa-broadcast-tower',
+                    title: 'Central Multimídia BitChord, Surround DSP & GPS Rodoviário',
+                    desc: 'Rádio Global/BR, TV ao Vivo HLS e Player YouTube/iTunes com proteção de buffer em rede instável (PlayerResilience), equalizador Dolby Car / DTS 5.1 / 3D HRTF (Web Audio), tela sempre acesa e Navegação GPS OSRM com radares fixos/móveis OSM + P2P.',
+                    tags: ['HLS + YouTube Contínuo', 'Surround DSP', 'GPS + Radares', 'WakeLock'],
+                    actionType: 'app', actionTarget: 'mediaplayer', actionLabel: 'Abrir Player'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'JANELAS', icon: 'fa-window-restore',
+                    title: 'Gerenciador Global de Janelas & Barras Laterais',
+                    desc: 'Fixe qualquer aplicativo nas barras laterais Esquerda ou Direita com visualização completa estilo smartphone, reordene, maximize, minimize preservando estado/formulários na barra de tarefas e navegue com histórico interno.',
+                    tags: ['Pin Esquerda/Direita', 'Maximizar/Minimizar', 'Histórico', 'Persistente'],
+                    actionType: 'tab', actionTarget: 'services', actionLabel: 'Ver Apps'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'OFFICE', icon: 'fa-file-word',
+                    title: 'Office & PDF Pro (Docs A4 + Planilhas + PDF)',
+                    desc: 'Editor de documentos A4 com exportação .docx OOXML/Markdown/HTML/PDF, planilhas com fórmulas em português (PROCV/SOMASE/Fórmulas IA) + .xlsx e visualizador/anotação de PDFs com leitura privada no navegador.',
+                    tags: ['DOCX / XLSX / PDF', 'Fórmulas IA', 'Canvas-Editor', 'EmbedPDF'],
+                    actionType: 'app', actionTarget: 'officepro', actionLabel: 'Abrir Office Pro'
+                },
+                {
+                    group: 'funcoes', groupLabel: 'Funções do Sistema', badge: 'DEVSECOPS', icon: 'fa-shield-halved',
+                    title: 'Suíte Redes, Infra, SOC, Forense & Blue Team',
+                    desc: 'Monitor IODA/Cloud de 96 serviços, Meu IP + Speedtest, IPAM/VLSM, LogLens & SOC Logs, ConfigDiff, PKI/JWT/Hashes, Audit WebSec TLS/WAF/Headers, OSINT passivo e Forense de arquivos/PCAP/EXIF.',
+                    tags: ['IODA + Monitor', 'IPAM/VLSM', 'SOC & Logs', 'WebSec & OSINT'],
+                    actionType: 'app', actionTarget: 'suite_websec', actionLabel: 'Abrir WebSec'
+                },
+                // --- PROJETOS DE REFERÊNCIA GITHUB ---
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'mlc-ai/web-llm',
+                    desc: 'Motor de execução de LLMs diretamente no navegador com aceleração WebGPU e suporte a modelos MLC quantizados (Apache-2.0). Base do módulo IA Local.',
+                    tags: ['WebGPU LLM', 'Apache-2.0', 'Client-Side AI'],
+                    url: 'https://github.com/mlc-ai/web-llm'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'syncthing/syncthing',
+                    desc: 'Referência conceitual do Sync Hub: identidade por Device ID, indexação contínua por hash SHA-256, pastas independentes e política anti-perda .sync-conflict (MPL-2.0).',
+                    tags: ['Continuous Sync', 'Device ID', '.sync-conflict'],
+                    url: 'https://github.com/syncthing/syncthing'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'kushagrasinghx/BitChord',
+                    desc: 'Cliente musical inspirado no Apple Music que inspirou o layout de busca, fila e controles da Central Multimídia do Société.',
+                    tags: ['Player Musical', 'Playlist UI', 'YouTube Client'],
+                    url: 'https://github.com/kushagrasinghx/BitChord'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'apankrat/nullboard · DaiAoki/locamo · sonivachi/Expense-Tracker',
+                    desc: 'Referências de design minimalista local-first para os apps Quadro Kanban, Bloco de Notas Markdown e Controle de Despesas.',
+                    tags: ['Kanban', 'Notas Markdown', 'Finanças', 'Local-First'],
+                    url: 'https://github.com/apankrat/nullboard'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'BootBlock/Gubbins · s1lver091/JustTools · sudo-vaibhav/file-explorer',
+                    desc: 'Bases de referência (MIT) para Inventário/Coleções, Suíte de Conversão de Imagem/PDF/QR e Explorador de Arquivos Local.',
+                    tags: ['MIT', 'Inventário', 'JustTools', 'File System API'],
+                    url: 'https://github.com/BootBlock/Gubbins'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'LogLens · Soc-log-viewer · SimpleConfigDiff · pki-toolbox · incident-canvas',
+                    desc: 'Projetos MIT adaptados para análise de logs (SysAdminDoc/LogLens & Hariom5X/Soc-log-viewer), Diff de Config (eladser), PKI (YouKyi) e Gestão de Incidentes (kyan9400).',
+                    tags: ['MIT', 'SOC/Logs', 'ConfigDiff', 'PKI & Incidentes'],
+                    url: 'https://github.com/SysAdminDoc/LogLens'
+                },
+                {
+                    group: 'repos', groupLabel: 'Projetos Base & Referências', badge: 'GitHub', icon: 'fa-code-branch',
+                    title: 'Dabblecraft2DevTeam/SubnetPlanner · m3hr4nn/ip-calculator · AlonDrilich/radio-playlists',
+                    desc: 'Referências para calculadora de sub-redes/VLSM, planejamento IPAM e listas curadas de estações de rádio.',
+                    tags: ['Subnet/VLSM', 'IPAM', 'Radio Playlists'],
+                    url: 'https://github.com/Dabblecraft2DevTeam/SubnetPlanner'
+                },
+                // --- BIBLIOTECAS & ENGINES ---
+                {
+                    group: 'libs', groupLabel: 'Bibliotecas & Motores', badge: 'Office/Docs', icon: 'fa-cubes',
+                    title: 'EmbedPDF · Univer Sheets · SheetJS (xlsx) · Mammoth · pdf-lib · Canvas-Editor',
+                    desc: 'Conjunto de bibliotecas client-side que alimenta leitura/edição de PDFs, planilhas compatíveis com Excel e documentos A4/DOCX no navegador.',
+                    tags: ['@embedpdf/viewer', '@univerjs', 'xlsx@0.18.5', 'mammoth@1.8', 'pdf-lib'],
+                    url: 'https://www.npmjs.com/package/@univerjs/preset-sheets-core'
+                },
+                {
+                    group: 'libs', groupLabel: 'Bibliotecas & Motores', badge: 'Mapas/Mídia', icon: 'fa-cubes',
+                    title: 'Leaflet · TopoJSON / world-atlas · HLS.js · Mermaid · exifr · qrcode-generator',
+                    desc: 'Renderização de mapas interativos (GPS e saúde da internet), streaming IPTV HLS, diagramas Mermaid v11, metadados EXIF e geração de QR Codes SVG/PIX.',
+                    tags: ['leaflet@1.9.4', 'hls.js', 'mermaid@11', 'exifr', 'qrcode-generator'],
+                    url: 'https://leafletjs.com/'
+                },
+                {
+                    group: 'libs', groupLabel: 'Bibliotecas & Motores', badge: 'UI/Infra', icon: 'fa-cubes',
+                    title: 'Tailwind CSS · Font Awesome · Web Crypto · WebRTC · @vercel/blob · youtubei.js',
+                    desc: 'Interface responsiva com 16 temas dinâmicos, criptografia nativa AES-256-GCM / SHA-256, túneis P2P WebRTC DataChannel, armazenamento Vercel Blob e integração YouTube.',
+                    tags: ['Tailwind CSS', 'Web Crypto AES-GCM', 'WebRTC', '@vercel/blob', 'youtubei.js'],
+                    url: 'https://vercel.com/docs/storage/vercel-blob'
+                },
+                // --- APIS & FONTES DE DADOS ---
+                {
+                    group: 'apis', groupLabel: 'APIs & Fontes Conectadas', badge: 'Google/Cloud', icon: 'fa-plug',
+                    title: 'Google Identity Services & Google Drive API (drive.file)',
+                    desc: 'Autenticação OAuth, sincronização de preferências/tema por perfil e backup privado opcional de anexos e cofres no Google Drive do usuário.',
+                    tags: ['OAuth 2.0', 'Drive v3', 'Perfil & Temas'],
+                    url: 'https://developers.google.com/drive/api/guides/about-sdk'
+                },
+                {
+                    group: 'apis', groupLabel: 'APIs & Fontes Conectadas', badge: 'Geo & Mídia', icon: 'fa-plug',
+                    title: 'OpenStreetMap (OSRM / Photon / Overpass) · Radio Browser · IPTV-org · BrasilAPI',
+                    desc: 'Rotas veiculares e radares colaborativos OSM sem chave de API, diretório aberto de rádios FM, streams abertos IPTV-org e dados públicos BR (CEP, CNPJ, FIPE, Feriados, DDD).',
+                    tags: ['OSRM + Overpass', 'Radio Browser', 'IPTV-org', 'BrasilAPI'],
+                    url: 'https://wiki.openstreetmap.org/wiki/Overpass_API'
+                },
+                {
+                    group: 'apis', groupLabel: 'APIs & Fontes Conectadas', badge: 'Segurança', icon: 'fa-plug',
+                    title: 'CAIDA IODA · NIC.br · NIST NVD · CISA KEV · FIRST EPSS · OSV · Shodan InternetDB',
+                    desc: 'Telemetria de conectividade da internet, vulnerabilidades CVE/KEV/EPSS, auditoria de dependências supply-chain e enriquecimento OSINT passivo (RIPEstat, GreyNoise, CertSpotter, Wayback).',
+                    tags: ['CAIDA IODA', 'NVD / KEV / EPSS', 'OSV.dev', 'Shodan / RIPE'],
+                    url: 'https://ioda.inetintel.cc.gatech.edu/'
+                }
+            ],
+
+            render() {
+                const statsEl = document.getElementById('about-stats-grid');
+                const tabsEl = document.getElementById('about-filter-tabs');
+                const hostEl = document.getElementById('about-content-host');
+                if (!hostEl) return;
+
+                const appCount = typeof ToolsAccordion !== 'undefined' ? ToolsAccordion.getAllApps().length : 0;
+                const folderCount = typeof ToolsAccordion !== 'undefined' ? ToolsAccordion.APP_FOLDERS.length : 0;
+                const presetCount = typeof WebLLMApp !== 'undefined' ? WebLLMApp.getAllPresets().length : 54;
+                const syncFolders = typeof SocieteSync !== 'undefined' ? SocieteSync.FOLDER_CATALOG.length : 15;
+
+                if (statsEl) {
+                    const stats = [
+                        { label: 'Suítes & Apps', val: `${appCount} (${folderCount} pastas)`, icon: 'fa-th-large', cls: 'text-emerald-500' },
+                        { label: 'Pre-sets IA Local', val: `${presetCount} + Auto`, icon: 'fa-brain', cls: 'text-violet-500' },
+                        { label: 'Pastas no Sync Hub', val: `${syncFolders} (E2EE/QR)`, icon: 'fa-rotate', cls: 'text-teal-500' },
+                        { label: 'Referências & APIs', val: `${this.ITEMS.length} catalogadas`, icon: 'fa-book-bookmark', cls: 'text-sky-500' }
+                    ];
+                    statsEl.innerHTML = stats.map(s => `
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                            <div class="text-[10px] font-bold text-slate-400 flex items-center gap-1.5">
+                                <i class="fas ${s.icon} ${s.cls}"></i><span>${s.label}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm font-black mt-1 truncate">${s.val}</div>
+                        </div>
+                    `).join('');
+                }
+
+                const tabs = [
+                    { id: 'all', label: `Tudo (${this.ITEMS.length})` },
+                    { id: 'funcoes', label: `Funções (${this.ITEMS.filter(i => i.group === 'funcoes').length})` },
+                    { id: 'repos', label: `Projetos GitHub (${this.ITEMS.filter(i => i.group === 'repos').length})` },
+                    { id: 'libs', label: `Bibliotecas (${this.ITEMS.filter(i => i.group === 'libs').length})` },
+                    { id: 'apis', label: `APIs & Infra (${this.ITEMS.filter(i => i.group === 'apis').length})` }
+                ];
+                if (tabsEl) {
+                    tabsEl.innerHTML = tabs.map(t => {
+                        const active = this.cat === t.id;
+                        return `<button type="button" data-about-cat="${t.id}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${active ? 'accent-bg text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:brightness-95'}">${escapeHtml(t.label)}</button>`;
+                    }).join('');
+                }
+
+                const q = String(this.query || '').trim().toLowerCase();
+                const filtered = this.ITEMS.filter(item => {
+                    if (this.cat !== 'all' && item.group !== this.cat) return false;
+                    if (!q) return true;
+                    const hay = [item.title, item.desc, item.groupLabel, item.badge, ...(item.tags || []), item.url || ''].join(' ').toLowerCase();
+                    return hay.includes(q);
+                });
+
+                if (!filtered.length) {
+                    hostEl.innerHTML = `
+                        <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl p-8 text-center text-xs text-slate-500">
+                            Nenhuma função ou referência encontrada para "<strong>${escapeHtml(this.query)}</strong>".
+                        </div>
+                    `;
+                    return;
+                }
+
+                const groups = [...new Set(filtered.map(i => i.group))];
+                hostEl.innerHTML = groups.map(gKey => {
+                    const list = filtered.filter(i => i.group === gKey);
+                    const gTitle = list[0]?.groupLabel || 'Referências';
+                    return `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-3">
+                            <h3 class="text-sm font-extrabold flex items-center justify-between gap-2">
+                                <span>${escapeHtml(gTitle)}</span>
+                                <span class="text-[11px] font-mono text-slate-400">${list.length} item(ns)</span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${list.map(item => `
+                                    <div class="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between gap-2.5 min-w-0">
+                                        <div class="space-y-1.5 min-w-0">
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-center gap-2 min-w-0">
+                                                    <span class="w-8 h-8 rounded-xl accent-soft-bg accent-text flex items-center justify-center shrink-0">
+                                                        <i class="fas ${escapeHtml(item.icon)} text-xs"></i>
+                                                    </span>
+                                                    <div class="font-extrabold text-xs leading-snug break-words">${escapeHtml(item.title)}</div>
+                                                </div>
+                                                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0">${escapeHtml(item.badge)}</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed break-words">${escapeHtml(item.desc)}</p>
+                                        </div>
+                                        <div class="space-y-2 pt-1 border-t border-slate-200/50 dark:border-slate-700/50">
+                                            <div class="flex flex-wrap gap-1">
+                                                ${(item.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-700/70 text-[9px] font-mono">${escapeHtml(t)}</span>`).join('')}
+                                            </div>
+                                            <div class="flex items-center justify-end gap-2">
+                                                ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-bold hover:brightness-95 inline-flex items-center gap-1"><i class="fas fa-arrow-up-right-from-square text-[9px]"></i><span>Acessar Referência</span></a>` : ''}
+                                                ${item.actionType === 'app' ? `<button type="button" data-about-open-app="${escapeHtml(item.actionTarget)}" class="px-2.5 py-1 rounded-lg accent-bg text-white text-[10px] font-bold hover:brightness-110 transition">${escapeHtml(item.actionLabel || 'Abrir App')}</button>` : ''}
+                                                ${item.actionType === 'tab' ? `<button type="button" data-about-open-tab="${escapeHtml(item.actionTarget)}" class="px-2.5 py-1 rounded-lg accent-bg text-white text-[10px] font-bold hover:brightness-110 transition">${escapeHtml(item.actionLabel || 'Abrir Seção')}</button>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        };
+        window.AboutPage = AboutPage;
+
         function switchTab(tab) {
             if (tab === 'media') {
                 if (!GoogleAuth.isLoggedIn()) {
@@ -17122,7 +17310,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 setHomeSubFilter('archive');
                 return;
             }
-            if (tab !== 'home' && !GoogleAuth.isLoggedIn()) {
+            if (tab !== 'home' && tab !== 'about' && !GoogleAuth.isLoggedIn()) {
                 const sectionNames = {
                     services: 'Apps & Ferramentas',
                     chat: 'Chat Global',
@@ -17153,10 +17341,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
             MediaDeck.syncSidebarLayout();
             if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
 
-            document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat' || tab === 'profile');
+            document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat' || tab === 'profile' || tab === 'about');
             document.getElementById('services-view')?.classList.toggle('hidden', tab !== 'services');
             document.getElementById('chat-view')?.classList.toggle('hidden', tab !== 'chat');
             document.getElementById('profile-view')?.classList.toggle('hidden', tab !== 'profile');
+            document.getElementById('about-view')?.classList.toggle('hidden', tab !== 'about');
 
             if (tab !== 'services') {
                 document.body.classList.remove('awm-body-max');
@@ -17167,6 +17356,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
             if (tab !== 'profile') {
                 const pList = document.getElementById('profile-posts-list');
                 if (pList) pList.innerHTML = '';
+            }
+
+            if (tab === 'about') {
+                AboutPage.render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
             }
 
             if (tab === 'profile') {
@@ -17305,6 +17500,40 @@ Escreva **Markdown** com preview instantâneo e seguro.
             document.getElementById('dropdown-open-saved-btn')?.addEventListener('click', () => {
                 closeUserDropdown();
                 switchTab('saved');
+            });
+            document.getElementById('dropdown-open-about-btn')?.addEventListener('click', () => {
+                closeUserDropdown();
+                switchTab('about');
+            });
+            document.getElementById('about-back-home-btn')?.addEventListener('click', () => {
+                switchTab('home');
+            });
+            document.getElementById('about-search-input')?.addEventListener('input', (e) => {
+                AboutPage.query = e.target.value || '';
+                AboutPage.render();
+            });
+            document.getElementById('about-view')?.addEventListener('click', (e) => {
+                const catBtn = e.target.closest('[data-about-cat]');
+                if (catBtn) {
+                    AboutPage.cat = catBtn.dataset.aboutCat || 'all';
+                    AboutPage.render();
+                    return;
+                }
+                const appBtn = e.target.closest('[data-about-open-app]');
+                if (appBtn) {
+                    const key = appBtn.dataset.aboutOpenApp;
+                    if (!GoogleAuth.isLoggedIn()) {
+                        GoogleAuth.openLoginModal('Entre com o Google para abrir os Apps e Ferramentas.');
+                        return;
+                    }
+                    switchTab('services');
+                    if (key && typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp(key);
+                    return;
+                }
+                const tabBtn = e.target.closest('[data-about-open-tab]');
+                if (tabBtn) {
+                    switchTab(tabBtn.dataset.aboutOpenTab);
+                }
             });
             document.getElementById('profile-open-saved-btn')?.addEventListener('click', () => {
                 switchTab('saved');
@@ -18208,6 +18437,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 localStorage.setItem('societe_family_filter', String(AppState.familyFilterEnabled));
                 FamilyContentFilter.syncUI();
                 renderFeed({ forceReset: true });
+                window.SocieteMessenger?.renderMessagesOnly?.();
+                window.SocieteMessenger?.renderHeaderStatusOnly?.();
                 showToast(
                     AppState.familyFilterEnabled
                         ? 'Filtro Família ativado para todas as publicações.'
@@ -19343,49 +19574,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             });
 
-            // Chat Global
-            document.querySelectorAll('.chat-room-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.chat-room-btn').forEach(b => {
-                        const active = b === btn;
-                        b.className = `chat-room-btn px-2.5 py-1 rounded-lg text-xs font-semibold ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`;
-                    });
-                    initChatRoom(btn.dataset.room);
-                });
-            });
-            document.getElementById('chat-emoji-toggle')?.addEventListener('click', () => {
-                document.getElementById('chat-emoji-bar')?.classList.toggle('hidden');
-            });
-            document.querySelectorAll('.emoji-pick').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const input = document.getElementById('chat-input');
-                    if (input) { input.value += btn.textContent; input.focus(); }
-                });
-            });
-            document.getElementById('chat-form')?.addEventListener('submit', e => {
-                e.preventDefault();
-                if (!GoogleAuth.requireAuth('Para enviar mensagens no chat, faça login com sua conta Google.')) return;
-                const input = document.getElementById('chat-input');
-                const text = input.value.trim();
-                if (!text) return;
-
-                const msgObj = {
-                    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                    author: GoogleAuth.user.name,
-                    avatar: GoogleAuth.user.picture || '',
-                    text,
-                    time: Date.now()
-                };
-
-                if (!AppState.chatHistoryMap[AppState.chatRoom]) AppState.chatHistoryMap[AppState.chatRoom] = [];
-                AppState.chatHistoryMap[AppState.chatRoom].push(msgObj);
-                localStorage.setItem('societe_chat_history', JSON.stringify(AppState.chatHistoryMap));
-                renderChatMessages(AppState.chatRoom);
-
-                SharedRealtimeStore.sendChatMessage(AppState.chatRoom, msgObj);
-                CloudSync.push(false);
-                input.value = '';
-            });
+            // Chat Global & Messenger Unificado gerenciados em assets/societe-messenger.js
+            window.SocieteMessenger?.init?.();
         }
 
         const MarketAssetsManager = {
@@ -21258,7 +21448,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     return;
                 }
                 if (key === 'hpcalc' && typeof HpCalcApp !== 'undefined') { HpCalcApp.render?.(); return; }
-                if (key === 'messenger' && typeof MessengerApp !== 'undefined') { MessengerApp.publishPresence?.(); MessengerApp.renderMessages?.(); return; }
+                if (key === 'messenger' && typeof SocieteMessenger !== 'undefined') { SocieteMessenger.publishPresence?.(); SocieteMessenger.renderMount?.('widget'); return; }
                 if (key === 'checksum' && typeof ChecksumApp !== 'undefined') { ChecksumApp.compare?.(); return; }
                 if (key === 'clt' && typeof CltFinanceApp !== 'undefined') { CltFinanceApp.calculateSalary?.(); CltFinanceApp.calculateLoan?.(); return; }
                 if (key === 'units' && typeof UnitsClockApp !== 'undefined') { UnitsClockApp.updateClocks?.(); UnitsClockApp.updateBand?.(); return; }
@@ -23063,6 +23253,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (document.visibilityState === 'hidden') UserProfileManager.flushPendingSave();
             });
         });
+        window.AppState = AppState;
+        window.FamilyContentFilter = FamilyContentFilter;
+        window.SharedRealtimeStore = SharedRealtimeStore;
+        window.CommunitySync = SharedRealtimeStore;
+        window.CloudSync = CloudSync;
+        window.GoogleAuth = GoogleAuth;
     </script>
     <script src="assets/apps-suite.js?v=20261208"></script>
     <script src="assets/apps-pack-ops.js?v=20261208"></script>
@@ -23074,6 +23270,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/player-resilience.js?v=20261209"></script>
     <script src="assets/cockpit-nav.js?v=20261209"></script>
+    <script src="assets/societe-messenger.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261209"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>
     <script src="assets/societe-ai.js?v=20261209"></script>

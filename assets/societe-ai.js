@@ -600,19 +600,7 @@
                 }
             }
 
-            // Messenger Chat IA
-            const chatForm = document.getElementById('chat-form');
-            const chatSendBtn = chatForm?.querySelector('button[type="submit"]');
-            if (chatForm && chatSendBtn && !document.getElementById('chat-ai-btn')) {
-                const cBtn = document.createElement('button');
-                cBtn.id = 'chat-ai-btn';
-                cBtn.type = 'button';
-                cBtn.title = 'Sugerir ou melhorar mensagem com IA Local';
-                cBtn.className = 'px-2.5 py-2 rounded-2xl bg-violet-600/15 hover:bg-violet-600 text-violet-600 dark:text-violet-300 hover:text-white text-xs font-bold transition shrink-0 flex items-center gap-1';
-                cBtn.innerHTML = `<i class="fas fa-sparkles text-[10px]"></i><span class="hidden sm:inline">IA</span>`;
-                cBtn.addEventListener('click', () => this.suggestChatMessage());
-                chatForm.insertBefore(cBtn, chatSendBtn);
-            }
+            // Messenger Unificado já inclui botão nativo [data-msn-ai] em todos os mounts
 
             // Planilha Office: botão Fórmula IA
             const sheetFormula = document.getElementById('off-sheet-formula');
@@ -672,9 +660,9 @@
         },
 
         suggestChatMessage() {
-            const inp = document.getElementById('chat-input');
+            const inp = window.SocieteMessenger?.getActiveInput?.() || document.querySelector('[data-msn-input]');
             const draft = inp?.value?.trim() || '';
-            const recentMsgs = [...document.querySelectorAll('#chat-messages .chat-msg-text, #chat-messages p')]
+            const recentMsgs = [...document.querySelectorAll('[data-msn-messages] .chat-msg-text')]
                 .slice(-4)
                 .map(el => el.textContent.trim())
                 .filter(Boolean)
@@ -686,11 +674,11 @@
                 presetId: 'translator',
                 prompt: draft
                     ? `Melhore, corrija e deixe mais claro e cordial este rascunho de mensagem em português (responda apenas com o texto final pronto para enviar):\n\n"${draft}"`
-                    : `Sugira uma resposta curta, simpática e útil em português para continuar esta conversa no chat:\n\n${recentMsgs || 'Conversa aberta no chat da comunidade Société.'}`,
+                    : `Sugira uma resposta curta, simpática e útil em português para continuar esta conversa no chat:\n\n${recentMsgs || 'Conversa aberta no Société Messenger.'}`,
                 applyLabel: 'Inserir no Chat',
                 onApply: (txt) => {
                     if (inp) {
-                        inp.value = txt.replace(/^["']|["']$/g, '').slice(0, 300);
+                        inp.value = txt.replace(/^["']|["']$/g, '').slice(0, 500);
                         inp.focus();
                     }
                 },

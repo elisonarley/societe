@@ -78,7 +78,10 @@
             if (typeof window.checkAllServices === 'function') window.checkAllServices();
             if (typeof window.updateSidebarQuickStatus === 'function') window.updateSidebarQuickStatus();
         },
-        messenger: () => window.MessengerApp?.renderMessages?.(),
+        messenger: () => {
+            window.SocieteMessenger?.publishPresence?.();
+            window.SocieteMessenger?.renderMount?.('widget');
+        },
         awslab: () => window.AwsLabApp?.auditIam?.(),
         brutils: () => window.BrasilUtilsApp?.lookupHolidays?.(),
         mermaid: () => window.DiagramasApp?.renderDiagram?.(),

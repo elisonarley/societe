@@ -305,7 +305,7 @@ async function writeCloudState(nextState, req) {
 // SALAS PRIVADAS E2EE (PC <-> SMARTPHONE EM TEMPO REAL VIA QR CODE)
 // =====================================================================
 const roomMemoryStore = new Map(); // roomId -> { data, readAt }
-const ROOM_TTL_MS = 600;
+const ROOM_TTL_MS = 250;
 
 function sanitizeRoomId(raw) {
   const s = String(raw || '').trim();
@@ -345,13 +345,25 @@ function mergeRoomStates(base, incoming, roomId) {
       if (fObj.cipher.length > 600000) return;
       const incUpdated = Number(fObj.updatedAt) || now;
       const incRev = Math.max(1, Math.floor(Number(fObj.rev) || 1));
+      const incHash = clampStr(fObj.hash || '', 80);
       const cur = folders[cleanFid];
+      const curPrev = Array.isArray(cur?.prevHashes) ? cur.prevHashes.map(h => clampStr(h, 80)).filter(Boolean) : [];
+      const inPrev = Array.isArray(fObj.prevHashes) ? fObj.prevHashes.map(h => clampStr(h, 80)).filter(Boolean) : [];
+
+      if (cur && incHash && incHash !== cur.hash && curPrev.includes(incHash)) {
+        return;
+      }
+
       const shouldReplace = !cur
-        || (fObj.hash && fObj.hash !== cur.hash && (incRev > (cur.rev || 0) || (incRev === (cur.rev || 0) && incUpdated >= (cur.updatedAt || 0))));
+        || (incHash && incHash !== cur.hash && (incRev > (cur.rev || 0) || (incRev === (cur.rev || 0) && incUpdated > (cur.updatedAt || 0))));
       if (shouldReplace) {
+        const mergedPrev = [...curPrev, ...inPrev, ...(cur?.hash ? [cur.hash] : [])]
+          .filter((h, idx, arr) => h && h !== incHash && arr.indexOf(h) === idx)
+          .slice(-15);
         folders[cleanFid] = {
           rev: incRev,
-          hash: clampStr(fObj.hash || '', 80),
+          hash: incHash,
+          prevHashes: mergedPrev,
           updatedAt: Math.max(incUpdated, cur?.updatedAt ? cur.updatedAt + 1 : 0),
           updatedBy: clampStr(fObj.updatedBy || 'Dispositivo', 48) || 'Dispositivo',
           cipher: fObj.cipher

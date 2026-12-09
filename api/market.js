@@ -1,4 +1,5 @@
 // Serverless proxy de cotações para ações B3, FIIs, ETFs, índices, moedas e cripto
+import suggestHandler from '../lib/handlers/suggest.js';
 const QUOTE_CACHE_TTL_MS = 60 * 1000; // 60 segundos
 const quoteCache = new Map();
 
@@ -106,6 +107,9 @@ async function fetchSingleQuote(rawInput) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.mode === 'suggest' || String(req.url || '').includes('/suggest')) {
+    return suggestHandler(req, res);
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');

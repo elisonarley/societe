@@ -2,6 +2,7 @@ import dns from 'node:dns';
 import net from 'node:net';
 import tls from 'node:tls';
 import https from 'node:https';
+import proxyIntelHandler from '../lib/handlers/proxy-intel.js';
 
 const IPV4_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/;
 
@@ -222,6 +223,9 @@ function auditSecurityHeaders(headers = {}) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.mode === 'proxy' || String(req.url || '').includes('/proxy-intel')) {
+    return proxyIntelHandler(req, res);
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 'no-store');

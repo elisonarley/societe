@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/proxy-intel", "destination": "/api/inspect-web?mode=proxy" },
+    { "source": "/api/radio-rds", "destination": "/api/radio-browser?mode=rds" },
+    { "source": "/api/suggest", "destination": "/api/market?mode=suggest" }
+  ]
+}

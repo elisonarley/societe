@@ -1,5 +1,6 @@
 // Serverless proxy & fallback catalog (Radio Browser DNS SRV + AlonDrilich/radio-playlists M3U via CDN)
 import dns from 'node:dns/promises';
+import radioRdsHandler from '../lib/handlers/radio-rds.js';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const responseCache = new Map();
@@ -136,6 +137,9 @@ async function fetchGithubPlaylistFallback(endpoint) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.mode === 'rds' || String(req.url || '').includes('/radio-rds')) {
+    return radioRdsHandler(req, res);
+  }
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');

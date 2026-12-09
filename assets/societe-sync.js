@@ -41,7 +41,7 @@
             icon: 'fa-columns',
             storageKeys: ['societe_kanban_v1'],
             btnSelector: '#kb-export-btn',
-            refresh: () => { try { window.KanbanApp?.init?.(); } catch (_) {} }
+            refresh: () => { try { if (window.KanbanApp) { window.KanbanApp.load?.(); window.KanbanApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'notes',
@@ -50,7 +50,7 @@
             icon: 'fa-note-sticky',
             storageKeys: ['societe_notes_v1'],
             btnSelector: '#locamo-export-json-btn',
-            refresh: () => { try { window.LocamoNotesApp?.init?.(); } catch (_) {} }
+            refresh: () => { try { if (window.LocamoNotesApp) { window.LocamoNotesApp.load?.(); window.LocamoNotesApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'expenses',
@@ -59,7 +59,7 @@
             icon: 'fa-wallet',
             storageKeys: ['societe_expenses_v1'],
             btnSelector: '#exp-export-json-btn',
-            refresh: () => { try { window.ExpenseTrackerApp?.init?.(); } catch (_) {} }
+            refresh: () => { try { if (window.ExpenseTrackerApp) { window.ExpenseTrackerApp.load?.(); window.ExpenseTrackerApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'gubbins',
@@ -68,7 +68,7 @@
             icon: 'fa-boxes-stacked',
             storageKeys: ['societe_gubbins_v1'],
             btnSelector: '#gub-export-json-btn',
-            refresh: () => { try { window.GubbinsAssetsApp?.init?.(); } catch (_) {} }
+            refresh: () => { try { if (window.GubbinsAssetsApp) { window.GubbinsAssetsApp.load?.(); window.GubbinsAssetsApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'office_sheets',
@@ -77,7 +77,7 @@
             icon: 'fa-table',
             storageKeys: ['societe_office_sheets_v1'],
             btnSelector: '#off-sheet-xlsx-btn',
-            refresh: () => { try { window.OfficeProApp?.loadState?.(); window.OfficeProApp?.renderSheet?.(); } catch (_) {} }
+            refresh: () => { try { if (window.OfficeProApp) { window.OfficeProApp.loadState?.(); window.OfficeProApp.renderSpreadsheet?.(); } } catch (_) {} }
         },
         {
             id: 'office_doc',
@@ -86,7 +86,7 @@
             icon: 'fa-file-word',
             storageKeys: ['societe_office_doc_v1'],
             btnSelector: '#off-doc-docx-btn',
-            refresh: () => { try { window.OfficeProApp?.loadState?.(); window.OfficeProApp?.loadDocIntoEditor?.(); } catch (_) {} }
+            refresh: () => { try { if (window.OfficeProApp) { window.OfficeProApp.loadState?.(); window.OfficeProApp.renderDocEditor?.(); } } catch (_) {} }
         },
         {
             id: 'ipam',
@@ -95,7 +95,7 @@
             icon: 'fa-network-wired',
             storageKeys: ['societe_ipam_v1'],
             btnSelector: '#sub-netbox-csv-btn',
-            refresh: () => { try { window.IpamPlannerApp?.loadIpam?.(); window.IpamPlannerApp?.renderIpam?.(); } catch (_) {} }
+            refresh: () => { try { if (window.SubnetPlannerApp) { window.SubnetPlannerApp.loadIpam?.(); window.SubnetPlannerApp.renderIpam?.(); } } catch (_) {} }
         },
         {
             id: 'incidents',
@@ -104,16 +104,34 @@
             icon: 'fa-fire-extinguisher',
             storageKeys: ['societe_incidents_v1'],
             btnSelector: '#inc-export-json-btn',
-            refresh: () => { try { window.IncidentOpsApp?.loadState?.(); window.IncidentOpsApp?.render?.(); } catch (_) {} }
+            refresh: () => { try { if (window.IncidentCanvasApp) { window.IncidentCanvasApp.load?.(); window.IncidentCanvasApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'radars',
             name: 'Radares GPS (Cockpit)',
             cat: 'Navegação',
             icon: 'fa-map-location-dot',
-            storageKeys: ['societe_custom_radars_v1', 'societe_nav_prefs_v1'],
+            storageKeys: ['societe_nav_custom_radars_v1', 'societe_nav_prefs_v1'],
             btnSelector: '#nav-clear-custom-btn',
-            refresh: () => { try { window.CockpitNavApp?.loadPrefs?.(); window.CockpitNavApp?.renderCustomMarkers?.(); } catch (_) {} }
+            refresh: () => { try { if (window.CockpitNav) { window.CockpitNav.loadPrefs?.(); window.CockpitNav.renderCustomMarkers?.(); } } catch (_) {} }
+        },
+        {
+            id: 'inventory',
+            name: 'Inventário & Estoque TI',
+            cat: 'Redes & Ops',
+            icon: 'fa-warehouse',
+            storageKeys: ['societe_inventory_v1'],
+            btnSelector: '#inv-export-json-btn',
+            refresh: () => { try { if (window.SingleInventoryApp) { window.SingleInventoryApp.loadData?.(); window.SingleInventoryApp.render?.(); } } catch (_) {} }
+        },
+        {
+            id: 'speedtest',
+            name: 'Speedtest & Histórico',
+            cat: 'Redes & Ops',
+            icon: 'fa-gauge-high',
+            storageKeys: ['societe_speedtest_v1'],
+            btnSelector: '#spd-clear-btn',
+            refresh: () => { try { if (window.SpeedTestApp) { window.SpeedTestApp.loadHistory?.(); window.SpeedTestApp.renderHistory?.(); } } catch (_) {} }
         },
         {
             id: 'whiteboard',
@@ -122,7 +140,7 @@
             icon: 'fa-chalkboard',
             storageKeys: ['societe_whiteboard_v1'],
             btnSelector: '#wb-png-btn',
-            refresh: () => { try { window.WhiteboardApp?.loadState?.(); window.WhiteboardApp?.redraw?.(); } catch (_) {} }
+            refresh: () => { try { if (window.WhiteboardApp) { window.WhiteboardApp.load?.(); window.WhiteboardApp.redraw?.(); } } catch (_) {} }
         },
         {
             id: 'pomodoro',
@@ -131,16 +149,16 @@
             icon: 'fa-stopwatch',
             storageKeys: ['societe_pomodoro_v1'],
             btnSelector: '#pom-start-btn',
-            refresh: () => { try { window.PomodoroStudioApp?.loadState?.(); window.PomodoroStudioApp?.renderHistory?.(); } catch (_) {} }
+            refresh: () => { try { if (window.PomodoroApp) { window.PomodoroApp.load?.(); window.PomodoroApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'webllm',
             name: 'IA Local (Pre-sets & Chat)',
             cat: 'IA Local',
             icon: 'fa-brain',
-            storageKeys: ['societe_webllm_cfg_v1', 'societe_webllm_history_v1'],
+            storageKeys: ['societe_webllm_cfg_v1', 'societe_webllm_chat_v1'],
             btnSelector: '#webllm-clear-chat-btn',
-            refresh: () => { try { window.WebLLMApp?.loadPersisted?.(); window.WebLLMApp?.render?.(); } catch (_) {} }
+            refresh: () => { try { if (window.WebLLMApp) { window.WebLLMApp.loadPersisted?.(); window.WebLLMApp.render?.(); } } catch (_) {} }
         },
         {
             id: 'windows',
@@ -149,7 +167,7 @@
             icon: 'fa-window-restore',
             storageKeys: ['societe_app_wm_v2'],
             btnSelector: null,
-            refresh: () => { try { window.AppWindowManager?.loadState?.(); window.AppWindowManager?.renderSidebars?.(); } catch (_) {} }
+            refresh: () => { try { if (window.AppWindowManager) { window.AppWindowManager.loadState?.(); window.AppWindowManager.renderSidebars?.(); } } catch (_) {} }
         }
     ];
 
@@ -280,6 +298,16 @@
         return new Date(ts).toLocaleDateString('pt-BR');
     }
 
+    const QR_LIB_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+
+    function randomToken(len = 16) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+        const arr = new Uint8Array(len);
+        if (window.crypto?.getRandomValues) window.crypto.getRandomValues(arr);
+        else for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.from(arr, b => chars[b % chars.length]).join('');
+    }
+
     const SocieteSync = {
         initialized: false,
         activeTab: 'folders', // folders | peers | conflicts | settings
@@ -293,23 +321,37 @@
             autoDrive: false,
             lastDriveSyncAt: 0,
             lastFolderSyncAt: 0,
+            room: {
+                active: false,
+                roomId: '',
+                roomKey: '',
+                pairedAt: 0,
+                lastPullAt: 0
+            },
             enabledFolders: {}, // folderId -> bool
             folders: {} // folderId -> { rev, hash, lastSyncedHash, updatedAt, sizeBytes, updatedBy }
         },
         conflicts: [], // { id, folderId, folderName, deviceName, ts, hash, rawData, preview }
         logs: [], // { ts, type, text }
-        peers: new Map(), // peerKey -> { id, name, kind: 'tab'|'webrtc', status, lastSeen, pc, dc, manifest }
+        peers: new Map(), // peerKey -> { id, name, kind: 'tab'|'webrtc'|'room', status, lastSeen, pc, dc, manifest }
+        roomSignalsSeen: new Set(),
         localDirHandle: null,
         localDirName: '',
         bc: null,
         watchTimer: null,
         folderTimer: null,
+        roomTimer: null,
+        roomPollBusy: false,
         driveDebounceTimer: null,
         _p2pPendingOffer: null,
         _p2pLastAnswerToken: '',
         _p2pLastOfferToken: '',
         _isApplyingRemote: false,
         _injectObserver: null,
+        _storageDebouncedTimer: null,
+        _qrStream: null,
+        _qrScanTimer: null,
+        _qrScanning: false,
 
         loadMeta() {
             try {
@@ -327,6 +369,9 @@
             if (!this.meta.deviceName) {
                 const isMob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
                 this.meta.deviceName = isMob ? 'Société-Mobile' : 'Société-Desktop';
+            }
+            if (!this.meta.room || typeof this.meta.room !== 'object') {
+                this.meta.room = { active: false, roomId: '', roomKey: '', pairedAt: 0, lastPullAt: 0 };
             }
             if (!this.meta.enabledFolders || typeof this.meta.enabledFolders !== 'object') {
                 this.meta.enabledFolders = {};
@@ -423,6 +468,9 @@
                         this.syncWithLocalFolder({ silent: true, specificIds: changedIds }).catch(() => {});
                     }
                     this.pushChangedToWebRtcPeers(changedIds);
+                    if (this.meta.room?.active && this.meta.room.roomId) {
+                        this.syncRoomPush(changedIds).catch(() => {});
+                    }
                     if (this.meta.autoDrive && window.GoogleDriveManager?.hasValidToken?.(false)) {
                         this.scheduleAutoDriveSync();
                     }
@@ -1270,6 +1318,471 @@
             notify('Loopback WebRTC DataChannel conectado com sucesso!', 'success');
         },
 
+        // ---------- TRANSPORTE 5: SALA EM TEMPO REAL E2EE + QR CODE (PC <-> SMARTPHONE) ----------
+        async ensureQrLib() {
+            if (typeof window.qrcode === 'function') return true;
+            if (this._qrLibPromise) return this._qrLibPromise;
+            this._qrLibPromise = new Promise((resolve) => {
+                const s = document.createElement('script');
+                s.src = QR_LIB_URL;
+                s.async = true;
+                s.onload = () => resolve(typeof window.qrcode === 'function');
+                s.onerror = () => resolve(false);
+                document.head.appendChild(s);
+            });
+            return this._qrLibPromise;
+        },
+
+        buildQrSvg(text) {
+            if (!text || typeof window.qrcode !== 'function') return '';
+            try {
+                const qr = window.qrcode(0, 'M');
+                qr.addData(text);
+                qr.make();
+                return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+            } catch (_) {
+                return '';
+            }
+        },
+
+        getRoomPairingUrl() {
+            const r = this.meta.room;
+            if (!r?.active || !r.roomId || !r.roomKey) return '';
+            const base = `${window.location.origin}${window.location.pathname}`;
+            return `${base}#syncRoom=${encodeURIComponent(r.roomId)}&k=${encodeURIComponent(r.roomKey)}`;
+        },
+
+        getRoomShortCode() {
+            const r = this.meta.room;
+            if (!r?.active || !r.roomId || !r.roomKey) return '';
+            return `${r.roomId}:${r.roomKey}`;
+        },
+
+        parsePairingInput(raw) {
+            const clean = String(raw || '').trim();
+            if (!clean) return null;
+            // Suporta URL completa com #syncRoom=...&k=... ou ?syncRoom=...&k=...
+            try {
+                if (clean.includes('syncRoom=')) {
+                    const part = clean.includes('#') ? clean.split('#')[1] : (clean.includes('?') ? clean.split('?')[1] : clean);
+                    const params = new URLSearchParams(part);
+                    const roomId = (params.get('syncRoom') || '').trim();
+                    const roomKey = (params.get('k') || '').trim();
+                    if (/^[a-zA-Z0-9_-]{6,40}$/.test(roomId) && roomKey.length >= 8) {
+                        return { roomId, roomKey };
+                    }
+                }
+            } catch (_) {}
+            // Suporta código curto ROOMID:KEY
+            if (clean.includes(':')) {
+                const [rId, rKey] = clean.split(':').map(s => s.trim());
+                if (/^[a-zA-Z0-9_-]{6,40}$/.test(rId) && rKey && rKey.length >= 8) {
+                    return { roomId: rId, roomKey: rKey };
+                }
+            }
+            return null;
+        },
+
+        async createSyncRoom() {
+            const roomId = `RM_${randomToken(10)}`;
+            const roomKey = randomToken(24);
+            this.meta.room = {
+                active: true,
+                roomId,
+                roomKey,
+                pairedAt: Date.now(),
+                lastPullAt: 0
+            };
+            this.roomSignalsSeen.clear();
+            this.saveMeta();
+            await this.ensureQrLib();
+            this.startRoomRealtime();
+            await this.scanFolders({ triggerAutoTargets: false });
+            await this.syncRoomPush(null, true);
+            this.addLog(`Sala QR em tempo real criada (${roomId})`, 'sync');
+            notify('QR Code gerado! Escaneie no smartphone para sincronizar em tempo real.', 'success');
+            this.render();
+            return this.meta.room;
+        },
+
+        async joinSyncRoom(roomId, roomKey, { openTab = false } = {}) {
+            if (!/^[a-zA-Z0-9_-]{6,40}$/.test(String(roomId || '')) || String(roomKey || '').length < 8) {
+                throw new Error('Código/QR da Sala inválido.');
+            }
+            this.meta.room = {
+                active: true,
+                roomId: String(roomId).trim(),
+                roomKey: String(roomKey).trim(),
+                pairedAt: Date.now(),
+                lastPullAt: 0
+            };
+            this.roomSignalsSeen.clear();
+            this.saveMeta();
+            await this.ensureQrLib();
+            this.startRoomRealtime();
+            await this.syncRoomPull(true);
+            await this.syncRoomPush(null, false);
+            this.addLog(`Conectado em tempo real à Sala ${roomId}`, 'sync');
+            notify('Dispositivo pareado! Sincronização em tempo real ativa.', 'success');
+            if (openTab) this.activeTab = 'peers';
+            this.render();
+        },
+
+        leaveSyncRoom() {
+            if (this.roomTimer) { clearInterval(this.roomTimer); this.roomTimer = null; }
+            this.stopQrScanner();
+            this.meta.room = { active: false, roomId: '', roomKey: '', pairedAt: 0, lastPullAt: 0 };
+            this.roomSignalsSeen.clear();
+            for (const [k, p] of [...this.peers.entries()]) {
+                if (p.kind === 'room') this.peers.delete(k);
+            }
+            this.saveMeta();
+            this.addLog('Sala em tempo real desconectada', 'sync');
+            notify('Sala desconectada.', 'info');
+            this.render();
+        },
+
+        checkUrlPairingHash() {
+            try {
+                const rawHash = (window.location.hash || '').replace(/^#/, '');
+                const rawSearch = (window.location.search || '').replace(/^\?/, '');
+                const parsed = this.parsePairingInput(rawHash) || this.parsePairingInput(rawSearch);
+                if (!parsed) return false;
+                // Remove token sensível da URL imediatamente
+                try {
+                    const cleanUrl = `${window.location.pathname}${rawHash.includes('syncRoom=') ? '' : window.location.hash}`;
+                    window.history.replaceState(null, '', cleanUrl || '/');
+                } catch (_) {}
+                this.joinSyncRoom(parsed.roomId, parsed.roomKey, { openTab: true }).catch(() => {});
+                return true;
+            } catch (_) {
+                return false;
+            }
+        },
+
+        async syncRoomPush(specificIds = null, includeAllIfEmpty = false) {
+            const room = this.meta.room;
+            if (!room?.active || !room.roomId || !room.roomKey) return false;
+
+            await this.scanFolders({ triggerAutoTargets: false });
+            const ids = Array.isArray(specificIds) && specificIds.length
+                ? specificIds
+                : FOLDER_CATALOG.filter(f => this.meta.enabledFolders[f.id]).map(f => f.id);
+
+            const foldersPayload = {};
+            for (const id of ids) {
+                if (!this.meta.enabledFolders[id]) continue;
+                const data = this.readFolderData(id);
+                if (!data || data.empty) continue;
+                const st = this.meta.folders[id] || {};
+                const plain = JSON.stringify({
+                    folderId: id,
+                    rev: st.rev || 1,
+                    hash: st.hash,
+                    updatedAt: st.updatedAt || Date.now(),
+                    updatedBy: this.meta.deviceName,
+                    entries: data.entries
+                });
+                const cipher = await encryptPayloadIfNeeded(plain, room.roomKey);
+                foldersPayload[id] = {
+                    rev: st.rev || 1,
+                    hash: st.hash,
+                    updatedAt: st.updatedAt || Date.now(),
+                    updatedBy: this.meta.deviceName,
+                    cipher
+                };
+            }
+
+            if (!includeAllIfEmpty && !Object.keys(foldersPayload).length && specificIds) {
+                return false;
+            }
+
+            const body = {
+                devices: {
+                    [this.meta.deviceId]: {
+                        id: this.meta.deviceId,
+                        name: this.meta.deviceName,
+                        lastSeen: Date.now()
+                    }
+                },
+                folders: foldersPayload
+            };
+
+            const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (json?.ok && json.room) {
+                await this.ingestRoomSnapshot(json.room);
+            }
+            return true;
+        },
+
+        async syncRoomPull(force = false) {
+            const room = this.meta.room;
+            if (!room?.active || !room.roomId || !room.roomKey || this.roomPollBusy) return false;
+            this.roomPollBusy = true;
+            try {
+                const res = await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}${force ? '&force=1' : ''}&_=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                if (!res.ok) return false;
+                const json = await res.json();
+                if (json?.ok && json.room) {
+                    this.meta.room.lastPullAt = Date.now();
+                    await this.ingestRoomSnapshot(json.room);
+                    return true;
+                }
+            } catch (_) {
+            } finally {
+                this.roomPollBusy = false;
+            }
+            return false;
+        },
+
+        async ingestRoomSnapshot(roomData) {
+            if (!roomData || typeof roomData !== 'object') return;
+            const room = this.meta.room;
+
+            // Atualiza presença dos dispositivos conectados na sala
+            if (roomData.devices && typeof roomData.devices === 'object') {
+                Object.values(roomData.devices).forEach(dev => {
+                    if (!dev?.id || dev.id === this.meta.deviceId) return;
+                    const pKey = `room_${dev.id}`;
+                    const online = (Date.now() - Number(dev.lastSeen || 0)) < 45000;
+                    this.peers.set(pKey, {
+                        id: dev.id,
+                        name: `${dev.name || 'Dispositivo'} (Sala QR)`,
+                        kind: 'room',
+                        status: online ? 'online' : 'recent',
+                        lastSeen: Number(dev.lastSeen || Date.now())
+                    });
+                });
+            }
+
+            // Aplica pastas atualizadas
+            let updatedAny = false;
+            if (roomData.folders && typeof roomData.folders === 'object' && room?.roomKey) {
+                for (const [fid, remoteMeta] of Object.entries(roomData.folders)) {
+                    if (!this.meta.enabledFolders[fid]) continue;
+                    const localHash = this.meta.folders[fid]?.hash || '';
+                    if (remoteMeta.hash && remoteMeta.hash === localHash) {
+                        if (this.meta.folders[fid] && this.meta.folders[fid].lastSyncedHash !== localHash) {
+                            this.meta.folders[fid].lastSyncedHash = localHash;
+                            this.saveMeta();
+                        }
+                        continue;
+                    }
+                    if (!remoteMeta.cipher) continue;
+                    try {
+                        const plain = await decryptPayloadIfNeeded(remoteMeta.cipher, room.roomKey);
+                        const folderObj = JSON.parse(plain);
+                        const applyRes = await this.applyIncomingFolder(fid, folderObj, remoteMeta.updatedBy || 'Sala QR');
+                        if (applyRes.status === 'updated' || applyRes.status === 'conflict_remote_kept') {
+                            updatedAny = true;
+                        }
+                    } catch (_) {}
+                }
+            }
+
+            // Sinalização WebRTC automática na sala (P2P < 50ms quando suportado pelo NAT)
+            if (Array.isArray(roomData.signals) && room?.roomKey) {
+                await this.handleRoomWebRtcSignals(roomData.signals, roomData.devices || {});
+            }
+
+            if (updatedAny) {
+                this.render();
+                this.refreshInjectedBadges();
+            } else if (this.activeTab === 'peers' || document.getElementById('sync-room-devices-list')) {
+                this.renderStatusBadges();
+            }
+        },
+
+        async handleRoomWebRtcSignals(signals, devices) {
+            if (typeof RTCPeerConnection === 'undefined') return;
+            const room = this.meta.room;
+            if (!room?.active) return;
+
+            for (const sig of signals) {
+                if (!sig?.id || sig.from === this.meta.deviceId || this.roomSignalsSeen.has(sig.id)) continue;
+                if (sig.to !== 'all' && sig.to !== this.meta.deviceId) continue;
+                this.roomSignalsSeen.add(sig.id);
+
+                try {
+                    const plain = await decryptPayloadIfNeeded(sig.payload, room.roomKey);
+                    const msg = JSON.parse(plain);
+                    const rtcKey = `room_rtc_${sig.from}`;
+                    if (sig.type === 'offer' && msg?.sdp) {
+                        const pc = new RTCPeerConnection(this.buildRtcConfig());
+                        pc.ondatachannel = (ev) => {
+                            this.setupDataChannel(rtcKey, pc, ev.channel, `${msg.name || 'Dispositivo'} (P2P Direto)`);
+                        };
+                        await pc.setRemoteDescription(msg.sdp);
+                        const ans = await pc.createAnswer();
+                        await pc.setLocalDescription(ans);
+                        await this.waitForIceComplete(pc, 2500);
+                        const ansPayload = await encryptPayloadIfNeeded(JSON.stringify({
+                            name: this.meta.deviceName,
+                            sdp: pc.localDescription
+                        }), room.roomKey);
+                        await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                signals: [{
+                                    id: `ans_${this.meta.deviceId}_${sig.from}_${Date.now().toString(36)}`,
+                                    from: this.meta.deviceId,
+                                    to: sig.from,
+                                    type: 'answer',
+                                    payload: ansPayload,
+                                    ts: Date.now()
+                                }]
+                            })
+                        });
+                    } else if (sig.type === 'answer' && msg?.sdp) {
+                        const existing = this._roomRtcPending?.get(sig.from);
+                        if (existing?.pc && existing.pc.signalingState === 'have-local-offer') {
+                            await existing.pc.setRemoteDescription(msg.sdp);
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // Dispositivo com ID lexicograficamente menor inicia oferta P2P automática se ainda não conectado
+            this._roomRtcPending = this._roomRtcPending || new Map();
+            const remoteIds = Object.keys(devices).filter(id => id !== this.meta.deviceId && (Date.now() - (devices[id]?.lastSeen || 0)) < 45000);
+            for (const remoteId of remoteIds) {
+                if (this.meta.deviceId >= remoteId) continue;
+                const rtcKey = `room_rtc_${remoteId}`;
+                const curPeer = this.peers.get(rtcKey);
+                if (curPeer && (curPeer.status === 'connected' || curPeer.status === 'connecting')) continue;
+                if (this._roomRtcPending.has(remoteId)) continue;
+
+                const pc = new RTCPeerConnection(this.buildRtcConfig());
+                const dc = pc.createDataChannel('societe-syncthing', { ordered: true });
+                this.setupDataChannel(rtcKey, pc, dc, `${devices[remoteId]?.name || 'Dispositivo'} (P2P Direto)`);
+                this._roomRtcPending.set(remoteId, { pc, ts: Date.now() });
+                try {
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    await this.waitForIceComplete(pc, 2500);
+                    const offerPayload = await encryptPayloadIfNeeded(JSON.stringify({
+                        name: this.meta.deviceName,
+                        sdp: pc.localDescription
+                    }), room.roomKey);
+                    await fetch(`/api/sync?room=${encodeURIComponent(room.roomId)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            signals: [{
+                                id: `off_${this.meta.deviceId}_${remoteId}`,
+                                from: this.meta.deviceId,
+                                to: remoteId,
+                                type: 'offer',
+                                payload: offerPayload,
+                                ts: Date.now()
+                            }]
+                        })
+                    });
+                } catch (_) {}
+            }
+        },
+
+        startRoomRealtime() {
+            if (this.roomTimer) clearInterval(this.roomTimer);
+            if (!this.meta.room?.active || !this.meta.room.roomId) return;
+
+            // Anuncia presença e puxa a cada 2s em segundo plano enquanto a aba está visível
+            let heartbeatCounter = 0;
+            this.roomTimer = setInterval(() => {
+                if (!this.meta.room?.active || document.hidden) return;
+                heartbeatCounter++;
+                if (heartbeatCounter % 10 === 0) {
+                    this.syncRoomPush([], true).catch(() => {});
+                } else {
+                    this.syncRoomPull(false).catch(() => {});
+                }
+            }, 2000);
+        },
+
+        async startQrScanner() {
+            const box = document.getElementById('sync-qr-scanner-box');
+            const video = document.getElementById('sync-qr-video');
+            const msgEl = document.getElementById('sync-qr-scanner-msg');
+            if (!navigator.mediaDevices?.getUserMedia) {
+                notify('Câmera indisponível neste navegador. Use a câmera nativa do celular no QR Code do PC ou cole o código.', 'warning');
+                return;
+            }
+            if (box) box.classList.remove('hidden');
+            try {
+                this._qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                if (video) {
+                    video.srcObject = this._qrStream;
+                    await video.play();
+                }
+                if (typeof window.BarcodeDetector !== 'function') {
+                    if (msgEl) msgEl.textContent = 'Câmera ativa, mas este navegador não tem BarcodeDetector nativo. Aponte o app Câmera do celular para o QR Code ou cole o código ao lado.';
+                    return;
+                }
+                const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                if (msgEl) msgEl.textContent = 'Aponte a câmera para o QR Code exibido no PC...';
+                this._qrScanning = true;
+                const tick = async () => {
+                    if (!this._qrScanning || !video || video.readyState < 2) return;
+                    try {
+                        const codes = await detector.detect(video);
+                        if (codes?.length) {
+                            const val = codes[0].rawValue || '';
+                            const parsed = this.parsePairingInput(val);
+                            if (parsed) {
+                                this.stopQrScanner();
+                                await this.joinSyncRoom(parsed.roomId, parsed.roomKey, { openTab: true });
+                                return;
+                            }
+                        }
+                    } catch (_) {}
+                    if (this._qrScanning) this._qrScanTimer = setTimeout(tick, 280);
+                };
+                this._qrScanTimer = setTimeout(tick, 300);
+            } catch (err) {
+                if (msgEl) msgEl.textContent = `Câmera bloqueada (${err?.message || 'permissão negada'}). Aponte o app Câmera do celular ou cole o código.`;
+            }
+        },
+
+        stopQrScanner() {
+            this._qrScanning = false;
+            if (this._qrScanTimer) { clearTimeout(this._qrScanTimer); this._qrScanTimer = null; }
+            if (this._qrStream) {
+                try { this._qrStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                this._qrStream = null;
+            }
+            const video = document.getElementById('sync-qr-video');
+            if (video) video.srcObject = null;
+            document.getElementById('sync-qr-scanner-box')?.classList.add('hidden');
+        },
+
+        hookStorageWrites() {
+            if (this._storageHooked || typeof Storage === 'undefined') return;
+            this._storageHooked = true;
+            const tracked = new Set(FOLDER_CATALOG.flatMap(f => f.storageKeys));
+            const self = this;
+            const origSet = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {
+                origSet.call(this, key, value);
+                if (this === window.localStorage && tracked.has(key) && !self._isApplyingRemote) {
+                    clearTimeout(self._storageDebouncedTimer);
+                    self._storageDebouncedTimer = setTimeout(() => {
+                        self.scanFolders({ triggerAutoTargets: true });
+                    }, 120);
+                }
+            };
+        },
+
         // ---------- SINCRONIZAÇÃO GERAL & BOTÕES NOS APPS ----------
         async syncAll(specificFolderId = null) {
             const ids = specificFolderId ? [specificFolderId] : null;
@@ -1277,10 +1790,15 @@
             this.broadcastFolders(ids);
             this.pushChangedToWebRtcPeers(ids || FOLDER_CATALOG.filter(f => this.meta.enabledFolders[f.id]).map(f => f.id));
 
-            let usedTransport = 'Multi-aba (BroadcastChannel)';
+            let usedTransport = 'Multi-aba';
+            if (this.meta.room?.active && this.meta.room.roomId) {
+                await this.syncRoomPull(true).catch(() => {});
+                await this.syncRoomPush(ids, true).catch(() => {});
+                usedTransport = `Sala QR Tempo Real (${this.meta.room.roomId})`;
+            }
             if (this.localDirHandle) {
                 await this.syncWithLocalFolder({ silent: true, specificIds: ids });
-                usedTransport = `Pasta "${this.localDirName}"`;
+                usedTransport += ` + Pasta "${this.localDirName}"`;
             }
             if (window.GoogleDriveManager?.hasValidToken?.(false)) {
                 await this.syncWithGoogleDrive({ silent: true });
@@ -1349,13 +1867,14 @@
             const totalEnabled = FOLDER_CATALOG.filter(f => this.meta.enabledFolders[f.id]).length;
             const conflictCnt = this.conflicts.length;
             const peerCnt = [...this.peers.values()].filter(p => p.status === 'online' || p.status === 'connected').length;
+            const roomActive = Boolean(this.meta.room?.active && this.meta.room.roomId);
 
             const sumEl = document.getElementById('sync-summary-pill');
             if (sumEl) {
                 sumEl.textContent = conflictCnt
                     ? `${conflictCnt} conflito(s) · ${totalEnabled} pastas`
-                    : `${totalEnabled} pastas monitoradas`;
-                sumEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${conflictCnt ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'}`;
+                    : (roomActive ? `Tempo Real (${this.meta.room.roomId})` : `${totalEnabled} pastas monitoradas`);
+                sumEl.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${conflictCnt ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300' : (roomActive ? 'bg-teal-500/20 text-teal-600 dark:text-teal-300' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400')}`;
             }
             const dirEl = document.getElementById('sync-dir-pill');
             if (dirEl) {
@@ -1383,11 +1902,33 @@
             const host = document.getElementById('sync-panel-host');
             if (!host) return;
 
+            const roomActive = Boolean(this.meta.room?.active && this.meta.room.roomId);
+            const pairingUrl = this.getRoomPairingUrl();
+
             if (this.activeTab === 'folders') {
                 const hasFsApi = typeof window.showDirectoryPicker === 'function';
                 const driveReady = Boolean(window.GoogleDriveManager?.hasValidToken?.(false));
                 host.innerHTML = `
                     <div class="space-y-3 min-w-0">
+                        <div class="p-3 rounded-2xl border ${roomActive ? 'border-teal-500/40 bg-teal-500/10' : 'border-violet-500/30 bg-gradient-to-r from-teal-500/10 via-transparent to-sky-500/10'} flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl ${roomActive ? 'bg-teal-600 text-white' : 'bg-teal-500/15 text-teal-600 dark:text-teal-300'} flex items-center justify-center shrink-0"><i class="fas fa-qrcode text-sm"></i></span>
+                                <div class="min-w-0">
+                                    <div class="font-extrabold truncate">${roomActive ? `Tempo Real PC ↔ Celular Ativo (${esc(this.meta.room.roomId)})` : 'Sincronizar PC ↔ Celular via QR Code'}</div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${roomActive ? `Criptografado AES-256-GCM · Última verificação ${timeAgoPt(this.meta.room.lastPullAt)}` : 'Gere o QR Code no PC e escaneie com a câmera do smartphone.'}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                                ${roomActive ? `
+                                    <button id="sync-show-qr-tab-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-teal-600 text-white text-[11px] font-bold hover:brightness-110 transition"><i class="fas fa-qrcode mr-1"></i>Ver QR Code</button>
+                                    <button id="sync-room-sync-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold"><i class="fas fa-rotate mr-1"></i>Sync Sala</button>
+                                ` : `
+                                    <button id="sync-room-create-btn" type="button" class="px-2.5 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110 transition"><i class="fas fa-qrcode mr-1"></i>Gerar QR Code</button>
+                                    <button id="sync-show-qr-tab-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold"><i class="fas fa-camera mr-1"></i>Escanear</button>
+                                `}
+                            </div>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                             <button id="sync-now-all-btn" type="button" class="px-3 py-2.5 rounded-2xl accent-bg text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:brightness-110 transition">
                                 <i class="fas fa-rotate"></i><span>Sincronizar Tudo</span>
@@ -1447,8 +1988,72 @@
                 `;
             } else if (this.activeTab === 'peers') {
                 const peerList = [...this.peers.values()];
+                const qrSvg = roomActive ? this.buildQrSvg(pairingUrl) : '';
+                if (roomActive && !qrSvg) {
+                    this.ensureQrLib().then((ok) => {
+                        if (!ok) return;
+                        const box = document.getElementById('sync-qr-box');
+                        if (box) box.innerHTML = this.buildQrSvg(this.getRoomPairingUrl()) || '<span class="text-[10px] text-slate-400">Copie o link abaixo</span>';
+                    });
+                }
                 host.innerHTML = `
                     <div class="space-y-3 text-xs min-w-0">
+                        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-teal-500/10 via-transparent to-sky-500/10 border border-teal-500/30 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <div class="font-extrabold text-sm flex items-center gap-1.5"><i class="fas fa-qrcode text-teal-500"></i><span>Pareamento Instantâneo PC ↔ Celular (Tempo Real)</span></div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Escaneie o QR Code com a câmera do smartphone ou cole o código para sincronizar Kanban e apps em tempo real (E2EE).</div>
+                                </div>
+                                ${roomActive ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">Sala Ativa</span>` : ''}
+                            </div>
+
+                            ${roomActive ? `
+                                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-3 items-center">
+                                    <div id="sync-qr-box" class="w-[164px] h-[164px] mx-auto p-2 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center overflow-hidden">
+                                        ${qrSvg || '<span class="text-[10px] text-slate-500 text-center">Gerando QR Code...</span>'}
+                                    </div>
+                                    <div class="space-y-2 min-w-0">
+                                        <div class="text-[11px]">Aponte a <strong>Câmera do Celular</strong> para este QR Code para conectar instantaneamente, ou envie o link/código abaixo:</div>
+                                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px] truncate">${esc(this.getRoomShortCode())}</div>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button id="sync-room-copy-url-btn" type="button" class="px-2.5 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110">Copiar Link QR</button>
+                                            <button id="sync-room-copy-code-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold">Copiar Código</button>
+                                            <button id="sync-room-sync-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Sync Agora</button>
+                                            <button id="sync-room-leave-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-[11px] font-bold">Desconectar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div class="p-3 rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                                        <div class="font-bold">1. Estou no PC (Gerar QR)</div>
+                                        <p class="text-[10px] text-slate-400">Cria uma sala criptografada AES-256-GCM com QR Code para seu celular escanear.</p>
+                                        <button id="sync-room-create-btn" type="button" class="w-full px-3 py-2 rounded-xl accent-bg text-white font-bold text-[11px] hover:brightness-110 transition">
+                                            <i class="fas fa-qrcode mr-1"></i>Gerar QR Code da Sala
+                                        </button>
+                                    </div>
+                                    <div class="p-3 rounded-2xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
+                                        <div class="font-bold">2. Estou no Celular (Conectar)</div>
+                                        <button id="sync-qr-scan-btn" type="button" class="w-full px-3 py-2 rounded-xl bg-teal-600 text-white font-bold text-[11px] hover:brightness-110 transition">
+                                            <i class="fas fa-camera mr-1"></i>Escanear QR Code com Câmera
+                                        </button>
+                                        <div class="flex gap-1.5">
+                                            <input id="sync-room-join-input" type="text" placeholder="Ou cole link/código RM_...:CHAVE" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+                                            <button id="sync-room-join-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold shrink-0">Entrar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `}
+
+                            <div id="sync-qr-scanner-box" class="hidden p-3 rounded-2xl bg-slate-950 text-white space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span id="sync-qr-scanner-msg" class="text-[11px] font-bold">Iniciando câmera...</span>
+                                    <button id="sync-qr-scan-stop-btn" type="button" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Fechar Câmera</button>
+                                </div>
+                                <video id="sync-qr-video" playsinline muted class="w-full max-h-56 rounded-xl bg-black object-cover"></video>
+                            </div>
+                        </div>
+
                         <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="text-[10px] uppercase font-bold text-slate-400">Meu Device ID (Syncthing Style)</div>
@@ -1461,9 +2066,26 @@
                             </div>
                         </div>
 
-                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5">
-                            <div class="font-extrabold">Pareamento Direto P2P (WebRTC DataChannel · Zero Nuvem)</div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div class="space-y-2">
+                            <div class="font-extrabold">Nós &amp; Dispositivos Detectados (${peerList.length})</div>
+                            ${peerList.length === 0 ? `
+                                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 text-center text-[11px] text-slate-400">
+                                    Nenhum outro dispositivo detectado ainda. Gere ou escaneie o QR Code acima.
+                                </div>
+                            ` : peerList.map(p => `
+                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold truncate">${esc(p.name)}</div>
+                                        <div class="text-[10px] font-mono text-slate-400 truncate">${esc(p.id)} · ${p.kind.toUpperCase()} · ${timeAgoPt(p.lastSeen)}</div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'connected' || p.status === 'online' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'}">${esc(p.status)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <details class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70">
+                            <summary class="font-extrabold cursor-pointer">Pareamento Manual Offline P2P (WebRTC Token SYNC1/ANS1)</summary>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2.5">
                                 <div class="space-y-1.5">
                                     <button id="sync-p2p-offer-btn" type="button" class="w-full px-3 py-2 rounded-xl accent-bg text-white font-bold text-[11px] hover:brightness-110 transition">1. Criar Convite P2P (Dispositivo A)</button>
                                     <textarea id="sync-p2p-offer-out" rows="2" readonly placeholder="Clique acima para gerar o código SYNC1:..." class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">${esc(this._p2pLastOfferToken)}</textarea>
@@ -1480,24 +2102,7 @@
                                     <textarea id="sync-p2p-answer-out" rows="2" readonly placeholder="Aqui aparecerá o código ANS1:... para devolver ao Dispositivo A" class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">${esc(this._p2pLastAnswerToken)}</textarea>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="space-y-2">
-                            <div class="font-extrabold">Nós &amp; Dispositivos Detectados (${peerList.length})</div>
-                            ${peerList.length === 0 ? `
-                                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 text-center text-[11px] text-slate-400">
-                                    Nenhum outro nó ativo no momento. Abra outra aba ou pareie via P2P WebRTC acima.
-                                </div>
-                            ` : peerList.map(p => `
-                                <div class="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="font-bold truncate">${esc(p.name)}</div>
-                                        <div class="text-[10px] font-mono text-slate-400 truncate">${esc(p.id)} · ${p.kind.toUpperCase()} · ${timeAgoPt(p.lastSeen)}</div>
-                                    </div>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'connected' || p.status === 'online' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'}">${esc(p.status)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
+                        </details>
                     </div>
                 `;
             } else if (this.activeTab === 'conflicts') {
@@ -1550,7 +2155,7 @@
                                 <input id="sync-cfg-devname" type="text" value="${esc(this.meta.deviceName)}" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
                             </div>
                             <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
-                                <label class="block font-bold">Senha Mestra AES-256-GCM (E2EE Opcional)</label>
+                                <label class="block font-bold">Senha Mestra AES-256-GCM (E2EE Cofres/Pasta)</label>
                                 <input id="sync-cfg-pass" type="password" value="${esc(this.meta.passphrase)}" placeholder="Deixe vazio para JSON aberto" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
                             </div>
                         </div>
@@ -1590,6 +2195,7 @@
                     const tabBtn = e.target.closest('[data-sync-tab]');
                     if (tabBtn) {
                         this.activeTab = tabBtn.dataset.syncTab;
+                        if (this.activeTab !== 'peers') this.stopQrScanner();
                         this.render();
                         return;
                     }
@@ -1598,6 +2204,55 @@
                         await this.syncAll(oneBtn.dataset.syncOne);
                         return;
                     }
+                    if (e.target.closest('#sync-show-qr-tab-btn')) {
+                        this.activeTab = 'peers';
+                        this.render();
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-create-btn')) {
+                        await this.createSyncRoom();
+                        this.activeTab = 'peers';
+                        this.render();
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-copy-url-btn')) {
+                        const url = this.getRoomPairingUrl();
+                        if (url) navigator.clipboard?.writeText(url).then(() => notify('Link QR copiado! Abra no celular.', 'success'));
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-copy-code-btn')) {
+                        const code = this.getRoomShortCode();
+                        if (code) navigator.clipboard?.writeText(code).then(() => notify('Código da Sala copiado!', 'success'));
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-sync-btn')) {
+                        await this.syncAll(null);
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-leave-btn')) {
+                        this.leaveSyncRoom();
+                        return;
+                    }
+                    if (e.target.closest('#sync-qr-scan-btn')) {
+                        await this.startQrScanner();
+                        return;
+                    }
+                    if (e.target.closest('#sync-qr-scan-stop-btn')) {
+                        this.stopQrScanner();
+                        return;
+                    }
+                    if (e.target.closest('#sync-room-join-btn')) {
+                        try {
+                            const raw = document.getElementById('sync-room-join-input')?.value || '';
+                            const parsed = this.parsePairingInput(raw);
+                            if (!parsed) throw new Error('Cole um Link QR válido ou código ROOMID:CHAVE.');
+                            await this.joinSyncRoom(parsed.roomId, parsed.roomKey, { openTab: true });
+                        } catch (err) {
+                            notify(err?.message || 'Erro ao entrar na sala.', 'error');
+                        }
+                        return;
+                    }
+
                     if (e.target.closest('#sync-now-all-btn')) { await this.syncAll(null); return; }
                     if (e.target.closest('#sync-folder-btn')) { await this.connectLocalFolder(); return; }
                     if (e.target.closest('#sync-disconnect-folder-btn')) { await this.disconnectLocalFolder(); return; }
@@ -1714,10 +2369,22 @@
                     }
                 }
             });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && this.meta.room?.active) {
+                    this.syncRoomPull(true).catch(() => {});
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (this.meta.room?.active) {
+                    this.syncRoomPull(false).catch(() => {});
+                }
+            });
         },
 
         onOpen() {
             this.bindEvents();
+            if (this.meta.room?.active) this.ensureQrLib();
             this.scanFolders({ triggerAutoTargets: false }).then(() => this.render());
         },
 
@@ -1725,11 +2392,19 @@
             if (this.initialized) return;
             this.initialized = true;
             this.loadMeta();
+            this.hookStorageWrites();
             this.initBroadcastChannel();
             this.bindEvents();
             this.scanFolders({ triggerAutoTargets: false }).then(() => this.render());
             this.injectAppButtons();
             this.reconnectSavedLocalFolder().catch(() => {});
+
+            const joinedFromUrl = this.checkUrlPairingHash();
+            if (!joinedFromUrl && this.meta.room?.active && this.meta.room.roomId) {
+                this.ensureQrLib();
+                this.startRoomRealtime();
+                this.syncRoomPull(true).catch(() => {});
+            }
 
             if (this.watchTimer) clearInterval(this.watchTimer);
             this.watchTimer = setInterval(() => {

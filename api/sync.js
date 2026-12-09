@@ -301,6 +301,171 @@ async function writeCloudState(nextState, req) {
   }
 }
 
+// =====================================================================
+// SALAS PRIVADAS E2EE (PC <-> SMARTPHONE EM TEMPO REAL VIA QR CODE)
+// =====================================================================
+const roomMemoryStore = new Map(); // roomId -> { data, readAt }
+const ROOM_TTL_MS = 600;
+
+function sanitizeRoomId(raw) {
+  const s = String(raw || '').trim();
+  return /^[a-zA-Z0-9_-]{6,40}$/.test(s) ? s : '';
+}
+
+function mergeRoomStates(base, incoming, roomId) {
+  const safeBase = base && typeof base === 'object' ? base : {};
+  const safeIn = incoming && typeof incoming === 'object' ? incoming : {};
+  const now = Date.now();
+
+  const devices = {};
+  const cutoffDev = now - 15 * 60 * 1000;
+  [safeBase.devices, safeIn.devices].forEach((map) => {
+    if (!map || typeof map !== 'object') return;
+    Object.entries(map).forEach(([id, info]) => {
+      const cleanId = clampStr(id, 48);
+      if (!cleanId || !info || typeof info !== 'object') return;
+      const lastSeen = Number(info.lastSeen) || now;
+      if (lastSeen < cutoffDev) return;
+      const prev = devices[cleanId];
+      if (!prev || lastSeen >= prev.lastSeen) {
+        devices[cleanId] = {
+          id: cleanId,
+          name: clampStr(info.name || 'Dispositivo', 48) || 'Dispositivo',
+          lastSeen
+        };
+      }
+    });
+  });
+
+  const folders = { ...(safeBase.folders && typeof safeBase.folders === 'object' ? safeBase.folders : {}) };
+  if (safeIn.folders && typeof safeIn.folders === 'object') {
+    Object.entries(safeIn.folders).forEach(([fid, fObj]) => {
+      const cleanFid = clampStr(fid, 40);
+      if (!cleanFid || !fObj || typeof fObj !== 'object' || typeof fObj.cipher !== 'string') return;
+      if (fObj.cipher.length > 600000) return;
+      const incUpdated = Number(fObj.updatedAt) || now;
+      const incRev = Math.max(1, Math.floor(Number(fObj.rev) || 1));
+      const cur = folders[cleanFid];
+      const shouldReplace = !cur
+        || (fObj.hash && fObj.hash !== cur.hash && (incRev > (cur.rev || 0) || (incRev === (cur.rev || 0) && incUpdated >= (cur.updatedAt || 0))));
+      if (shouldReplace) {
+        folders[cleanFid] = {
+          rev: incRev,
+          hash: clampStr(fObj.hash || '', 80),
+          updatedAt: Math.max(incUpdated, cur?.updatedAt ? cur.updatedAt + 1 : 0),
+          updatedBy: clampStr(fObj.updatedBy || 'Dispositivo', 48) || 'Dispositivo',
+          cipher: fObj.cipher
+        };
+      }
+    });
+  }
+
+  const sigCutoff = now - 90 * 1000;
+  const sigMap = new Map();
+  [
+    ...(Array.isArray(safeBase.signals) ? safeBase.signals : []),
+    ...(Array.isArray(safeIn.signals) ? safeIn.signals : [])
+  ].forEach((s) => {
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !s.id) return;
+    const ts = Number(s.ts) || now;
+    if (ts < sigCutoff) return;
+    if (typeof s.payload !== 'string' || s.payload.length > 16000) return;
+    sigMap.set(clampStr(s.id, 64), {
+      id: clampStr(s.id, 64),
+      from: clampStr(s.from || '', 48),
+      to: clampStr(s.to || 'all', 48) || 'all',
+      type: clampStr(s.type || 'offer', 20),
+      payload: s.payload,
+      ts
+    });
+  });
+
+  let maxFolderAt = 0;
+  Object.values(folders).forEach((f) => {
+    if ((f.updatedAt || 0) > maxFolderAt) maxFolderAt = f.updatedAt || 0;
+  });
+
+  return {
+    roomId,
+    updatedAt: Math.max(Number(safeBase.updatedAt) || 0, Number(safeIn.updatedAt) || 0, maxFolderAt, now),
+    devices,
+    folders,
+    signals: [...sigMap.values()].slice(-16)
+  };
+}
+
+async function readRoomState(roomId, req, { force = false } = {}) {
+  const cached = roomMemoryStore.get(roomId);
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) {
+    return { data: cached?.data || mergeRoomStates(null, null, roomId), storage: 'memory' };
+  }
+  if (!force && cached && (Date.now() - cached.readAt) < ROOM_TTL_MS) {
+    return { data: cached.data, storage: 'vercel-blob' };
+  }
+  const path = `societe/sync-rooms/${roomId}.json`;
+  try {
+    const primary = preferredBlobAccess;
+    const fallback = primary === 'private' ? 'public' : 'private';
+    let blobRes = null;
+    try {
+      blobRes = await get(path, { ...blobCtx.authOpts, access: primary, useCache: false });
+    } catch {
+      try {
+        blobRes = await get(path, { ...blobCtx.authOpts, access: fallback, useCache: false });
+        preferredBlobAccess = fallback;
+      } catch {}
+    }
+    if (!blobRes || blobRes.statusCode !== 200 || !blobRes.stream) {
+      const empty = cached?.data || mergeRoomStates(null, null, roomId);
+      return { data: empty, storage: 'memory' };
+    }
+    const rawText = await new Response(blobRes.stream).text();
+    const parsed = mergeRoomStates(cached?.data, JSON.parse(rawText), roomId);
+    if (roomMemoryStore.size > 60) {
+      const firstKey = roomMemoryStore.keys().next().value;
+      roomMemoryStore.delete(firstKey);
+    }
+    roomMemoryStore.set(roomId, { data: parsed, readAt: Date.now() });
+    return { data: parsed, storage: 'vercel-blob' };
+  } catch {
+    return { data: cached?.data || mergeRoomStates(null, null, roomId), storage: 'memory' };
+  }
+}
+
+async function writeRoomState(roomId, nextState, req) {
+  if (roomMemoryStore.size > 60) {
+    const firstKey = roomMemoryStore.keys().next().value;
+    roomMemoryStore.delete(firstKey);
+  }
+  roomMemoryStore.set(roomId, { data: nextState, readAt: Date.now() });
+  const blobCtx = getBlobAuthContext(req);
+  if (!blobCtx.enabled) return 'memory';
+
+  const path = `societe/sync-rooms/${roomId}.json`;
+  const commonOpts = {
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    cacheControlMaxAge: 0,
+    contentType: 'application/json',
+    ...blobCtx.authOpts
+  };
+  const primary = preferredBlobAccess;
+  const fallback = primary === 'private' ? 'public' : 'private';
+  try {
+    await put(path, JSON.stringify(nextState), { ...commonOpts, access: primary });
+    return 'vercel-blob';
+  } catch {
+    try {
+      await put(path, JSON.stringify(nextState), { ...commonOpts, access: fallback });
+      preferredBlobAccess = fallback;
+      return 'vercel-blob';
+    } catch {
+      return 'memory';
+    }
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.setHeader('Pragma', 'no-cache');
@@ -311,6 +476,34 @@ export default async function handler(req, res) {
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
+  }
+
+  const roomId = sanitizeRoomId(req.query?.room);
+  if (roomId) {
+    if (req.method === 'GET') {
+      const { data, storage } = await readRoomState(roomId, req, { force: req.query?.force === '1' });
+      return res.status(200).json({ ok: true, storage, room: data });
+    }
+    if (req.method === 'POST') {
+      let incoming;
+      try {
+        incoming = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+        if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
+          return res.status(400).json({ ok: false, error: 'Payload inválido' });
+        }
+      } catch {
+        return res.status(400).json({ ok: false, error: 'JSON inválido' });
+      }
+      try {
+        const { data: current } = await readRoomState(roomId, req, { force: true });
+        const merged = mergeRoomStates(current, incoming, roomId);
+        const storage = await writeRoomState(roomId, merged, req);
+        return res.status(200).json({ ok: true, storage, room: merged });
+      } catch (err) {
+        return res.status(500).json({ ok: false, error: err.message || 'Erro ao sincronizar sala' });
+      }
+    }
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
   }
 
   if (req.method === 'GET') {

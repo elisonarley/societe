@@ -1,7 +1,9 @@
-import { put, list, get } from '@vercel/blob';
+import { put, get } from '@vercel/blob';
 
 const PROFILE_PREFIX = 'societe/user-profiles/';
+const PROFILE_READ_TTL_MS = 20000;
 const memoryProfiles = new Map();
+const memoryProfileFetchedAt = new Map();
 let preferredBlobAccess = 'private';
 
 const DEFAULT_FEED_CATEGORIES = [
@@ -238,27 +240,28 @@ function getBlobAuthContext(req) {
   return { enabled: hasOidc || Boolean(staticToken), authOpts };
 }
 
-async function readUserRecord(subKey, req) {
+async function readUserRecord(subKey, req, { force = false } = {}) {
   const cached = memoryProfiles.get(subKey);
   const blobCtx = getBlobAuthContext(req);
   if (!blobCtx.enabled) {
     return { record: cached || null, storage: 'memory' };
   }
 
+  const lastFetched = memoryProfileFetchedAt.get(subKey) || 0;
+  if (!force && cached && (Date.now() - lastFetched) < PROFILE_READ_TTL_MS) {
+    return { record: cached, storage: 'vercel-blob' };
+  }
+
   const blobPath = `${PROFILE_PREFIX}${subKey}.json`;
   try {
-    const { blobs } = await list({ prefix: blobPath, ...blobCtx.authOpts });
-    const exact = blobs.find((b) => b.pathname === blobPath) || blobs[0];
-    if (!exact) return { record: cached || null, storage: 'vercel-blob' };
-
     const primary = preferredBlobAccess;
     const fallback = primary === 'private' ? 'public' : 'private';
     let blobRes = null;
     try {
-      blobRes = await get(exact.pathname || blobPath, { ...blobCtx.authOpts, access: primary, useCache: false });
+      blobRes = await get(blobPath, { ...blobCtx.authOpts, access: primary, useCache: false });
     } catch {
       try {
-        blobRes = await get(exact.pathname || blobPath, { ...blobCtx.authOpts, access: fallback, useCache: false });
+        blobRes = await get(blobPath, { ...blobCtx.authOpts, access: fallback, useCache: false });
         preferredBlobAccess = fallback;
       } catch {}
     }
@@ -271,6 +274,7 @@ async function readUserRecord(subKey, req) {
     const data = JSON.parse(rawText);
     if (data && typeof data === 'object') {
       memoryProfiles.set(subKey, data);
+      memoryProfileFetchedAt.set(subKey, Date.now());
       return { record: data, storage: 'vercel-blob' };
     }
     return { record: cached || null, storage: 'vercel-blob' };
@@ -281,6 +285,7 @@ async function readUserRecord(subKey, req) {
 
 async function writeUserRecord(subKey, record, req) {
   memoryProfiles.set(subKey, record);
+  memoryProfileFetchedAt.set(subKey, Date.now());
   const blobCtx = getBlobAuthContext(req);
   if (!blobCtx.enabled) return 'memory';
 
@@ -392,7 +397,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, error: 'Autenticação Google necessária para salvar preferências' });
     }
 
-    const { record: existing } = await readUserRecord(subKey, req);
+    const { record: existing } = await readUserRecord(subKey, req, { force: true });
     const now = Date.now();
     const incomingProfile = body.profile && typeof body.profile === 'object' ? body.profile : {};
     const nextPrefs = body.preferences

@@ -1,6 +1,7 @@
-import { put, list, get } from '@vercel/blob';
+import { put, get } from '@vercel/blob';
 
 const BLOB_PATH = 'societe/universal-state.json';
+const CLOUD_READ_TTL_MS = 12000;
 
 let memoryStore = {
   userPosts: [],
@@ -11,6 +12,7 @@ let memoryStore = {
   recentVisitors: [],
   chatHistoryMap: {}
 };
+let lastCloudReadAt = 0;
 
 // Lembra qual modo de acesso funcionou no Vercel Blob ('private' vs 'public') para evitar falhas repetidas
 let preferredBlobAccess = 'private';
@@ -231,25 +233,24 @@ function getBlobAuthContext(req) {
   return { enabled: hasOidc || Boolean(staticToken), authOpts };
 }
 
-// Lê estado do Vercel Blob sem cache de CDN (suporta OIDC ou token estático e store privada ou pública)
-async function readCloudState(req) {
+// Lê estado diretamente do Vercel Blob via get() (Simple Operation, sem usar list() Advanced Operation)
+async function readCloudState(req, { force = false } = {}) {
   const blobCtx = getBlobAuthContext(req);
   if (!blobCtx.enabled) {
     return { data: memoryStore, storage: 'memory' };
   }
+  if (!force && lastCloudReadAt > 0 && (Date.now() - lastCloudReadAt) < CLOUD_READ_TTL_MS) {
+    return { data: memoryStore, storage: 'vercel-blob' };
+  }
   try {
-    const { blobs } = await list({ prefix: BLOB_PATH, ...blobCtx.authOpts });
-    const latest = blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt))[0];
-    if (!latest) return { data: memoryStore, storage: 'vercel-blob' };
-
     const primary = preferredBlobAccess;
     const fallback = primary === 'private' ? 'public' : 'private';
     let blobRes = null;
     try {
-      blobRes = await get(latest.pathname || BLOB_PATH, { ...blobCtx.authOpts, access: primary, useCache: false });
+      blobRes = await get(BLOB_PATH, { ...blobCtx.authOpts, access: primary, useCache: false });
     } catch {
       try {
-        blobRes = await get(latest.pathname || BLOB_PATH, { ...blobCtx.authOpts, access: fallback, useCache: false });
+        blobRes = await get(BLOB_PATH, { ...blobCtx.authOpts, access: fallback, useCache: false });
         preferredBlobAccess = fallback;
       } catch {}
     }
@@ -261,6 +262,7 @@ async function readCloudState(req) {
     const rawText = await new Response(blobRes.stream).text();
     const data = JSON.parse(rawText);
     memoryStore = mergeStates(memoryStore, data);
+    lastCloudReadAt = Date.now();
     return { data: memoryStore, storage: 'vercel-blob' };
   } catch {
     return { data: memoryStore, storage: 'memory' };
@@ -270,6 +272,7 @@ async function readCloudState(req) {
 // Persiste estado no Vercel Blob com cacheControlMaxAge: 0 para leitura imediata por outros usuários
 async function writeCloudState(nextState, req) {
   memoryStore = nextState;
+  lastCloudReadAt = Date.now();
   const blobCtx = getBlobAuthContext(req);
   if (!blobCtx.enabled) {
     return 'memory';
@@ -327,7 +330,7 @@ export default async function handler(req, res) {
     }
 
     try {
-      const { data: current } = await readCloudState(req);
+      const { data: current } = await readCloudState(req, { force: true });
       const merged = mergeStates(current, incoming);
       const storage = await writeCloudState(merged, req);
       return res.status(200).json({ ok: true, storage, data: merged });

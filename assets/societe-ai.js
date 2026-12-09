@@ -315,8 +315,17 @@
                 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">IA Pronta</span>`
                 : `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300">WebLLM Local</span>`;
 
+            const presetBadge = (isSameQ && this._lastSearchPreset) ? `
+                <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100 dark:border-slate-800">
+                    <span id="global-search-ai-preset" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300">
+                        <i class="fas fa-wand-magic-sparkles text-[9px]"></i>Preset: ${esc(this._lastSearchPreset)}
+                    </span>
+                </div>
+            ` : `<div id="global-search-ai-preset-wrap" class="hidden pb-1 border-b border-slate-100 dark:border-slate-800"><span id="global-search-ai-preset" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300"></span></div>`;
+
             const answerBox = (hasAnswer || (isSameQ && this._lastSearchRunning)) ? `
                 <div id="global-search-ai-box" class="mt-2 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-violet-500/25 text-xs space-y-2">
+                    ${presetBadge}
                     <div id="global-search-ai-text" class="text-[11px] leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words max-h-40 overflow-y-auto">${esc(this._lastSearchAnswer || 'Pensando localmente...')}</div>
                     ${!this._lastSearchRunning ? `
                         <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
@@ -354,16 +363,26 @@
             const clean = String(q || '').trim();
             if (!clean) return;
             this._lastSearchQuery = clean;
+            this._lastSearchPreset = '';
             this._lastSearchAnswer = 'Inicializando IA Local no navegador...';
             this._lastSearchRunning = true;
             window.SmartSearchHub?.renderDropdown?.();
 
+            const useAuto = window.WebLLMApp?.state?.autoPreset !== false;
             try {
                 const reply = await window.WebLLMApp.askOneShot({
                     prompt: clean,
-                    presetId: 'assistant',
+                    presetId: useAuto ? 'auto' : (window.WebLLMApp?.state?.presetId || 'assistant'),
                     max_tokens: 320,
                     autoLoad: true,
+                    onPresetDetected: (preset, autoMatched) => {
+                        if (!preset) return;
+                        this._lastSearchPreset = `${preset.name}${autoMatched ? ' · ✨ Auto' : ''}`;
+                        const wrap = document.getElementById('global-search-ai-preset-wrap');
+                        const badge = document.getElementById('global-search-ai-preset');
+                        if (wrap) wrap.classList.remove('hidden');
+                        if (badge) badge.innerHTML = `<i class="fas fa-wand-magic-sparkles text-[9px]"></i>Preset: ${esc(this._lastSearchPreset)}`;
+                    },
                     onProgress: (txt) => {
                         this._lastSearchAnswer = txt || 'Carregando modelo local...';
                         const el = document.getElementById('global-search-ai-text');
@@ -456,14 +475,17 @@
             return modal;
         },
 
-        openAssistantModal({ title = 'Assistente IA Local', subtitle = 'Processamento privado no navegador', prompt = '', presetId = 'assistant', applyLabel = '', onApply = null, autoRun = true } = {}) {
+        openAssistantModal({ title = 'Assistente IA Local', subtitle = 'Processamento privado no navegador', prompt = '', presetId = 'auto', applyLabel = '', onApply = null, autoRun = true } = {}) {
             const modal = this.ensureModal();
-            this._modalState = { open: true, title, prompt, answer: '', presetId, targetInsertCb: onApply };
+            const resolvedId = presetId || 'auto';
+            this._modalState = { open: true, title, prompt, answer: '', presetId: resolvedId, targetInsertCb: onApply };
             modal.querySelector('#societe-ai-modal-title').textContent = title;
             modal.querySelector('#societe-ai-modal-sub').textContent = subtitle;
             modal.querySelector('#societe-ai-modal-input').value = prompt;
             modal.querySelector('#societe-ai-modal-output').textContent = autoRun ? 'Iniciando IA Local...' : 'Pronto para gerar.';
-            modal.querySelector('#societe-ai-modal-status').textContent = `Preset: ${presetId}`;
+            modal.querySelector('#societe-ai-modal-status').textContent = resolvedId === 'auto'
+                ? 'Preset: ✨ Identificação Automática'
+                : `Preset: ${resolvedId}`;
 
             const applyBtn = modal.querySelector('#societe-ai-modal-apply');
             if (applyBtn) {
@@ -482,14 +504,21 @@
             const prompt = (inp?.value || '').trim();
             if (!prompt) return;
 
+            let detectedLabel = '';
+            const useAuto = this._modalState.presetId === 'auto' || (!this._modalState.presetId && window.WebLLMApp?.state?.autoPreset !== false);
             if (outEl) outEl.textContent = 'Processando com WebLLM...';
             try {
                 const reply = await window.WebLLMApp.askOneShot({
                     prompt,
-                    presetId: this._modalState.presetId || 'assistant',
+                    presetId: useAuto ? 'auto' : (this._modalState.presetId || 'assistant'),
                     autoLoad: true,
+                    onPresetDetected: (preset, autoMatched) => {
+                        if (!preset) return;
+                        detectedLabel = `${preset.name}${autoMatched ? ' (Auto)' : ''}`;
+                        if (statusEl) statusEl.textContent = `✨ ${detectedLabel}`;
+                    },
                     onProgress: (txt) => {
-                        if (statusEl) statusEl.textContent = txt;
+                        if (statusEl) statusEl.textContent = detectedLabel ? `✨ ${detectedLabel} · ${txt}` : txt;
                         if (outEl) outEl.textContent = txt;
                     },
                     onToken: (full) => {
@@ -498,7 +527,7 @@
                 });
                 this._modalState.answer = reply;
                 if (outEl) outEl.textContent = reply || 'Sem resposta gerada.';
-                if (statusEl) statusEl.textContent = 'Concluído';
+                if (statusEl) statusEl.textContent = detectedLabel ? `Concluído · ✨ ${detectedLabel}` : 'Concluído';
             } catch (err) {
                 if (outEl) outEl.textContent = `⚠️ ${err?.message || 'Erro ao executar IA local.'}`;
                 if (statusEl) statusEl.textContent = 'Indisponível';

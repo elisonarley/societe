@@ -731,7 +731,7 @@
             #profile-auth-card,
             #feed-header-card,
             #security-intel-hub > div,
-            #media-hub-panels > div,
+            #wikimedia-onthisday-card,
             #archive-explorer-panel > div,
             #tv-embedded-block > div,
             #entertainment-trending-block > div,
@@ -767,7 +767,7 @@
             #profile-auth-card,
             #feed-header-card,
             #security-intel-hub > div,
-            #media-hub-panels > div,
+            #wikimedia-onthisday-card,
             #archive-explorer-panel > div,
             #tv-embedded-block > div,
             #entertainment-trending-block > div,
@@ -886,6 +886,41 @@
         #apps-stage.apps-single-mode .tool-card-header {
             display: none !important;
         }
+        /* ==================== UBUNTU FLOATING DOCK & MOBILE MULTITASK ==================== */
+        .ubuntu-dock-glass {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 45px -12px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .ubuntu-dock-item {
+            position: relative;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+        }
+        .ubuntu-dock-item:hover {
+            transform: scale(1.1);
+        }
+        .ubuntu-dock-item:active {
+            transform: scale(0.95);
+        }
+        .ubuntu-dock-tip {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-4px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+        }
+        .ubuntu-dock-wrap:hover .ubuntu-dock-tip {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .ubuntu-dock-close {
+            opacity: 0;
+            transition: opacity 0.14s ease;
+        }
+        .ubuntu-dock-wrap:hover .ubuntu-dock-close {
+            opacity: 1;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-clip transition-colors duration-200 pb-24 lg:pb-10 relative">
@@ -991,6 +1026,11 @@
                             <i class="fas fa-times text-xs"></i>
                         </button>
                     </div>
+                </div>
+
+                <div id="composer-family-warning" class="hidden p-3 rounded-2xl bg-rose-500/12 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                    <i class="fas fa-shield-alt mt-0.5 shrink-0"></i>
+                    <span id="composer-family-warning-text"></span>
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -1119,14 +1159,8 @@
                 <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-layer-group"></i><span>Feed</span>
                 </button>
-                <button data-tab="media" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-broadcast-tower"></i><span>Multimídia</span>
-                </button>
                 <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-th"></i><span>Apps</span>
-                </button>
-                <button data-tab="archive" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-landmark"></i><span>Acervo</span>
                 </button>
                 <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-comments"></i><span>Chat</span>
@@ -1153,7 +1187,7 @@
     </header>
 
     <!-- ==================== CONTEÚDO PRINCIPAL (3 COLUNAS ADAPTÁVEIS) ==================== -->
-    <div class="max-w-[1440px] mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div id="main-layout-shell" class="max-w-[1440px] mx-auto px-4 lg:pl-[84px] pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 transition-[padding] duration-200">
 
         <!-- SIDEBAR ESQUERDA -->
         <aside id="left-sidebar" class="hidden lg:block lg:col-span-3 space-y-5">
@@ -1234,25 +1268,15 @@
                         <i class="fas fa-layer-group w-5 text-center accent-text"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Feed Principal</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Notícias, CyberSec, Tech, Futebol & Finanças</div>
-                        </div>
-                    </button>
-                    <button data-tab="media" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                        <i class="fas fa-broadcast-tower w-5 text-center text-pink-500"></i>
-                        <div class="min-w-0">
-                            <div class="leading-tight">Rádio, Arte & TV</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Rádio Global, História & TV ao Vivo</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Notícias, Arte, Acervo, Tech, Futebol &amp; Finanças</div>
                         </div>
                     </button>
                     <button data-tab="services" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-th w-5 text-center text-emerald-500"></i>
                         <div class="min-w-0">
                             <div class="leading-tight">Apps</div>
-                            <div class="text-[10px] text-slate-400 font-normal">Gaveta de Apps · Infra, CyberSec &amp; BrasilAPI</div>
+                            <div class="text-[10px] text-slate-400 font-normal">Gaveta · Rádio, TV ao Vivo, Infra &amp; Office</div>
                         </div>
-                    </button>
-                    <button data-tab="archive" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                        <i class="fas fa-landmark w-5 text-center text-amber-500"></i><span>Internet Archive</span>
                     </button>
                     <button data-tab="chat" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
                         <i class="fas fa-comments w-5 text-center text-sky-500"></i><span>Chat Global</span>
@@ -1267,7 +1291,7 @@
                     </button>
                     <div id="sidebar-menu-locked-hint" class="px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
                         <i class="fas fa-lock text-amber-500 shrink-0"></i>
-                        <span>Multimídia, Apps, Acervo, Chat e Perfil disponíveis após login com Google.</span>
+                        <span>Apps (Rádio, TV, Ferramentas), Chat e Perfil disponíveis após login com Google.</span>
                     </div>
                 </div>
             </div>
@@ -1278,9 +1302,7 @@
 
             <div class="flex xl:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-tab="home" class="nav-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Feed Principal</button>
-                <button data-tab="media" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Rádio · Arte · TV</button>
                 <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Apps</button>
-                <button data-tab="archive" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Acervo</button>
                 <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Chat</button>
                 <button data-tab="profile" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Perfil</button>
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
@@ -1306,8 +1328,13 @@
                                 <span id="live-feed-countdown">Ao vivo · 10s</span>
                             </button>
                             <button id="feed-header-active-badge" type="button" title="Clique para expandir filtros" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 truncate max-w-[230px] transition">Tudo · Mais relevantes</button>
+                            <span id="feed-family-hidden-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"></span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="feed-family-filter-btn" type="button" role="switch" aria-checked="true" title="Filtro Família: oculta publicações e comentários impróprios (+18/ofensivos)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:brightness-95 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fas fa-shield-alt text-[10px]"></i>
+                                <span id="feed-family-filter-label" class="hidden sm:inline">Família: ON</span>
+                            </button>
                             <button id="toggle-feed-header-btn" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
                                 <i class="fas fa-sliders-h text-[10px] accent-text"></i>
                                 <span id="toggle-feed-header-label">Expandir</span>
@@ -1324,7 +1351,7 @@
                     </div>
 
                     <div id="feed-header-collapsible" class="hidden mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-                        <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda e Finanças.</p>
+                        <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Notícias, Cibersegurança, Tecnologia, Entretenimento, Arte &amp; História, Acervo Digital, Futebol, Moda e Finanças.</p>
 
                         <div id="home-subfilters" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
                             <button data-home-filter="all" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
@@ -1341,6 +1368,12 @@
                             </button>
                             <button data-home-filter="entertainment" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-film text-[10px]"></i><span>Entretenimento</span>
+                            </button>
+                            <button data-home-filter="art" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                                <i class="fas fa-palette text-[10px] text-indigo-500"></i><span>Arte & História</span>
+                            </button>
+                            <button data-home-filter="archive" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                                <i class="fas fa-landmark text-[10px] text-amber-500"></i><span>Acervo Digital</span>
                             </button>
                             <button data-home-filter="football" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-futbol text-[10px]"></i><span>Futebol</span>
@@ -1397,21 +1430,6 @@
                                     <span id="feed-menu-autorefresh-label">Rolagem auto: Ativa</span>
                                 </button>
                             </div>
-                        </div>
-
-                        <div id="media-subfilters" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
-                            <button data-media-filter="all" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
-                                <i class="fas fa-th-large text-[11px]"></i><span>Tudo (TV + Rádio + Arte)</span>
-                            </button>
-                            <button data-media-filter="tv" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                                <i class="fas fa-tv text-[11px]"></i><span>TV ao Vivo</span>
-                            </button>
-                            <button data-media-filter="music" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                                <i class="fas fa-headphones text-[11px]"></i><span>Rádio & Música</span>
-                            </button>
-                            <button data-media-filter="art" class="media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
-                                <i class="fas fa-palette text-[11px]"></i><span>Arte & História</span>
-                            </button>
                         </div>
 
                         <div id="quick-composer-box" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
@@ -1487,147 +1505,26 @@
                     </div>
                 </div>
 
-                <!-- ==================== PAINEL INTERATIVO: MÍDIA, RÁDIO GLOBAL & CULTURA ==================== -->
-                <div id="media-hub-panels" class="hidden space-y-4 fade-in">
-                    <div id="radio-browser-explorer" class="bg-white dark:bg-slate-900 border border-pink-500/20 rounded-3xl p-5 shadow-sm space-y-3.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-radio text-sm"></i>
-                                </span>
-                                <div>
-                                    <h2 class="font-extrabold text-sm leading-tight">Explorador Global Radio Browser</h2>
-                                    <p class="text-[11px] text-slate-400">Filtre rádios ao vivo por gênero ou país (<code class="font-mono text-[10px]">segler-alex/radiobrowser-api-rust</code>)</p>
-                                </div>
-                            </div>
-                            <select id="radio-country-select" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none accent-ring">
-                                <option value="BR">🇧🇷 Brasil</option>
-                                <option value="US">🇺🇸 Estados Unidos</option>
-                                <option value="GB">🇬🇧 Reino Unido</option>
-                                <option value="FR">🇫🇷 França</option>
-                                <option value="JP">🇯🇵 Japão</option>
-                                <option value="WORLD">🌍 Mundial</option>
-                            </select>
-                        </div>
-
-                        <form id="radio-search-form" class="flex gap-2">
-                            <input
-                                id="radio-search-input"
-                                type="text"
-                                placeholder="Buscar estação de rádio (ex: Jovem Pan, Antena 1, Jazz, Lo-Fi, BBC)..."
-                                class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none accent-ring"
-                            >
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
-                                <i class="fas fa-search"></i><span>Buscar</span>
-                            </button>
-                        </form>
-
-                        <div class="flex flex-wrap gap-1.5" id="radio-genre-pills">
-                            <button type="button" data-radio-tag="" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Top Estações</button>
-                            <button type="button" data-radio-tag="__somafm__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-satellite-dish text-[10px]"></i><span>Rádios Tech & Foco (SomaFM)</span></button>
-                            <button type="button" data-radio-tag="__local__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-map-marker-alt text-[10px]"></i><span>Rádios Locais</span></button>
-                            <button type="button" data-radio-tag="gospel" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-dove text-[10px]"></i><span>Rádios Gospel</span></button>
-                            <button type="button" data-radio-tag="mpb" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">MPB & Bossa</button>
-                            <button type="button" data-radio-tag="rock" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Rock</button>
-                            <button type="button" data-radio-tag="jazz" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Jazz</button>
-                            <button type="button" data-radio-tag="lofi" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Lo-Fi & Chill</button>
-                            <button type="button" data-radio-tag="news" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Notícias</button>
-                            <button type="button" data-radio-tag="electronic" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Eletrônica</button>
-                        </div>
-
-                        <div id="radio-local-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-pink-500/5 border border-pink-500/20">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <i class="fas fa-location-crosshairs text-pink-500 text-xs shrink-0"></i>
-                                <span id="radio-local-detected" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">Selecione seu estado/região ou detecte automaticamente</span>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <select id="radio-state-select" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold focus:outline-none accent-ring">
-                                    <option value="">Minha região (Auto)</option>
-                                    <option value="São Paulo">São Paulo (SP)</option>
-                                    <option value="Rio de Janeiro">Rio de Janeiro (RJ)</option>
-                                    <option value="Minas Gerais">Minas Gerais (MG)</option>
-                                    <option value="Bahia">Bahia (BA)</option>
-                                    <option value="Paraná">Paraná (PR)</option>
-                                    <option value="Rio Grande do Sul">Rio Grande do Sul (RS)</option>
-                                    <option value="Pernambuco">Pernambuco (PE)</option>
-                                    <option value="Ceará">Ceará (CE)</option>
-                                    <option value="Distrito Federal">Distrito Federal (DF)</option>
-                                    <option value="Goiás">Goiás (GO)</option>
-                                    <option value="Santa Catarina">Santa Catarina (SC)</option>
-                                    <option value="Pará">Pará (PA)</option>
-                                    <option value="Espírito Santo">Espírito Santo (ES)</option>
-                                    <option value="Amazonas">Amazonas (AM)</option>
-                                    <option value="Maranhão">Maranhão (MA)</option>
-                                    <option value="Paraíba">Paraíba (PB)</option>
-                                    <option value="Rio Grande do Norte">Rio Grande do Norte (RN)</option>
-                                    <option value="Mato Grosso">Mato Grosso (MT)</option>
-                                </select>
-                                <button id="radio-detect-local-btn" type="button" class="px-2.5 py-1 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-bold transition flex items-center gap-1">
-                                    <i class="fas fa-crosshairs text-[10px]"></i><span>Detectar</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
-                    </div>
-
-                    <div id="wikimedia-onthisday-card" class="bg-white dark:bg-slate-900 border border-indigo-500/20 rounded-3xl p-5 shadow-sm space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-landmark text-sm"></i>
-                                </span>
-                                <div>
-                                    <h3 class="font-extrabold text-sm leading-tight">Hoje na História · Wikipédia PT</h3>
-                                    <p id="onthisday-date-subtitle" class="text-[11px] text-slate-400">Fatos históricos marcados nesta data (<code class="font-mono text-[10px]">Wikimedia REST API</code>)</p>
-                                </div>
-                            </div>
-                            <button id="shuffle-onthisday-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
-                                <i class="fas fa-random text-[10px]"></i><span>Outro fato</span>
-                            </button>
-                        </div>
-                        <div id="onthisday-content" class="space-y-2.5">
-                            <div class="py-3 text-center text-xs text-slate-400">
-                                <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando efemérides na Wikipédia...
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- BLOCO DE GUIA DE CANAIS DE TV AO VIVO (REPRODUÇÃO NO PLAYER LATERAL) -->
-                <div id="tv-embedded-block" class="hidden space-y-4">
-                    <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- ==================== PAINEL INTERATIVO: HOJE NA HISTÓRIA (ARTE & HISTÓRIA) ==================== -->
+                <div id="wikimedia-onthisday-card" class="hidden bg-white dark:bg-slate-900 border border-indigo-500/20 rounded-3xl p-5 shadow-sm space-y-3 fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                <i class="fas fa-landmark text-sm"></i>
+                            </span>
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-md bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider">TV Ao Vivo</span>
-                                    <h2 id="tv-channel-title" class="font-bold text-base">Guia de Canais ao Vivo</h2>
-                                </div>
-                                <p id="tv-channel-cat" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Selecione um canal abaixo para abrir a reprodução no player lateral.</p>
-                            </div>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button data-iptv="featured" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white">Destaques</button>
-                                <button data-iptv="br" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Brasil</button>
-                                <button data-iptv="news" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Notícias</button>
-                                <button data-iptv="sports" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Esportes</button>
-                                <button data-iptv="science" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Ciência & Docs</button>
-                                <button data-iptv="music" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Música</button>
+                                <h3 class="font-extrabold text-sm leading-tight">Hoje na História · Wikipédia PT</h3>
+                                <p id="onthisday-date-subtitle" class="text-[11px] text-slate-400">Fatos históricos marcados nesta data (<code class="font-mono text-[10px]">Wikimedia REST API</code>)</p>
                             </div>
                         </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                                <i class="fas fa-tv text-red-500"></i><span>Canais Disponíveis</span>
-                                <span id="tv-channels-summary" class="text-[10px] font-semibold normal-case tracking-normal text-slate-400"></span>
-                            </h3>
-                            <div class="flex items-center gap-2">
-                                <button id="tv-validate-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1.5 transition">
-                                    <i id="tv-validate-icon" class="fas fa-check-circle text-[10px]"></i><span>Validar Sinais</span>
-                                </button>
-                                <input id="tv-search-input" type="text" placeholder="Filtrar canal..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-40 sm:w-44 focus:outline-none accent-ring">
-                            </div>
+                        <button id="shuffle-onthisday-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1 transition">
+                            <i class="fas fa-random text-[10px]"></i><span>Outro fato</span>
+                        </button>
+                    </div>
+                    <div id="onthisday-content" class="space-y-2.5">
+                        <div class="py-3 text-center text-xs text-slate-400">
+                            <i class="fas fa-circle-notch fa-spin mr-1.5"></i>Consultando efemérides na Wikipédia...
                         </div>
-                        <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
 
@@ -4473,6 +4370,216 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     </div>
                 </div>
+
+                <!-- 45. Rádio & Música Global (Radio Browser + SomaFM + Rádios Locais) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-pink-500/25 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0"><i class="fas fa-radio"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Rádio Global &amp; Música · Radio Browser &amp; SomaFM</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Estações ao vivo por país, gênero e localização com player integrado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-radio" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div id="radio-browser-explorer" class="space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-8 h-8 rounded-xl bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0">
+                                        <i class="fas fa-radio text-sm"></i>
+                                    </span>
+                                    <div>
+                                        <h3 class="font-extrabold text-sm leading-tight">Explorador Global Radio Browser</h3>
+                                        <p class="text-[11px] text-slate-400">Filtre rádios ao vivo por gênero ou país (<code class="font-mono text-[10px]">segler-alex/radiobrowser-api-rust</code>)</p>
+                                    </div>
+                                </div>
+                                <select id="radio-country-select" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none accent-ring">
+                                    <option value="BR">🇧🇷 Brasil</option>
+                                    <option value="US">🇺🇸 Estados Unidos</option>
+                                    <option value="GB">🇬🇧 Reino Unido</option>
+                                    <option value="FR">🇫🇷 França</option>
+                                    <option value="JP">🇯🇵 Japão</option>
+                                    <option value="WORLD">🌍 Mundial</option>
+                                </select>
+                            </div>
+
+                            <form id="radio-search-form" class="flex gap-2">
+                                <input
+                                    id="radio-search-input"
+                                    type="text"
+                                    placeholder="Buscar estação de rádio (ex: Jovem Pan, Antena 1, Jazz, Lo-Fi, BBC)..."
+                                    class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none accent-ring"
+                                >
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+                                    <i class="fas fa-search"></i><span>Buscar</span>
+                                </button>
+                            </form>
+
+                            <div class="flex flex-wrap gap-1.5" id="radio-genre-pills">
+                                <button type="button" data-radio-tag="" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Top Estações</button>
+                                <button type="button" data-radio-tag="__somafm__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-satellite-dish text-[10px]"></i><span>Rádios Tech &amp; Foco (SomaFM)</span></button>
+                                <button type="button" data-radio-tag="__local__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-map-marker-alt text-[10px]"></i><span>Rádios Locais</span></button>
+                                <button type="button" data-radio-tag="gospel" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-dove text-[10px]"></i><span>Rádios Gospel</span></button>
+                                <button type="button" data-radio-tag="mpb" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">MPB &amp; Bossa</button>
+                                <button type="button" data-radio-tag="rock" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Rock</button>
+                                <button type="button" data-radio-tag="jazz" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Jazz</button>
+                                <button type="button" data-radio-tag="lofi" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Lo-Fi &amp; Chill</button>
+                                <button type="button" data-radio-tag="news" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Notícias</button>
+                                <button type="button" data-radio-tag="electronic" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Eletrônica</button>
+                            </div>
+
+                            <div id="radio-local-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-pink-500/5 border border-pink-500/20">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fas fa-location-crosshairs text-pink-500 text-xs shrink-0"></i>
+                                    <span id="radio-local-detected" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">Selecione seu estado/região ou detecte automaticamente</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <select id="radio-state-select" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold focus:outline-none accent-ring">
+                                        <option value="">Minha região (Auto)</option>
+                                        <option value="São Paulo">São Paulo (SP)</option>
+                                        <option value="Rio de Janeiro">Rio de Janeiro (RJ)</option>
+                                        <option value="Minas Gerais">Minas Gerais (MG)</option>
+                                        <option value="Bahia">Bahia (BA)</option>
+                                        <option value="Paraná">Paraná (PR)</option>
+                                        <option value="Rio Grande do Sul">Rio Grande do Sul (RS)</option>
+                                        <option value="Pernambuco">Pernambuco (PE)</option>
+                                        <option value="Ceará">Ceará (CE)</option>
+                                        <option value="Distrito Federal">Distrito Federal (DF)</option>
+                                        <option value="Goiás">Goiás (GO)</option>
+                                        <option value="Santa Catarina">Santa Catarina (SC)</option>
+                                        <option value="Pará">Pará (PA)</option>
+                                        <option value="Espírito Santo">Espírito Santo (ES)</option>
+                                        <option value="Amazonas">Amazonas (AM)</option>
+                                        <option value="Maranhão">Maranhão (MA)</option>
+                                        <option value="Paraíba">Paraíba (PB)</option>
+                                        <option value="Rio Grande do Norte">Rio Grande do Norte (RN)</option>
+                                        <option value="Mato Grosso">Mato Grosso (MT)</option>
+                                    </select>
+                                    <button id="radio-detect-local-btn" type="button" class="px-2.5 py-1 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-bold transition flex items-center gap-1">
+                                        <i class="fas fa-crosshairs text-[10px]"></i><span>Detectar</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 46. TV ao Vivo & Guia de Canais IPTV HLS -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-red-500/25 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0"><i class="fas fa-tv"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">TV ao Vivo · Canais Abertos &amp; IPTV-org HLS</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Destaques, Brasil, Notícias, Esportes, Ciência e Música em stream HLS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-tvlive" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div id="tv-embedded-block" class="space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider">TV Ao Vivo</span>
+                                        <h3 id="tv-channel-title" class="font-bold text-base">Guia de Canais ao Vivo</h3>
+                                    </div>
+                                    <p id="tv-channel-cat" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Selecione um canal abaixo para abrir a reprodução no player lateral.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button data-iptv="featured" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white">Destaques</button>
+                                    <button data-iptv="br" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Brasil</button>
+                                    <button data-iptv="news" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Notícias</button>
+                                    <button data-iptv="sports" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Esportes</button>
+                                    <button data-iptv="science" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Ciência &amp; Docs</button>
+                                    <button data-iptv="music" class="iptv-list-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Música</button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                    <i class="fas fa-tv text-red-500"></i><span>Canais Disponíveis</span>
+                                    <span id="tv-channels-summary" class="text-[10px] font-semibold normal-case tracking-normal text-slate-400"></span>
+                                </h4>
+                                <div class="flex items-center gap-2">
+                                    <button id="tv-validate-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1.5 transition">
+                                        <i id="tv-validate-icon" class="fas fa-check-circle text-[10px]"></i><span>Validar Sinais</span>
+                                    </button>
+                                    <input id="tv-search-input" type="text" placeholder="Filtrar canal..." class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs w-40 sm:w-44 focus:outline-none accent-ring">
+                                </div>
+                            </div>
+                            <div id="tv-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[440px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 47. Player & Cockpit Multimídia (Société AMP + iTunes Música) -->
+                <div class="tool-card bg-white dark:bg-slate-900 border border-violet-500/25 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-9 h-9 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0"><i class="fas fa-compact-disc"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="font-extrabold text-sm sm:text-base truncate">Player &amp; Cockpit Multimídia · Société AMP + iTunes</h2>
+                                <p class="text-[11px] text-slate-400 truncate mt-0.5">Controle o MediaDeck lateral, Modo Cockpit Tela Cheia e busque músicas no iTunes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tool-body-mediaplayer" class="hidden px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                        <div class="rounded-2xl bg-slate-900 text-white p-4 flex flex-wrap items-center justify-between gap-4 border border-slate-800">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="mp-app-cover" src="https://placehold.co/64x64/64748B/FFFFFF?text=AMP" alt="Player" class="w-12 h-12 rounded-2xl object-cover shrink-0 border border-white/10">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span id="mp-app-mode-badge" class="px-2 py-0.5 rounded-md bg-violet-500/25 text-violet-300 text-[10px] font-extrabold uppercase tracking-wider">OFFLINE</span>
+                                        <span class="text-[11px] text-slate-400">Société AMP MediaDeck</span>
+                                    </div>
+                                    <div id="mp-app-status-title" class="text-sm font-extrabold truncate mt-0.5">Nenhum stream ativo</div>
+                                    <div id="mp-app-status-sub" class="text-[11px] text-slate-400 truncate">Inicie uma rádio, faixa iTunes ou canal de TV para ativar o Player Lateral</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button id="mp-app-prev-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="Anterior"><i class="fas fa-backward text-xs"></i></button>
+                                <button id="mp-app-play-btn" type="button" class="w-10 h-9 rounded-xl accent-bg hover:brightness-110 text-white flex items-center justify-center transition" title="Reproduzir / Abrir Player"><i class="fas fa-play text-xs"></i></button>
+                                <button id="mp-app-pause-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="Pausar"><i class="fas fa-pause text-xs"></i></button>
+                                <button id="mp-app-stop-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-200 flex items-center justify-center transition" title="Parar"><i class="fas fa-stop text-xs"></i></button>
+                                <button id="mp-app-next-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="Próxima"><i class="fas fa-forward text-xs"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button id="mp-open-dock-btn" type="button" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5 hover:brightness-110 transition">
+                                <i class="fas fa-window-restore text-[11px]"></i><span>Mostrar Player Lateral</span>
+                            </button>
+                            <button id="mp-open-cockpit-btn" type="button" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fas fa-expand text-[11px]"></i><span>Modo Cockpit Tela Cheia</span>
+                            </button>
+                            <button id="mp-open-radio-btn" type="button" class="px-3.5 py-2 rounded-xl bg-pink-500/15 text-pink-600 dark:text-pink-400 text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition">
+                                <i class="fas fa-radio text-[11px]"></i><span>Abrir Rádio &amp; Música</span>
+                            </button>
+                            <button id="mp-open-tv-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 text-xs font-bold flex items-center gap-1.5 hover:brightness-95 transition">
+                                <i class="fas fa-tv text-[11px]"></i><span>Abrir TV ao Vivo</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Catálogo iTunes Search API (Prévias AAC)</h3>
+                                    <p class="text-[11px] text-slate-400">Busque artistas, álbuns ou estilos e reproduza direto no MediaDeck</p>
+                                </div>
+                            </div>
+                            <form id="mp-itunes-search-form" class="flex gap-2">
+                                <input id="mp-itunes-search-input" type="text" placeholder="Buscar artista, música ou gênero (ex: Djavan, Lo-Fi, Bossa Nova, Synthwave)..." class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none accent-ring">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+                                    <i class="fas fa-music"></i><span>Buscar Músicas</span>
+                                </button>
+                            </form>
+                            <div id="mp-itunes-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </div>
                 </div><!-- /#apps-stage -->
             </section>
 
@@ -4816,8 +4923,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 hover:brightness-95 transition">BrasilAPI</button>
                             <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-800 dark:text-indigo-300 hover:brightness-95 transition">Google DoH DNS</button>
                             <button type="button" data-tab="services" class="px-2.5 py-1 rounded-lg bg-sky-600/20 text-sky-800 dark:text-sky-300 hover:brightness-95 transition">Upptime Status</button>
-                            <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
-                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
+                            <button type="button" data-jump-filter="archive" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/20 text-amber-800 dark:text-amber-300 hover:brightness-95 transition">Open Library</button>
+                            <button type="button" data-jump-filter="art" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:brightness-95 transition">Wikipédia Hoje</button>
                             <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">The Hacker News</button>
                             <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-600/15 text-amber-700 dark:text-amber-400 hover:brightness-95 transition">BleepingComputer</button>
                             <button type="button" data-jump-filter="security" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-600/15 text-indigo-700 dark:text-indigo-400 hover:brightness-95 transition">Cyber Security News</button>
@@ -4898,11 +5005,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <button type="button" data-jump-filter="finance" class="source-jump-btn px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400 hover:brightness-95 transition">Valor Investe</button>
                             <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 hover:brightness-95 transition">Dailymotion</button>
                             <button type="button" data-jump-filter="videos" class="source-jump-btn px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:brightness-95 transition">NASA Media</button>
-                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
-                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
-                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
-                            <button type="button" data-tab="archive" class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
-                            <button type="button" data-tab="media" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">IPTV-org HLS</button>
+                            <button type="button" data-open-app="radio" class="source-app-btn px-2.5 py-1 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 hover:brightness-95 transition">Radio Browser</button>
+                            <button type="button" data-open-app="mediaplayer" class="source-app-btn px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:brightness-95 transition">iTunes</button>
+                            <button type="button" data-jump-filter="art" class="source-jump-btn px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:brightness-95 transition">Art Institute</button>
+                            <button type="button" data-jump-filter="archive" class="source-jump-btn px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:brightness-95 transition">Internet Archive</button>
+                            <button type="button" data-open-app="tvlive" class="source-app-btn px-2.5 py-1 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:brightness-95 transition">IPTV-org HLS</button>
                         </div>
                     </div>
                 </div>
@@ -5286,21 +5393,58 @@ Escreva **Markdown** com preview instantâneo e seguro.
         </div>
     </div>
 
+    <!-- ==================== DOCK FLUTUANTE ESTILO UBUNTU (DESKTOP) ==================== -->
+    <aside id="ubuntu-dock-desktop" class="hidden lg:flex fixed left-2 top-1/2 -translate-y-1/2 z-[65] items-center gap-1 select-none">
+        <div id="ubuntu-dock-panel" class="ubuntu-dock-glass rounded-[22px] p-1.5 w-[56px] flex flex-col items-center gap-1.5 max-h-[82vh] transition-all duration-200">
+            <!-- Feed Principal (Home) -->
+            <div class="ubuntu-dock-wrap relative flex items-center">
+                <button id="ubuntu-dock-home-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] accent-bg text-white flex items-center justify-center shadow-md">
+                    <i class="fas fa-layer-group text-sm"></i>
+                </button>
+                <span id="ubuntu-dock-home-dot" class="hidden absolute -left-1.5 w-1.5 h-4 rounded-full bg-orange-400 shadow-sm"></span>
+                <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">Feed Principal</span>
+            </div>
+
+            <div class="w-7 h-px bg-white/15 my-0.5 shrink-0"></div>
+
+            <!-- Lista de Apps Abertos & Fixados -->
+            <div id="ubuntu-dock-list" class="flex flex-col items-center gap-2 overflow-y-auto no-scrollbar py-0.5 w-full"></div>
+
+            <div class="w-7 h-px bg-white/15 my-0.5 shrink-0"></div>
+
+            <!-- Botao 9 Pontinhos (Abrir Biblioteca de Apps) -->
+            <div class="ubuntu-dock-wrap relative flex items-center">
+                <button id="ubuntu-dock-launcher-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
+                        <rect x="3" y="3" width="4" height="4" rx="1"></rect><rect x="10" y="3" width="4" height="4" rx="1"></rect><rect x="17" y="3" width="4" height="4" rx="1"></rect>
+                        <rect x="3" y="10" width="4" height="4" rx="1"></rect><rect x="10" y="10" width="4" height="4" rx="1"></rect><rect x="17" y="10" width="4" height="4" rx="1"></rect>
+                        <rect x="3" y="17" width="4" height="4" rx="1"></rect><rect x="10" y="17" width="4" height="4" rx="1"></rect><rect x="17" y="17" width="4" height="4" rx="1"></rect>
+                    </svg>
+                </button>
+                <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">Todos os Apps (47)</span>
+            </div>
+        </div>
+
+        <!-- Alca Recolhivel (< / >) -->
+        <button id="ubuntu-dock-collapse-btn" type="button" title="Recolher/Mostrar Dock" class="w-5 h-10 rounded-full ubuntu-dock-glass text-white/80 hover:text-white flex items-center justify-center text-[10px] transition">
+            <i id="ubuntu-dock-collapse-icon" class="fas fa-chevron-left"></i>
+        </button>
+    </aside>
+
+    <!-- ==================== PILULA MULTITAREFA MOBILE (APPS ABERTOS) ==================== -->
+    <div id="ubuntu-dock-mobile" class="lg:hidden hidden fixed bottom-[62px] left-1/2 -translate-x-1/2 z-[49] max-w-[92vw]">
+        <div id="ubuntu-dock-mobile-list" class="ubuntu-dock-glass rounded-2xl px-2 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shadow-2xl"></div>
+    </div>
+
     <!-- ==================== BARRA INFERIOR MOBILE ==================== -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex justify-around items-center">
-        <button data-tab="home" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold accent-text">
+        <button data-tab="home" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold accent-text">
             <i class="fas fa-layer-group text-base"></i><span>Feed</span>
         </button>
-        <button data-tab="media" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
-            <i class="fas fa-broadcast-tower text-base"></i><span>Rádio/TV</span>
-        </button>
-        <button data-tab="services" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <button data-tab="services" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-th text-base"></i><span>Apps</span>
         </button>
-        <button data-tab="archive" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
-            <i class="fas fa-landmark text-base"></i><span>Acervo</span>
-        </button>
-        <button data-tab="chat" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
+        <button data-tab="chat" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-comments text-base"></i><span>Chat</span>
         </button>
         <button id="mobile-nav-login-btn" type="button" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold accent-text">
@@ -5443,6 +5587,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             { id: 'security', label: 'Cibersegurança & CVEs', icon: 'fa-shield-virus', iconClass: 'text-rose-500' },
             { id: 'tech', label: 'Tecnologia', icon: 'fa-microchip', iconClass: '' },
             { id: 'entertainment', label: 'Entretenimento', icon: 'fa-film', iconClass: '' },
+            { id: 'art', label: 'Arte & História', icon: 'fa-palette', iconClass: 'text-indigo-500' },
+            { id: 'archive', label: 'Acervo Digital', icon: 'fa-landmark', iconClass: 'text-amber-500' },
             { id: 'football', label: 'Futebol', icon: 'fa-futbol', iconClass: '' },
             { id: 'fashion', label: 'Moda', icon: 'fa-shirt', iconClass: '' },
             { id: 'finance', label: 'Finanças', icon: 'fa-chart-line', iconClass: '' },
@@ -5547,6 +5693,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             techSubFilter: 'all',
             feedHeaderExpanded: false,
             homeSortMode: localStorage.getItem('societe_home_sort_mode') || 'relevant',
+            familyFilterEnabled: localStorage.getItem('societe_family_filter') !== 'false',
+            familyFilteredCount: 0,
             mediaSubFilter: 'all',
             loadedHomeTopics: new Set(),
             searchQuery: '',
@@ -5602,6 +5750,114 @@ Escreva **Markdown** com preview instantâneo e seguro.
             chatRoom: 'geral',
             gun: null,
             chatHistoryMap: JSON.parse(localStorage.getItem('societe_chat_history') || '{}')
+        };
+
+        // ---------- FILTRO FAMÍLIA (COMUNIDADE + FEED PRINCIPAL) ----------
+        const FamilyContentFilter = {
+            BLOCKED_PATTERNS: [
+                /\b(?:porno|pornografia|porn|pornhub|xvideos|xnxx|redtube|xhamster|onlyfans|privacy\.com\.br|hentai|nsfw|erotico|sexo explicito|nudes?|pack de foto|putaria|prostituta|garota de programa|acompanhante|escort|milf|boobs|tits|dick|cock|pussy|blowjob|anal sex)\b/gi,
+                /\b(?:caralho|porra|buceta|xoxota|cuzao|arrombado|arrombada|filho da puta|fdp|pqp|vsf|vtnc|desgracado|vadia|vagabunda|piranha|corno|viado|bicha|retardado)\b/gi,
+                /\b(?:fuck|fucking|fucked|fucker|motherfucker|bitch|asshole|cunt|slut|whore|nigger|faggot|gore)\b/gi,
+                /\b(?:tigrinho|fortune tiger|casa de apostas|jogo do bicho)\b/gi
+            ],
+            BLOCKED_DOMAINS: [
+                'pornhub.com', 'xvideos.com', 'xnxx.com', 'redtube.com', 'xhamster.com',
+                'onlyfans.com', 'chaturbate.com', 'livejasmin.com', 'brazzers.com'
+            ],
+
+            normalize(str) {
+                return String(str || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[@4]/g, 'a')
+                    .replace(/[3]/g, 'e')
+                    .replace(/[1!]/g, 'i')
+                    .replace(/[0]/g, 'o')
+                    .replace(/[$5]/g, 's');
+            },
+
+            analyzeText(text) {
+                const raw = String(text || '');
+                const lowerRaw = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+                const norm = this.normalize(raw);
+                const matched = [];
+
+                for (const dom of this.BLOCKED_DOMAINS) {
+                    if (lowerRaw.includes(dom)) matched.push(dom);
+                }
+                for (const rx of this.BLOCKED_PATTERNS) {
+                    rx.lastIndex = 0;
+                    let m;
+                    while ((m = rx.exec(lowerRaw)) !== null) {
+                        matched.push(m[0]);
+                        if (matched.length >= 4) break;
+                    }
+                    if (!matched.length && norm !== lowerRaw) {
+                        rx.lastIndex = 0;
+                        while ((m = rx.exec(norm)) !== null) {
+                            matched.push(m[0]);
+                            if (matched.length >= 4) break;
+                        }
+                    }
+                }
+                const unique = [...new Set(matched)];
+                return {
+                    ok: unique.length === 0,
+                    matches: unique,
+                    reason: unique.length
+                        ? `Conteúdo impróprio para o Filtro Família detectado (${unique.slice(0, 2).join(', ')}). Revise o texto ou link antes de enviar.`
+                        : ''
+                };
+            },
+
+            analyzePostInput({ title = '', body = '', link = '', mediaUrl = '', attachmentName = '' } = {}) {
+                return this.analyzeText([title, body, link, mediaUrl, attachmentName].filter(Boolean).join(' '));
+            },
+
+            isSafePost(post) {
+                if (!post) return true;
+                const combined = [
+                    post.title,
+                    post.body,
+                    post.translatedTitle,
+                    post.translatedBody,
+                    post.source,
+                    post.author,
+                    post.link,
+                    post.mediaUrl,
+                    post.attachment?.name
+                ].filter(Boolean).join(' ');
+                return this.analyzeText(combined).ok;
+            },
+
+            isSafeComment(comment) {
+                if (!comment) return true;
+                return this.analyzeText(`${comment.author || ''} ${comment.text || ''}`).ok;
+            },
+
+            syncUI() {
+                const enabled = Boolean(AppState.familyFilterEnabled);
+                const btn = document.getElementById('feed-family-filter-btn');
+                const lbl = document.getElementById('feed-family-filter-label');
+                const pill = document.getElementById('feed-family-hidden-pill');
+                if (btn) {
+                    btn.setAttribute('aria-checked', enabled ? 'true' : 'false');
+                    btn.className = enabled
+                        ? 'px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:brightness-95 text-xs font-bold flex items-center gap-1.5 transition'
+                        : 'px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+                }
+                if (lbl) lbl.textContent = enabled ? 'Família: ON' : 'Família: OFF';
+                if (pill) {
+                    const n = Number(AppState.familyFilteredCount) || 0;
+                    if (enabled && n > 0) {
+                        pill.textContent = `${n} filtrada${n > 1 ? 's' : ''}`;
+                        pill.classList.remove('hidden');
+                    } else {
+                        pill.classList.add('hidden');
+                    }
+                }
+            }
         };
 
         // ---------- FUNÇÕES UTILITÁRIAS ----------
@@ -6657,7 +6913,14 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const list = Array.isArray(prefs?.enabledFeedCategories) && prefs.enabledFeedCategories.length
                     ? prefs.enabledFeedCategories
                     : DEFAULT_FEED_CATEGORIES.map(c => c.id);
-                return new Set(list);
+                const enabledSet = new Set(list);
+                const knownOrder = Array.isArray(prefs?.feedCategoryOrder) ? prefs.feedCategoryOrder : [];
+                if (knownOrder.length) {
+                    DEFAULT_FEED_CATEGORIES.forEach(c => {
+                        if (!knownOrder.includes(c.id)) enabledSet.add(c.id);
+                    });
+                }
+                return enabledSet;
             },
 
             persistLocalPrefs(prefs = AppState.userPrefs) {
@@ -10061,6 +10324,78 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
                     </div>
                 `;
+            },
+
+            renderPlayerApp() {
+                const titleEl = document.getElementById('mp-app-status-title');
+                const subEl = document.getElementById('mp-app-status-sub');
+                const badgeEl = document.getElementById('mp-app-mode-badge');
+                const coverEl = document.getElementById('mp-app-cover');
+                if (!titleEl) return;
+
+                if (AppState.mediaDeckMode === 'tv' && AppState.currentChannel) {
+                    const ch = AppState.currentChannel;
+                    titleEl.textContent = ch.name || 'Canal ao Vivo';
+                    subEl.textContent = ch.category || 'TV ao Vivo · HLS / Stream';
+                    if (badgeEl) badgeEl.textContent = 'TV AO VIVO';
+                    if (coverEl) coverEl.src = buildAvatarUrl('TV', 'DC2626');
+                } else if (AppState.mediaDeckMode === 'radio' && AppState.currentAudioTrack) {
+                    const tr = AppState.currentAudioTrack;
+                    titleEl.textContent = tr.title || 'Rádio ao Vivo';
+                    subEl.textContent = [tr.artist, tr.tags, tr.bitrate ? `${tr.bitrate}k` : ''].filter(Boolean).join(' · ') || 'Société Radio';
+                    if (badgeEl) badgeEl.textContent = tr.isLive === false ? 'ÁUDIO' : 'RÁDIO FM';
+                    if (coverEl) coverEl.src = tr.cover || buildAvatarUrl('FM', 'DB2777');
+                } else if (AppState.mediaDeckMode === 'radio') {
+                    titleEl.textContent = 'Player em Espera';
+                    subEl.textContent = 'Escolha uma rádio ou faixa abaixo para tocar';
+                    if (badgeEl) badgeEl.textContent = 'PRONTO';
+                    if (coverEl) coverEl.src = buildAvatarUrl('AMP', '8B5CF6');
+                } else {
+                    titleEl.textContent = 'Nenhum stream ativo';
+                    subEl.textContent = 'Inicie uma rádio, faixa iTunes ou canal de TV para ativar o Player Lateral';
+                    if (badgeEl) badgeEl.textContent = 'OFFLINE';
+                    if (coverEl) coverEl.src = buildAvatarUrl('AMP', '64748B');
+                }
+            },
+
+            async loadItunesDiscovery(query = 'mpb brasil') {
+                const grid = document.getElementById('mp-itunes-results');
+                if (!grid) return;
+                const cleanQ = String(query || 'mpb brasil').trim();
+                grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-1.5"></i>Buscando prévias musicais no iTunes para "${escapeHtml(cleanQ)}"...</div>`;
+                try {
+                    const data = await fetchJsonWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(cleanQ)}&media=music&limit=8`, 9000);
+                    const tracks = (data?.results || []).filter(t => t.previewUrl);
+                    AppState.itunesPreviewTracks = tracks;
+                    if (!tracks.length) {
+                        grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhuma música encontrada para "${escapeHtml(cleanQ)}".</div>`;
+                        return;
+                    }
+                    grid.innerHTML = tracks.map(t => {
+                        const cover = (t.artworkUrl100 || '').replace('100x100', '200x200');
+                        return `
+                            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-800">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img src="${escapeHtml(cover || buildAvatarUrl('♫', 'EC4899'))}" alt="" class="w-10 h-10 rounded-xl object-cover shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold truncate">${escapeHtml(t.trackName)}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(t.artistName)} · ${escapeHtml(t.primaryGenreName || 'Música')}</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="play-mp-itunes-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
+                                        data-url="${escapeHtml(t.previewUrl)}"
+                                        data-title="${escapeHtml(`${t.trackName} — ${t.artistName}`)}"
+                                        data-artist="${escapeHtml(t.artistName)}"
+                                        data-cover="${escapeHtml(cover)}"
+                                        data-tags="${escapeHtml(t.primaryGenreName || 'Música')}">
+                                    <i class="fas fa-play text-[10px]"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                } catch (_) {
+                    grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Erro ao consultar iTunes Search API no momento.</div>`;
+                }
             }
         };
 
@@ -10068,9 +10403,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
         // CARREGAMENTO E RENDERIZAÇÃO DOS FEEDS
         // =====================================================================
         const TAB_META = {
-            home: { title: 'Feed Principal', subtitle: 'Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda e Finanças.' },
-            media: { title: 'Rádio, Arte & TV ao Vivo', subtitle: 'Transmissões HLS ao vivo, explorador global de rádios, história e galeria de arte.' },
-            archive: { title: 'Internet Archive & Open Library', subtitle: 'Filmes clássicos, desenhos, TV histórica, livros gratuitos e áudios de domínio público.' },
+            home: { title: 'Feed Principal', subtitle: 'Notícias, Cibersegurança, Tecnologia, Entretenimento, Futebol, Moda, Finanças, Arte & História e Acervo Digital.' },
             saved: { title: 'Meus Salvos', subtitle: 'Conteúdos que você guardou para ver ou ouvir depois.' }
         };
 
@@ -10364,6 +10697,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         ContentProviders.fetchPeerTubeVideos(page),
                         ContentProviders.fetchArchiveVideos(page)
                     ];
+                case 'art':
+                    return [
+                        ContentProviders.fetchArtInstitute(page),
+                        ContentProviders.fetchWikipediaHistoryCards(),
+                        ContentProviders.fetchNasaImages(page)
+                    ];
+                case 'archive':
+                    return [
+                        ContentProviders.fetchInternetArchive(AppState.archiveCategory || 'curated', page, AppState.archiveQuery || '')
+                    ];
                 default:
                     return [
                         ContentProviders.fetchG1News(),
@@ -10377,39 +10720,92 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         ContentProviders.fetchInfoMoney(),
                         ContentProviders.fetchDailymotion(page),
                         ContentProviders.fetchYouTubeVideos(page),
-                        ContentProviders.fetchPeerTubeVideos(page)
+                        ContentProviders.fetchPeerTubeVideos(page),
+                        ContentProviders.fetchArtInstitute(page),
+                        ContentProviders.fetchWikipediaHistoryCards(),
+                        ContentProviders.fetchInternetArchive('curated', 1, '')
                     ];
             }
         }
 
         async function loadHomeTopic(topic) {
+            renderFeed();
             if (topic === 'all' || topic === 'community' || AppState.loadedHomeTopics.has(topic)) {
-                renderFeed();
                 AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
                 return;
             }
-            if (AppState.loading) return;
+            if (AppState.loading) {
+                AppState.pendingHomeTopic = topic;
+                return;
+            }
             AppState.loading = true;
             document.getElementById('feed-loader')?.classList.remove('hidden');
 
-            const results = await Promise.allSettled(getTopicPromises(topic, 1));
-            const rawIncoming = [];
-            results.forEach(r => {
-                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-                    r.value.forEach(item => {
-                        if (item && item.id) rawIncoming.push(item);
-                    });
-                }
-            });
-            const uniqueIncoming = FeedDeduplicator.dedupeList(rawIncoming, AppState.feeds.home);
-            AppState.feeds.home.push(...uniqueIncoming);
-            FeedDeduplicator.markSeen(uniqueIncoming);
+            try {
+                const results = await Promise.allSettled(getTopicPromises(topic, 1));
+                const rawIncoming = [];
+                results.forEach(r => {
+                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                        r.value.forEach(item => {
+                            if (item && item.id) rawIncoming.push(item);
+                        });
+                    }
+                });
+                const uniqueIncoming = topic === 'archive'
+                    ? rawIncoming.filter(item => !AppState.feeds.home.some(p => p.id === item.id))
+                    : FeedDeduplicator.dedupeList(rawIncoming, AppState.feeds.home);
+                AppState.feeds.home.push(...uniqueIncoming);
+                if (topic !== 'archive') FeedDeduplicator.markSeen(uniqueIncoming);
 
-            AppState.loadedHomeTopics.add(topic);
-            AppState.loading = false;
-            document.getElementById('feed-loader')?.classList.add('hidden');
-            renderFeed();
-            AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+                AppState.loadedHomeTopics.add(topic);
+            } finally {
+                AppState.loading = false;
+                document.getElementById('feed-loader')?.classList.add('hidden');
+                renderFeed();
+                AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+                const pending = AppState.pendingHomeTopic;
+                AppState.pendingHomeTopic = null;
+                if (pending && pending !== topic && !AppState.loadedHomeTopics.has(pending) && AppState.activeTab === 'home') {
+                    loadHomeTopic(pending);
+                }
+            }
+        }
+
+        async function reloadArchiveTopic(append = false) {
+            const seq = (AppState._archiveReqSeq = (AppState._archiveReqSeq || 0) + 1);
+            document.getElementById('feed-loader')?.classList.remove('hidden');
+            document.getElementById('load-more-wrap')?.classList.add('hidden');
+
+            const nextPage = append ? ((AppState.pages.archive || 1) + 1) : 1;
+            AppState.pages.archive = nextPage;
+            if (!append) {
+                AppState.feeds.home = AppState.feeds.home.filter(p => p.category !== 'archive');
+                renderFeed({ forceReset: true });
+            }
+
+            try {
+                const items = await ContentProviders.fetchInternetArchive(
+                    AppState.archiveCategory || 'curated',
+                    nextPage,
+                    AppState.archiveQuery || ''
+                );
+                if (seq !== AppState._archiveReqSeq) return;
+                const existingIds = new Set(AppState.feeds.home.map(p => p.id));
+                (Array.isArray(items) ? items : []).forEach(item => {
+                    if (item && item.id && !existingIds.has(item.id)) {
+                        AppState.feeds.home.push(item);
+                        existingIds.add(item.id);
+                    }
+                });
+                AppState.loadedHomeTopics.add('archive');
+            } finally {
+                if (seq === AppState._archiveReqSeq && !AppState.loading) {
+                    document.getElementById('feed-loader')?.classList.add('hidden');
+                }
+                updateFeedHeaderBadge();
+                renderFeed({ forceReset: !append });
+                AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+            }
         }
 
         async function loadFeed(tab, append = false) {
@@ -10417,6 +10813,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
             if (tab === 'saved') {
                 renderFeed();
                 return;
+            }
+            if (tab === 'home' && append && AppState.homeSubFilter === 'archive') {
+                return reloadArchiveTopic(true);
             }
             if (AppState.loading) return;
 
@@ -10430,6 +10829,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 AppState.feeds[tab] = [];
                 AppState.pages[tab] = 1;
                 if (tab === 'home') {
+                    AppState.pages.archive = 1;
                     AppState.loadedHomeTopics.clear();
                     if (typeof LiveFeedUpdater !== 'undefined') LiveFeedUpdater.queuesByFilter = {};
                 }
@@ -10437,22 +10837,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 AppState.pages[tab] = page;
             }
 
-            let promises = [];
-            if (tab === 'home') {
-                promises = getTopicPromises(AppState.homeSubFilter, page);
-            } else if (tab === 'media') {
-                promises = [
-                    ContentProviders.fetchBrazilRadios(page),
-                    ContentProviders.fetchItunesMusic(page),
-                    ContentProviders.fetchArtInstitute(page),
-                    ContentProviders.fetchWikipediaHistoryCards(),
-                    ContentProviders.fetchNasaImages(page)
-                ];
-            } else if (tab === 'archive') {
-                promises = [
-                    ContentProviders.fetchInternetArchive(AppState.archiveCategory, page, AppState.archiveQuery)
-                ];
-            }
+            const promises = tab === 'home' ? getTopicPromises(AppState.homeSubFilter, page) : [];
 
             const results = await Promise.allSettled(promises);
             const merged = [];
@@ -10462,7 +10847,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             });
 
-            if (tab !== 'archive') {
+            if (!(tab === 'home' && AppState.homeSubFilter === 'archive')) {
                 merged.sort(() => Math.random() - 0.5);
             }
 
@@ -10498,6 +10883,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
             document.getElementById('feed-loader')?.classList.add('hidden');
             renderFeed();
             AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
+            const pending = AppState.pendingHomeTopic;
+            AppState.pendingHomeTopic = null;
+            if (tab === 'home' && pending && pending !== AppState.homeSubFilter && !AppState.loadedHomeTopics.has(pending)) {
+                loadHomeTopic(AppState.homeSubFilter);
+            } else if (tab === 'home' && pending && pending === AppState.homeSubFilter && !AppState.loadedHomeTopics.has(pending)) {
+                loadHomeTopic(pending);
+            }
         }
 
         function getPostTimestamp(post) {
@@ -10594,11 +10986,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (AppState.homeSubFilter === 'tech' && AppState.techSubFilter && AppState.techSubFilter !== 'all') {
                     filteredHome = filteredHome.filter(p => p.subChannel === AppState.techSubFilter);
                 }
-                items = sortFeedItemsByMode(filteredHome, sortMode);
-            } else if (AppState.activeTab === 'media') {
-                if (AppState.mediaSubFilter === 'tv') items = [];
-                else if (AppState.mediaSubFilter === 'all') items = [...AppState.feeds.media];
-                else items = AppState.feeds.media.filter(p => p.category === AppState.mediaSubFilter);
+                items = (AppState.homeSubFilter === 'archive' && sortMode === 'relevant')
+                    ? filteredHome
+                    : sortFeedItemsByMode(filteredHome, sortMode);
             } else {
                 items = [...(AppState.feeds[AppState.activeTab] || [])];
             }
@@ -10612,13 +11002,24 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     (p.author || '').toLowerCase().includes(q)
                 );
             }
+            if (AppState.familyFilterEnabled && typeof FamilyContentFilter !== 'undefined') {
+                const beforeCount = items.length;
+                items = items.filter(p => FamilyContentFilter.isSafePost(p));
+                AppState.familyFilteredCount = Math.max(0, beforeCount - items.length);
+            } else {
+                AppState.familyFilteredCount = 0;
+            }
+            if (typeof FamilyContentFilter !== 'undefined') FamilyContentFilter.syncUI();
             return items;
         }
 
         function getPostRenderSignature(post) {
             const isLiked = AppState.likedIds.has(post.id) ? 1 : 0;
             const isSaved = AppState.savedMap.has(post.id) ? 1 : 0;
-            const comments = AppState.commentsMap[post.id] || [];
+            const rawComments = AppState.commentsMap[post.id] || [];
+            const comments = (AppState.familyFilterEnabled && typeof FamilyContentFilter !== 'undefined')
+                ? rawComments.filter(c => FamilyContentFilter.isSafeComment(c))
+                : rawComments;
             const likeCount = Math.max(Number(AppState.likeCountsMap[post.id] || 0), isLiked);
             const canComment = GoogleAuth.isLoggedIn() ? 1 : 0;
             const owner = isPostOwner(post) ? 1 : 0;
@@ -10626,10 +11027,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const showOriginal = AppState.showOriginalIds.has(post.id) ? 1 : 0;
             const isTranslating = AppState.translatingIds.has(post.id) ? 1 : 0;
             const hasTr = (post.translatedTitle || post.translatedBody) ? 1 : 0;
+            const fam = AppState.familyFilterEnabled ? 1 : 0;
             return [
                 likeCount, isLiked, isSaved, comments.length,
                 comments.length ? comments[comments.length - 1].id || comments[comments.length - 1].time : 0,
-                canComment, owner, isFresh, showOriginal, isTranslating, hasTr,
+                canComment, owner, isFresh, showOriginal, isTranslating, hasTr, fam,
                 post.updatedAt || 0, post.edited ? 1 : 0,
                 post.attachment?.id || '',
                 post.translatedTitle ? post.translatedTitle.length : 0,
@@ -10723,25 +11125,22 @@ Escreva **Markdown** com preview instantâneo e seguro.
         function renderFeed(options = {}) {
             const { animateNewIds = null, forceReset = false } = options || {};
             const listEl = document.getElementById('feed-list');
-            const tvBlock = document.getElementById('tv-embedded-block');
-            const mediaHub = document.getElementById('media-hub-panels');
-            const radioExplorer = document.getElementById('radio-browser-explorer');
             const wikiCard = document.getElementById('wikimedia-onthisday-card');
+            const archivePanel = document.getElementById('archive-explorer-panel');
             if (!listEl) return;
 
-            const isMediaTab = AppState.activeTab === 'media';
-            const showRadioExplorer = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'music');
-            const showWikiCard = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'art');
-            const showTv = isMediaTab && (AppState.mediaSubFilter === 'all' || AppState.mediaSubFilter === 'tv');
-            const showTechSubs = AppState.activeTab === 'home' && AppState.homeSubFilter === 'tech';
-            const showEntTrending = AppState.activeTab === 'home' && AppState.homeSubFilter === 'entertainment';
+            const isHome = AppState.activeTab === 'home';
+            const showWikiCard = isHome && AppState.homeSubFilter === 'art';
+            const showArchivePanel = isHome && AppState.homeSubFilter === 'archive';
+            const showTechSubs = isHome && AppState.homeSubFilter === 'tech';
+            const showEntTrending = isHome && AppState.homeSubFilter === 'entertainment';
 
-            if (mediaHub) mediaHub.classList.toggle('hidden', !(showRadioExplorer || showWikiCard));
-            if (radioExplorer) radioExplorer.classList.toggle('hidden', !showRadioExplorer);
             if (wikiCard) wikiCard.classList.toggle('hidden', !showWikiCard);
-            if (isMediaTab) MediaHub.init();
+            if (showWikiCard && !AppState.onThisDayEvents.length) {
+                MediaHub.loadOnThisDay();
+            }
+            if (archivePanel) archivePanel.classList.toggle('hidden', !showArchivePanel);
 
-            if (tvBlock) tvBlock.classList.toggle('hidden', !showTv);
             document.getElementById('tech-subchannels')?.classList.toggle('hidden', !showTechSubs);
             const entBlock = document.getElementById('entertainment-trending-block');
             if (entBlock) {
@@ -10751,14 +11150,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             }
 
-            const viewKey = `${AppState.activeTab}|${AppState.homeSubFilter}|${AppState.techSubFilter || 'all'}|${AppState.homeSortMode}|${AppState.mediaSubFilter}|${AppState.archiveCategory}|${AppState.archiveQuery}|${AppState.searchQuery.trim()}`;
-
-            if (isMediaTab && AppState.mediaSubFilter === 'tv') {
-                listEl.innerHTML = '';
-                AppState.lastFeedViewKey = viewKey;
-                document.getElementById('load-more-wrap')?.classList.add('hidden');
-                return;
-            }
+            const viewKey = `${AppState.activeTab}|${AppState.homeSubFilter}|${AppState.techSubFilter || 'all'}|${AppState.homeSortMode}|${AppState.familyFilterEnabled ? 1 : 0}|${AppState.archiveCategory}|${AppState.archiveQuery}|${AppState.searchQuery.trim()}`;
 
             const items = getCurrentFeedItems();
 
@@ -10956,7 +11348,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const { animateFade = false } = options;
             const isLiked = AppState.likedIds.has(post.id);
             const isSaved = AppState.savedMap.has(post.id);
-            const comments = AppState.commentsMap[post.id] || [];
+            const rawPostComments = AppState.commentsMap[post.id] || [];
+            const comments = (AppState.familyFilterEnabled && typeof FamilyContentFilter !== 'undefined')
+                ? rawPostComments.filter(c => FamilyContentFilter.isSafeComment(c))
+                : rawPostComments;
             const baseCount = Number(AppState.likeCountsMap[post.id] || 0);
             const likeCount = Math.max(baseCount, isLiked ? 1 : 0);
             const canComment = GoogleAuth.isLoggedIn();
@@ -11285,6 +11680,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             () => ContentProviders.fetchPeerTubeVideos(page),
                             () => ContentProviders.fetchArchiveVideos(page)
                         ];
+                    case 'art':
+                        return [
+                            () => ContentProviders.fetchArtInstitute(page),
+                            () => ContentProviders.fetchWikipediaHistoryCards(),
+                            () => ContentProviders.fetchNasaImages(page)
+                        ];
+                    case 'archive':
+                        return [
+                            () => ContentProviders.fetchInternetArchive(AppState.archiveCategory || 'curated', page, AppState.archiveQuery || '')
+                        ];
                     default:
                         return [
                             () => ContentProviders.fetchBbcBrasil(),
@@ -11315,6 +11720,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             () => ContentProviders.fetchPeerTubeVideos(page),
                             () => ContentProviders.fetchNasaVideos(page),
                             () => ContentProviders.fetchArchiveVideos(page),
+                            () => ContentProviders.fetchArtInstitute(page),
+                            () => ContentProviders.fetchWikipediaHistoryCards(),
                             () => ContentProviders.fetchMicrosoftSecurity(),
                             () => ContentProviders.fetchCrowdStrike(),
                             () => ContentProviders.fetchUnit42()
@@ -12001,6 +12408,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 if (deck) deck.classList.toggle('hidden', !isActive);
                 if (this.isCockpitOpen) this.syncCockpitMeta();
+                if (typeof MediaHub !== 'undefined') MediaHub.renderPlayerApp?.();
 
                 if (!logged) {
                     leftSidebar?.classList.add('hidden', 'lg:block');
@@ -12975,8 +13383,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             async loadMorePlaylistRadios() {
                 if (this.deckPlaylistTab === 'tv') {
                     this.exitCockpit();
-                    switchTab('media');
-                    document.querySelector('.media-filter-btn[data-media-filter="tv"]')?.click();
+                    switchTab('services');
+                    if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp('tvlive');
                     return;
                 }
                 if (this._playlistLoading) return;
@@ -13441,6 +13849,23 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             },
 
+            openStandbyDock() {
+                if (!AppState.mediaDeckMode) {
+                    AppState.mediaDeckMode = 'radio';
+                    document.getElementById('deck-stage-radio')?.classList.remove('hidden');
+                    document.getElementById('deck-stage-tv')?.classList.add('hidden');
+                    document.getElementById('deck-volume-row')?.classList.remove('hidden');
+                    const titlebar = document.getElementById('deck-titlebar-label');
+                    const modeBadge = document.getElementById('deck-mode-badge');
+                    if (titlebar) titlebar.textContent = 'Société AMP';
+                    if (modeBadge) modeBadge.textContent = 'FM';
+                    this.ensurePlaylistLoaded();
+                    this.renderDeckPlaylist();
+                }
+                this.syncSidebarLayout();
+                this.syncSliderFills();
+            },
+
             close() {
                 this.exitCockpit();
                 this.stopRadioOnly();
@@ -13448,6 +13873,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 AppState.mediaDeckMode = null;
                 AppState.currentAudioTrack = null;
                 this.syncSidebarLayout();
+                if (typeof MediaHub !== 'undefined') MediaHub.renderPlayerApp?.();
             }
         };
 
@@ -13928,32 +14354,29 @@ Escreva **Markdown** com preview instantâneo e seguro.
             };
             const sortTxt = sortLabels[AppState.homeSortMode || 'relevant'] || 'Mais relevantes';
             if (AppState.activeTab === 'home') {
-                const activeBtn = document.querySelector(`.home-filter-btn[data-home-filter="${CSS.escape(AppState.homeSubFilter || 'all')}"]`);
-                const catTxt = activeBtn?.querySelector('span')?.textContent?.trim() || 'Tudo';
-                badge.textContent = `${catTxt} · ${sortTxt}`;
+                if (AppState.homeSubFilter === 'archive') {
+                    const archLabels = {
+                        curated: 'Recomendados',
+                        movies: 'Cinema Clássico',
+                        science_nasa: 'Ciência & NASA',
+                        tech_retro: 'Tech Retrô',
+                        cartoons: 'Desenhos Clássicos',
+                        documentaries: 'Documentários',
+                        magazines: 'Revistas Históricas',
+                        books: 'Livros (Open Library)',
+                        pt_classics: 'Clássicos em PT',
+                        audiobooks: 'Audiolivros LibriVox',
+                        audio: 'Áudio, Jazz & 78rpm'
+                    };
+                    badge.textContent = `Acervo · ${archLabels[AppState.archiveCategory || 'curated'] || 'Digital'} · ${sortTxt}`;
+                } else {
+                    const activeBtn = document.querySelector(`.home-filter-btn[data-home-filter="${CSS.escape(AppState.homeSubFilter || 'all')}"]`);
+                    const catTxt = activeBtn?.querySelector('span')?.textContent?.trim() || 'Tudo';
+                    badge.textContent = `${catTxt} · ${sortTxt}`;
+                }
                 badge.classList.remove('hidden');
             } else if (AppState.activeTab === 'saved') {
                 badge.textContent = `${AppState.savedMap.size} salvos · ${sortTxt}`;
-                badge.classList.remove('hidden');
-            } else if (AppState.activeTab === 'media') {
-                const mediaLabels = { all: 'TV + Rádio + Arte', tv: 'TV ao Vivo', music: 'Rádio & Música', art: 'Arte & História' };
-                badge.textContent = mediaLabels[AppState.mediaSubFilter || 'all'] || 'Multimídia';
-                badge.classList.remove('hidden');
-            } else if (AppState.activeTab === 'archive') {
-                const archLabels = {
-                    curated: 'Recomendados',
-                    movies: 'Cinema Clássico',
-                    science_nasa: 'Ciência & NASA',
-                    tech_retro: 'Tech Retrô',
-                    cartoons: 'Desenhos Clássicos',
-                    documentaries: 'Documentários',
-                    magazines: 'Revistas Históricas',
-                    books: 'Livros (Open Library)',
-                    pt_classics: 'Clássicos em PT',
-                    audiobooks: 'Audiolivros LibriVox',
-                    audio: 'Áudio, Jazz & 78rpm'
-                };
-                badge.textContent = archLabels[AppState.archiveCategory || 'curated'] || 'Acervo';
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
@@ -13996,17 +14419,29 @@ Escreva **Markdown** com preview instantâneo e seguro.
         }
 
         function switchTab(tab) {
+            if (tab === 'media') {
+                if (!GoogleAuth.isLoggedIn()) {
+                    GoogleAuth.openLoginModal('Entre com o Google para acessar Rádio, TV ao Vivo e o Player na aba Apps.');
+                    return;
+                }
+                switchTab('services');
+                if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp('radio');
+                return;
+            }
+            if (tab === 'archive') {
+                switchTab('home');
+                setHomeSubFilter('archive');
+                return;
+            }
             if (tab !== 'home' && !GoogleAuth.isLoggedIn()) {
                 const sectionNames = {
-                    media: 'Multimídia (Rádio, Arte & TV)',
                     services: 'Apps & Ferramentas',
-                    archive: 'Acervo (Internet Archive)',
                     chat: 'Chat Global',
                     profile: 'Perfil & Temas',
                     saved: 'Meus Salvos'
                 };
                 const label = sectionNames[tab] || 'esta opção';
-                GoogleAuth.openLoginModal(`Apenas o Feed de Notícias fica disponível sem login. Entre com o Google para acessar ${label}.`);
+                GoogleAuth.openLoginModal(`Apenas o Feed Principal fica disponível sem login. Entre com o Google para acessar ${label}.`);
                 return;
             }
             const wasServices = AppState.activeTab === 'services';
@@ -14027,6 +14462,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             });
 
             MediaDeck.syncSidebarLayout();
+            if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
 
             document.getElementById('feed-view')?.classList.toggle('hidden', tab === 'services' || tab === 'chat' || tab === 'profile');
             document.getElementById('services-view')?.classList.toggle('hidden', tab !== 'services');
@@ -14058,6 +14494,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     checkOfficialCloudStatus();
                 }
                 if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.syncLivePills();
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
                 return;
             }
 
@@ -14072,17 +14509,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const logged = GoogleAuth.isLoggedIn();
             document.getElementById('home-subfilters')?.classList.toggle('hidden', tab !== 'home');
             document.getElementById('feed-sort-bar')?.classList.toggle('hidden', tab !== 'home' && tab !== 'saved');
-            document.getElementById('media-subfilters')?.classList.toggle('hidden', tab !== 'media');
             document.getElementById('quick-composer-box')?.classList.toggle('hidden', tab !== 'home' || !logged);
-            document.getElementById('archive-explorer-panel')?.classList.toggle('hidden', tab !== 'archive');
             document.getElementById('live-feed-pill')?.classList.toggle('hidden', tab !== 'home');
             document.getElementById('compact-composer-btn')?.classList.toggle('hidden', tab !== 'home' || !logged);
-            document.getElementById('toggle-feed-header-btn')?.classList.toggle('hidden', tab === 'archive');
+            document.getElementById('toggle-feed-header-btn')?.classList.toggle('hidden', tab !== 'home');
             GoogleAuth.syncAuthLocks();
             updateFeedHeaderBadge();
-            setFeedHeaderExpanded(tab === 'archive' ? false : AppState.feedHeaderExpanded);
-
-            if (tab === 'media' && !AppState.tvChannels.length) loadTvPlaylist('featured');
+            setFeedHeaderExpanded(AppState.feedHeaderExpanded);
 
             if (tab === 'saved') renderFeed();
             else if (!AppState.feeds[tab] || AppState.feeds[tab].length === 0) loadFeed(tab, false);
@@ -14123,6 +14556,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             document.getElementById('composer-link').value = editPost && editPost.link !== '#' ? (editPost.link || '') : '';
             GoogleDriveManager.setComposerStatus('');
             GoogleDriveManager.setAttachment(editPost?.attachment || null);
+            document.getElementById('composer-family-warning')?.classList.add('hidden');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -14144,14 +14578,22 @@ Escreva **Markdown** com preview instantâneo e seguro.
             document.getElementById('logo-btn')?.addEventListener('click', () => switchTab('home'));
             document.getElementById('nav-user-pill')?.addEventListener('click', () => UserProfileManager.open(null));
             document.getElementById('sidebar-open-profile-btn')?.addEventListener('click', () => UserProfileManager.open(null));
-            document.getElementById('nav-guest-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Multimídia, Apps, Acervo, Chat, Perfil e interações.'));
-            document.getElementById('mobile-nav-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Multimídia, Apps, Acervo, Chat, Perfil e interações.'));
+            document.getElementById('nav-guest-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Apps, Chat, Perfil, Rádio, TV e interações.'));
+            document.getElementById('mobile-nav-login-btn')?.addEventListener('click', () => GoogleAuth.openLoginModal('Entre com sua conta Google para liberar Apps, Chat, Perfil, Rádio, TV e interações.'));
 
             document.querySelectorAll('.source-jump-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const targetFilter = btn.dataset.jumpFilter;
                     switchTab('home');
                     if (targetFilter) setHomeSubFilter(targetFilter);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+            document.querySelectorAll('.source-app-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const appKey = btn.dataset.openApp;
+                    switchTab('services');
+                    if (appKey && typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp(appKey);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 });
             });
@@ -14168,42 +14610,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (btn && btn.dataset.homeSort) {
                     setHomeSortMode(btn.dataset.homeSort);
                 }
-            });
-
-            document.querySelectorAll('.media-filter-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    AppState.mediaSubFilter = btn.dataset.mediaFilter;
-                    document.querySelectorAll('.media-filter-btn').forEach(b => {
-                        const active = b === btn;
-                        b.className = `media-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
-                    });
-                    updateFeedHeaderBadge();
-                    if (AppState.mediaSubFilter === 'tv' && !AppState.tvChannels.length) {
-                        loadTvPlaylist('featured');
-                    }
-                    if (AppState.mediaSubFilter === 'art') {
-                        const hasArt = AppState.feeds.media.some(p => p.category === 'art');
-                        if (!hasArt) {
-                            const [met, wiki, nasa] = await Promise.allSettled([
-                                ContentProviders.fetchArtInstitute(1),
-                                ContentProviders.fetchWikipediaHistoryCards(),
-                                ContentProviders.fetchNasaImages(1)
-                            ]);
-                            const existing = new Set(AppState.feeds.media.map(p => p.id));
-                            [met, wiki, nasa].forEach(r => {
-                                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-                                    r.value.forEach(item => {
-                                        if (!existing.has(item.id)) {
-                                            AppState.feeds.media.push(item);
-                                            existing.add(item.id);
-                                        }
-                                    });
-                                }
-                            });
-                        }
-                    }
-                    renderFeed();
-                });
             });
 
             // Login Modal & Logout
@@ -14899,13 +15305,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (archInput) archInput.value = '';
                 archClear.classList.add('hidden');
                 AppState.archiveQuery = '';
-                loadFeed('archive', false);
+                reloadArchiveTopic(false);
             });
             document.getElementById('archive-search-form')?.addEventListener('submit', e => {
                 e.preventDefault();
                 AppState.archiveQuery = (archInput?.value || '').trim();
                 archClear?.classList.toggle('hidden', !AppState.archiveQuery);
-                loadFeed('archive', false);
+                reloadArchiveTopic(false);
             });
             document.querySelectorAll('.arch-quick-topic-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -14922,7 +15328,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         });
                         updateFeedHeaderBadge();
                     }
-                    loadFeed('archive', false);
+                    reloadArchiveTopic(false);
                 });
             });
             document.querySelectorAll('.arch-cat-btn').forEach(btn => {
@@ -14934,7 +15340,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         b.className = `arch-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${hasIcon ? 'inline-flex items-center gap-1 ' : ''}transition ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
                     });
                     updateFeedHeaderBadge();
-                    loadFeed('archive', false);
+                    reloadArchiveTopic(false);
                 });
             });
 
@@ -15030,6 +15436,38 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
             });
 
+            FamilyContentFilter.syncUI();
+            document.getElementById('feed-family-filter-btn')?.addEventListener('click', () => {
+                AppState.familyFilterEnabled = !AppState.familyFilterEnabled;
+                localStorage.setItem('societe_family_filter', String(AppState.familyFilterEnabled));
+                FamilyContentFilter.syncUI();
+                renderFeed({ forceReset: true });
+                showToast(
+                    AppState.familyFilterEnabled
+                        ? 'Filtro Família ativado para todas as publicações.'
+                        : 'Filtro Família desativado na visualização.',
+                    AppState.familyFilterEnabled ? 'success' : 'info'
+                );
+            });
+
+            const checkComposerSafety = () => {
+                const warnBox = document.getElementById('composer-family-warning');
+                const warnTxt = document.getElementById('composer-family-warning-text');
+                if (!warnBox || !warnTxt) return { ok: true };
+                const check = FamilyContentFilter.analyzePostInput({
+                    title: document.getElementById('composer-title')?.value || '',
+                    body: document.getElementById('composer-body')?.value || '',
+                    link: document.getElementById('composer-link')?.value || '',
+                    mediaUrl: document.getElementById('composer-image')?.value || ''
+                });
+                warnBox.classList.toggle('hidden', check.ok);
+                if (!check.ok) warnTxt.textContent = check.reason;
+                return check;
+            };
+            ['composer-title', 'composer-body', 'composer-link', 'composer-image'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', checkComposerSafety);
+            });
+
             document.getElementById('composer-form')?.addEventListener('submit', e => {
                 e.preventDefault();
                 if (!GoogleAuth.requireAuth('Faça login com sua conta Google para publicar.')) return;
@@ -15047,6 +15485,24 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const img = sanitizeUrl(rawImg, '');
                 const link = sanitizeUrl(rawLink, '#');
                 if (!body) return;
+
+                const safety = FamilyContentFilter.analyzePostInput({
+                    title,
+                    body,
+                    link: rawLink,
+                    mediaUrl: rawImg,
+                    attachmentName: attachment?.name || ''
+                });
+                if (!safety.ok) {
+                    const warnBox = document.getElementById('composer-family-warning');
+                    const warnTxt = document.getElementById('composer-family-warning-text');
+                    if (warnBox && warnTxt) {
+                        warnTxt.textContent = safety.reason;
+                        warnBox.classList.remove('hidden');
+                    }
+                    showToast(safety.reason, 'error');
+                    return;
+                }
 
                 if (editId) {
                     const idx = AppState.userPosts.findIndex(p => p.id === editId);
@@ -15266,6 +15722,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const text = input.value.trim();
                 if (!text) return;
 
+                const safety = FamilyContentFilter.analyzeText(text);
+                if (!safety.ok) {
+                    showToast(safety.reason, 'error');
+                    return;
+                }
+
                 const commentObj = {
                     id: `${id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
                     author: GoogleAuth.user.name,
@@ -15416,17 +15878,64 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const target = btn.dataset.cockpitJump;
                     MediaDeck.exitCockpit();
                     if (target === 'radio') {
-                        switchTab('media');
-                        document.querySelector('.media-filter-btn[data-media-filter="radio"]')?.click();
+                        switchTab('services');
+                        if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp('radio');
                     } else if (target === 'tv') {
-                        switchTab('media');
-                        document.querySelector('.media-filter-btn[data-media-filter="tv"]')?.click();
+                        switchTab('services');
+                        if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp('tvlive');
                     } else if (target === 'apps') {
                         switchTab('services');
                     } else {
                         switchTab('home');
                     }
                 });
+            });
+            document.getElementById('mp-app-play-btn')?.addEventListener('click', () => {
+                if (!AppState.mediaDeckMode && typeof MediaHub !== 'undefined') {
+                    MediaDeck.openStandbyDock?.();
+                } else {
+                    MediaDeck.unifiedPlay();
+                }
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-app-pause-btn')?.addEventListener('click', () => {
+                MediaDeck.unifiedPause();
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-app-stop-btn')?.addEventListener('click', () => {
+                MediaDeck.unifiedStop();
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-app-prev-btn')?.addEventListener('click', () => {
+                MediaDeck.unifiedPrev();
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-app-next-btn')?.addEventListener('click', () => {
+                MediaDeck.unifiedNext();
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-open-dock-btn')?.addEventListener('click', () => {
+                MediaDeck.openStandbyDock?.();
+                MediaHub?.renderPlayerApp?.();
+            });
+            document.getElementById('mp-open-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
+            document.getElementById('mp-open-radio-btn')?.addEventListener('click', () => ToolsAccordion?.openApp('radio'));
+            document.getElementById('mp-open-tv-btn')?.addEventListener('click', () => ToolsAccordion?.openApp('tvlive'));
+            document.getElementById('mp-itunes-search-form')?.addEventListener('submit', e => {
+                e.preventDefault();
+                const q = document.getElementById('mp-itunes-search-input')?.value?.trim() || 'mpb brasil';
+                MediaHub?.loadItunesDiscovery?.(q);
+            });
+            document.getElementById('mp-itunes-results')?.addEventListener('click', e => {
+                const btn = e.target.closest('.play-mp-itunes-btn');
+                if (!btn) return;
+                playGlobalAudio(btn.dataset.url, btn.dataset.title, btn.dataset.artist, btn.dataset.cover, {
+                    bitrate: 256,
+                    codec: 'AAC',
+                    tags: btn.dataset.tags || 'Música',
+                    isLive: false
+                });
+                MediaHub?.renderPlayerApp?.();
             });
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape' && MediaDeck.isCockpitOpen) {
@@ -15520,9 +16029,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             document.getElementById('deck-tv-guide-btn')?.addEventListener('click', () => {
                 MediaDeck.exitCockpit();
-                switchTab('media');
-                const tvFilterBtn = document.querySelector('.media-filter-btn[data-media-filter="tv"]');
-                if (tvFilterBtn) tvFilterBtn.click();
+                switchTab('services');
+                if (typeof ToolsAccordion !== 'undefined') ToolsAccordion.openApp('tvlive');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
             document.getElementById('deck-tv-fullscreen-btn')?.addEventListener('click', () => {
@@ -17418,6 +17926,45 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             keywords: 'checksum hash md5 sha256 sha512 sha1 crc32 integridade arquivo iso exe'
                         }
                     ]
+                },
+                {
+                    id: 'media',
+                    name: 'Multimídia & TV',
+                    icon: 'fa-broadcast-tower',
+                    grad: 'linear-gradient(135deg, #ec4899 0%, #ef4444 100%)',
+                    tint: 'from-pink-500/12 to-red-500/10 border-pink-500/20',
+                    apps: [
+                        {
+                            key: 'radio',
+                            name: 'Rádio & Música',
+                            title: 'Rádio Global, SomaFM & Locais BR · Radio Browser',
+                            desc: 'Estações ao vivo por país, estado e gênero + player',
+                            icon: 'fa-radio',
+                            grad: 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+                            badge: 'FM',
+                            keywords: 'radio musica somafm radiobrowser brasil gospel mpb jazz lofi local mp3'
+                        },
+                        {
+                            key: 'tvlive',
+                            name: 'TV ao Vivo',
+                            title: 'TV ao Vivo & Canais IPTV HLS · Guia Global',
+                            desc: 'Canais abertos BR, notícias, esportes, ciência & música',
+                            icon: 'fa-tv',
+                            grad: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+                            badge: 'LIVE',
+                            keywords: 'tv ao vivo iptv hls m3u8 canais brasil noticias esportes nasa musica'
+                        },
+                        {
+                            key: 'mediaplayer',
+                            name: 'Player & Cockpit',
+                            title: 'Player Multimídia Société AMP & Cockpit Tela Cheia',
+                            desc: 'Player Winamp, Equalizador, RDS, iTunes & Modo Central',
+                            icon: 'fa-compact-disc',
+                            grad: 'linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%)',
+                            badge: 'AMP',
+                            keywords: 'player cockpit media deck audio video equalizador winamp itunes musicas'
+                        }
+                    ]
                 }
             ],
 
@@ -17584,7 +18131,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
 
                 this.renderQuickRow(true);
-                grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 py-1';
+                grid.className = 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 sm:gap-5 py-1';
                 grid.innerHTML = this.APP_FOLDERS.map(folder => this.renderLauncherFolder(folder)).join('');
                 this.syncLivePills();
             },
@@ -17634,6 +18181,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 this.renderQuickDock(key);
                 this.onOpen(key);
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.onAppOpened(key);
                 if (key === 'ioda' && typeof IodaHealthMonitor !== 'undefined') {
                     IodaHealthMonitor.invalidateMapSize();
                 }
@@ -17648,6 +18196,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 document.getElementById('apps-stage')?.classList.add('hidden');
                 document.getElementById('apps-drawer-view')?.classList.remove('hidden');
                 this.renderDrawer();
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
             },
 
             toggle(key) {
@@ -17786,6 +18335,22 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 if (key === 'units' && typeof UnitsClockApp !== 'undefined') { UnitsClockApp.updateClocks?.(); UnitsClockApp.updateBand?.(); return; }
                 if (key === 'cli' && typeof TerminalCliApp !== 'undefined') { setTimeout(() => document.getElementById('cli-input')?.focus(), 80); return; }
                 if (key === 'arcade' && typeof ArcadeApp !== 'undefined') { ArcadeApp.renderMines?.(); ArcadeApp.drawSnake?.(); ArcadeApp.render2048?.(); return; }
+                if (key === 'radio' && typeof MediaHub !== 'undefined') {
+                    if (!document.querySelector('#radio-explorer-results .play-explorer-radio-btn')) {
+                        MediaHub.searchRadios();
+                    }
+                    return;
+                }
+                if (key === 'tvlive') {
+                    if (!AppState.tvChannels.length) loadTvPlaylist('featured');
+                    else renderTvChannels(document.getElementById('tv-search-input')?.value || '');
+                    return;
+                }
+                if (key === 'mediaplayer' && typeof MediaHub !== 'undefined') {
+                    MediaHub.renderPlayerApp?.();
+                    if (!AppState.itunesPreviewTracks?.length) MediaHub.loadItunesDiscovery?.();
+                    return;
+                }
                 if (this.initializedSections.has(key)) return;
                 this.initializedSections.add(key);
 
@@ -17859,6 +18424,199 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const el = document.getElementById(id);
                     if (el) obs.observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
                 });
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.init();
+            }
+        };
+
+        const UbuntuDock = {
+            PINNED_KEYS: ['monitor', 'speedtest', 'officepro', 'hpcalc', 'messenger'],
+            OPEN_STORAGE_KEY: 'societe_dock_opened_v1',
+            COLLAPSE_STORAGE_KEY: 'societe_dock_collapsed_v1',
+            openedKeys: [],
+            collapsed: false,
+            bound: false,
+
+            load() {
+                try {
+                    const saved = JSON.parse(sessionStorage.getItem(this.OPEN_STORAGE_KEY) || '[]');
+                    if (Array.isArray(saved)) {
+                        this.openedKeys = saved.filter(k => typeof ToolsAccordion !== 'undefined' && ToolsAccordion.findAppMeta(k));
+                    }
+                } catch (_) { this.openedKeys = []; }
+                this.collapsed = localStorage.getItem(this.COLLAPSE_STORAGE_KEY) === 'true';
+            },
+
+            saveOpened() {
+                try { sessionStorage.setItem(this.OPEN_STORAGE_KEY, JSON.stringify(this.openedKeys)); } catch (_) {}
+            },
+
+            onAppOpened(key) {
+                if (!key) return;
+                if (!this.openedKeys.includes(key)) {
+                    this.openedKeys.push(key);
+                    this.saveOpened();
+                }
+                this.render();
+            },
+
+            closeOpenedApp(key) {
+                this.openedKeys = this.openedKeys.filter(k => k !== key);
+                this.saveOpened();
+                if (typeof ToolsAccordion !== 'undefined' && AppState.activeTab === 'services' && ToolsAccordion.activeAppKey === key) {
+                    ToolsAccordion.closeApp();
+                } else {
+                    this.render();
+                }
+            },
+
+            focusApp(key) {
+                if (!key || typeof ToolsAccordion === 'undefined') return;
+                if (AppState.activeTab !== 'services') {
+                    switchTab('services');
+                }
+                if (AppState.activeTab === 'services') {
+                    ToolsAccordion.openApp(key);
+                }
+            },
+
+            openLauncher() {
+                if (AppState.activeTab !== 'services') {
+                    switchTab('services');
+                }
+                if (AppState.activeTab === 'services' && typeof ToolsAccordion !== 'undefined') {
+                    if (ToolsAccordion.activeAppKey) ToolsAccordion.closeApp();
+                    else ToolsAccordion.renderDrawer();
+                }
+            },
+
+            toggleCollapse() {
+                this.collapsed = !this.collapsed;
+                localStorage.setItem(this.COLLAPSE_STORAGE_KEY, String(this.collapsed));
+                this.render();
+            },
+
+            render() {
+                if (typeof ToolsAccordion === 'undefined') return;
+                const panel = document.getElementById('ubuntu-dock-panel');
+                const colIcon = document.getElementById('ubuntu-dock-collapse-icon');
+                const homeDot = document.getElementById('ubuntu-dock-home-dot');
+                const listEl = document.getElementById('ubuntu-dock-list');
+                const mobWrap = document.getElementById('ubuntu-dock-mobile');
+                const mobList = document.getElementById('ubuntu-dock-mobile-list');
+
+                const isHome = AppState.activeTab === 'home';
+                const activeApp = AppState.activeTab === 'services' ? ToolsAccordion.activeAppKey : null;
+
+                if (panel) panel.classList.toggle('hidden', this.collapsed);
+                if (colIcon) colIcon.className = this.collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
+                if (homeDot) homeDot.classList.toggle('hidden', !isHome);
+                const launcherTip = document.getElementById('ubuntu-dock-launcher-btn')?.parentElement?.querySelector('.ubuntu-dock-tip');
+                if (launcherTip) launcherTip.textContent = `Todos os Apps (${ToolsAccordion.getAllApps().length})`;
+                const shell = document.getElementById('main-layout-shell');
+                if (shell) {
+                    shell.classList.toggle('lg:pl-[84px]', !this.collapsed);
+                    shell.classList.toggle('lg:pl-8', this.collapsed);
+                }
+
+                const dockOrder = [...this.PINNED_KEYS];
+                this.openedKeys.forEach(k => { if (!dockOrder.includes(k)) dockOrder.push(k); });
+
+                if (listEl) {
+                    listEl.innerHTML = dockOrder.map(key => {
+                        const meta = ToolsAccordion.findAppMeta(key);
+                        if (!meta) return '';
+                        const isOpen = this.openedKeys.includes(key);
+                        const isActive = activeApp === key;
+                        const dotCls = isActive
+                            ? 'h-5 bg-orange-400'
+                            : (isOpen ? 'h-1.5 bg-orange-400' : 'hidden');
+                        return `
+                            <div class="ubuntu-dock-wrap relative flex items-center justify-center w-full">
+                                <span class="absolute left-0.5 w-1 rounded-full ${dotCls} shadow-sm transition-all"></span>
+                                <button type="button" data-dock-open="${escapeHtml(key)}"
+                                        class="ubuntu-dock-item w-10 h-10 rounded-[14px] flex items-center justify-center text-white shadow-md ${isActive ? 'ring-2 ring-white scale-105' : (isOpen ? '' : 'opacity-80 hover:opacity-100')}"
+                                        style="background: ${meta.grad};">
+                                    <i class="fas ${escapeHtml(meta.icon)} text-sm"></i>
+                                </button>
+                                ${isOpen ? `
+                                    <button type="button" data-dock-close="${escapeHtml(key)}" title="Fechar ${escapeHtml(meta.name)}"
+                                            class="ubuntu-dock-close absolute -top-1 right-0.5 w-4 h-4 rounded-full bg-slate-900 text-white border border-white/40 text-[9px] flex items-center justify-center hover:bg-rose-600 shadow">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                ` : ''}
+                                <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">
+                                    ${escapeHtml(meta.name)}${isOpen ? ' · Aberto' : ''}
+                                </span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (mobWrap && mobList) {
+                    if (!this.openedKeys.length) {
+                        mobWrap.classList.add('hidden');
+                        mobList.innerHTML = '';
+                    } else {
+                        mobWrap.classList.remove('hidden');
+                        mobList.innerHTML = `
+                            <button id="ubuntu-dock-mob-home" type="button" title="Voltar ao Feed"
+                                    class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-white ${isHome ? 'ring-2 ring-white accent-bg' : 'bg-white/15'}">
+                                <i class="fas fa-layer-group text-xs"></i>
+                            </button>
+                            <div class="w-px h-6 bg-white/15 shrink-0"></div>
+                            ${this.openedKeys.map(key => {
+                                const meta = ToolsAccordion.findAppMeta(key);
+                                if (!meta) return '';
+                                const isActive = activeApp === key;
+                                return `
+                                    <div class="relative shrink-0 flex items-center">
+                                        <button type="button" data-dock-open="${escapeHtml(key)}" title="${escapeHtml(meta.name)}"
+                                                class="w-9 h-9 rounded-xl flex items-center justify-center text-white transition ${isActive ? 'ring-2 ring-white scale-105' : 'opacity-85'}"
+                                                style="background: ${meta.grad};">
+                                            <i class="fas ${escapeHtml(meta.icon)} text-xs"></i>
+                                        </button>
+                                        <span class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2.5 h-0.5 rounded-full bg-orange-400"></span>
+                                        <button type="button" data-dock-close="${escapeHtml(key)}" title="Fechar ${escapeHtml(meta.name)}"
+                                                class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-slate-900 text-white border border-white/40 text-[8px] flex items-center justify-center">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        `;
+                    }
+                }
+            },
+
+            init() {
+                if (this.bound) return;
+                this.bound = true;
+                this.load();
+
+                document.getElementById('ubuntu-dock-home-btn')?.addEventListener('click', () => switchTab('home'));
+                document.getElementById('ubuntu-dock-launcher-btn')?.addEventListener('click', () => this.openLauncher());
+                document.getElementById('ubuntu-dock-collapse-btn')?.addEventListener('click', () => this.toggleCollapse());
+
+                const handleClick = e => {
+                    const closeBtn = e.target.closest('[data-dock-close]');
+                    if (closeBtn) {
+                        e.stopPropagation();
+                        this.closeOpenedApp(closeBtn.dataset.dockClose);
+                        return;
+                    }
+                    const openBtn = e.target.closest('[data-dock-open]');
+                    if (openBtn) {
+                        this.focusApp(openBtn.dataset.dockOpen);
+                        return;
+                    }
+                    if (e.target.closest('#ubuntu-dock-mob-home')) {
+                        switchTab('home');
+                    }
+                };
+                document.getElementById('ubuntu-dock-desktop')?.addEventListener('click', handleClick);
+                document.getElementById('ubuntu-dock-mobile')?.addEventListener('click', handleClick);
+
+                this.render();
             }
         };
 

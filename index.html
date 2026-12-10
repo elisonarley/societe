@@ -23394,5 +23394,42 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/webllm-app.js?v=20261209"></script>
     <script src="assets/societe-ai.js?v=20261209"></script>
     <script src="assets/societe-sync.js?v=20261209"></script>
+    <script>
+    (function () {
+        const esc = (s) => (typeof escapeHtml === 'function'
+            ? escapeHtml(String(s ?? ''))
+            : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+        const toast = (msg, type = 'info') => {
+            if (typeof showToast === 'function') showToast(msg, type);
+        };
+
+        const WS_CATEGORIES = [
+            { id: 'produtividade', name: 'Produtividade & Office', short: 'Produtividade', icon: 'fa-briefcase', grad: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)', tint: 'from-blue-500/12 to-indigo-500/10 border-blue-500/20' },
+            { id: 'dev_infra',     name: 'Dev, Cloud & Infra',     short: 'Dev & Infra',   icon: 'fa-code',      grad: 'linear-gradient(135deg, #0284c7 0%, #0f766e 100%)', tint: 'from-sky-500/12 to-teal-500/10 border-sky-500/20' },
+            { id: 'seguranca',     name: 'Segurança & Privacidade',short: 'Segurança',     icon: 'fa-shield-halved', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)', tint: 'from-rose-500/12 to-red-500/10 border-rose-500/20' },
+            { id: 'design_midia',  name: 'Design, Foto & Vídeo',   short: 'Design & Mídia',icon: 'fa-palette',   grad: 'linear-gradient(135deg, #db2777 0%, #9333ea 100%)', tint: 'from-pink-500/12 to-purple-500/10 border-pink-500/20' },
+            { id: 'audio_musica',  name: 'Áudio & Música',         short: 'Áudio & Música',icon: 'fa-headphones',grad: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)', tint: 'from-pink-500/12 to-rose-500/10 border-pink-500/20' },
+            { id: 'ia_dados',      name: 'IA, Automação & Dados',  short: 'IA & Dados',    icon: 'fa-wand-magic-sparkles', grad: 'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)', tint: 'from-violet-500/12 to-cyan-500/10 border-violet-500/20' },
+            { id: 'comunicacao',   name: 'Comunicação & Social',   short: 'Comunicação',   icon: 'fa-comments',  grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', tint: 'from-sky-500/12 to-blue-500/10 border-sky-500/20' },
+            { id: 'financas',      name: 'Finanças & Negócios',    short: 'Finanças',      icon: 'fa-coins',     grad: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', tint: 'from-emerald-500/12 to-green-500/10 border-emerald-500/20' },
+            { id: 'educacao',      name: 'Educação & Referência',  short: 'Educação',      icon: 'fa-book-open', grad: 'linear-gradient(135deg, #d97706 0%, #ea580c 100%)', tint: 'from-amber-500/12 to-orange-500/10 border-amber-500/20' },
+            { id: 'mapas_clima',   name: 'Mapas, Clima & Viagem',  short: 'Mapas & Clima', icon: 'fa-map-location-dot', grad: 'linear-gradient(135deg, #0d9488 0%, #16a34a 100%)', tint: 'from-teal-500/12 to-emerald-500/10 border-teal-500/20' },
+            { id: 'saude',         name: 'Saúde & Bem-Estar',      short: 'Saúde & Foco',  icon: 'fa-heart-pulse', grad: 'linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)', tint: 'from-teal-500/12 to-cyan-500/10 border-teal-500/20' },
+            { id: 'jogos_lazer',   name: 'Jogos & Lazer',          short: 'Jogos & Lazer', icon: 'fa-gamepad',   grad: 'linear-gradient(135deg, #c026d3 0%, #7c3aed 100%)', tint: 'from-fuchsia-500/12 to-violet-500/10 border-fuchsia-500/20' }
+        ];
+
+        // Catálogo embutido (zero consultas externas). Itens com isDefault: true são protegidos contra exclusão.
+        const WS_BUILTIN_APPS = [
+            // 1. Produtividade & Office
+            { id: 'excalidraw', name: 'Excalidraw', url: 'https://excalidraw.com', category: 'produtividade', desc: 'Quadro branco colaborativo estilo rascunho com exportação PNG/SVG.', icon: 'fa-pen-nib', isDefault: true },
+            { id: 'cryptpad', name: 'CryptPad', url: 'https://cryptpad.fr', category: 'produtividade', desc: 'Suíte Office criptografada ponta a ponta (Docs, Planilhas e Kanban).', icon: 'fa-file-shield', isDefault: true },
+            { id: 'drawio', name: 'Diagrams.net (Draw.io)', url: 'https://app.diagrams.net', category: 'produtividade', desc: 'Editor completo de fluxogramas, arquitetura cloud e redes.', icon: 'fa-diagram-project', isDefault: false },
+            { id: 'stackedit', name: 'StackEdit', url: 'https://stackedit.io/app', category: 'produtividade', desc: 'Editor Markdown offline com sincronização e preview lado a lado.', icon: 'fa-file-lines', isDefault: false },
+            // 2. Dev, Cloud & Infra
+            { id: 'vscode_web', name: 'VS Code Web', url: 'https://vscode.dev', category: 'dev_infra', desc: 'Visual Studio Code direto no navegador para projetos locais e GitHub.', icon: 'fa-code', isDefault: true },
+            { id: 'it_tools', name: 'IT-Tools', url: 'https://it-tools.tech', category: 'dev_infra', desc: 'Coleção open-source de utilitários para devs, redes, hashes e JSON.', icon: 'fa-screwdriver-wrench', isDefault: true },
+            { id: 'hoppscotch', name: 'Hoppscotch', url: 'https://hoppscotch.io', category: 'dev_infra', desc: 'Cliente open-source de APIs REST, GraphQL e WebSockets.', icon: 'fa-bolt', isDefault: false },
+            { id: 'regex101
 </body>
 </html>

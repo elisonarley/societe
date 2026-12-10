@@ -23394,42 +23394,98 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/webllm-app.js?v=20261209"></script>
     <script src="assets/societe-ai.js?v=20261209"></script>
     <script src="assets/societe-sync.js?v=20261209"></script>
+    <!-- Web Store corrigida: substitui o bloco original truncado -->
     <script>
-    (function () {
-        const esc = (s) => (typeof escapeHtml === 'function'
-            ? escapeHtml(String(s ?? ''))
-            : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (!$('tool-card-webstore') || window.SocieteWebStore) return;
 
-        const toast = (msg, type = 'info') => {
-            if (typeof showToast === 'function') showToast(msg, type);
-        };
+  const KEY = 'societe_webstore_v1';
+  const categories = [
+    ['produtividade','Produtividade','fa-briefcase'],['desenvolvimento','Desenvolvimento','fa-code'],
+    ['design','Design','fa-palette'],['comunicacao','Comunicação','fa-comments'],
+    ['seguranca','Segurança','fa-shield-halved'],['infraestrutura','Infraestrutura','fa-server'],
+    ['monitoramento','Monitoramento','fa-chart-line'],['dados','Dados e BI','fa-database'],
+    ['ia','Inteligência Artificial','fa-robot'],['educacao','Educação','fa-graduation-cap'],
+    ['financas','Finanças','fa-coins'],['utilitarios','Utilitários','fa-screwdriver-wrench']
+  ];
+  const defaults = [
+    ['github','GitHub','https://github.com','desenvolvimento','Código, issues e colaboração','fa-github'],
+    ['vscode','VS Code Web','https://vscode.dev','desenvolvimento','Editor de código no navegador','fa-code'],
+    ['grafana','Grafana','https://grafana.com','monitoramento','Observabilidade e dashboards','fa-chart-line'],
+    ['zabbix','Zabbix','https://www.zabbix.com','monitoramento','Monitoramento de infraestrutura','fa-network-wired'],
+    ['azure','Microsoft Azure','https://portal.azure.com','infraestrutura','Portal de serviços em nuvem','fa-cloud'],
+    ['aws','AWS Console','https://console.aws.amazon.com','infraestrutura','Console da Amazon Web Services','fa-aws'],
+    ['m365','Microsoft 365','https://www.microsoft365.com','produtividade','Aplicativos Microsoft 365','fa-microsoft'],
+    ['teams','Microsoft Teams','https://teams.microsoft.com','comunicacao','Colaboração e reuniões','fa-comments'],
+    ['figma','Figma','https://www.figma.com','design','Design colaborativo','fa-figma'],
+    ['canva','Canva','https://www.canva.com','design','Criação visual online','fa-palette'],
+    ['copilot','Microsoft Copilot','https://copilot.microsoft.com','ia','Assistente de inteligência artificial','fa-robot'],
+    ['drawio','diagrams.net','https://app.diagrams.net','utilitarios','Diagramas e fluxogramas','fa-diagram-project']
+  ].map(a => ({id:a[0],name:a[1],url:a[2],category:a[3],desc:a[4],icon:a[5],custom:false}));
 
-        const WS_CATEGORIES = [
-            { id: 'produtividade', name: 'Produtividade & Office', short: 'Produtividade', icon: 'fa-briefcase', grad: 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)', tint: 'from-blue-500/12 to-indigo-500/10 border-blue-500/20' },
-            { id: 'dev_infra',     name: 'Dev, Cloud & Infra',     short: 'Dev & Infra',   icon: 'fa-code',      grad: 'linear-gradient(135deg, #0284c7 0%, #0f766e 100%)', tint: 'from-sky-500/12 to-teal-500/10 border-sky-500/20' },
-            { id: 'seguranca',     name: 'Segurança & Privacidade',short: 'Segurança',     icon: 'fa-shield-halved', grad: 'linear-gradient(135deg, #e11d48 0%, #9f1239 100%)', tint: 'from-rose-500/12 to-red-500/10 border-rose-500/20' },
-            { id: 'design_midia',  name: 'Design, Foto & Vídeo',   short: 'Design & Mídia',icon: 'fa-palette',   grad: 'linear-gradient(135deg, #db2777 0%, #9333ea 100%)', tint: 'from-pink-500/12 to-purple-500/10 border-pink-500/20' },
-            { id: 'audio_musica',  name: 'Áudio & Música',         short: 'Áudio & Música',icon: 'fa-headphones',grad: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)', tint: 'from-pink-500/12 to-rose-500/10 border-pink-500/20' },
-            { id: 'ia_dados',      name: 'IA, Automação & Dados',  short: 'IA & Dados',    icon: 'fa-wand-magic-sparkles', grad: 'linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%)', tint: 'from-violet-500/12 to-cyan-500/10 border-violet-500/20' },
-            { id: 'comunicacao',   name: 'Comunicação & Social',   short: 'Comunicação',   icon: 'fa-comments',  grad: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', tint: 'from-sky-500/12 to-blue-500/10 border-sky-500/20' },
-            { id: 'financas',      name: 'Finanças & Negócios',    short: 'Finanças',      icon: 'fa-coins',     grad: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', tint: 'from-emerald-500/12 to-green-500/10 border-emerald-500/20' },
-            { id: 'educacao',      name: 'Educação & Referência',  short: 'Educação',      icon: 'fa-book-open', grad: 'linear-gradient(135deg, #d97706 0%, #ea580c 100%)', tint: 'from-amber-500/12 to-orange-500/10 border-amber-500/20' },
-            { id: 'mapas_clima',   name: 'Mapas, Clima & Viagem',  short: 'Mapas & Clima', icon: 'fa-map-location-dot', grad: 'linear-gradient(135deg, #0d9488 0%, #16a34a 100%)', tint: 'from-teal-500/12 to-emerald-500/10 border-teal-500/20' },
-            { id: 'saude',         name: 'Saúde & Bem-Estar',      short: 'Saúde & Foco',  icon: 'fa-heart-pulse', grad: 'linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)', tint: 'from-teal-500/12 to-cyan-500/10 border-teal-500/20' },
-            { id: 'jogos_lazer',   name: 'Jogos & Lazer',          short: 'Jogos & Lazer', icon: 'fa-gamepad',   grad: 'linear-gradient(135deg, #c026d3 0%, #7c3aed 100%)', tint: 'from-fuchsia-500/12 to-violet-500/10 border-fuchsia-500/20' }
-        ];
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) {}
+  const state = {
+    custom: Array.isArray(saved.custom) ? saved.custom : [],
+    favorites: new Set(Array.isArray(saved.favorites) ? saved.favorites : []),
+    removed: new Set(Array.isArray(saved.removed) ? saved.removed : []),
+    query: '', category: 'all', view: 'all'
+  };
+  const allApps = () => [...defaults, ...state.custom].filter(a => !state.removed.has(a.id));
+  const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+  const catInfo = id => categories.find(c => c[0] === id) || ['utilitarios','Utilitários','fa-screwdriver-wrench'];
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify({custom:state.custom,favorites:[...state.favorites],removed:[...state.removed]}));
+  }
+  function toast(msg, type='success') {
+    if (typeof window.showToast === 'function') window.showToast(msg, type);
+    else { const el=$('ws-import-status'); if(el){el.textContent=msg;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),3500);} }
+  }
+  function validUrl(value) { try { const u=new URL(value); return ['http:','https:'].includes(u.protocol) ? u.href : null; } catch (_) { return null; } }
+  function render() {
+    const apps = allApps();
+    const q = state.query.trim().toLocaleLowerCase('pt-BR');
+    const visible = apps.filter(a => {
+      const viewOk = state.view === 'all' || (state.view === 'favorites' && state.favorites.has(a.id)) || (state.view === 'custom' && a.custom);
+      const catOk = state.category === 'all' || a.category === state.category;
+      const text = `${a.name} ${a.desc} ${catInfo(a.category)[1]}`.toLocaleLowerCase('pt-BR');
+      return viewOk && catOk && (!q || text.includes(q));
+    });
+    $('ws-total-pill').textContent = `${apps.length} app${apps.length===1?'':'s'}`;
+    $('ws-fav-pill').textContent = `${state.favorites.size} favorito${state.favorites.size===1?'':'s'}`;
+    const grouped = categories.map(c => [c, apps.filter(a => a.category===c[0] && state.favorites.has(a.id))]).filter(x => x[1].length);
+    $('ws-folder-pill').textContent = `${grouped.length} pasta${grouped.length===1?'':'s'}`;
+    $('ws-restore-btn').classList.toggle('hidden', state.removed.size===0);
+    $('ws-restore-label').textContent = `Restaurar (${state.removed.size})`;
+    $('ws-cat-pills').innerHTML = [['all','Todas','fa-border-all'],...categories].map(c => `<button type="button" data-ws-cat="${c[0]}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${state.category===c[0]?'accent-bg text-white':'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}"><i class="fas ${c[2]} mr-1"></i>${esc(c[1])}</button>`).join('');
+    $('ws-catalog-grid').innerHTML = visible.length ? visible.map(a => { const c=catInfo(a.category), fav=state.favorites.has(a.id); return `<article class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex flex-col gap-3"><div class="flex items-start gap-3"><span class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="${a.icon.startsWith('fa-')?'fas':'fab'} ${esc(a.icon)}"></i></span><div class="min-w-0 flex-1"><h4 class="text-sm font-extrabold truncate">${esc(a.name)}</h4><p class="text-[11px] text-slate-400 line-clamp-2">${esc(a.desc||'Web app')}</p><span class="text-[10px] text-slate-400">${esc(c[1])}</span></div></div><div class="flex gap-1.5 mt-auto"><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-bold text-center">Abrir</a><button type="button" data-ws-fav="${esc(a.id)}" title="Favoritar" class="w-9 rounded-xl ${fav?'bg-amber-500 text-white':'bg-slate-100 dark:bg-slate-800 text-slate-500'}"><i class="${fav?'fas':'far'} fa-star"></i></button><button type="button" data-ws-remove="${esc(a.id)}" title="Remover" class="w-9 rounded-xl bg-rose-500/10 text-rose-600"><i class="fas fa-trash"></i></button></div></article>`; }).join('') : '<div class="col-span-full p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 text-center text-sm text-slate-400">Nenhum aplicativo encontrado.</div>';
+    $('ws-fav-folders-wrap').classList.toggle('hidden', grouped.length===0);
+    $('ws-fav-folders-grid').innerHTML = grouped.map(([c,list]) => `<button type="button" data-ws-folder="${c[0]}" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/20 text-left"><div class="font-bold text-xs"><i class="fas fa-folder text-amber-500 mr-1.5"></i>${esc(c[1])}</div><div class="text-[10px] text-slate-400 mt-1">${list.length} app${list.length===1?'':'s'}</div></button>`).join('');
+    document.querySelectorAll('.ws-view-btn').forEach(b => { const active=b.dataset.wsView===state.view; b.classList.toggle('accent-bg',active);b.classList.toggle('text-white',active);b.classList.toggle('font-bold',active); });
+  }
+  function init() {
+    $('ws-add-cat').innerHTML = categories.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');
+    $('tool-card-webstore').querySelector(':scope > div:first-child')?.addEventListener('click', e => { if (!e.target.closest('button,a,input')) $('tool-body-webstore').classList.toggle('hidden'); });
+    $('ws-toggle-add-btn').addEventListener('click',()=>{$('ws-add-form').classList.toggle('hidden');$('ws-import-panel').classList.add('hidden');});
+    $('ws-close-add-btn').addEventListener('click',()=>$('ws-add-form').classList.add('hidden'));
+    $('ws-toggle-import-btn').addEventListener('click',()=>{$('ws-import-panel').classList.toggle('hidden');$('ws-add-form').classList.add('hidden');});
+    $('ws-close-import-btn').addEventListener('click',()=>$('ws-import-panel').classList.add('hidden'));
+    $('ws-search-input').addEventListener('input',e=>{state.query=e.target.value;render();});
+    $('ws-add-form').addEventListener('submit',e=>{e.preventDefault();const name=$('ws-add-name').value.trim(),url=validUrl($('ws-add-url').value.trim());if(!name||!url){toast('Informe um nome e uma URL HTTP/HTTPS válida.','error');return;}const app={id:`custom-${Date.now()}`,name,url,category:$('ws-add-cat').value,desc:$('ws-add-desc').value.trim()||'Web app personalizado',icon:'fa-globe',custom:true};state.custom.push(app);if($('ws-add-fav').checked)state.favorites.add(app.id);persist();e.target.reset();$('ws-add-fav').checked=true;$('ws-add-form').classList.add('hidden');render();toast('Aplicativo salvo na loja.');});
+    $('ws-restore-btn').addEventListener('click',()=>{state.removed.clear();persist();render();toast('Aplicativos restaurados.');});
+    document.querySelectorAll('.ws-view-btn').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.wsView;render();}));
+    $('ws-cat-pills').addEventListener('click',e=>{const b=e.target.closest('[data-ws-cat]');if(b){state.category=b.dataset.wsCat;render();}});
+    $('ws-fav-folders-grid').addEventListener('click',e=>{const b=e.target.closest('[data-ws-folder]');if(b){state.category=b.dataset.wsFolder;state.view='favorites';render();}});
+    $('ws-catalog-grid').addEventListener('click',e=>{const fav=e.target.closest('[data-ws-fav]'),rem=e.target.closest('[data-ws-remove]');if(fav){state.favorites.has(fav.dataset.wsFav)?state.favorites.delete(fav.dataset.wsFav):state.favorites.add(fav.dataset.wsFav);persist();render();}if(rem){const id=rem.dataset.wsRemove;state.favorites.delete(id);const idx=state.custom.findIndex(a=>a.id===id);if(idx>=0)state.custom.splice(idx,1);else state.removed.add(id);persist();render();}});
+    $('ws-import-panel').addEventListener('click',e=>{const b=e.target.closest('[data-ws-import]');if(b)toast('Importação externa indisponível neste arquivo local. Use “Adicionar App” para cadastrar uma URL.','error');});
+    render();
+  }
+  window.SocieteWebStore = {render};
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
+})();
 
-        // Catálogo embutido (zero consultas externas). Itens com isDefault: true são protegidos contra exclusão.
-        const WS_BUILTIN_APPS = [
-            // 1. Produtividade & Office
-            { id: 'excalidraw', name: 'Excalidraw', url: 'https://excalidraw.com', category: 'produtividade', desc: 'Quadro branco colaborativo estilo rascunho com exportação PNG/SVG.', icon: 'fa-pen-nib', isDefault: true },
-            { id: 'cryptpad', name: 'CryptPad', url: 'https://cryptpad.fr', category: 'produtividade', desc: 'Suíte Office criptografada ponta a ponta (Docs, Planilhas e Kanban).', icon: 'fa-file-shield', isDefault: true },
-            { id: 'drawio', name: 'Diagrams.net (Draw.io)', url: 'https://app.diagrams.net', category: 'produtividade', desc: 'Editor completo de fluxogramas, arquitetura cloud e redes.', icon: 'fa-diagram-project', isDefault: false },
-            { id: 'stackedit', name: 'StackEdit', url: 'https://stackedit.io/app', category: 'produtividade', desc: 'Editor Markdown offline com sincronização e preview lado a lado.', icon: 'fa-file-lines', isDefault: false },
-            // 2. Dev, Cloud & Infra
-            { id: 'vscode_web', name: 'VS Code Web', url: 'https://vscode.dev', category: 'dev_infra', desc: 'Visual Studio Code direto no navegador para projetos locais e GitHub.', icon: 'fa-code', isDefault: true },
-            { id: 'it_tools', name: 'IT-Tools', url: 'https://it-tools.tech', category: 'dev_infra', desc: 'Coleção open-source de utilitários para devs, redes, hashes e JSON.', icon: 'fa-screwdriver-wrench', isDefault: true },
-            { id: 'hoppscotch', name: 'Hoppscotch', url: 'https://hoppscotch.io', category: 'dev_infra', desc: 'Cliente open-source de APIs REST, GraphQL e WebSockets.', icon: 'fa-bolt', isDefault: false },
-            { id: 'regex101
+    </script>
 </body>
 </html>

@@ -35,10 +35,22 @@
             st.id = 'cockpit-coolwalk-css';
             st.textContent = `
                 #media-cockpit-overlay.coolwalk-active {
+                    position: fixed !important;
+                    inset: 0 !important;
+                    width: 100vw !important;
+                    height: 100dvh !important;
+                    max-height: 100dvh !important;
+                    z-index: 9999 !important;
                     background: #060911 !important;
                     color: #f8fafc;
-                    padding: 8px !important;
+                    padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)) !important;
                     gap: 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:fullscreen,
+                #media-cockpit-overlay.coolwalk-active:-webkit-full-screen {
+                    width: 100vw !important;
+                    height: 100vh !important;
+                    max-height: 100vh !important;
                 }
                 #media-cockpit-overlay.coolwalk-active.coolwalk-light {
                     background: #e9eef6 !important;
@@ -202,8 +214,11 @@
                         overflow: hidden !important;
                     }
                     #media-cockpit-overlay.coolwalk-active .cw-app-btn {
-                        width: 38px !important;
-                        height: 38px !important;
+                        width: 36px !important;
+                        height: 36px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cw-rail .gap-2\.5 {
+                        gap: 6px !important;
                     }
                     #media-cockpit-overlay.coolwalk-active #cw-rail-bat {
                         display: none !important;
@@ -315,11 +330,14 @@
                         </button>
                     </div>
 
-                    <div class="flex flex-row sm:flex-col items-center gap-2">
-                        <button type="button" data-cw-view="search" title="Busca Unificada (Música, Rádio, TV)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 flex items-center justify-center transition">
+                    <div class="flex flex-row sm:flex-col items-center gap-1.5">
+                        <button type="button" data-cw-view="search" title="Busca Unificada (Música, Rádio, TV)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 flex items-center justify-center transition">
                             <i class="fas fa-wand-magic-sparkles text-sm"></i>
                         </button>
-                        <button type="button" data-cw-action="drawer" title="Menu de Apps & Controles" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                        <button type="button" id="cw-rail-fs-btn" data-cw-action="fullscreen" title="Tela Cheia (ocultar barra do navegador)" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-emerald-300 flex items-center justify-center transition">
+                            <i id="cw-rail-fs-icon" class="fas fa-expand text-xs"></i>
+                        </button>
+                        <button type="button" data-cw-action="drawer" title="Menu de Apps & Controles" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
                             <i class="fas fa-th text-sm"></i>
                         </button>
                     </div>
@@ -465,6 +483,10 @@
                                 <span class="w-12 h-12 rounded-full bg-slate-700 text-amber-300 flex items-center justify-center text-lg"><i class="fas fa-circle-half-stroke"></i></span>
                                 <span class="text-xs font-bold">Dia / Noite</span>
                             </button>
+                            <button type="button" data-cw-drawer="fullscreen" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 transition">
+                                <span class="w-12 h-12 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg"><i class="fas fa-expand"></i></span>
+                                <span class="text-xs font-bold">Tela Cheia</span>
+                            </button>
                             <button type="button" data-cw-drawer="exit" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition">
                                 <span class="w-12 h-12 rounded-full bg-rose-500 text-white flex items-center justify-center text-lg"><i class="fas fa-compress"></i></span>
                                 <span class="text-xs font-bold">Minimizar</span>
@@ -504,6 +526,49 @@
             overlay?.classList.toggle('cw-deck-expanded', this.expandedDeck);
             bar?.classList.toggle('hidden', !this.expandedDeck);
             setTimeout(() => { try { window.CockpitNav?.glMap?.resize(); window.CockpitNav?.map?.invalidateSize(); } catch {} }, 120);
+        },
+
+        isFullscreen() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        },
+
+        requestNativeFullscreen() {
+            const overlay = document.getElementById('media-cockpit-overlay');
+            const target = overlay || document.documentElement;
+            if (!target || this.isFullscreen()) return;
+            try {
+                if (target.requestFullscreen) {
+                    const p = target.requestFullscreen({ navigationUI: 'hide' });
+                    if (p && p.catch) p.catch(() => {
+                        try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => {}); } catch {}
+                    });
+                } else if (target.webkitRequestFullscreen) {
+                    target.webkitRequestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                }
+            } catch {}
+        },
+
+        exitNativeFullscreen() {
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            } catch {}
+        },
+
+        toggleFullscreen() {
+            if (this.isFullscreen()) this.exitNativeFullscreen();
+            else this.requestNativeFullscreen();
+            setTimeout(() => this.syncFullscreenIcon(), 180);
+        },
+
+        syncFullscreenIcon() {
+            const ic = document.getElementById('cw-rail-fs-icon');
+            if (ic) ic.className = `fas ${this.isFullscreen() ? 'fa-compress' : 'fa-expand'} text-xs`;
         },
 
         toggleDrawer(force) {
@@ -657,6 +722,20 @@
             const overlay = document.getElementById('media-cockpit-overlay');
             if (!overlay) return;
 
+            const onViewportChange = () => {
+                this.syncFullscreenIcon();
+                setTimeout(() => {
+                    try {
+                        window.CockpitNav?.glMap?.resize();
+                        window.CockpitNav?.map?.invalidateSize();
+                        window.MediaDeck?.syncYtPortalRect?.();
+                    } catch {}
+                }, 180);
+            };
+            document.addEventListener('fullscreenchange', onViewportChange);
+            document.addEventListener('webkitfullscreenchange', onViewportChange);
+            window.addEventListener('orientationchange', onViewportChange);
+
             overlay.addEventListener('click', (e) => {
                 const railView = e.target.closest('#cw-rail [data-cw-view]');
                 if (railView) {
@@ -669,6 +748,7 @@
                 if (railAct) {
                     const act = railAct.dataset.cwAction;
                     if (act === 'drawer') this.toggleDrawer();
+                    else if (act === 'fullscreen') this.toggleFullscreen();
                     else if (act === 'messenger') {
                         if (this.lastMsg) {
                             this.speakPt(`Mensagem de ${this.lastMsg.author || 'contato'}: ${this.lastMsg.text}`);
@@ -686,6 +766,7 @@
                     this.toggleDrawer(false);
                     if (act === 'close') return;
                     if (act === 'exit') window.MediaDeck?.exitCockpit?.();
+                    else if (act === 'fullscreen') this.toggleFullscreen();
                     else if (act === 'expand') this.setExpandedDeck(!this.expandedDeck);
                     else if (act === 'theme') {
                         this.lightMode = !this.lightMode;
@@ -786,6 +867,11 @@
                     const res = origEnter(...args);
                     this.mount();
                     this.startSyncLoop();
+                    const isTouchOrSmall = (window.matchMedia?.('(pointer: coarse)')?.matches) || Math.min(window.innerWidth, window.innerHeight) <= 900;
+                    if (isTouchOrSmall && !navigator.webdriver) {
+                        this.requestNativeFullscreen();
+                    }
+                    this.syncFullscreenIcon();
                     return res;
                 };
             }
@@ -802,6 +888,7 @@
                 md.exitCockpit = (...args) => {
                     this.toggleDrawer(false);
                     clearInterval(this.syncTimer);
+                    this.exitNativeFullscreen();
                     return origExit(...args);
                 };
             }

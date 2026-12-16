@@ -9,6 +9,7 @@ let memoryStore = {
   commentsMap: {},
   customServices: [],
   likeCountsMap: {},
+  temperatureVotesMap: {},
   recentVisitors: [],
   chatHistoryMap: {}
 };
@@ -122,6 +123,28 @@ function mergeStates(base, incoming) {
     });
   }
 
+  const temperatureVotesMap = {};
+  const mergeVotes = (src) => {
+    if (!src || typeof src !== 'object') return;
+    Object.entries(src).forEach(([pid, users]) => {
+      if (typeof pid !== 'string' || !pid || pid.length > 120 || !users || typeof users !== 'object') return;
+      if (!temperatureVotesMap[pid] && Object.keys(temperatureVotesMap).length >= 3000) return;
+      const bucket = temperatureVotesMap[pid] || (temperatureVotesMap[pid] = {});
+      Object.entries(users).forEach(([uid, vote]) => {
+        if (typeof uid !== 'string' || !uid || uid.length > 80 || !vote || typeof vote !== 'object') return;
+        const v = Number(vote.v) > 0 ? 1 : Number(vote.v) < 0 ? -1 : 0;
+        const t = Math.max(0, Math.floor(Number(vote.t) || 0));
+        const prev = bucket[uid];
+        if (!prev) {
+          if (Object.keys(bucket).length >= 2000) return;
+          bucket[uid] = { v, t };
+        } else if (t > prev.t) bucket[uid] = { v, t };
+      });
+    });
+  };
+  mergeVotes(safeBase.temperatureVotesMap);
+  mergeVotes(safeIncoming.temperatureVotesMap);
+
   const commentsMap = { ...(safeBase.commentsMap && typeof safeBase.commentsMap === 'object' ? safeBase.commentsMap : {}) };
   if (safeIncoming.commentsMap && typeof safeIncoming.commentsMap === 'object') {
     Object.entries(safeIncoming.commentsMap).forEach(([postId, listItems]) => {
@@ -198,6 +221,7 @@ function mergeStates(base, incoming) {
     commentsMap,
     customServices: [...srvMap.values()].slice(0, 100),
     likeCountsMap,
+    temperatureVotesMap,
     recentVisitors: [...visitorMap.values()]
       .sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0))
       .slice(0, 12),
@@ -331,7 +355,10 @@ function mergeRoomStates(base, incoming, roomId) {
         devices[cleanId] = {
           id: cleanId,
           name: clampStr(info.name || 'Dispositivo', 48) || 'Dispositivo',
-          lastSeen
+          lastSeen,
+          ...(typeof info.status === 'string' && info.status ? { status: clampStr(info.status, 16) } : (prev?.status ? { status: prev.status } : {})),
+          ...(typeof info.subnick === 'string' ? { subnick: clampStr(info.subnick, 80) } : (prev?.subnick ? { subnick: prev.subnick } : {})),
+          ...(typeof info.avatar === 'string' && /^https?:\/\//i.test(info.avatar) ? { avatar: clampStr(info.avatar, 260) } : (prev?.avatar ? { avatar: prev.avatar } : {}))
         };
       }
     });
@@ -384,8 +411,8 @@ function mergeRoomStates(base, incoming, roomId) {
     if (typeof s.payload !== 'string' || s.payload.length > 16000) return;
     sigMap.set(clampStr(s.id, 64), {
       id: clampStr(s.id, 64),
-      from: clampStr(s.from || '', 48),
-      to: clampStr(s.to || 'all', 48) || 'all',
+      from: clampStr(s.from || '', 80),
+      to: clampStr(s.to || 'all', 80) || 'all',
       type: clampStr(s.type || 'offer', 20),
       payload: s.payload,
       ts
@@ -402,7 +429,7 @@ function mergeRoomStates(base, incoming, roomId) {
     updatedAt: Math.max(Number(safeBase.updatedAt) || 0, Number(safeIn.updatedAt) || 0, maxFolderAt, now),
     devices,
     folders,
-    signals: [...sigMap.values()].slice(-16)
+    signals: [...sigMap.values()].slice(-64)
   };
 }
 

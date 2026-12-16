@@ -150,6 +150,43 @@ function sanitizeCustomMarketAssets(rawList) {
     .filter((a) => a.label);
 }
 
+function sanitizeFavorites(raw) {
+  const out = { people: {}, posts: {}, tracks: {}, radios: {} };
+  const caps = { people: 300, posts: 200, tracks: 300, radios: 200 };
+  const src = raw && typeof raw === 'object' ? raw : {};
+  Object.keys(out).forEach((kind) => {
+    const bucket = src[kind] && typeof src[kind] === 'object' ? src[kind] : {};
+    const entries = Object.entries(bucket)
+      .filter(([k, v]) => typeof k === 'string' && k && k.length <= 300 && v && typeof v === 'object')
+      .map(([k, v]) => {
+        const item = {
+          id: clampStr(v.id || k, 300),
+          t: Math.max(0, Math.floor(Number(v.t) || 0))
+        };
+        if (v.del) item.del = true;
+        if (!item.del) {
+          ['title', 'name', 'artist', 'album', 'source', 'sourceLabel', 'author', 'category', 'tags', 'codec'].forEach((f) => {
+            if (v[f] != null) item[f] = clampStr(String(v[f]), 200);
+          });
+          ['url', 'cover', 'picture', 'link'].forEach((f) => {
+            const u = safeHttpUrl(v[f], '');
+            if (u) item[f] = u;
+          });
+          if (v.sub) item.sub = clampStr(v.sub, 80);
+          if (v.body) item.body = clampStr(String(v.body), 600);
+          if (v.isLive != null) item.isLive = !!v.isLive;
+          if (Number(v.bitrate)) item.bitrate = Math.min(2000, Math.floor(Number(v.bitrate)));
+          if (Number(v.durationSec)) item.durationSec = Math.min(86400, Math.floor(Number(v.durationSec)));
+        }
+        return [k, item];
+      })
+      .sort((a, b) => b[1].t - a[1].t)
+      .slice(0, caps[kind]);
+    entries.forEach(([k, item]) => { out[kind][k] = item; });
+  });
+  return out;
+}
+
 function sanitizePreferences(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const feedCategories = sanitizeFeedCategories(src);
@@ -196,6 +233,7 @@ function sanitizePreferences(raw) {
     autoRefreshInterval: [10, 30].includes(intervalNum) ? intervalNum : 10,
     notifyInteractions: src.notifyInteractions !== false,
     customMarketAssets: sanitizeCustomMarketAssets(src.customMarketAssets),
+    favorites: sanitizeFavorites(src.favorites),
     updatedAt: Math.max(0, Math.floor(Number(src.updatedAt) || 0))
   };
 }

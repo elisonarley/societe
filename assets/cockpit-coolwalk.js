@@ -1,0 +1,818 @@
+/* =====================================================================
+ * SOCIÉTÉ COCKPIT COOLWALK — Android Auto (Material 3 Expressive) UI
+ * Rail compacta + Split-Screen 65/35 + Card Messenger/TTS + Player Material You
+ * ===================================================================== */
+(function () {
+    'use strict';
+
+    const esc = (v) => (typeof window.escapeHtml === 'function'
+        ? window.escapeHtml(String(v ?? ''))
+        : String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+
+    const toast = (m, t = 'info') => { try { window.showToast?.(m, t); } catch {} };
+
+    const QUICK_REPLIES = [
+        'Estou dirigindo, já respondo!',
+        'Ok, combinado!',
+        'Chegando em breve.',
+        'Pode ligar se for urgente.'
+    ];
+
+    const Coolwalk = {
+        mounted: false,
+        expandedDeck: false,
+        drawerOpen: false,
+        replyOpen: false,
+        lightMode: false,
+        batteryPct: null,
+        batteryCharging: false,
+        lastMsg: null,
+        syncTimer: null,
+
+        injectStyles() {
+            if (document.getElementById('cockpit-coolwalk-css')) return;
+            const st = document.createElement('style');
+            st.id = 'cockpit-coolwalk-css';
+            st.textContent = `
+                #media-cockpit-overlay.coolwalk-active {
+                    background: #060911 !important;
+                    color: #f8fafc;
+                    padding: 8px !important;
+                    gap: 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light {
+                    background: #e9eef6 !important;
+                    color: #0f172a;
+                }
+                #media-cockpit-overlay.coolwalk-active > .cockpit-panel:first-child {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-app-rail {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active .cockpit-main-split {
+                    display: flex !important;
+                    flex-direction: column;
+                    gap: 8px !important;
+                    padding: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active .cockpit-news-pane {
+                    order: 1 !important;
+                    flex: 1 1 0% !important;
+                    min-height: 0 !important;
+                    max-height: none !important;
+                    gap: 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active .cockpit-player-pane {
+                    order: 2 !important;
+                    flex: 0 0 auto !important;
+                    max-height: 44dvh !important;
+                    min-height: 0 !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                    gap: 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cw-rail {
+                    order: 3;
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 6px;
+                    padding: 6px 10px;
+                    border-radius: 22px;
+                    background: rgba(12, 17, 29, 0.96);
+                    border: 1px solid rgba(255, 255, 255, 0.09);
+                    flex-shrink: 0;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #cw-rail {
+                    background: rgba(255, 255, 255, 0.94);
+                    border-color: rgba(15, 23, 42, 0.12);
+                    color: #0f172a;
+                }
+                #media-cockpit-overlay.coolwalk-active .cockpit-panel {
+                    background: rgba(14, 20, 33, 0.94) !important;
+                    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                    border-radius: 24px !important;
+                    color: #f8fafc !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light .cockpit-panel {
+                    background: rgba(255, 255, 255, 0.95) !important;
+                    border-color: rgba(15, 23, 42, 0.12) !important;
+                    color: #0f172a !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-nav-panel {
+                    padding: 8px !important;
+                    gap: 6px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-nav-panel .cockpit-nav-map-wrap {
+                    border-radius: 20px !important;
+                    border-color: rgba(255, 255, 255, 0.12) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cw-right-stack {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                    height: 100%;
+                    min-height: 0;
+                    flex: 1 1 0%;
+                }
+                #media-cockpit-overlay.coolwalk-active.cw-deck-expanded #cw-right-stack {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.cw-deck-expanded) #cockpit-player-slot {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.cw-deck-expanded #cockpit-player-slot {
+                    display: flex !important;
+                    flex-direction: column;
+                    flex: 1 1 0%;
+                    min-height: 0;
+                }
+                .cw-app-btn {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 9999px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    transition: transform 0.16s ease, box-shadow 0.16s ease;
+                    flex-shrink: 0;
+                }
+                .cw-app-btn:hover { transform: scale(1.07); }
+                .cw-app-btn.cw-active {
+                    box-shadow: 0 0 0 2.5px #060911, 0 0 0 4.5px #38bdf8;
+                }
+                .cw-card {
+                    border-radius: 24px;
+                    background: rgba(15, 21, 34, 0.96);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    overflow: hidden;
+                    position: relative;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light .cw-card {
+                    background: rgba(255, 255, 255, 0.96);
+                    border-color: rgba(15, 23, 42, 0.12);
+                    color: #0f172a;
+                }
+                @keyframes cwSquiggleMove {
+                    from { transform: translateX(0); }
+                    to { transform: translateX(-24px); }
+                }
+
+                #media-cockpit-overlay.coolwalk-active #nav-maneuver-banner {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active .cockpit-news-pane > div:last-child:not(#cockpit-news-strip):not(#cockpit-nav-panel):not(#cockpit-news-card-box) {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #nav-hud-speed-card {
+                    bottom: auto !important;
+                    left: auto !important;
+                    top: 10px !important;
+                    right: 10px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #nav-aa-eta-card {
+                    left: 56px !important;
+                    bottom: 12px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #nav-dest-input {
+                    background: rgba(255, 255, 255, 0.1) !important;
+                    color: #f8fafc !important;
+                    border-color: rgba(255, 255, 255, 0.18) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #nav-dest-input::placeholder {
+                    color: rgba(203, 213, 225, 0.65) !important;
+                }
+
+
+                #media-cockpit-overlay.coolwalk-active,
+                #media-cockpit-overlay.coolwalk-active .cockpit-main-split,
+                #media-cockpit-overlay.coolwalk-active .cockpit-news-pane,
+                #media-cockpit-overlay.coolwalk-active .cockpit-player-pane {
+                    max-width: 100% !important;
+                    min-width: 0 !important;
+                    box-sizing: border-box !important;
+                }
+                @media (max-width: 559px) {
+                    #media-cockpit-overlay.coolwalk-active #cw-rail {
+                        padding: 6px 8px !important;
+                        gap: 4px !important;
+                        overflow: hidden !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active .cw-app-btn {
+                        width: 38px !important;
+                        height: 38px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cw-rail-bat {
+                        display: none !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #nav-hud-speed-card {
+                        display: none !important;
+                    }
+                }
+                @media (max-height: 500px) {
+                    #media-cockpit-overlay.coolwalk-active #cockpit-nav-panel > div:first-child {
+                        flex-wrap: nowrap !important;
+                        overflow-x: auto !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #nav-aa-turn-card {
+                        padding: 6px 10px !important;
+                        top: 6px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #nav-aa-eta-card {
+                        padding: 6px 10px !important;
+                        bottom: 6px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #nav-aa-eta-card .mt-2\.5 {
+                        margin-top: 4px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cockpit-nav-panel .grid.grid-cols-3 {
+                        display: none !important;
+                    }
+                }
+
+                .cw-squiggle-anim {
+                    animation: cwSquiggleMove 1.4s linear infinite;
+                }
+                @media (min-width: 560px) and (orientation: landscape), (min-width: 820px) {
+                    #media-cockpit-overlay.coolwalk-active {
+                        padding: 10px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active .cockpit-main-split {
+                        flex-direction: row !important;
+                        align-items: stretch !important;
+                        gap: 10px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cw-rail {
+                        order: 1 !important;
+                        flex-direction: column !important;
+                        width: 68px !important;
+                        padding: 12px 6px !important;
+                        border-radius: 26px !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active .cockpit-news-pane {
+                        order: 2 !important;
+                        flex: 1 1 63% !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active .cockpit-player-pane {
+                        order: 3 !important;
+                        flex: 0 0 34% !important;
+                        min-width: 280px !important;
+                        max-width: 400px !important;
+                        max-height: none !important;
+                        height: 100% !important;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cw-msg-card {
+                        flex: 0 0 auto;
+                    }
+                    #media-cockpit-overlay.coolwalk-active #cw-media-card {
+                        flex: 1 1 0%;
+                        min-height: 210px;
+                    }
+                }
+            `;
+            document.head.appendChild(st);
+        },
+
+        mount() {
+            const overlay = document.getElementById('media-cockpit-overlay');
+            const split = overlay?.querySelector('.cockpit-main-split');
+            const playerPane = overlay?.querySelector('.cockpit-player-pane');
+            const playerSlot = document.getElementById('cockpit-player-slot');
+            if (!overlay || !split || !playerPane || !playerSlot) return;
+
+            this.injectStyles();
+            overlay.classList.add('coolwalk-active');
+
+            if (!document.getElementById('cw-rail')) {
+                const rail = document.createElement('aside');
+                rail.id = 'cw-rail';
+                rail.setAttribute('aria-label', 'Barra Android Auto');
+                rail.innerHTML = `
+                    <div class="flex flex-row sm:flex-col items-center gap-1 text-center select-none">
+                        <div class="flex items-center gap-1 text-[10px] text-emerald-400 font-bold">
+                            <i class="fas fa-signal text-[9px]"></i>
+                            <span id="cw-rail-bat">--%</span>
+                        </div>
+                        <div id="cw-rail-clock" class="text-xs font-black tabular-nums tracking-tight">--:--</div>
+                    </div>
+
+                    <div class="flex flex-row sm:flex-col items-center gap-2.5">
+                        <button type="button" data-cw-view="nav" title="Navegação GPS 3D" class="cw-app-btn bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg">
+                            <i class="fas fa-location-arrow text-lg"></i>
+                        </button>
+                        <button type="button" data-cw-view="channels" title="Rádios, Músicas & Favoritos" class="cw-app-btn bg-gradient-to-br from-green-500 to-emerald-600 text-white shadow-lg">
+                            <i class="fas fa-music text-lg"></i>
+                        </button>
+                        <button type="button" data-cw-action="messenger" title="Mensagens & Ouvir DMs" class="cw-app-btn bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-lg">
+                            <i class="fas fa-comment-dots text-lg"></i>
+                            <span id="cw-rail-msg-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center border-2 border-[#0c111d]">0</span>
+                        </button>
+                        <button type="button" data-cw-view="split" title="Painel de Notícias & Vídeos" class="cw-app-btn bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-lg">
+                            <i class="fas fa-newspaper text-base"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-row sm:flex-col items-center gap-2">
+                        <button type="button" data-cw-view="search" title="Busca Unificada (Música, Rádio, TV)" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-cyan-300 flex items-center justify-center transition">
+                            <i class="fas fa-wand-magic-sparkles text-sm"></i>
+                        </button>
+                        <button type="button" data-cw-action="drawer" title="Menu de Apps & Controles" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                            <i class="fas fa-th text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                split.insertBefore(rail, split.firstChild);
+            }
+
+            if (!document.getElementById('cw-right-stack')) {
+                const stack = document.createElement('div');
+                stack.id = 'cw-right-stack';
+                stack.innerHTML = `
+                    <!-- Card Superior: Messenger / Notificação com TTS e Resposta Rápida -->
+                    <section id="cw-msg-card" class="cw-card p-3.5 flex flex-col gap-2.5 shadow-xl">
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div id="cw-msg-avatar-wrap" class="relative shrink-0">
+                                    <img id="cw-msg-avatar" src="https://placehold.co/48x48/0ea5e9/FFFFFF?text=M" alt="" class="w-10 h-10 rounded-full object-cover bg-slate-800 border border-white/15">
+                                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-sky-500 text-white text-[8px] flex items-center justify-center border border-slate-950"><i class="fas fa-comment"></i></span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div id="cw-msg-title" class="text-sm font-extrabold truncate">Société Messenger</div>
+                                    <div id="cw-msg-sub" class="text-xs opacity-70 truncate">Sem mensagens pendentes</div>
+                                </div>
+                            </div>
+                            <span id="cw-msg-count" class="w-6 h-6 rounded-full bg-indigo-300/90 text-slate-950 text-xs font-black flex items-center justify-center shrink-0">0</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="cw-msg-play-btn" type="button" class="h-11 rounded-full bg-indigo-200 hover:bg-indigo-100 text-slate-950 font-black text-sm flex items-center justify-center gap-1.5 transition shadow">
+                                <i class="fas fa-play text-xs"></i><span id="cw-msg-play-lbl">Ouvir</span>
+                            </button>
+                            <button id="cw-msg-reply-btn" type="button" class="h-11 rounded-full bg-white/12 hover:bg-white/20 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                                <i class="fas fa-reply text-xs"></i><span id="cw-msg-reply-lbl">Responder</span>
+                            </button>
+                        </div>
+                        <div id="cw-quick-replies" class="hidden flex-wrap gap-1.5 pt-1 border-t border-white/10"></div>
+                    </section>
+
+                    <!-- Card Inferior: Media Player Material You com capa borrada e onda M3 -->
+                    <section id="cw-media-card" class="cw-card flex flex-col justify-between p-4 shadow-2xl text-white">
+                        <div id="cw-media-bg" class="absolute inset-0 bg-cover bg-center scale-110 blur-xl opacity-45 pointer-events-none transition-all duration-500" style="background-image:linear-gradient(135deg,#0f766e,#1e3a8a);"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/55 to-slate-950/40 pointer-events-none"></div>
+
+                        <div class="relative z-10 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span id="cw-media-source-icon" class="w-6 h-6 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-xs shrink-0"><i class="fas fa-broadcast-tower"></i></span>
+                                <span id="cw-media-source-lbl" class="text-[11px] font-bold uppercase tracking-wider text-slate-200/85 truncate">Société AMP</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button id="cw-media-fav-btn" type="button" title="Favoritar música ou rádio" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-slate-200 flex items-center justify-center transition">
+                                    <i class="far fa-star text-xs"></i>
+                                </button>
+                                <button id="cw-media-expand-btn" type="button" title="Abrir controles completos (EQ, DTS, Fila, Volume)" class="px-2.5 h-8 rounded-full bg-black/30 hover:bg-black/50 text-slate-100 text-[10px] font-bold flex items-center gap-1 transition">
+                                    <i class="fas fa-sliders-h text-[10px]"></i><span>EQ/Fila</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10 my-auto py-3">
+                            <div id="cw-media-title" class="text-lg sm:text-xl font-black leading-tight line-clamp-2 drop-shadow">Selecione uma rádio ou música</div>
+                            <div id="cw-media-artist" class="text-xs sm:text-sm text-slate-200/80 truncate mt-1">Toque em Mídia ou Buscar para começar</div>
+                        </div>
+
+                        <div class="relative z-10 space-y-3">
+                            <!-- Barra de progresso ondulada Material 3 -->
+                            <div class="flex items-center gap-2">
+                                <div class="relative flex-1 h-3 overflow-hidden flex items-center">
+                                    <svg id="cw-squiggle-svg" class="h-3 w-[160%] shrink-0 text-cyan-300" viewBox="0 0 240 12" fill="none" preserveAspectRatio="none">
+                                        <path d="M0 6 Q 6 1, 12 6 T 24 6 T 36 6 T 48 6 T 60 6 T 72 6 T 84 6 T 96 6 T 108 6 T 120 6 T 132 6 T 144 6 T 156 6 T 168 6 T 180 6 T 192 6 T 204 6 T 216 6 T 228 6 T 240 6"
+                                              stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <span id="cw-media-time" class="text-[10px] font-mono font-bold text-slate-200/80 tabular-nums shrink-0">LIVE</span>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3">
+                                <button id="cw-media-play-btn" type="button" title="Reproduzir / Pausar" class="h-12 px-7 rounded-2xl bg-cyan-300 hover:bg-cyan-200 text-slate-950 font-black text-base flex items-center justify-center shadow-lg transition">
+                                    <i id="cw-media-play-icon" class="fas fa-play"></i>
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button id="cw-media-prev-btn" type="button" title="Anterior" class="w-11 h-11 rounded-full bg-white/12 hover:bg-white/25 text-white flex items-center justify-center transition">
+                                        <i class="fas fa-step-backward text-sm"></i>
+                                    </button>
+                                    <button id="cw-media-next-btn" type="button" title="Próxima" class="w-11 h-11 rounded-full bg-white/12 hover:bg-white/25 text-white flex items-center justify-center transition">
+                                        <i class="fas fa-step-forward text-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                `;
+                playerPane.insertBefore(stack, playerSlot);
+
+                // Botão para recolher o player completo de volta para o card Coolwalk
+                const collapseBar = document.createElement('div');
+                collapseBar.id = 'cw-deck-collapse-bar';
+                collapseBar.className = 'hidden mb-1.5 flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-white/15 text-xs font-bold text-white shrink-0';
+                collapseBar.innerHTML = `
+                    <span><i class="fas fa-sliders-h text-cyan-400 mr-1.5"></i>Controles Avançados (EQ / Fila / TV)</span>
+                    <button id="cw-deck-collapse-btn" type="button" class="px-2.5 py-1 rounded-xl bg-cyan-400 text-slate-950 font-black text-[11px] hover:brightness-110 transition">Voltar ao Card</button>
+                `;
+                playerSlot.insertBefore(collapseBar, playerSlot.firstChild);
+            }
+
+            if (!document.getElementById('cw-drawer-overlay')) {
+                const drawer = document.createElement('div');
+                drawer.id = 'cw-drawer-overlay';
+                drawer.className = 'hidden absolute inset-0 z-[520] bg-slate-950/85 backdrop-blur-xl flex items-center justify-center p-4';
+                drawer.innerHTML = `
+                    <div class="w-full max-w-lg rounded-3xl bg-slate-900/95 border border-white/15 p-5 shadow-2xl space-y-4 text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <img src="/assets/societe-logo.png" alt="Société" class="w-6 h-6 object-contain">
+                                <span class="text-base font-black tracking-tight">Central Android Auto · Société</span>
+                            </div>
+                            <button type="button" data-cw-drawer="close" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                            <button type="button" data-cw-drawer="nav" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center text-lg"><i class="fas fa-location-arrow"></i></span>
+                                <span class="text-xs font-bold">GPS 3D</span>
+                            </button>
+                            <button type="button" data-cw-drawer="channels" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white flex items-center justify-center text-lg"><i class="fas fa-broadcast-tower"></i></span>
+                                <span class="text-xs font-bold">Rádios & TV</span>
+                            </button>
+                            <button type="button" data-cw-drawer="search" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center text-lg"><i class="fas fa-search"></i></span>
+                                <span class="text-xs font-bold">Buscar</span>
+                            </button>
+                            <button type="button" data-cw-drawer="lyrics" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-lg"><i class="fas fa-align-left"></i></span>
+                                <span class="text-xs font-bold">Letras</span>
+                            </button>
+                            <button type="button" data-cw-drawer="split" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center text-lg"><i class="fas fa-newspaper"></i></span>
+                                <span class="text-xs font-bold">Notícias</span>
+                            </button>
+                            <button type="button" data-cw-drawer="expand" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center text-lg"><i class="fas fa-sliders-h"></i></span>
+                                <span class="text-xs font-bold">EQ & Fila</span>
+                            </button>
+                            <button type="button" data-cw-drawer="theme" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-white/5 hover:bg-white/12 transition">
+                                <span class="w-12 h-12 rounded-full bg-slate-700 text-amber-300 flex items-center justify-center text-lg"><i class="fas fa-circle-half-stroke"></i></span>
+                                <span class="text-xs font-bold">Dia / Noite</span>
+                            </button>
+                            <button type="button" data-cw-drawer="exit" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 transition">
+                                <span class="w-12 h-12 rounded-full bg-rose-500 text-white flex items-center justify-center text-lg"><i class="fas fa-compress"></i></span>
+                                <span class="text-xs font-bold">Minimizar</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                overlay.appendChild(drawer);
+            }
+
+            if (!this.mounted) {
+                this.mounted = true;
+                this.bindEvents();
+                this.initBattery();
+            }
+            this.syncAll();
+        },
+
+        initBattery() {
+            if (!navigator.getBattery) return;
+            navigator.getBattery().then((b) => {
+                const up = () => {
+                    this.batteryPct = Math.round((b.level || 0) * 100);
+                    this.batteryCharging = !!b.charging;
+                    this.syncClockAndBattery();
+                };
+                up();
+                b.addEventListener('levelchange', up);
+                b.addEventListener('chargingchange', up);
+            }).catch(() => {});
+        },
+
+        setExpandedDeck(expanded) {
+            this.expandedDeck = !!expanded;
+            const overlay = document.getElementById('media-cockpit-overlay');
+            const bar = document.getElementById('cw-deck-collapse-bar');
+            overlay?.classList.toggle('cw-deck-expanded', this.expandedDeck);
+            bar?.classList.toggle('hidden', !this.expandedDeck);
+            setTimeout(() => { try { window.CockpitNav?.glMap?.resize(); window.CockpitNav?.map?.invalidateSize(); } catch {} }, 120);
+        },
+
+        toggleDrawer(force) {
+            this.drawerOpen = typeof force === 'boolean' ? force : !this.drawerOpen;
+            document.getElementById('cw-drawer-overlay')?.classList.toggle('hidden', !this.drawerOpen);
+        },
+
+        speakPt(text) {
+            if (!text || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(String(text).slice(0, 260));
+                u.lang = 'pt-BR';
+                u.rate = 1.05;
+                window.speechSynthesis.speak(u);
+            } catch {}
+        },
+
+        readLatestMessage() {
+            try {
+                const mySub = window.GoogleAuth?.user?.sub || '';
+                const raw = JSON.parse(localStorage.getItem('societe_messenger_dms_v1') || '{}');
+                let latest = null;
+                let unread = 0;
+                Object.entries(raw || {}).forEach(([peerId, msgs]) => {
+                    if (!Array.isArray(msgs)) return;
+                    msgs.forEach((m) => {
+                        if (!m || !m.text) return;
+                        if (m.fromId && mySub && m.fromId !== mySub) unread++;
+                        if (!latest || (Number(m.time) || 0) > (Number(latest.time) || 0)) {
+                            latest = { ...m, peerId };
+                        }
+                    });
+                });
+                if (latest) return { ...latest, unread: Math.min(99, unread || 1) };
+            } catch {}
+            return null;
+        },
+
+        syncClockAndBattery() {
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const ck = document.getElementById('cw-rail-clock');
+            if (ck) ck.textContent = hhmm;
+            const bat = document.getElementById('cw-rail-bat');
+            if (bat) bat.textContent = this.batteryPct !== null ? `${this.batteryPct}%` : (navigator.onLine ? '4G' : 'OFF');
+        },
+
+        syncRailActive() {
+            const mode = window.MediaDeck?.cockpitViewMode || 'split';
+            document.querySelectorAll('#cw-rail [data-cw-view]').forEach((b) => {
+                b.classList.toggle('cw-active', b.dataset.cwView === mode);
+            });
+        },
+
+        syncMessageCard() {
+            const msg = this.readLatestMessage();
+            this.lastMsg = msg;
+            const titleEl = document.getElementById('cw-msg-title');
+            const subEl = document.getElementById('cw-msg-sub');
+            const cntEl = document.getElementById('cw-msg-count');
+            const avEl = document.getElementById('cw-msg-avatar');
+            const badgeEl = document.getElementById('cw-rail-msg-badge');
+            const playLbl = document.getElementById('cw-msg-play-lbl');
+            const replyLbl = document.getElementById('cw-msg-reply-lbl');
+
+            if (msg) {
+                const name = msg.author || msg.fromName || 'Mensagem';
+                if (titleEl) titleEl.textContent = name;
+                if (subEl) subEl.textContent = msg.text;
+                if (cntEl) { cntEl.textContent = String(msg.unread || 1); cntEl.classList.remove('hidden'); }
+                if (badgeEl) { badgeEl.textContent = String(msg.unread || 1); badgeEl.classList.remove('hidden'); }
+                if (avEl) avEl.src = msg.avatar || `https://placehold.co/48x48/0ea5e9/FFFFFF?text=${encodeURIComponent(name[0] || 'M')}`;
+                if (playLbl) playLbl.textContent = 'Ouvir';
+                if (replyLbl) replyLbl.textContent = 'Responder';
+            } else {
+                const heroTitle = document.querySelector('#cockpit-news-hero h3')?.textContent?.trim();
+                if (titleEl) titleEl.textContent = heroTitle ? 'Destaque do Feed' : 'Société Messenger';
+                if (subEl) subEl.textContent = heroTitle || 'Nenhuma nova mensagem agora';
+                if (cntEl) cntEl.classList.add('hidden');
+                if (badgeEl) badgeEl.classList.add('hidden');
+                if (playLbl) playLbl.textContent = 'Ouvir';
+                if (replyLbl) replyLbl.textContent = heroTitle ? 'Próxima' : 'Abrir';
+            }
+        },
+
+        syncMediaCard() {
+            const tr = window.AppState?.currentAudioTrack;
+            const mode = window.AppState?.mediaDeckMode;
+            const isTv = mode === 'tv';
+
+            // Se estiver em TV ao Vivo com vídeo, expande o slot automaticamente para mostrar o vídeo
+            if (isTv && !this.expandedDeck) {
+                this.setExpandedDeck(true);
+            }
+
+            const titleEl = document.getElementById('cw-media-title');
+            const artistEl = document.getElementById('cw-media-artist');
+            const bgEl = document.getElementById('cw-media-bg');
+            const srcLbl = document.getElementById('cw-media-source-lbl');
+            const timeEl = document.getElementById('cw-media-time');
+            const playIcon = document.getElementById('cw-media-play-icon');
+            const squiggle = document.getElementById('cw-squiggle-svg');
+            const favBtn = document.getElementById('cw-media-fav-btn');
+
+            const stationText = document.getElementById('deck-radio-station')?.textContent?.trim();
+            const subText = document.getElementById('deck-radio-subtitle')?.textContent?.trim();
+            const deckTime = document.getElementById('deck-radio-time')?.textContent?.trim();
+
+            if (titleEl) titleEl.textContent = tr?.title || stationText || 'Selecione uma rádio ou música';
+            if (artistEl) artistEl.textContent = tr?.artist || subText || 'Toque em Mídia ou Buscar';
+            if (srcLbl) srcLbl.textContent = tr?.sourceLabel || (tr?.isLive === false ? 'Música' : 'Rádio FM · Ao Vivo');
+            if (timeEl) timeEl.textContent = tr?.isLive === false ? (deckTime || '00:00') : 'AO VIVO';
+
+            if (bgEl && tr?.cover) {
+                bgEl.style.backgroundImage = `url("${tr.cover.replace(/"/g, '')}")`;
+            }
+
+            const audioEl = document.getElementById('global-audio-player');
+            const playing = !!(audioEl && !audioEl.paused && audioEl.src) ||
+                document.getElementById('deck-radio-state-icon')?.classList.contains('fa-play');
+            if (playIcon) playIcon.className = `fas ${playing ? 'fa-pause' : 'fa-play'}`;
+            if (squiggle) squiggle.classList.toggle('cw-squiggle-anim', playing);
+
+            if (favBtn && tr && window.SocieteFav) {
+                const kind = tr.isLive === false ? 'tracks' : 'radios';
+                const key = String(tr.id || tr.url || '');
+                const on = key && window.SocieteFav.isFav(kind, key);
+                favBtn.classList.toggle('text-amber-400', on);
+                favBtn.innerHTML = `<i class="${on ? 'fas' : 'far'} fa-star text-xs"></i>`;
+            }
+        },
+
+        syncAll() {
+            this.syncClockAndBattery();
+            this.syncRailActive();
+            this.syncMessageCard();
+            this.syncMediaCard();
+        },
+
+        startSyncLoop() {
+            clearInterval(this.syncTimer);
+            this.syncAll();
+            this.syncTimer = setInterval(() => {
+                if (window.MediaDeck?.isCockpitOpen) this.syncAll();
+                else clearInterval(this.syncTimer);
+            }, 1000);
+        },
+
+        bindEvents() {
+            const overlay = document.getElementById('media-cockpit-overlay');
+            if (!overlay) return;
+
+            overlay.addEventListener('click', (e) => {
+                const railView = e.target.closest('#cw-rail [data-cw-view]');
+                if (railView) {
+                    const v = railView.dataset.cwView;
+                    window.MediaDeck?.setCockpitViewMode?.(v);
+                    this.syncRailActive();
+                    return;
+                }
+                const railAct = e.target.closest('#cw-rail [data-cw-action]');
+                if (railAct) {
+                    const act = railAct.dataset.cwAction;
+                    if (act === 'drawer') this.toggleDrawer();
+                    else if (act === 'messenger') {
+                        if (this.lastMsg) {
+                            this.speakPt(`Mensagem de ${this.lastMsg.author || 'contato'}: ${this.lastMsg.text}`);
+                            toast('Lendo última mensagem em voz alta...', 'info');
+                        } else {
+                            window.MediaDeck?.exitCockpit?.();
+                            window.switchTab?.('chat');
+                        }
+                    }
+                    return;
+                }
+                const drBtn = e.target.closest('[data-cw-drawer]');
+                if (drBtn) {
+                    const act = drBtn.dataset.cwDrawer;
+                    this.toggleDrawer(false);
+                    if (act === 'close') return;
+                    if (act === 'exit') window.MediaDeck?.exitCockpit?.();
+                    else if (act === 'expand') this.setExpandedDeck(!this.expandedDeck);
+                    else if (act === 'theme') {
+                        this.lightMode = !this.lightMode;
+                        overlay.classList.toggle('coolwalk-light', this.lightMode);
+                        window.CockpitNav?.applyTileTheme?.();
+                    } else {
+                        window.MediaDeck?.setCockpitViewMode?.(act);
+                        this.syncRailActive();
+                    }
+                    return;
+                }
+                if (e.target.closest('#cw-media-expand-btn')) {
+                    this.setExpandedDeck(true);
+                    return;
+                }
+                if (e.target.closest('#cw-deck-collapse-btn')) {
+                    this.setExpandedDeck(false);
+                    return;
+                }
+                if (e.target.closest('#cw-media-play-btn')) {
+                    const audioEl = document.getElementById('global-audio-player');
+                    if (audioEl && !audioEl.paused && audioEl.src) {
+                        document.getElementById('deck-pause-btn')?.click();
+                    } else {
+                        document.getElementById('deck-play-btn')?.click();
+                    }
+                    setTimeout(() => this.syncMediaCard(), 150);
+                    return;
+                }
+                if (e.target.closest('#cw-media-prev-btn')) {
+                    document.getElementById('deck-prev-btn')?.click();
+                    setTimeout(() => this.syncMediaCard(), 200);
+                    return;
+                }
+                if (e.target.closest('#cw-media-next-btn')) {
+                    document.getElementById('deck-next-btn')?.click();
+                    setTimeout(() => this.syncMediaCard(), 200);
+                    return;
+                }
+                if (e.target.closest('#cw-media-fav-btn')) {
+                    document.getElementById('deck-now-fav-btn')?.click();
+                    setTimeout(() => this.syncMediaCard(), 150);
+                    return;
+                }
+                if (e.target.closest('#cw-msg-play-btn')) {
+                    if (this.lastMsg) {
+                        this.speakPt(`Mensagem de ${this.lastMsg.author || 'contato'}: ${this.lastMsg.text}`);
+                    } else {
+                        document.getElementById('cockpit-tts-btn')?.click();
+                    }
+                    return;
+                }
+                if (e.target.closest('#cw-msg-reply-btn')) {
+                    const box = document.getElementById('cw-quick-replies');
+                    if (this.lastMsg && box) {
+                        this.replyOpen = !this.replyOpen;
+                        box.classList.toggle('hidden', !this.replyOpen);
+                        box.classList.toggle('flex', this.replyOpen);
+                        if (this.replyOpen) {
+                            box.innerHTML = QUICK_REPLIES.map((txt) =>
+                                `<button type="button" data-cw-send-reply="${esc(txt)}" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-[11px] font-bold transition">${esc(txt)}</button>`
+                            ).join('');
+                        }
+                    } else if (document.querySelector('#cockpit-news-hero h3')) {
+                        document.getElementById('cockpit-next-news-btn')?.click();
+                        setTimeout(() => this.syncMessageCard(), 200);
+                    } else {
+                        window.MediaDeck?.exitCockpit?.();
+                        window.switchTab?.('chat');
+                    }
+                    return;
+                }
+                const sendRep = e.target.closest('[data-cw-send-reply]');
+                if (sendRep && this.lastMsg) {
+                    const text = sendRep.dataset.cwSendReply;
+                    try {
+                        if (window.SocieteMessenger?.sendMessage && this.lastMsg.peerId) {
+                            window.SocieteMessenger.sendMessage(`dm:${this.lastMsg.peerId}`, text);
+                        }
+                    } catch {}
+                    toast(`Resposta enviada: "${text}"`, 'success');
+                    this.replyOpen = false;
+                    const box = document.getElementById('cw-quick-replies');
+                    box?.classList.add('hidden');
+                    box?.classList.remove('flex');
+                }
+            });
+        },
+
+        hookMediaDeck() {
+            const md = window.MediaDeck;
+            if (!md || md._coolwalkHooked) return;
+            md._coolwalkHooked = true;
+
+            const origEnter = md.enterCockpit?.bind(md);
+            if (origEnter) {
+                md.enterCockpit = (...args) => {
+                    const res = origEnter(...args);
+                    this.mount();
+                    this.startSyncLoop();
+                    return res;
+                };
+            }
+            const origSetView = md.setCockpitViewMode?.bind(md);
+            if (origSetView) {
+                md.setCockpitViewMode = (...args) => {
+                    const res = origSetView(...args);
+                    this.syncRailActive();
+                    return res;
+                };
+            }
+            const origExit = md.exitCockpit?.bind(md);
+            if (origExit) {
+                md.exitCockpit = (...args) => {
+                    this.toggleDrawer(false);
+                    clearInterval(this.syncTimer);
+                    return origExit(...args);
+                };
+            }
+        }
+    };
+
+    window.CockpitCoolwalk = Coolwalk;
+    const boot = () => {
+        Coolwalk.hookMediaDeck();
+        setTimeout(() => Coolwalk.hookMediaDeck(), 800);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();

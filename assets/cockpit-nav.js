@@ -74,6 +74,13 @@
 
     const CockpitNav = {
         map: null,
+        glMap: null,
+        glReady: false,
+        glCarMarker: null,
+        glPoiMarkers: { osm: [], custom: [], p2p: [], route: [] },
+        engine: 'none',
+        is3d: true,
+        batteryPct: null,
         tileLayer: null,
         lastThemeDark: null,
         initialized: false,
@@ -175,14 +182,235 @@
         },
 
         isDarkTheme() {
+            const ov = document.getElementById('media-cockpit-overlay');
+            if (ov && ov.classList.contains('coolwalk-active')) {
+                return !ov.classList.contains('coolwalk-light');
+            }
             return document.documentElement.classList.contains('dark');
         },
 
+        canUseWebGL() {
+            if (typeof maplibregl === 'undefined') return false;
+            try {
+                const c = document.createElement('canvas');
+                const opts = { failIfMajorPerformanceCaveat: true };
+                return !!(window.WebGLRenderingContext && (c.getContext('webgl2', opts) || c.getContext('webgl', opts)));
+            } catch {
+                return false;
+            }
+        },
+
+        buildCarSvgHtml(rotDeg = 0, perspective = true) {
+            if (perspective) {
+                return `<div class="nav-car-3d" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;transform:rotate(${rotDeg}deg);transition:transform 0.35s ease;filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));">
+                    <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+                        <ellipse cx="32" cy="36" rx="17" ry="22" fill="rgba(0,229,255,0.22)"/>
+                        <rect x="17" y="10" width="30" height="44" rx="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2"/>
+                        <path d="M21 20 Q32 14 43 20 L41 30 Q32 27 23 30 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>
+                        <path d="M23 38 Q32 41 41 38 L42 46 Q32 49 22 46 Z" fill="#1e293b"/>
+                        <rect x="20" y="11" width="6" height="3" rx="1.5" fill="#fef08a"/>
+                        <rect x="38" y="11" width="6" height="3" rx="1.5" fill="#fef08a"/>
+                        <rect x="20" y="50" width="7" height="3" rx="1.5" fill="#ef4444"/>
+                        <rect x="37" y="50" width="7" height="3" rx="1.5" fill="#ef4444"/>
+                    </svg>
+                </div>`;
+            }
+            return `<div style="width:34px;height:34px;border-radius:9999px;background:rgba(0,229,255,0.22);display:flex;align-items:center;justify-content:center;border:2px solid #00e5ff;box-shadow:0 4px 12px rgba(0,0,0,.35);transform:rotate(${rotDeg}deg);transition:transform 0.3s ease;">
+                <i class="fas fa-location-arrow" style="color:#00e5ff;font-size:14px;transform:rotate(-45deg);"></i>
+            </div>`;
+        },
+
+        applyGlAutomotiveStyle() {
+            const m = this.glMap;
+            if (!m || !this.glReady) return;
+            const dark = this.isDarkTheme();
+            try {
+                const style = m.getStyle();
+                const layers = style?.layers || [];
+                const setPaint = (id, prop, val) => { try { m.setPaintProperty(id, prop, val); } catch {} };
+
+                for (const l of layers) {
+                    const id = String(l.id || '').toLowerCase();
+                    if (l.type === 'background') {
+                        setPaint(l.id, 'background-color', dark ? '#0b1424' : '#e8eef5');
+                    } else if (l.type === 'fill') {
+                        if (id.includes('water')) setPaint(l.id, 'fill-color', dark ? '#08263d' : '#a8d5f7');
+                        else if (id.includes('park') || id.includes('grass') || id.includes('wood') || id.includes('green') || id.includes('landuse')) {
+                            setPaint(l.id, 'fill-color', dark ? '#0d2b2e' : '#cfead6');
+                        } else if (id.includes('building')) {
+                            setPaint(l.id, 'fill-color', dark ? '#17263f' : '#cbd5e1');
+                        } else if (id.includes('landcover') || id.includes('residential')) {
+                            setPaint(l.id, 'fill-color', dark ? '#0f1c31' : '#e2e8f0');
+                        }
+                    } else if (l.type === 'line') {
+                        if (id.includes('motorway') || id.includes('trunk') || id.includes('highway')) {
+                            setPaint(l.id, 'line-color', dark ? (id.includes('casing') ? '#09111f' : '#2a4166') : (id.includes('casing') ? '#cbd5e1' : '#ffffff'));
+                        } else if (id.includes('road') || id.includes('street') || id.includes('primary') || id.includes('secondary') || id.includes('tertiary') || id.includes('minor')) {
+                            setPaint(l.id, 'line-color', dark ? (id.includes('casing') ? '#0a1220' : '#243652') : (id.includes('casing') ? '#cbd5e1' : '#f8fafc'));
+                        } else if (id.includes('water')) {
+                            setPaint(l.id, 'line-color', dark ? '#0a3352' : '#93c5fd');
+                        }
+                    } else if (l.type === 'fill-extrusion') {
+                        setPaint(l.id, 'fill-extrusion-color', dark ? '#1b2c4a' : '#cbd5e1');
+                        setPaint(l.id, 'fill-extrusion-opacity', dark ? 0.88 : 0.72);
+                    } else if (l.type === 'symbol') {
+                        setPaint(l.id, 'text-color', dark ? '#cbd5e1' : '#1e293b');
+                        setPaint(l.id, 'text-halo-color', dark ? '#09111f' : '#ffffff');
+                    }
+                }
+
+                // Garante camada de prédios 3D extrudados caso o estilo não tenha uma ativa
+                const has3d = layers.some((l) => l.type === 'fill-extrusion');
+                const bldLayer = layers.find((l) => l['source-layer'] === 'building');
+                if (!has3d && bldLayer && !m.getLayer('societe-3d-buildings')) {
+                    m.addLayer({
+                        id: 'societe-3d-buildings',
+                        source: bldLayer.source,
+                        'source-layer': 'building',
+                        type: 'fill-extrusion',
+                        minzoom: 14,
+                        paint: {
+                            'fill-extrusion-color': dark ? '#1b2c4a' : '#cbd5e1',
+                            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 14],
+                            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0],
+                            'fill-extrusion-opacity': dark ? 0.86 : 0.72
+                        }
+                    });
+                }
+
+                // Camadas da rota neon ciano estilo Android Auto
+                if (!m.getSource('societe-route')) {
+                    m.addSource('societe-route', {
+                        type: 'geojson',
+                        data: { type: 'FeatureCollection', features: [] }
+                    });
+                }
+                if (!m.getLayer('societe-route-glow')) {
+                    m.addLayer({
+                        id: 'societe-route-glow',
+                        type: 'line',
+                        source: 'societe-route',
+                        layout: { 'line-join': 'round', 'line-cap': 'round' },
+                        paint: { 'line-color': '#00e5ff', 'line-width': 16, 'line-opacity': 0.24, 'line-blur': 6 }
+                    });
+                }
+                if (!m.getLayer('societe-route-casing')) {
+                    m.addLayer({
+                        id: 'societe-route-casing',
+                        type: 'line',
+                        source: 'societe-route',
+                        layout: { 'line-join': 'round', 'line-cap': 'round' },
+                        paint: { 'line-color': '#03435e', 'line-width': 11, 'line-opacity': 0.95 }
+                    });
+                }
+                if (!m.getLayer('societe-route-line')) {
+                    m.addLayer({
+                        id: 'societe-route-line',
+                        type: 'line',
+                        source: 'societe-route',
+                        layout: { 'line-join': 'round', 'line-cap': 'round' },
+                        paint: { 'line-color': '#00e5ff', 'line-width': 7, 'line-opacity': 0.98 }
+                    });
+                }
+            } catch {}
+        },
+
+        ensureAndroidAutoOverlays() {
+            const wrap = document.querySelector('.cockpit-nav-map-wrap');
+            if (!wrap || wrap.dataset.aaOverlays === '1') return;
+            wrap.dataset.aaOverlays = '1';
+
+            // Botões flutuantes laterais estilo Android Auto (esquerda do mapa)
+            const leftRail = document.createElement('div');
+            leftRail.id = 'nav-aa-left-controls';
+            leftRail.className = 'absolute left-2.5 top-2.5 z-[460] flex flex-col gap-1.5 pointer-events-auto';
+            leftRail.innerHTML = `
+                <button type="button" data-aa-nav="voice" title="Voz / Mudo" class="w-9 h-9 rounded-full bg-slate-950/85 hover:bg-slate-800 text-white border border-white/15 shadow-lg flex items-center justify-center transition">
+                    <i class="fas fa-volume-up text-xs text-emerald-400"></i>
+                </button>
+                <button type="button" data-aa-nav="3d" title="Alternar câmera 3D / 2D" class="w-9 h-9 rounded-full bg-slate-950/85 hover:bg-slate-800 text-cyan-300 border border-cyan-400/35 shadow-lg flex items-center justify-center text-[10px] font-black transition">
+                    3D
+                </button>
+                <button type="button" data-aa-nav="report" title="Reportar radar/perigo P2P" class="w-9 h-9 rounded-full bg-slate-950/85 hover:bg-slate-800 text-amber-400 border border-white/15 shadow-lg flex items-center justify-center transition">
+                    <i class="fas fa-exclamation-triangle text-xs"></i>
+                </button>
+                <div class="mt-1 flex flex-col rounded-full bg-slate-950/85 border border-white/15 shadow-lg overflow-hidden">
+                    <button type="button" data-aa-nav="zoom-in" title="Aproximar" class="w-9 h-8 hover:bg-white/10 text-white flex items-center justify-center text-xs font-bold transition">+</button>
+                    <div class="h-px bg-white/15"></div>
+                    <button type="button" data-aa-nav="zoom-out" title="Afastar" class="w-9 h-8 hover:bg-white/10 text-white flex items-center justify-center text-xs font-bold transition">−</button>
+                </div>
+            `;
+            wrap.appendChild(leftRail);
+
+            // Banner verde flutuante de próxima manobra (topo esquerdo ao lado dos botões)
+            const topBanner = document.createElement('div');
+            topBanner.id = 'nav-aa-turn-card';
+            topBanner.className = 'hidden absolute top-2.5 left-14 right-3 sm:right-auto sm:min-w-[220px] sm:max-w-[320px] z-[460] rounded-2xl text-white border border-emerald-300/30 shadow-2xl px-3.5 py-2 backdrop-blur-md pointer-events-auto';
+            topBanner.style.background = 'rgba(13, 110, 67, 0.95)';
+            wrap.appendChild(topBanner);
+
+            // Card escuro de ETA e ações rápidas na base esquerda (estilo Android Auto)
+            const etaCard = document.createElement('div');
+            etaCard.id = 'nav-aa-eta-card';
+            etaCard.className = 'hidden absolute bottom-3 left-14 z-[460] rounded-3xl text-white border border-white/15 shadow-2xl px-3.5 py-2 backdrop-blur-md min-w-[205px] max-w-[280px] pointer-events-auto';
+            etaCard.style.background = 'rgba(9, 14, 24, 0.94)';
+            wrap.appendChild(etaCard);
+
+            leftRail.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-aa-nav]');
+                if (!btn) return;
+                const act = btn.dataset.aaNav;
+                if (act === 'voice') {
+                    this.voiceEnabled = !this.voiceEnabled;
+                    this.savePrefs();
+                    this.syncControlButtons();
+                } else if (act === '3d') {
+                    this.toggle3dMode();
+                } else if (act === 'report') {
+                    this.reportP2pAlert('radar_movel');
+                } else if (act === 'zoom-in') {
+                    if (this.glMap) this.glMap.zoomIn({ duration: 250 });
+                    else this.map?.zoomIn();
+                } else if (act === 'zoom-out') {
+                    if (this.glMap) this.glMap.zoomOut({ duration: 250 });
+                    else this.map?.zoomOut();
+                }
+            });
+
+            if (navigator.getBattery) {
+                navigator.getBattery().then((b) => {
+                    const syncBat = () => { this.batteryPct = Math.round((b.level || 0) * 100); };
+                    syncBat();
+                    b.addEventListener('levelchange', syncBat);
+                }).catch(() => {});
+            }
+        },
+
+        toggle3dMode() {
+            this.is3d = !this.is3d;
+            if (this.glMap) {
+                this.glMap.easeTo({
+                    pitch: this.is3d ? 60 : 0,
+                    bearing: this.is3d && Number.isFinite(this.currentPos.heading) ? this.currentPos.heading : 0,
+                    duration: 450
+                });
+            }
+            this.syncControlButtons();
+            toast(this.is3d ? 'Câmera 3D Android Auto ativada' : 'Câmera 2D de topo ativada', 'info');
+        },
+
         applyTileTheme() {
-            if (!this.map || typeof L === 'undefined') return;
             const dark = this.isDarkTheme();
             const mapBox = document.getElementById('cockpit-nav-map');
-            if (mapBox) mapBox.classList.toggle('nav-map-dark', dark);
+            if (mapBox) mapBox.classList.toggle('nav-map-dark', dark && this.engine === 'leaflet');
+            if (this.engine === 'maplibre') {
+                if (this.lastThemeDark !== dark && this.glReady) {
+                    this.lastThemeDark = dark;
+                    this.applyGlAutomotiveStyle();
+                }
+                return;
+            }
+            if (!this.map || typeof L === 'undefined') return;
             if (this.tileLayer && this.lastThemeDark === dark) return;
             this.lastThemeDark = dark;
             if (!this.tileLayer) {
@@ -206,35 +434,111 @@
             }
         },
 
+        initLeafletFallback(box) {
+            if (this.glMap) {
+                try { this.glMap.remove(); } catch {}
+                this.glMap = null;
+                this.glReady = false;
+            }
+            box.innerHTML = '';
+            if (typeof L === 'undefined') {
+                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Carregando mapa...</div>`;
+                return false;
+            }
+            this.engine = 'leaflet';
+            this.map = L.map(box, { zoomControl: false, attributionControl: true }).setView([this.currentPos.lat, this.currentPos.lon], 15);
+            this.routeLayer = L.layerGroup().addTo(this.map);
+            this.osmLayer = L.layerGroup().addTo(this.map);
+            this.customLayer = L.layerGroup().addTo(this.map);
+            this.p2pLayer = L.layerGroup().addTo(this.map);
+            this.map.on('dragstart', () => {
+                this.autoFollow = false;
+                this.syncControlButtons();
+            });
+            this.applyTileTheme();
+            this.updateCarMarker();
+            this.renderOsmMarkers();
+            this.renderCustomMarkers();
+            this.renderP2pMarkers();
+            if (this.activeRoute) this.drawRouteOnMap();
+            this.syncGeoFallbackCenter();
+            return true;
+        },
+
         ensureMap() {
             const box = document.getElementById('cockpit-nav-map');
             if (!box) return false;
-            if (typeof L === 'undefined') {
-                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">Carregando biblioteca de mapa Leaflet...</div>`;
-                return false;
-            }
-            if (!this.map) {
-                this.map = L.map(box, { zoomControl: false, attributionControl: true }).setView([this.currentPos.lat, this.currentPos.lon], 15);
-                L.control.zoom({ position: 'bottomright' }).addTo(this.map);
-                this.routeLayer = L.layerGroup().addTo(this.map);
-                this.osmLayer = L.layerGroup().addTo(this.map);
-                this.customLayer = L.layerGroup().addTo(this.map);
-                this.p2pLayer = L.layerGroup().addTo(this.map);
+            this.ensureAndroidAutoOverlays();
 
-                this.map.on('dragstart', () => {
-                    this.autoFollow = false;
-                    this.syncControlButtons();
-                });
-
+            if (this.engine === 'maplibre' && this.glMap) {
                 this.applyTileTheme();
-                this.updateCarMarker();
-                this.renderCustomMarkers();
-                this.syncGeoFallbackCenter();
-            } else {
+                setTimeout(() => { try { this.glMap?.resize(); } catch {} }, 120);
+                return true;
+            }
+            if (this.engine === 'leaflet' && this.map) {
                 this.applyTileTheme();
                 setTimeout(() => { try { this.map?.invalidateSize(); } catch {} }, 120);
+                return true;
             }
-            return true;
+
+            if (this.canUseWebGL()) {
+                if (this._glBooting) return true;
+                this._glBooting = true;
+                this.engine = 'maplibre';
+                box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400"><i class="fas fa-circle-notch fa-spin mr-2 text-cyan-400"></i>Iniciando GPS 3D...</div>`;
+                setTimeout(() => {
+                    this._glBooting = false;
+                    if (this.glMap || this.engine !== 'maplibre') return;
+                    try {
+                        box.innerHTML = '';
+                        this.glMap = new maplibregl.Map({
+                            container: box,
+                            style: 'https://tiles.openfreemap.org/styles/liberty',
+                            center: [this.currentPos.lon, this.currentPos.lat],
+                            zoom: 16.5,
+                            pitch: this.is3d ? 60 : 0,
+                            bearing: Number.isFinite(this.currentPos.heading) ? this.currentPos.heading : 0,
+                            antialias: true,
+                            attributionControl: true
+                        });
+                        const glTimeout = setTimeout(() => {
+                            if (!this.glReady && this.engine === 'maplibre') {
+                                this.initLeafletFallback(box);
+                            }
+                        }, 7000);
+                        this.glMap.on('load', () => {
+                            clearTimeout(glTimeout);
+                            this.glReady = true;
+                            this.lastThemeDark = this.isDarkTheme();
+                            this.applyGlAutomotiveStyle();
+                            this.updateCarMarker();
+                            this.renderOsmMarkers();
+                            this.renderCustomMarkers();
+                            this.renderP2pMarkers();
+                            if (this.activeRoute) this.drawRouteOnMap();
+                        });
+                        this.glMap.on('dragstart', () => {
+                            this.autoFollow = false;
+                            this.syncControlButtons();
+                        });
+                        let glErrCount = 0;
+                        this.glMap.on('error', () => {
+                            glErrCount++;
+                            if (!this.glReady && glErrCount >= 3) {
+                                clearTimeout(glTimeout);
+                                this.initLeafletFallback(box);
+                            }
+                        });
+                        this.syncGeoFallbackCenter();
+                        setTimeout(() => { try { this.glMap?.resize(); } catch {} }, 250);
+                    } catch {
+                        this.initLeafletFallback(box);
+                    }
+                }, 30);
+                return true;
+            }
+
+            return this.initLeafletFallback(box);
         },
 
         async syncGeoFallbackCenter() {
@@ -244,7 +548,11 @@
                 if (!this.currentPos.real && g?.latitude && g?.longitude) {
                     this.currentPos.lat = Number(g.latitude);
                     this.currentPos.lon = Number(g.longitude);
-                    this.map?.setView([this.currentPos.lat, this.currentPos.lon], 14);
+                    if (this.glMap) {
+                        this.glMap.jumpTo({ center: [this.currentPos.lon, this.currentPos.lat], zoom: 15.8, pitch: this.is3d ? 60 : 0 });
+                    } else {
+                        this.map?.setView([this.currentPos.lat, this.currentPos.lon], 14);
+                    }
                     this.updateCarMarker();
                     this.subscribeP2pAround(this.currentPos.lat, this.currentPos.lon);
                 }
@@ -252,15 +560,35 @@
         },
 
         updateCarMarker() {
-            if (!this.map || typeof L === 'undefined') return;
             const rot = Number.isFinite(this.currentPos.heading) ? this.currentPos.heading : 0;
+            if (this.engine === 'maplibre' && this.glMap) {
+                if (!this.glCarMarker) {
+                    const el = document.createElement('div');
+                    el.innerHTML = this.buildCarSvgHtml(0, true);
+                    this.glCarMarker = new maplibregl.Marker({ element: el, anchor: 'center', rotationAlignment: 'map', pitchAlignment: 'map' })
+                        .setLngLat([this.currentPos.lon, this.currentPos.lat])
+                        .setRotation(rot)
+                        .addTo(this.glMap);
+                } else {
+                    this.glCarMarker.setLngLat([this.currentPos.lon, this.currentPos.lat]);
+                    this.glCarMarker.setRotation(rot);
+                }
+                if (this.autoFollow) {
+                    this.glMap.easeTo({
+                        center: [this.currentPos.lon, this.currentPos.lat],
+                        bearing: this.is3d ? rot : 0,
+                        pitch: this.is3d ? 60 : 0,
+                        duration: 500
+                    });
+                }
+                return;
+            }
+            if (!this.map || typeof L === 'undefined') return;
             const icon = L.divIcon({
                 className: 'nav-car-marker',
-                iconSize: [34, 34],
-                iconAnchor: [17, 17],
-                html: `<div style="width:34px;height:34px;border-radius:9999px;background:rgba(16,185,129,0.22);display:flex;align-items:center;justify-content:center;border:2px solid #10b981;box-shadow:0 4px 12px rgba(0,0,0,.35);transform:rotate(${rot}deg);transition:transform 0.3s ease;">
-                    <i class="fas fa-location-arrow" style="color:#10b981;font-size:14px;transform:rotate(-45deg);"></i>
-                </div>`
+                iconSize: [44, 44],
+                iconAnchor: [22, 22],
+                html: this.buildCarSvgHtml(rot, true)
             });
             if (!this.carMarker) {
                 this.carMarker = L.marker([this.currentPos.lat, this.currentPos.lon], { icon, zIndexOffset: 1000 }).addTo(this.map);
@@ -270,6 +598,52 @@
             }
             if (this.autoFollow) {
                 this.map.panTo([this.currentPos.lat, this.currentPos.lon], { animate: true, duration: 0.45 });
+            }
+        },
+
+        drawRouteOnMap() {
+            if (!this.activeRoute) return;
+            const { coords, destLat, destLon, destName, steps } = this.activeRoute;
+            if (this.engine === 'maplibre' && this.glMap) {
+                this.glPoiMarkers.route.forEach((m) => { try { m.remove(); } catch {} });
+                this.glPoiMarkers.route = [];
+                const geoCoords = (coords || []).map(([la, lo]) => [lo, la]);
+                const src = this.glMap.getSource('societe-route');
+                if (src && geoCoords.length) {
+                    src.setData({
+                        type: 'FeatureCollection',
+                        features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: geoCoords }, properties: {} }]
+                    });
+                }
+                // Pin de destino vermelho estilo Android Auto
+                const destEl = document.createElement('div');
+                destEl.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));">
+                    <div style="background:#ef4444;color:#fff;width:28px;height:28px;border-radius:9999px;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;"><i class="fas fa-map-marker-alt text-xs"></i></div>
+                    <div style="margin-top:2px;padding:2px 8px;border-radius:9999px;background:#0f172a;color:#fff;font-size:10px;font-weight:800;border:1px solid rgba(255,255,255,.25);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis;">${esc(destName)}</div>
+                </div>`;
+                this.glPoiMarkers.route.push(
+                    new maplibregl.Marker({ element: destEl, anchor: 'bottom' }).setLngLat([destLon, destLat]).addTo(this.glMap)
+                );
+                // Balões de nome de rua nos próximos 2 passos (estilo "Seneca St")
+                (steps || []).filter((st) => st?.name && st?.maneuver?.location).slice(0, 2).forEach((st) => {
+                    const pill = document.createElement('div');
+                    pill.innerHTML = `<div style="padding:3px 9px;border-radius:9999px;background:#38bdf8;color:#082f49;font-size:10px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.45);border:1.5px solid #e0f2fe;white-space:nowrap;">${esc(st.name)}</div>`;
+                    this.glPoiMarkers.route.push(
+                        new maplibregl.Marker({ element: pill, anchor: 'bottom' }).setLngLat([st.maneuver.location[0], st.maneuver.location[1]]).addTo(this.glMap)
+                    );
+                });
+                if (geoCoords.length >= 2) {
+                    const b = geoCoords.reduce((acc, c) => acc.extend(c), new maplibregl.LngLatBounds(geoCoords[0], geoCoords[0]));
+                    this.glMap.fitBounds(b, { padding: { top: 85, bottom: 110, left: 65, right: 45 }, pitch: this.is3d ? 58 : 0, duration: 700 });
+                }
+                return;
+            }
+            this.routeLayer?.clearLayers();
+            if (this.map && typeof L !== 'undefined' && coords.length) {
+                L.polyline(coords, { color: '#03435e', weight: 10, opacity: 0.85 }).addTo(this.routeLayer);
+                const poly = L.polyline(coords, { color: '#00e5ff', weight: 6, opacity: 0.96 }).addTo(this.routeLayer);
+                L.marker([destLat, destLon]).bindPopup(`<strong>${esc(destName)}</strong>`).addTo(this.routeLayer);
+                this.map.fitBounds(poly.getBounds(), { padding: [36, 36] });
             }
         },
 
@@ -498,14 +872,9 @@
                 };
                 this.announcedSteps.clear();
 
-                this.routeLayer?.clearLayers();
-                if (this.map && typeof L !== 'undefined' && coords.length) {
-                    const poly = L.polyline(coords, { color: '#3b82f6', weight: 6, opacity: 0.88 }).addTo(this.routeLayer);
-                    L.marker([destLat, destLon]).bindPopup(`<strong>${esc(destName)}</strong>`).addTo(this.routeLayer);
-                    this.map.fitBounds(poly.getBounds(), { padding: [36, 36] });
-                    this.autoFollow = false;
-                    this.syncControlButtons();
-                }
+                this.drawRouteOnMap();
+                this.autoFollow = false;
+                this.syncControlButtons();
 
                 this.evaluateActiveRoute();
                 const firstText = steps[0] ? this.formatManeuverPt(steps[0]) : 'Rota iniciada';
@@ -520,7 +889,15 @@
         clearRoute() {
             this.activeRoute = null;
             this.routeLayer?.clearLayers();
+            if (this.glMap) {
+                const src = this.glMap.getSource('societe-route');
+                if (src) src.setData({ type: 'FeatureCollection', features: [] });
+                this.glPoiMarkers.route.forEach((m) => { try { m.remove(); } catch {} });
+                this.glPoiMarkers.route = [];
+            }
             document.getElementById('nav-maneuver-banner')?.classList.add('hidden');
+            document.getElementById('nav-aa-turn-card')?.classList.add('hidden');
+            document.getElementById('nav-aa-eta-card')?.classList.add('hidden');
             const inp = document.getElementById('nav-dest-input');
             if (inp) inp.value = '';
         },
@@ -586,6 +963,58 @@
                 </div>
             `;
             document.getElementById('nav-clear-route-inline')?.addEventListener('click', () => this.clearRoute());
+
+            // Atualiza os cards flutuantes estilo Android Auto (banner verde + card ETA escuro)
+            const aaTurn = document.getElementById('nav-aa-turn-card');
+            if (aaTurn) {
+                const lanes = step?.intersections?.[0]?.lanes || [];
+                const lanesHtml = lanes.length
+                    ? `<div class="flex items-center justify-center gap-2 pb-1 mb-1 border-b border-white/15">${lanes.slice(0, 4).map((ln) => {
+                        const ind = (ln.indications || ['straight'])[0];
+                        const ic = ind.includes('left') ? 'fa-arrow-turn-up -scale-x-100' : ind.includes('right') ? 'fa-arrow-turn-up' : 'fa-arrow-up';
+                        return `<i class="fas ${ic} text-sm ${ln.valid ? 'text-white' : 'text-white/35'}"></i>`;
+                    }).join('')}</div>`
+                    : '';
+                aaTurn.classList.remove('hidden');
+                aaTurn.innerHTML = `${lanesHtml}<div class="flex items-center gap-2.5">
+                    <i class="fas ${this.maneuverIcon(step)} text-2xl text-white shrink-0"></i>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-emerald-100 leading-tight">${fmtDist(distToStep)}</div>
+                        <div class="text-sm sm:text-base font-black text-white truncate leading-tight">${esc(step?.name || instr)}</div>
+                    </div>
+                </div>`;
+            }
+
+            const aaEta = document.getElementById('nav-aa-eta-card');
+            if (aaEta) {
+                const etaDate = new Date(Date.now() + (this.activeRoute.totalDur || 0) * 1000);
+                const etaClock = `${String(etaDate.getHours()).padStart(2, '0')}:${String(etaDate.getMinutes()).padStart(2, '0')}`;
+                const batHtml = this.batteryPct !== null ? ` · <i class="fas fa-battery-three-quarters text-[10px]"></i> ${this.batteryPct}%` : '';
+                aaEta.classList.remove('hidden');
+                aaEta.innerHTML = `
+                    <div class="text-lg font-black text-emerald-400 leading-none">${fmtDuration(this.activeRoute.totalDur)}</div>
+                    <div class="text-[11px] text-slate-300 font-semibold mt-1">${fmtDist(remainToDest)} · ${etaClock}${batHtml}</div>
+                    <div class="flex items-center gap-2 mt-2.5">
+                        <button type="button" data-aa-eta="cancel" title="Cancelar rota" class="w-9 h-9 rounded-full bg-white/12 hover:bg-rose-500 text-white flex items-center justify-center transition"><i class="fas fa-times text-xs"></i></button>
+                        <button type="button" data-aa-eta="3d" title="Alternar 3D / 2D" class="w-9 h-9 rounded-full bg-white/12 hover:bg-white/25 text-white flex items-center justify-center transition"><i class="fas fa-cube text-xs"></i></button>
+                        <button type="button" data-aa-eta="search" title="Buscar destino" class="w-9 h-9 rounded-full bg-white/12 hover:bg-white/25 text-white flex items-center justify-center transition"><i class="fas fa-search text-xs"></i></button>
+                        <button type="button" data-aa-eta="recenter" title="Centralizar" class="w-9 h-9 rounded-full bg-white/12 hover:bg-emerald-500 text-white flex items-center justify-center transition"><i class="fas fa-location-dot text-xs"></i></button>
+                    </div>
+                `;
+                aaEta.onclick = (ev) => {
+                    const b = ev.target.closest('[data-aa-eta]');
+                    if (!b) return;
+                    const act = b.dataset.aaEta;
+                    if (act === 'cancel') this.clearRoute();
+                    else if (act === '3d') this.toggle3dMode();
+                    else if (act === 'search') document.getElementById('nav-dest-input')?.focus();
+                    else if (act === 'recenter') {
+                        this.autoFollow = true;
+                        this.updateCarMarker();
+                        this.syncControlButtons();
+                    }
+                };
+            }
         },
 
         async fetchOsmCamerasAndSigns(force = false) {
@@ -716,30 +1145,59 @@ out center 250;`;
             // já atualizado via fetchOsmCamerasAndSigns e proximidade
         },
 
-        markerBadge(kind, speed) {
+        markerBadgeHtml(kind, speed) {
+            if (kind === 'semaforo' || kind === 'semaforo_radar') {
+                return `<div style="width:18px;height:32px;border-radius:9px;background:#0f172a;border:2px solid #e2e8f0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:2px 0;box-shadow:0 4px 10px rgba(0,0,0,.55);">
+                    <span style="width:6px;height:6px;border-radius:9999px;background:#ef4444;box-shadow:0 0 4px #ef4444;"></span>
+                    <span style="width:6px;height:6px;border-radius:9999px;background:#facc15;box-shadow:0 0 4px #facc15;"></span>
+                    <span style="width:6px;height:6px;border-radius:9999px;background:#22c55e;box-shadow:0 0 4px #22c55e;"></span>
+                </div>`;
+            }
             const cfg = {
                 radar_fixo: { bg: '#dc2626', icon: 'fa-camera', title: speed ? `${speed}` : 'R' },
                 radar_movel: { bg: '#f97316', icon: 'fa-satellite-dish', title: speed ? `${speed}` : 'M' },
-                semaforo_radar: { bg: '#b91c1c', icon: 'fa-traffic-light', title: 'S+R' },
-                semaforo: { bg: '#eab308', icon: 'fa-traffic-light', title: '' },
                 lombada: { bg: '#f59e0b', icon: 'fa-road', title: '' },
                 pare: { bg: '#ef4444', icon: 'fa-octagon-exclamation', title: 'P' },
                 alpr: { bg: '#6366f1', icon: 'fa-video', title: 'LPR' },
                 blitz: { bg: '#2563eb', icon: 'fa-shield-alt', title: 'P2P' },
                 perigo: { bg: '#ea580c', icon: 'fa-exclamation-triangle', title: '!' }
             }[kind] || { bg: '#64748b', icon: 'fa-map-pin', title: '' };
+            return `<div style="width:26px;height:26px;border-radius:9999px;background:${cfg.bg};color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.45);">
+                ${cfg.title && kind.includes('radar') ? esc(cfg.title) : `<i class="fas ${cfg.icon}"></i>`}
+            </div>`;
+        },
 
+        markerBadge(kind, speed) {
             return L.divIcon({
                 className: 'nav-poi-pin',
-                iconSize: [26, 26],
-                iconAnchor: [13, 13],
-                html: `<div style="width:26px;height:26px;border-radius:9999px;background:${cfg.bg};color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.4);">
-                    ${cfg.title && kind.includes('radar') ? esc(cfg.title) : `<i class="fas ${cfg.icon}"></i>`}
-                </div>`
+                iconSize: [26, 32],
+                iconAnchor: [13, 16],
+                html: this.markerBadgeHtml(kind, speed)
             });
         },
 
+        renderGlMarkerBucket(bucketKey, items, popupFn) {
+            if (!this.glMap || typeof maplibregl === 'undefined') return;
+            (this.glPoiMarkers[bucketKey] || []).forEach((m) => { try { m.remove(); } catch {} });
+            this.glPoiMarkers[bucketKey] = [];
+            for (const f of items.slice(0, 120)) {
+                const el = document.createElement('div');
+                el.style.cursor = 'pointer';
+                el.innerHTML = this.markerBadgeHtml(f.kind, f.speed);
+                const popup = new maplibregl.Popup({ offset: 16, closeButton: false }).setHTML(popupFn(f));
+                const mk = new maplibregl.Marker({ element: el, anchor: 'center' })
+                    .setLngLat([f.lon, f.lat])
+                    .setPopup(popup)
+                    .addTo(this.glMap);
+                this.glPoiMarkers[bucketKey].push(mk);
+            }
+        },
+
         renderOsmMarkers() {
+            if (this.engine === 'maplibre' && this.glMap) {
+                this.renderGlMarkerBucket('osm', this.osmFeatures, (f) => `<strong>${esc(f.label)}</strong>${f.speed ? `<br>Limite: <b>${f.speed} km/h</b>` : ''}<br><span style="opacity:.7">Fonte: OpenStreetMap</span>`);
+                return;
+            }
             if (!this.osmLayer || typeof L === 'undefined') return;
             this.osmLayer.clearLayers();
             for (const f of this.osmFeatures) {
@@ -751,6 +1209,12 @@ out center 250;`;
         },
 
         renderCustomMarkers() {
+            const cntEl = document.getElementById('nav-custom-count');
+            if (cntEl) cntEl.textContent = `${this.customRadars.length}`;
+            if (this.engine === 'maplibre' && this.glMap) {
+                this.renderGlMarkerBucket('custom', this.customRadars, (f) => `<strong>${esc(f.label)}</strong>${f.speed ? `<br>Limite: <b>${f.speed} km/h</b>` : ''}<br><span style="opacity:.7">MapaRadar / GPX local</span>`);
+                return;
+            }
             if (!this.customLayer || typeof L === 'undefined') return;
             this.customLayer.clearLayers();
             for (const f of this.customRadars) {
@@ -759,8 +1223,6 @@ out center 250;`;
                     .bindPopup(`<strong>${esc(f.label)}</strong>${f.speed ? `<br>Limite: <b>${f.speed} km/h</b>` : ''}<br><span style="opacity:.7">Arquivo MapaRadar / GPX local</span>`)
                     .addTo(this.customLayer);
             }
-            const cntEl = document.getElementById('nav-custom-count');
-            if (cntEl) cntEl.textContent = `${this.customRadars.length}`;
         },
 
         subscribeP2pAround(lat, lon) {
@@ -828,6 +1290,19 @@ out center 250;`;
         },
 
         renderP2pMarkers() {
+            if (this.engine === 'maplibre' && this.glMap) {
+                const now = Date.now();
+                const list = [];
+                for (const [id, a] of this.p2pAlerts.entries()) {
+                    if (a.expiresAt && now > a.expiresAt) continue;
+                    list.push({ ...a, id });
+                }
+                this.renderGlMarkerBucket('p2p', list, (a) => {
+                    const minsAgo = Math.max(0, Math.round((now - (a.createdAt || now)) / 60000));
+                    return `<div style="min-width:165px;font-size:12px;color:#0f172a;"><strong>${esc(a.label)}</strong><br><span style="opacity:.75">Há ${minsAgo} min · ${esc(a.author || 'Comunidade')}</span><div style="display:flex;gap:6px;margin-top:6px;"><button type="button" onclick="CockpitNav.voteP2p('${esc(a.id)}', true)" style="padding:3px 8px;border-radius:6px;background:#10b981;color:#fff;font-weight:700;">Ainda lá (${a.confirm || 1})</button><button type="button" onclick="CockpitNav.voteP2p('${esc(a.id)}', false)" style="padding:3px 8px;border-radius:6px;background:#ef4444;color:#fff;font-weight:700;">Já saiu</button></div></div>`;
+                });
+                return;
+            }
             if (!this.p2pLayer || typeof L === 'undefined') return;
             this.p2pLayer.clearLayers();
             const now = Date.now();
@@ -1023,6 +1498,15 @@ out center 250;`;
                     this.coneOnlyEnabled ? 'accent-bg text-white shadow-sm' : 'bg-slate-500/15 hover:bg-slate-500/25'
                 }`;
             }
+            const aa3d = document.querySelector('[data-aa-nav="3d"]');
+            if (aa3d) {
+                aa3d.textContent = this.is3d ? '3D' : '2D';
+                aa3d.classList.toggle('border-cyan-400/60', this.is3d);
+            }
+            const aaVoice = document.querySelector('[data-aa-nav="voice"]');
+            if (aaVoice) {
+                aaVoice.innerHTML = `<i class="fas ${this.voiceEnabled ? 'fa-volume-up text-emerald-400' : 'fa-volume-mute text-slate-400'} text-xs"></i>`;
+            }
         },
 
         onOpenPanel() {
@@ -1066,8 +1550,12 @@ out center 250;`;
 
             document.getElementById('nav-follow-btn')?.addEventListener('click', () => {
                 this.autoFollow = !this.autoFollow;
-                if (this.autoFollow && this.map) {
-                    this.map.setView([this.currentPos.lat, this.currentPos.lon], Math.max(this.map.getZoom(), 15));
+                if (this.autoFollow) {
+                    if (this.glMap) {
+                        this.glMap.easeTo({ center: [this.currentPos.lon, this.currentPos.lat], zoom: Math.max(this.glMap.getZoom(), 16.5), pitch: this.is3d ? 60 : 0, duration: 450 });
+                    } else if (this.map) {
+                        this.map.setView([this.currentPos.lat, this.currentPos.lon], Math.max(this.map.getZoom(), 15));
+                    }
                 }
                 this.syncControlButtons();
             });

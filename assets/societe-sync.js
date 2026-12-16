@@ -177,6 +177,15 @@
             storageKeys: ['societe_messenger_dms_v1', 'societe_messenger_prefs_v1', 'societe_chat_history'],
             btnSelector: null,
             refresh: () => { try { window.SocieteMessenger?.reloadFromStorage?.(); } catch (_) {} }
+        },
+        {
+            id: 'favorites',
+            name: 'Favoritos & Termômetro',
+            cat: 'Perfil',
+            icon: 'fa-star',
+            storageKeys: ['societe_favorites_v1', 'societe_temp_votes_v1'],
+            btnSelector: null,
+            refresh: () => { try { window.SocieteFav?.reloadFromStorage?.(); } catch (_) {} }
         }
     ];
 
@@ -612,6 +621,10 @@
                                 const mRes = mergeMsgMaps(localStorage.getItem(k), ordered[k]);
                                 if (mRes.hadExtra) mergedExtraLocal = true;
                                 localStorage.setItem(k, mRes.raw);
+                            } else if (folderId === 'favorites' && window.SocieteFav?.mergeRaw) {
+                                const fRes = window.SocieteFav.mergeRaw(k, localStorage.getItem(k), ordered[k]);
+                                if (fRes.hadExtra) mergedExtraLocal = true;
+                                localStorage.setItem(k, fRes.raw);
                             } else {
                                 localStorage.setItem(k, ordered[k]);
                             }

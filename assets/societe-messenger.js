@@ -18,6 +18,7 @@
     const CHAT_HISTORY_KEY = 'societe_chat_history';
     const UID_KEY = 'societe_msg_uid';
     const GUN_ROOT = 'societe_universal_v2_shared_v1';
+    const LOBBY_ROOM_ID = 'societe_messenger_lobby_v2';
 
     const DEFAULT_PUBLIC_ROOMS = [
         { id: 'geral', kind: 'room', name: '#geral · Lounge', desc: 'Chat principal da comunidade & MSN Lounge', icon: 'fa-hashtag', color: 'from-emerald-500 to-teal-600' },
@@ -181,6 +182,21 @@
         }
     }
 
+    async function sha256HexShort(str, len = 28) {
+        const txt = String(str || '');
+        if (window.crypto?.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+            const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+            return hex.slice(0, len);
+        }
+        let h = 2166136261;
+        for (let i = 0; i < txt.length; i++) {
+            h ^= txt.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).padStart(len, '0').slice(0, len);
+    }
+
     const SocieteMessenger = {
         activeThreadKey: 'room:geral',
         filterMode: 'all', // 'all' | 'rooms' | 'dms' | 'bots'
@@ -194,6 +210,8 @@
         peers: new Map(), // peerId -> { id, name, status, subnick, avatar, updatedAt }
         typingMap: {}, // threadKey -> { [userId]: { name, ts } }
         seenDmIds: new Set(),
+        seenCloudSignals: new Set(),
+        dmCloudRevMap: {},
         subscribedPublicRooms: new Set(),
         subscribedDmRooms: new Set(),
         subscribedTyping: new Set(),
@@ -221,6 +239,9 @@
         lastNudgeSentAt: 0,
         lastTypingSentAt: 0,
         presenceTimer: null,
+        cloudPollTimer: null,
+        cloudPollBusy: false,
+        cloudPollTick: 0,
         typingPruneTimer: null,
         initialized: false,
 
@@ -495,17 +516,31 @@
         },
 
         triggerShake() {
+            try { navigator.vibrate?.([140, 70, 140]); } catch (_) {}
+            let shookVisible = false;
             document.querySelectorAll('[data-messenger-mount]').forEach(card => {
-                if (!card.animate) return;
-                card.animate([
-                    { transform: 'translate(0, 0)' },
-                    { transform: 'translate(-8px, 4px)' },
-                    { transform: 'translate(8px, -4px)' },
-                    { transform: 'translate(-6px, -3px)' },
-                    { transform: 'translate(6px, 3px)' },
-                    { transform: 'translate(0, 0)' }
-                ], { duration: 420, iterations: 1 });
+                if (card.offsetParent && card.animate) {
+                    shookVisible = true;
+                    card.animate([
+                        { transform: 'translate(0, 0)' },
+                        { transform: 'translate(-8px, 4px)' },
+                        { transform: 'translate(8px, -4px)' },
+                        { transform: 'translate(-6px, -3px)' },
+                        { transform: 'translate(6px, 3px)' },
+                        { transform: 'translate(0, 0)' }
+                    ], { duration: 420, iterations: 1 });
+                }
             });
+            if (!shookVisible) {
+                const mainCol = document.getElementById('main-column') || document.body;
+                mainCol?.animate?.([
+                    { transform: 'translate(0, 0)' },
+                    { transform: 'translate(-5px, 3px)' },
+                    { transform: 'translate(5px, -3px)' },
+                    { transform: 'translate(-4px, 2px)' },
+                    { transform: 'translate(0, 0)' }
+                ], { duration: 380, iterations: 1 });
+            }
         },
 
         formatBodyHtml(text) {
@@ -557,7 +592,8 @@
             if (fromRemote && isBrandNew && normalized.authorId !== me.id && normalized.author !== me.name) {
                 if (normalized.type === 'nudge' && !normalized.deleted) {
                     this.playTone('nudge');
-                    if (this.isThreadOpenOnScreen(threadKey)) this.triggerShake();
+                    this.triggerShake();
+                    toast(`⚡ ${normalized.author} chamou a atenção em #${roomId}!`, 'warning');
                 } else if (!normalized.deleted) {
                     this.playTone('uhoh');
                 }
@@ -609,9 +645,13 @@
             if (fromRemote && isBrandNew && normalized.authorId !== me.id && !normalized.deleted) {
                 if (normalized.type === 'nudge') {
                     this.playTone('nudge');
-                    if (this.isThreadOpenOnScreen(threadKey)) this.triggerShake();
+                    this.triggerShake();
+                    toast(`⚡ ${normalized.author} chamou sua atenção no privado!`, 'warning');
                 } else {
                     this.playTone('uhoh');
+                    if (!this.isThreadOpenOnScreen(threadKey) && !threadKey.startsWith('bot:')) {
+                        toast(`💬 Nova DM de ${normalized.author}`, 'info');
+                    }
                 }
             }
             if (this.isThreadOpenOnScreen(threadKey)) {
@@ -746,6 +786,25 @@
             if (gun) {
                 gun.get(GUN_ROOT).get('messenger_presence_v1').get(me.id).put(packet);
             }
+            fetch(`/api/sync?room=${encodeURIComponent(LOBBY_ROOM_ID)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    devices: {
+                        [me.id]: {
+                            id: me.id,
+                            name: me.name,
+                            status: packet.status,
+                            subnick: packet.subnick,
+                            avatar: packet.avatar,
+                            lastSeen: packet.updatedAt
+                        }
+                    }
+                })
+            })
+                .then(r => r.ok ? r.json() : null)
+                .then(j => { if (j?.ok && j.room) this.ingestCloudLobby(j.room); })
+                .catch(() => {});
             this.renderContactsOnly();
         },
 
@@ -843,9 +902,214 @@
             return true;
         },
 
+        async dmCloudRoomId(peerId) {
+            const h = await sha256HexShort(this.dmPairKey(peerId), 28);
+            return `dm_${h}`;
+        },
+
+        async pushDmToCloud(peerId, msg) {
+            try {
+                const me = this.me();
+                const threadKey = `dm:${peerId}`;
+                const pairKey = this.dmPairKey(peerId);
+                const salt = this.prefs.dmSecrets[threadKey] || '';
+                const encryptedMsg = await encryptDmPayload(msg, pairKey, salt);
+
+                // 1) Ping instantâneo no Lobby Global para entrega imediata (<2.5s) e notificação Nudge
+                const signalType = msg.type === 'nudge' ? 'nudge' : 'dm_msg';
+                const sigPayload = encryptedMsg.length <= 15000
+                    ? encryptedMsg
+                    : await encryptDmPayload({
+                        id: msg.id,
+                        authorId: me.id,
+                        author: me.name,
+                        text: msg.text || `[Anexo: ${msg.attachment?.name || 'Mídia'}]`,
+                        type: 'msg',
+                        ts: msg.ts,
+                        hasFullInCloud: true
+                    }, pairKey, salt);
+
+                fetch(`/api/sync?room=${encodeURIComponent(LOBBY_ROOM_ID)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        devices: {
+                            [me.id]: {
+                                id: me.id,
+                                name: me.name,
+                                status: this.prefs.myStatus || 'online',
+                                subnick: this.prefs.mySubnick || '',
+                                avatar: me.avatar || '',
+                                lastSeen: Date.now()
+                            }
+                        },
+                        signals: [{
+                            id: `sig_${msg.id}`,
+                            from: me.id,
+                            to: peerId,
+                            type: signalType,
+                            payload: sigPayload,
+                            ts: Date.now()
+                        }]
+                    })
+                }).catch(() => {});
+
+                // 2) Caixa postal DM persistente cifrada E2EE no /api/sync (retém últimas 60 mensagens mesmo se destinatário offline)
+                const dmList = (this.dmThreads[threadKey] || []).slice(-60);
+                const threadCipher = await encryptDmPayload(dmList, pairKey, salt);
+                if (threadCipher.length <= 580000) {
+                    const cloudRoom = await this.dmCloudRoomId(peerId);
+                    const dmHash = await sha256HexShort(threadCipher, 32);
+                    const nextRev = (Number(this.dmCloudRevMap[threadKey] || 0) || dmList.length || 1) + 1;
+                    this.dmCloudRevMap[threadKey] = nextRev;
+                    await fetch(`/api/sync?room=${encodeURIComponent(cloudRoom)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            folders: {
+                                dm: {
+                                    rev: nextRev,
+                                    hash: dmHash,
+                                    updatedAt: Date.now(),
+                                    updatedBy: me.name,
+                                    cipher: threadCipher
+                                }
+                            }
+                        })
+                    });
+                }
+            } catch (_) {}
+        },
+
+        async pullDmFromCloud(peerId) {
+            if (!peerId || peerId === this.me().id) return false;
+            try {
+                const cloudRoom = await this.dmCloudRoomId(peerId);
+                const res = await fetch(`/api/sync?room=${encodeURIComponent(cloudRoom)}&_=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return false;
+                const j = await res.json();
+                const remoteDm = j?.room?.folders?.dm;
+                if (!remoteDm?.cipher) return false;
+                const threadKey = `dm:${peerId}`;
+                const pairKey = this.dmPairKey(peerId);
+                const salt = this.prefs.dmSecrets[threadKey] || '';
+                const decoded = await decryptDmPayload(remoteDm.cipher, pairKey, salt);
+                if (Array.isArray(decoded)) {
+                    decoded.forEach(m => {
+                        if (m?.id) this.upsertDmMessage(threadKey, m, true);
+                    });
+                    if (Number(remoteDm.rev || 0) > (this.dmCloudRevMap[threadKey] || 0)) {
+                        this.dmCloudRevMap[threadKey] = Number(remoteDm.rev);
+                    }
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        },
+
+        async pollCloudLobby(force = false) {
+            if (this.cloudPollBusy) return;
+            this.cloudPollBusy = true;
+            try {
+                const res = await fetch(`/api/sync?room=${encodeURIComponent(LOBBY_ROOM_ID)}${force ? '&force=1' : ''}&_=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!res.ok) return;
+                const j = await res.json();
+                if (j?.ok && j.room) {
+                    await this.ingestCloudLobby(j.room);
+                }
+            } catch (_) {
+            } finally {
+                this.cloudPollBusy = false;
+            }
+        },
+
+        async ingestCloudLobby(roomData) {
+            if (!roomData || typeof roomData !== 'object') return;
+            const me = this.me();
+            let peersChanged = false;
+
+            if (roomData.devices && typeof roomData.devices === 'object') {
+                Object.values(roomData.devices).forEach(dev => {
+                    if (!dev?.id) return;
+                    const prev = this.peers.get(dev.id);
+                    const nextTs = Number(dev.lastSeen || 0);
+                    if (!prev || nextTs >= (prev.updatedAt || 0)) {
+                        this.peers.set(dev.id, {
+                            id: dev.id,
+                            name: dev.name || prev?.name || 'Usuário',
+                            avatar: dev.avatar || prev?.avatar || '',
+                            status: dev.status || prev?.status || 'online',
+                            subnick: typeof dev.subnick === 'string' ? dev.subnick : (prev?.subnick || ''),
+                            updatedAt: nextTs || Date.now()
+                        });
+                        if (dev.id !== me.id) this.subscribeThread(`dm:${dev.id}`);
+                        peersChanged = true;
+                    }
+                });
+            }
+
+            if (Array.isArray(roomData.signals)) {
+                for (const sig of roomData.signals) {
+                    if (!sig?.id || this.seenCloudSignals.has(sig.id)) continue;
+                    if (sig.from === me.id) {
+                        this.seenCloudSignals.add(sig.id);
+                        continue;
+                    }
+                    if (sig.to !== me.id && sig.to !== 'all') continue;
+                    this.seenCloudSignals.add(sig.id);
+
+                    if ((sig.type === 'dm_msg' || sig.type === 'nudge') && sig.to === me.id && sig.from) {
+                        const threadKey = `dm:${sig.from}`;
+                        const pairKey = this.dmPairKey(sig.from);
+                        const salt = this.prefs.dmSecrets[threadKey] || '';
+                        const dec = await decryptDmPayload(sig.payload, pairKey, salt);
+                        if (dec && (dec.text || dec.attachment || dec.deleted)) {
+                            if (!this.peers.has(sig.from)) {
+                                this.peers.set(sig.from, {
+                                    id: sig.from,
+                                    name: dec.author || 'Usuário',
+                                    avatar: dec.avatar || '',
+                                    status: 'online',
+                                    subnick: 'Online agora',
+                                    updatedAt: Date.now()
+                                });
+                                peersChanged = true;
+                            }
+                            this.prefs.knownPeers[sig.from] = {
+                                id: sig.from,
+                                name: dec.author || this.peers.get(sig.from)?.name || sig.from,
+                                subnick: this.peers.get(sig.from)?.subnick || ''
+                            };
+                            this.savePrefs();
+                            this.upsertDmMessage(threadKey, { ...dec, id: dec.id || sig.id }, true);
+                            if (dec.hasFullInCloud) {
+                                this.pullDmFromCloud(sig.from).catch(() => {});
+                            }
+                        }
+                    } else if (sig.type === 'room_nudge' && sig.to === 'all') {
+                        try {
+                            const data = JSON.parse(sig.payload);
+                            if (data?.roomId && data?.msg) {
+                                this.upsertPublicMessage(data.roomId, data.msg, true);
+                            }
+                        } catch (_) {}
+                    }
+                }
+            }
+
+            if (peersChanged) this.renderContactsOnly();
+        },
+
         async persistAndDispatch(threadKey, msg) {
             const parsed = this.parseThreadKey(threadKey);
             const gun = this.getGun();
+            const me = this.me();
 
             if (parsed.kind === 'room') {
                 this.upsertPublicMessage(parsed.id, msg, false);
@@ -865,10 +1129,26 @@
                         deleted: Boolean(msg.deleted)
                     });
                 }
+                if (msg.type === 'nudge') {
+                    fetch(`/api/sync?room=${encodeURIComponent(LOBBY_ROOM_ID)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            signals: [{
+                                id: `sig_${msg.id}`,
+                                from: me.id,
+                                to: 'all',
+                                type: 'room_nudge',
+                                payload: JSON.stringify({ roomId: parsed.id, msg }),
+                                ts: Date.now()
+                            }]
+                        })
+                    }).catch(() => {});
+                }
                 window.CloudSync?.push?.(false);
             } else if (parsed.kind === 'dm') {
                 this.upsertDmMessage(threadKey, msg, false);
-                try { this.bc?.postMessage({ kind: 'dm', threadKey, msg }); } catch (_) {}
+                try { this.bc?.postMessage({ kind: 'dm', fromId: me.id, toId: parsed.id, threadKey, msg }); } catch (_) {}
                 if (gun) {
                     const pairKey = this.dmPairKey(parsed.id);
                     const salt = this.prefs.dmSecrets[threadKey] || '';
@@ -879,11 +1159,12 @@
                         ts: msg.ts
                     });
                 }
+                await this.pushDmToCloud(parsed.id, msg);
                 // Dispara push instantâneo no SyncHub QR se sala P2P ativa
                 window.SocieteSync?.scanFolders?.({ triggerAutoTargets: true });
             } else {
                 this.upsertDmMessage(threadKey, msg, false);
-                try { this.bc?.postMessage({ kind: 'dm', threadKey, msg }); } catch (_) {}
+                try { this.bc?.postMessage({ kind: 'dm', fromId: me.id, toId: parsed.id, threadKey, msg }); } catch (_) {}
             }
         },
 
@@ -1230,6 +1511,8 @@
             const parsed = this.parseThreadKey(threadKey);
             if (parsed.kind === 'room' && window.AppState) {
                 window.AppState.chatRoom = parsed.id;
+            } else if (parsed.kind === 'dm') {
+                this.pullDmFromCloud(parsed.id).catch(() => {});
             }
             if (mountId && this.mountState[mountId]) {
                 this.mountState[mountId].mobileView = 'chat';
@@ -1262,7 +1545,7 @@
             toast(`Sala #${slug} aberta!`, 'success');
         },
 
-        startDmWithPeer(peerId, peerName = '') {
+        startDmWithPeer(peerId, peerName = '', mountId = null) {
             const cleanId = String(peerId || '').trim().slice(0, 80);
             if (!cleanId || cleanId === this.me().id) return;
             if (!this.peers.has(cleanId)) {
@@ -1272,7 +1555,7 @@
             const cur = this.peers.get(cleanId);
             this.prefs.knownPeers[cleanId] = { id: cleanId, name: cur.name, subnick: cur.subnick || '' };
             this.savePrefs();
-            this.selectThread(`dm:${cleanId}`);
+            this.selectThread(`dm:${cleanId}`, mountId);
         },
 
         toggleBlockPeer(peerId) {
@@ -1388,7 +1671,7 @@
                                     <span>Société Messenger</span>
                                     <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[9px] font-bold">E2EE + P2P</span>
                                 </div>
-                                <div class="text-[10px] text-white/80 truncate">${esc(me.name)}</div>
+                                <div class="text-[10px] text-white/80 truncate">${esc(me.name)} · ID: <span class="font-mono">${esc(me.id)}</span></div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -1415,6 +1698,9 @@
                                         <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
                                         <input data-msn-search type="search" value="${esc(this.listSearch)}" placeholder="Buscar sala ou contato..." class="w-full pl-7 pr-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none">
                                     </div>
+                                    <button type="button" data-msn-add-dm title="Nova DM privada por ID/e-mail" class="w-8 h-8 rounded-xl bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white flex items-center justify-center text-xs transition shrink-0">
+                                        <i class="fas fa-user-plus"></i>
+                                    </button>
                                     <button type="button" data-msn-new-room title="Criar/Entrar em Sala Personalizada" class="w-8 h-8 rounded-xl bg-sky-600/15 hover:bg-sky-600 text-sky-700 dark:text-sky-300 hover:text-white flex items-center justify-center text-xs transition shrink-0">
                                         <i class="fas fa-plus"></i>
                                     </button>
@@ -1787,6 +2073,13 @@
                     if (name) this.createCustomRoom(name);
                     return;
                 }
+                if (e.target.closest('[data-msn-add-dm]')) {
+                    const targetId = window.prompt(`Informe o ID ou e-mail do usuário para DM (seu ID: ${this.me().id}):`);
+                    if (targetId && targetId.trim()) {
+                        this.startDmWithPeer(targetId.trim(), targetId.trim(), mountId);
+                    }
+                    return;
+                }
                 if (e.target.closest('[data-msn-mute]')) {
                     this.prefs.muted = !this.prefs.muted;
                     this.savePrefs();
@@ -1972,10 +2265,20 @@
                 this.bc = new BroadcastChannel('societe_messenger_bc_v2');
                 this.bc.onmessage = (ev) => {
                     const d = ev.data || {};
-                    if (d.kind === 'pub' && d.roomId && d.msg) this.upsertPublicMessage(d.roomId, d.msg, true);
-                    else if (d.kind === 'dm' && d.threadKey && d.msg) this.upsertDmMessage(d.threadKey, d.msg, true);
-                    else if (d.kind === 'presence' && d.data?.id) {
+                    const myId = this.me().id;
+                    if (d.kind === 'pub' && d.roomId && d.msg) {
+                        this.upsertPublicMessage(d.roomId, d.msg, true);
+                    } else if (d.kind === 'dm' && d.msg) {
+                        let targetKey = d.threadKey || '';
+                        if (d.fromId && d.toId) {
+                            if (d.toId === myId && d.fromId !== myId) targetKey = `dm:${d.fromId}`;
+                            else if (d.fromId === myId && d.toId !== myId) targetKey = `dm:${d.toId}`;
+                            else return;
+                        }
+                        if (targetKey) this.upsertDmMessage(targetKey, d.msg, true);
+                    } else if (d.kind === 'presence' && d.data?.id) {
                         this.peers.set(d.data.id, d.data);
+                        if (d.data.id !== myId) this.subscribeThread(`dm:${d.data.id}`);
                         this.renderContactsOnly();
                     } else if (d.kind === 'typing' && d.threadKey && d.userId) {
                         this.handleTypingSignal(d.threadKey, d.userId, d.name, d.ts);
@@ -1996,19 +2299,35 @@
                             subnick: node.subnick || '',
                             updatedAt: Number(node.updatedAt) || Date.now()
                         });
+                        if (id !== this.me().id) this.subscribeThread(`dm:${id}`);
                         this.renderContactsOnly();
                     }
                 });
             }
 
-            // Pré-inscreve todas as salas públicas & DMs salvas para badge de não-lidas em tempo real
+            // Pré-inscreve todas as salas públicas, DMs salvas e visitantes recentes para badge de não-lidas em tempo real
             this.getPublicRooms().forEach(r => this.subscribeThread(`room:${r.id}`));
             Object.keys(this.dmThreads || {}).forEach(k => this.subscribeThread(k));
+            (window.AppState?.recentVisitors || []).forEach(v => {
+                if (v?.sub && v.sub !== this.me().id) this.subscribeThread(`dm:${v.sub}`);
+            });
 
             this.publishPresence();
+            this.pollCloudLobby(true).catch(() => {});
+
             this.presenceTimer = setInterval(() => {
                 if (!document.hidden) this.publishPresence();
             }, 25000);
+
+            this.cloudPollTimer = setInterval(() => {
+                if (document.hidden) return;
+                this.cloudPollTick++;
+                this.pollCloudLobby(false).catch(() => {});
+                const parsed = this.parseThreadKey(this.activeThreadKey);
+                if (parsed.kind === 'dm' && this.cloudPollTick % 2 === 0) {
+                    this.pullDmFromCloud(parsed.id).catch(() => {});
+                }
+            }, 2500);
 
             this.typingPruneTimer = setInterval(() => {
                 let changed = false;

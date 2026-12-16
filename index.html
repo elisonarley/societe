@@ -82,6 +82,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css">
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
 
     <!-- Tailwind CSS -->
@@ -1803,7 +1805,7 @@
                                     <i class="fas fa-fire text-[10px]"></i><span>Mais relevantes</span>
                                 </button>
                                 <button type="button" data-home-sort="liked" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
-                                    <i class="fas fa-heart text-[10px]"></i><span>Mais curtidos</span>
+                                    <i class="fas fa-fire text-[10px]"></i><span>🔥 Mais quentes</span>
                                 </button>
                                 <button type="button" data-home-sort="commented" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                     <i class="fas fa-comments text-[10px]"></i><span>Mais comentados</span>
@@ -5501,6 +5503,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <button type="button" data-profile-subtab="posts" class="profile-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold accent-bg text-white flex items-center gap-1.5 transition">
                                 <i class="fas fa-stream text-[11px]"></i><span>Publicações na Comunidade</span>
                             </button>
+                            <button id="profile-favs-subtab-btn" type="button" data-profile-subtab="favorites" class="profile-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
+                                <i class="fas fa-star text-[11px]"></i><span>Meus Favoritos</span>
+                            </button>
                             <button id="profile-prefs-subtab-btn" type="button" data-profile-subtab="preferences" class="profile-subtab-btn hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center gap-1.5 transition">
                                 <i class="fas fa-sliders-h text-[11px]"></i><span>Configurações & Personalização</span>
                             </button>
@@ -5526,6 +5531,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 <div id="profile-posts-panel" class="space-y-4">
                     <div id="profile-posts-list" class="space-y-4"></div>
                 </div>
+
+                <div id="profile-favs-panel" class="hidden space-y-4"></div>
 
                 <!-- Painel 2: Configurações & Personalização (Apenas dono logado) -->
                 <div id="profile-prefs-panel" class="hidden space-y-5">
@@ -5896,7 +5903,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                                 <span id="deck-radio-codec" class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
                                             </div>
                                         </div>
-                                        <div id="deck-radio-station" class="text-xs sm:text-sm font-extrabold text-white truncate mt-1">Selecione uma rádio</div>
+                                        <div class="flex items-center justify-between gap-1.5 mt-1">
+                                            <div id="deck-radio-station" class="text-xs sm:text-sm font-extrabold text-white truncate">Selecione uma rádio</div>
+                                            <button id="deck-now-fav-btn" type="button" title="Favoritar faixa ou rádio atual" class="w-6 h-6 rounded-lg text-slate-400 hover:text-amber-400 flex items-center justify-center shrink-0 transition"><i class="far fa-star text-[11px]"></i></button>
+                                        </div>
                                         <div id="deck-radio-subtitle" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Rádio ao vivo</div>
                                     </div>
                                 </div>
@@ -7191,6 +7201,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     AppState.likeCountsMap[packet.postId] = Math.max(0, Number(packet.count) || 0);
                     persistState(false);
                     this.scheduleFeedRender();
+                } else if (packet.type === 'temp_vote' && packet.postId && packet.userId && packet.vote) {
+                    if (window.SocieteFav?.mergeVotes({ [packet.postId]: { [packet.userId]: packet.vote } })) {
+                        this.scheduleFeedRender();
+                    }
                 } else if (packet.type === 'visitor' && packet.visitor && packet.visitor.sub) {
                     const v = packet.visitor;
                     const filtered = AppState.recentVisitors.filter(item => item.sub !== v.sub);
@@ -7310,6 +7324,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     this.scheduleFeedRender();
                 });
 
+                root.get('temp_votes').map().on((node, key) => {
+                    if (!node || !key || typeof node.v !== 'number') return;
+                    const idx = key.lastIndexOf('::');
+                    if (idx <= 0) return;
+                    const postId = key.slice(0, idx);
+                    const userId = key.slice(idx + 2);
+                    if (window.SocieteFav?.mergeVotes({ [postId]: { [userId]: { v: node.v, t: Number(node.t) || 0 } } })) {
+                        this.scheduleFeedRender();
+                    }
+                });
+
                 root.get('likes').map().on((node, postId) => {
                     if (!node || !postId || typeof node.count !== 'number') return;
                     const current = AppState.likeCountsMap[postId] || 0;
@@ -7386,6 +7411,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const gun = this.getGun();
                 if (!gun || !postId) return;
                 gun.get('societe_universal_v2_shared_v1').get('likes').get(postId).put({ count: Math.max(0, Number(count) || 0), updatedAt: Date.now() });
+            },
+
+            publishTemperatureVote(postId, userId, vote) {
+                if (!postId || !userId || !vote) return;
+                this.broadcastLocal({ type: 'temp_vote', postId, userId, vote });
+                const gun = this.getGun();
+                if (!gun) return;
+                gun.get('societe_universal_v2_shared_v1').get('temp_votes').get(`${postId}::${userId}`).put({
+                    v: Number(vote.v) || 0,
+                    t: Number(vote.t) || Date.now()
+                });
             },
 
             publishVisitor(profile) {
@@ -7494,6 +7530,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     commentsMap = {},
                     customServices = [],
                     likeCountsMap = {},
+                    temperatureVotesMap = {},
                     recentVisitors = [],
                     chatHistoryMap = {}
                 } = data;
@@ -7537,6 +7574,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     if (merged.length !== existing.length) feedChanged = true;
                     AppState.commentsMap[postId] = merged;
                 });
+
+                if (window.SocieteFav && window.SocieteFav.mergeVotes(temperatureVotesMap)) feedChanged = true;
 
                 Object.entries(likeCountsMap).forEach(([postId, count]) => {
                     const prevVal = Number(AppState.likeCountsMap[postId] || 0);
@@ -7654,6 +7693,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         commentsMap: AppState.commentsMap,
                         customServices: AppState.customServices,
                         likeCountsMap: AppState.likeCountsMap,
+                        temperatureVotesMap: window.SocieteFav ? window.SocieteFav.votesPayload() : {},
                         recentVisitors: AppState.recentVisitors,
                         chatHistoryMap: AppState.chatHistoryMap
                     };
@@ -8249,7 +8289,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             setSubTab(subtab) {
                 const isOwn = !AppState.profileViewTarget && GoogleAuth.isLoggedIn();
-                AppState.profileSubTab = (subtab === 'preferences' && isOwn) ? 'preferences' : 'posts';
+                AppState.profileSubTab = (subtab === 'preferences' && isOwn) ? 'preferences' : (subtab === 'favorites' && isOwn ? 'favorites' : 'posts');
                 document.querySelectorAll('.profile-subtab-btn').forEach(btn => {
                     const active = btn.dataset.profileSubtab === AppState.profileSubTab;
                     btn.className = `profile-subtab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
@@ -8259,6 +8299,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 });
                 document.getElementById('profile-posts-panel')?.classList.toggle('hidden', AppState.profileSubTab !== 'posts');
                 document.getElementById('profile-prefs-panel')?.classList.toggle('hidden', AppState.profileSubTab !== 'preferences' || !isOwn);
+                const favBtn = document.getElementById('profile-favs-subtab-btn');
+                if (favBtn) favBtn.classList.toggle('hidden', !isOwn);
+                const favPanel = document.getElementById('profile-favs-panel');
+                if (favPanel) {
+                    favPanel.classList.toggle('hidden', AppState.profileSubTab !== 'favorites' || !isOwn);
+                    if (AppState.profileSubTab === 'favorites') window.SocieteFav?.renderFavPanel();
+                }
             },
 
             getUserCommunityPosts(target) {
@@ -8408,7 +8455,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const bio = target ? (target.bio || 'Membro da comunidade Société.') : (isLogged ? (AppState.userBio || 'Explorador de notícias, tecnologia e cultura digital na Société.') : 'Modo visitante: entre com sua conta Google para personalizar seu perfil, temas e feed.');
                 const joinedTs = target ? target.joinedAt : (isLogged ? (AppState.userJoinedAt || GoogleAuth.user.joinedAt) : null);
                 const posts = this.getUserCommunityPosts(target);
-                const likesTotal = posts.reduce((acc, p) => acc + Math.max(Number(AppState.likeCountsMap[p.id] || 0), AppState.likedIds.has(p.id) ? 1 : 0), 0);
+                const likesTotal = posts.reduce((acc, p) => acc + Math.max(0, getPostLikesCount(p)), 0);
                 const commentsTotal = posts.reduce((acc, p) => acc + ((AppState.commentsMap[p.id] || []).length), 0);
 
                 const avEl = document.getElementById('profile-page-avatar');
@@ -8420,6 +8467,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 if (avEl) avEl.src = picture;
                 if (nameEl) nameEl.textContent = name;
+                if (nameEl && nameEl.parentNode) {
+                    nameEl.parentNode.querySelectorAll('.fav-star-profile').forEach(n => n.remove());
+                    if (target && target.sub && window.SocieteFav) {
+                        const wrap = document.createElement('span');
+                        wrap.className = 'fav-star-profile inline-flex ml-1 align-middle';
+                        wrap.innerHTML = window.SocieteFav.personBtnHtml(target.sub, name, picture);
+                        nameEl.insertAdjacentElement('afterend', wrap);
+                    }
+                }
                 if (bioEl) bioEl.textContent = bio;
                 if (badgeEl) {
                     const verified = target ? target.verified !== false : isLogged;
@@ -11286,7 +11342,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     <div class="text-[10px] text-slate-400 truncate">${escapeHtml(s.state || s.countrycode || '')} · ${escapeHtml((s.tags || 'Rádio').split(',').slice(0, 2).join(', '))}${s.bitrate ? ` · ${s.bitrate}k` : ''}</div>
                                 </div>
                             </div>
-                            <button type="button" class="play-explorer-radio-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${window.SocieteFav ? window.SocieteFav.starBtnHtml('radios', s.url_resolved, { url: s.url_resolved, title: s.name.trim(), artist: s.state || s.country || 'Radio Browser', cover: s.favicon || '', isLive: true, bitrate: s.bitrate || 128, codec: (s.codec || 'MP3').toUpperCase(), tags: (s.tags || '').split(',').slice(0, 3).join(', ').trim() }) : ''}
+                                <button type="button" class="play-explorer-radio-btn w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition"
                                     data-playlist-idx="${idx}"
                                     data-url="${escapeHtml(s.url_resolved)}"
                                     data-title="${escapeHtml(s.name.trim())}"
@@ -11298,6 +11356,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     data-is-live="true">
                                 <i class="fas fa-play text-[10px]"></i>
                             </button>
+                            </div>
                         </div>
                     `).join('');
                 } catch (_) {
@@ -11503,9 +11562,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-extrabold ${badgeStyles[t.source] || 'bg-slate-500/15 text-slate-500'}">${escapeHtml(t.sourceLabel || t.source)}</span>
                             </div>
                         </div>
-                        <button type="button" data-play-catalog-idx="${idx}" class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition shadow-sm" title="Reproduzir faixa">
-                            <i class="fas fa-play text-[11px]"></i>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${window.SocieteFav ? window.SocieteFav.starBtnHtml('tracks', String(t.id || t.url), t) : ''}
+                            <button type="button" data-play-catalog-idx="${idx}" class="w-9 h-9 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 hover:brightness-110 transition shadow-sm" title="Reproduzir faixa">
+                                <i class="fas fa-play text-[11px]"></i>
+                            </button>
+                        </div>
                     </div>
                 `).join('');
             }
@@ -12022,6 +12084,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
         function getPostLikesCount(post) {
             if (!post) return 0;
+            if (window.SocieteFav) return window.SocieteFav.temperature(post);
             const isLiked = AppState.likedIds.has(post.id) ? 1 : 0;
             return Math.max(Number(AppState.likeCountsMap[post.id] || 0), isLiked, Number(post.likes || 0));
         }
@@ -12039,7 +12102,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const recencyScore = Math.max(0, 72 - ageHours) * 1.15;
             const pinBoost = post.pinned ? 220 : 0;
             const liveBoost = post.livePushedAt ? 35 : 0;
-            const likesBoost = getPostLikesCount(post) * 7;
+            const likesBoost = window.SocieteFav ? (window.SocieteFav.temperatureBoost(post) + window.SocieteFav.interestBoost(post)) : getPostLikesCount(post) * 7;
             const commentsBoost = getPostCommentsCount(post) * 9;
             const extBoost = Math.min(28, Math.sqrt(Math.max(0, Number(post.externalScore || 0))) * 2);
             const mediaBoost = post.mediaType && post.mediaType !== 'none' ? 20 : 0;
@@ -12140,8 +12203,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const isTranslating = AppState.translatingIds.has(post.id) ? 1 : 0;
             const hasTr = (post.translatedTitle || post.translatedBody) ? 1 : 0;
             const fam = AppState.familyFilterEnabled ? 1 : 0;
+            const tempVal = window.SocieteFav ? window.SocieteFav.temperature(post) : likeCount;
+            const myV = window.SocieteFav ? window.SocieteFav.myVote(post.id) : 0;
+            const favP = (window.SocieteFav && post.authorSub && window.SocieteFav.isFav('people', post.authorSub)) ? 1 : 0;
             return [
-                likeCount, isLiked, isSaved, comments.length,
+                likeCount, isLiked, isSaved, tempVal, myV, favP, comments.length,
                 comments.length ? comments[comments.length - 1].id || comments[comments.length - 1].time : 0,
                 canComment, owner, isFresh, showOriginal, isTranslating, hasTr, fam,
                 post.updatedAt || 0, post.edited ? 1 : 0,
@@ -12290,7 +12356,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const existingSlots = new Map();
                 Array.from(listEl.children).forEach(child => {
                     const id = child.dataset.slotId || child.dataset.postId;
-                    if (id) existingSlots.set(id, child);
+                    if (id && !existingSlots.has(id)) existingSlots.set(id, child);
                     else child.remove();
                 });
 
@@ -12303,14 +12369,20 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 });
 
                 items.forEach((post, index) => {
-                    const existingSlot = existingSlots.get(post.id);
+                    let existingSlot = existingSlots.get(post.id);
                     if (existingSlot) {
                         const articleEl = existingSlot.matches('article')
                             ? existingSlot
                             : existingSlot.querySelector('article[data-post-id]');
                         const nextSig = getPostRenderSignature(post);
                         if (articleEl && articleEl.dataset.renderSig !== nextSig) {
+                            const wasArticleSlot = existingSlot.matches('article');
                             patchPostCardInPlace(existingSlot, post);
+                            // O card antigo foi substituído no DOM: usa o novo nó para não reinserir o antigo (evita duplicatas)
+                            if (wasArticleSlot && !existingSlot.isConnected) {
+                                const fresh = Array.from(listEl.children).find(ch => ch.dataset.postId === post.id);
+                                if (fresh) existingSlot = fresh;
+                            }
                         }
                         if (listEl.children[index] !== existingSlot) {
                             insertSlotAt(listEl, existingSlot, index);
@@ -12630,7 +12702,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     ${post.edited ? '<span class="italic text-[10px]">· editado</span>' : ''}
                                 </div>
                             </div>
-                        </button>` : `
+                        </button>${window.SocieteFav && post.authorSub ? window.SocieteFav.personBtnHtml(post.authorSub, post.author, safeAvatarUrl) : ''}` : `
                         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <img src="${escapeHtml(safeAvatarUrl)}" alt="${escapeHtml(post.author)}" referrerpolicy="no-referrer"
                                  onerror="this.src='https://placehold.co/64x64/64748b/FFFFFF?text=S'"
@@ -12675,14 +12747,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                     <div class="mt-3 sm:mt-4 px-3.5 sm:px-0 pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 sm:gap-2">
-                            <button type="button" class="like-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isLiked ? 'text-rose-500' : ''}" data-id="${escapeHtml(post.id)}">
-                                <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i><span>${likeCount}</span>
-                            </button>
+                            ${window.SocieteFav ? window.SocieteFav.tempPillHtml(post) : ''}
                             <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
                                 <i class="far fa-comment"></i><span>${comments.length}</span>
                             </button>
                             <button type="button" class="save-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
-                                <i class="${isSaved ? 'fas' : 'far'} fa-bookmark"></i><span class="hidden sm:inline">${isSaved ? 'Salvo' : 'Salvar'}</span>
+                                <i class="${isSaved ? 'fas' : 'far'} fa-star"></i><span class="hidden sm:inline">${isSaved ? 'Favorito' : 'Favoritar'}</span>
                             </button>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
@@ -15548,6 +15618,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     document.getElementById('deck-playlist-toggle')?.classList.add('winamp-btn-active');
                 }
                 if (this.deckPlaylistTab !== 'music') this.ensurePlaylistLoaded();
+                try {
+                    const isMus = favKey.startsWith('music:');
+                    const rawId = favKey.slice(6);
+                    const on = favs.has(favKey);
+                    if (window.SocieteFav) {
+                        const list = isMus ? (AppState.musicQueue || []) : (AppState.radioPlaylist || []);
+                        const found = list.find(x => (x.id || x.url || x.title) === rawId) || AppState.currentAudioTrack;
+                        const knd = isMus ? 'tracks' : 'radios';
+                        if (found && window.SocieteFav.isFav(knd, String(found.id || found.url)) !== on) window.SocieteFav.toggle(knd, String(found.id || found.url), found);
+                    }
+                } catch (_) {}
                 this.renderDeckPlaylist();
             },
 
@@ -17091,7 +17172,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const sortLabels = {
                 recent: 'Mais recentes',
                 relevant: 'Mais relevantes',
-                liked: 'Mais curtidos',
+                liked: '🔥 Mais quentes',
                 commented: 'Mais comentados'
             };
             const sortTxt = sortLabels[AppState.homeSortMode || 'relevant'] || 'Mais relevantes';
@@ -18238,7 +18319,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     `;
 
                     const aiBannerHtml = (typeof SocieteAI !== 'undefined' && SocieteAI.renderSearchBanner) ? SocieteAI.renderSearchBanner(q) : '';
-                    box.innerHTML = `${aiBannerHtml}${sourceTabsHtml}<div class="p-2 max-h-64 overflow-y-auto space-y-0.5">${suggestHtml}</div>${localItemsHtml}${enginesBarHtml}`;
+                    box.innerHTML = `${aiBannerHtml}${sourceTabsHtml}<div class="p-2 max-h-64 overflow-y-auto space-y-0.5">${suggestHtml}</div>${localItemsHtml}${window.SocieteFav ? window.SocieteFav.mediaSectionHtml(q) : ''}${enginesBarHtml}`;
                 }
             };
             window.SmartSearchHub = SmartSearchHub;
@@ -18801,16 +18882,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const id = saveBtn.dataset.id;
                     if (AppState.savedMap.has(id)) {
                         AppState.savedMap.delete(id);
-                        showToast('Removido dos salvos.');
+                        showToast('Removido dos favoritos.');
                     } else {
                         const post = getCurrentFeedItems().find(p => p.id === id) || AppState.userPosts.find(p => p.id === id);
                         if (post) {
                             AppState.savedMap.set(id, post);
                             UserProfileManager.playInteractionSound();
-                            showToast('Salvo na sua coleção!', 'success');
+                            showToast('★ Adicionado aos favoritos!', 'success');
                         }
                     }
                     persistState();
+                    window.SocieteFav?.setPostFav(id, AppState.savedMap.get(id), AppState.savedMap.has(id));
                     renderFeed();
                     if (AppState.activeTab === 'profile') UserProfileManager.renderProfileView();
                     return;
@@ -23378,7 +23460,17 @@ Escreva **Markdown** com preview instantâneo e seguro.
         window.CommunitySync = SharedRealtimeStore;
         window.CloudSync = CloudSync;
         window.GoogleAuth = GoogleAuth;
+        window.MediaDeck = MediaDeck;
+        window.MediaHub = MediaHub;
+        window.ContentProviders = ContentProviders;
+        window.UserProfileManager = UserProfileManager;
+        window.getCurrentFeedItems = getCurrentFeedItems;
+        window.persistState = persistState;
+        window.renderFeed = renderFeed;
+        window.updateProfileStats = updateProfileStats;
+        window.showToast = showToast;
     </script>
+    <script src="assets/societe-favorites.js?v=20261210"></script>
     <script src="assets/apps-suite.js?v=20261208"></script>
     <script src="assets/apps-pack-ops.js?v=20261208"></script>
     <script src="assets/apps-pack-office.js?v=20261208"></script>
@@ -23388,7 +23480,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-pack-kali.js?v=20261209"></script>
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/player-resilience.js?v=20261209"></script>
-    <script src="assets/cockpit-nav.js?v=20261209"></script>
+    <script src="assets/cockpit-nav.js?v=20261216"></script>
+    <script src="assets/cockpit-coolwalk.js?v=20261216"></script>
     <script src="assets/societe-messenger.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261209"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>

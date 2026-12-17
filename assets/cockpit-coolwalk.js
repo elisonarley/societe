@@ -594,11 +594,16 @@
                     flex-shrink: 0 !important;
                 }
                 #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-more-btn,
-                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-fav-only-btn,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-fav-only-btn:not(.bg-amber-500),
                 #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit .deck-pl-tab-btn:not(.accent-bg) {
                     background: rgba(255, 255, 255, 0.09) !important;
                     color: #e2e8f0 !important;
                     border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-fav-only-btn.bg-amber-500 {
+                    background: #f59e0b !important;
+                    color: #020617 !important;
+                    border-color: transparent !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-pl-tab-btn.accent-bg {
                     background: #67e8f9 !important;

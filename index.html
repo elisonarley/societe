@@ -15865,22 +15865,70 @@ Escreva **Markdown** com preview instantâneo e seguro.
             deckPlaylistQuery: '',
             deckPlaylistFavOnly: false,
 
+            _renderedMusicItems: null,
+            _renderedRadioItems: null,
+
             getDeckFavs() {
+                const set = new Set();
                 try {
                     const arr = JSON.parse(localStorage.getItem('societe_deck_favs_v1') || '[]');
-                    return new Set(Array.isArray(arr) ? arr : []);
-                } catch {
-                    return new Set();
+                    if (Array.isArray(arr)) arr.forEach(k => k && set.add(String(k)));
+                } catch {}
+                if (window.SocieteFav && typeof window.SocieteFav.list === 'function') {
+                    try {
+                        window.SocieteFav.list('radios').forEach(r => {
+                            if (r?.url || r?.id) set.add(`radio:${r.url || r.id}`);
+                            if (r?.title) set.add(`radio:${r.title}`);
+                        });
+                        window.SocieteFav.list('tracks').forEach(t => {
+                            if (t?.id) set.add(`music:${t.id}`);
+                            if (t?.url) set.add(`music:${t.url}`);
+                            if (t?.title) set.add(`music:${t.title}`);
+                        });
+                    } catch {}
                 }
+                return set;
             },
 
             toggleDeckFav(favKey) {
                 if (!favKey) return;
-                const favs = this.getDeckFavs();
-                if (favs.has(favKey)) favs.delete(favKey);
-                else favs.add(favKey);
+                const localSet = new Set();
                 try {
-                    localStorage.setItem('societe_deck_favs_v1', JSON.stringify([...favs]));
+                    const arr = JSON.parse(localStorage.getItem('societe_deck_favs_v1') || '[]');
+                    if (Array.isArray(arr)) arr.forEach(k => k && localSet.add(String(k)));
+                } catch {}
+
+                const isRadio = favKey.startsWith('radio:');
+                const isMusic = favKey.startsWith('music:');
+                const rawKey = favKey.replace(/^(radio|music|tv):/, '');
+
+                let syncedGlobal = false;
+                if ((isRadio || isMusic) && window.SocieteFav && typeof window.SocieteFav.toggle === 'function' && window.GoogleAuth?.user) {
+                    const kind = isRadio ? 'radios' : 'tracks';
+                    let itemObj = null;
+                    if (isRadio) {
+                        const list = this._renderedRadioItems || AppState.radioPlaylist || [];
+                        itemObj = list.find(s => (s?.url || s?.title) === rawKey || s?.url === rawKey);
+                    } else {
+                        const list = this._renderedMusicItems || AppState.musicQueue || [];
+                        itemObj = list.find(t => (t?.id || t?.url || t?.title) === rawKey);
+                    }
+                    const globalKey = isRadio
+                        ? String(itemObj?.url || rawKey)
+                        : String(itemObj?.id || itemObj?.url || rawKey);
+                    const payload = itemObj || { id: globalKey, url: rawKey, title: rawKey, isLive: isRadio };
+                    const nowFav = window.SocieteFav.toggle(kind, globalKey, payload);
+                    if (nowFav) localSet.add(favKey);
+                    else localSet.delete(favKey);
+                    syncedGlobal = true;
+                }
+
+                if (!syncedGlobal) {
+                    if (localSet.has(favKey)) localSet.delete(favKey);
+                    else localSet.add(favKey);
+                }
+                try {
+                    localStorage.setItem('societe_deck_favs_v1', JSON.stringify([...localSet]));
                 } catch {}
                 this.renderDeckPlaylist();
             },
@@ -15894,6 +15942,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 const q = (this.deckPlaylistQuery || '').trim().toLowerCase();
                 const favs = this.getDeckFavs();
+                const isFavItem = (prefix, ...keys) => keys.some(k => k && favs.has(`${prefix}:${k}`));
+
                 if (favOnlyBtn) {
                     favOnlyBtn.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition shrink-0 inline-flex items-center gap-1 whitespace-nowrap ${
                         this.deckPlaylistFavOnly
@@ -15907,8 +15957,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     btn.className = `deck-pl-tab-btn px-2 py-1 rounded-full text-[10px] transition inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${active ? 'font-bold accent-bg text-white shadow-sm' : 'font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'}`;
                 });
 
-                const renderFavStar = (favKey, active) => {
-                    const isFav = favs.has(favKey);
+                const renderFavStar = (favKey, active, isFavOverride) => {
+                    const isFav = isFavOverride !== undefined ? isFavOverride : favs.has(favKey);
                     return `<span role="button" tabindex="0" data-deck-fav-key="${escapeHtml(favKey)}" title="${isFav ? 'Remover dos favoritos' : 'Favoritar'}"
                                 class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? 'text-amber-400' : (active ? 'text-white/60 hover:text-white' : 'text-slate-400 hover:text-amber-500')}">
                                 <i class="${isFav ? 'fas' : 'far'} fa-star text-[10px]"></i>
@@ -15916,23 +15966,36 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 };
 
                 if (this.deckPlaylistTab === 'music') {
-                    const queue = AppState.musicQueue || [];
-                    const filtered = queue.map((tr, idx) => ({ tr, idx })).filter(({ tr }) => {
-                        const fk = `music:${tr.id || tr.url || tr.title}`;
-                        if (this.deckPlaylistFavOnly && !favs.has(fk)) return false;
+                    const baseQueue = Array.isArray(AppState.musicQueue) ? AppState.musicQueue : [];
+                    const merged = [...baseQueue];
+                    const seenKeys = new Set(baseQueue.map(t => String(t?.id || t?.url || t?.title || '')).filter(Boolean));
+                    if (window.SocieteFav && typeof window.SocieteFav.list === 'function') {
+                        window.SocieteFav.list('tracks').forEach(ft => {
+                            const k = String(ft?.id || ft?.url || ft?.title || '');
+                            if (k && !seenKeys.has(k)) {
+                                seenKeys.add(k);
+                                merged.push({ ...ft, isLive: false });
+                            }
+                        });
+                    }
+                    this._renderedMusicItems = merged;
+                    const filtered = merged.map((tr, idx) => ({ tr, idx })).filter(({ tr }) => {
+                        const fav = isFavItem('music', tr.id, tr.url, tr.title);
+                        if (this.deckPlaylistFavOnly && !fav) return false;
                         if (q && !`${tr.title || ''} ${tr.artist || ''} ${tr.sourceLabel || ''}`.toLowerCase().includes(q)) return false;
                         return true;
                     });
-                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${queue.length}` : `${queue.length}`;
+                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${merged.length}` : `${merged.length}`;
                     if (moreBtn) moreBtn.textContent = 'Catálogo';
                     if (!filtered.length) {
-                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${queue.length ? 'Nenhuma música para esse filtro.' : 'Busque faixas no app Player & Música para preencher a fila.'}</div>`;
+                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${this.deckPlaylistFavOnly ? 'Nenhuma música favoritada ainda. Toque na ★ em uma música.' : (merged.length ? 'Nenhuma música para esse filtro.' : 'Busque faixas no app Player & Música para preencher a fila.')}</div>`;
                         return;
                     }
                     const curId = AppState.mediaDeckMode === 'radio' ? (AppState.currentAudioTrack?.id || AppState.currentAudioTrack?.url || '') : '';
                     listEl.innerHTML = filtered.slice(0, 40).map(({ tr, idx }) => {
                         const key = tr.id || tr.url || '';
                         const fk = `music:${tr.id || tr.url || tr.title}`;
+                        const fav = isFavItem('music', tr.id, tr.url, tr.title);
                         const active = curId && key === curId;
                         return `
                             <button type="button" data-deck-pick-music="${idx}"
@@ -15942,7 +16005,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     <div class="text-[11px] font-bold truncate">${escapeHtml(tr.title || 'Faixa')}</div>
                                     <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● TOCANDO' : escapeHtml(`${tr.artist || 'Artista'} · ${tr.sourceLabel || tr.durationText || 'Música'}`)}</div>
                                 </div>
-                                ${renderFavStar(fk, active)}
+                                ${renderFavStar(fk, active, fav)}
                             </button>
                         `;
                     }).join('');
@@ -15954,15 +16017,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         ? AppState.tvChannels
                         : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
                     const filtered = channels.map((ch, idx) => ({ ch, idx })).filter(({ ch }) => {
-                        const fk = `tv:${ch.url || ch.name}`;
-                        if (this.deckPlaylistFavOnly && !favs.has(fk)) return false;
+                        const fav = isFavItem('tv', ch.url, ch.name);
+                        if (this.deckPlaylistFavOnly && !fav) return false;
                         if (q && !`${ch.name || ''} ${ch.category || ''}`.toLowerCase().includes(q)) return false;
                         return true;
                     });
                     if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${channels.length}` : `${channels.length}`;
                     if (moreBtn) moreBtn.textContent = 'Guia TV';
                     if (!filtered.length) {
-                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${channels.length ? 'Nenhum canal para esse filtro.' : 'Nenhum canal disponível.'}</div>`;
+                        listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${this.deckPlaylistFavOnly ? 'Nenhum canal de TV favoritado ainda. Toque na ★ ao lado do canal.' : (channels.length ? 'Nenhum canal para esse filtro.' : 'Nenhum canal disponível.')}</div>`;
                         return;
                     }
                     const curUrl = AppState.mediaDeckMode === 'tv' ? (AppState.currentChannel?.url || '') : '';
@@ -15986,23 +16049,45 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     return;
                 }
 
-                // Aba Rádios & Áudios
-                const stations = AppState.radioPlaylist || [];
-                const filtered = stations.map((st, idx) => ({ st, idx })).filter(({ st }) => {
-                    const fk = `radio:${st.url || st.title}`;
-                    if (this.deckPlaylistFavOnly && !favs.has(fk)) return false;
+                // Aba Rádios & Áudios (inclui rádios favoritadas em SocieteFav mesmo se não estiverem na busca atual)
+                const baseStations = Array.isArray(AppState.radioPlaylist) ? AppState.radioPlaylist : [];
+                const mergedStations = [...baseStations];
+                const seenUrls = new Set(baseStations.map(s => String(s?.url || s?.title || '')).filter(Boolean));
+                if (window.SocieteFav && typeof window.SocieteFav.list === 'function') {
+                    window.SocieteFav.list('radios').forEach(fr => {
+                        const u = String(fr?.url || fr?.id || '');
+                        if (u && !seenUrls.has(u)) {
+                            seenUrls.add(u);
+                            mergedStations.unshift({
+                                url: u,
+                                title: fr.title || 'Rádio Favorita',
+                                artist: fr.artist || 'Favorita',
+                                cover: fr.cover || '',
+                                bitrate: fr.bitrate || 128,
+                                codec: fr.codec || 'MP3',
+                                tags: fr.tags || 'Rádio Favorita',
+                                isLive: true
+                            });
+                        }
+                    });
+                }
+                this._renderedRadioItems = mergedStations;
+                const filtered = mergedStations.map((st, idx) => ({ st, idx })).filter(({ st }) => {
+                    const fav = isFavItem('radio', st.url, st.title);
+                    if (this.deckPlaylistFavOnly && !fav) return false;
                     if (q && !`${st.title || ''} ${st.artist || ''} ${st.tags || ''}`.toLowerCase().includes(q)) return false;
                     return true;
                 });
-                if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${stations.length}` : `${stations.length}`;
+                if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${mergedStations.length}` : `${mergedStations.length}`;
                 if (moreBtn && !this._playlistLoading) moreBtn.textContent = '+ Mais';
                 if (!filtered.length) {
-                    listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${stations.length ? 'Nenhuma rádio para esse filtro.' : (this._playlistLoading ? 'Carregando estações...' : 'Clique em + Mais para carregar estações.')}</div>`;
+                    listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${this.deckPlaylistFavOnly ? 'Nenhuma rádio favoritada ainda. Toque na ★ em uma estação.' : (mergedStations.length ? 'Nenhuma rádio para esse filtro.' : (this._playlistLoading ? 'Carregando estações...' : 'Clique em + Mais para carregar estações.'))}</div>`;
                     return;
                 }
                 const curTrackUrl = AppState.mediaDeckMode === 'radio' ? (AppState.currentAudioTrack?.url || '') : '';
                 listEl.innerHTML = filtered.slice(0, 40).map(({ st, idx }) => {
                     const fk = `radio:${st.url || st.title}`;
+                    const fav = isFavItem('radio', st.url, st.title);
                     const active = curTrackUrl && st.url === curTrackUrl;
                     return `
                         <button type="button" data-deck-pick-radio="${idx}"
@@ -16012,7 +16097,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 <div class="text-[11px] font-bold truncate">${escapeHtml(st.title || 'Rádio')}</div>
                                 <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● TOCANDO' : escapeHtml(st.artist || st.tags || `${st.bitrate || 128} kbps`)}</div>
                             </div>
-                            ${renderFavStar(fk, active)}
+                            ${renderFavStar(fk, active, fav)}
                         </button>
                     `;
                 }).join('');
@@ -19272,9 +19357,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
             window.addEventListener('societe:favorites-changed', () => {
                 MediaHub.renderFavoriteRadiosMenu();
                 if (AppState.radioTag === '__favs__') MediaHub.searchRadios();
-                if (typeof MediaDeck !== 'undefined' && typeof MediaDeck.renderCockpitQuickChannels === 'function') {
-                    MediaDeck.renderCockpitQuickChannels();
+                if (typeof MediaDeck !== 'undefined') {
+                    if (typeof MediaDeck.renderCockpitQuickChannels === 'function') MediaDeck.renderCockpitQuickChannels();
+                    if (typeof MediaDeck.renderDeckPlaylist === 'function') MediaDeck.renderDeckPlaylist();
                 }
+                try { window.CockpitCoolwalk?.syncMediaCard?.(); } catch (_) {}
             });
             setTimeout(() => { try { MediaHub.renderFavoriteRadiosMenu(); } catch (_) {} }, 120);
             document.getElementById('shuffle-onthisday-btn')?.addEventListener('click', () => {
@@ -19562,14 +19649,15 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 }
                 const musBtn = e.target.closest('[data-deck-pick-music]');
                 if (musBtn) {
-                    const tr = (AppState.musicQueue || [])[Number(musBtn.dataset.deckPickMusic)];
+                    const idx = Number(musBtn.dataset.deckPickMusic);
+                    const tr = (MediaDeck._renderedMusicItems || AppState.musicQueue || [])[idx];
                     if (tr) MediaDeck.playMusicTrack(tr);
                     return;
                 }
                 const radBtn = e.target.closest('[data-deck-pick-radio]');
                 if (radBtn) {
                     const idx = Number(radBtn.dataset.deckPickRadio);
-                    const st = (AppState.radioPlaylist || [])[idx];
+                    const st = (MediaDeck._renderedRadioItems || AppState.radioPlaylist || [])[idx];
                     if (st) MediaDeck.playRadio(st);
                 }
             });

@@ -1502,7 +1502,7 @@
                 </div>
             </button>
 
-            <div id="global-search-wrap" class="flex-1 min-w-0 max-w-md relative">
+            <div id="global-search-wrap" class="flex-1 min-w-0 max-w-2xl relative">
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                 <input
                     id="global-search-input"
@@ -1518,22 +1518,6 @@
                 </button>
                 <div id="global-search-dropdown" class="hidden absolute left-0 top-full mt-2 w-full sm:w-[490px] max-w-[calc(100vw-4.5rem)] sm:max-w-none rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl overflow-hidden z-[90]"></div>
             </div>
-
-            <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
-                <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-layer-group"></i><span>Feed</span>
-                </button>
-                <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-th"></i><span>Apps</span>
-                </button>
-                <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <i class="fas fa-comments"></i><span>Messenger</span>
-                    <span data-chat-unread-badge class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span>
-                </button>
-                <button id="desktop-cockpit-btn" type="button" title="Abrir Central Multimídia (Android Auto + GPS 3D)" class="px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white transition">
-                    <i class="fas fa-car"></i><span>Central</span>
-                </button>
-            </nav>
 
             <div class="flex items-center gap-2 shrink-0">
                 <button id="nav-guest-login-btn" type="button" title="Entrar com Google" class="h-9 px-3.5 rounded-full accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
@@ -1668,7 +1652,7 @@
         <!-- COLUNA CENTRAL -->
         <main class="lg:col-span-6 space-y-5 min-w-0 transition-all duration-200" id="main-column">
 
-            <div class="flex xl:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div class="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <button data-tab="home" class="nav-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Feed Principal</button>
                 <button data-tab="services" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Apps</button>
                 <button data-tab="chat" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 inline-flex items-center gap-1.5"><span>Messenger</span><span data-chat-unread-badge class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span></button>
@@ -6470,16 +6454,33 @@ Escreva **Markdown** com preview instantâneo e seguro.
         </div>
     </div>
 
-    <!-- ==================== DOCK FLUTUANTE ESTILO UBUNTU (DESKTOP) ==================== -->
-    <aside id="ubuntu-dock-desktop" class="hidden lg:flex fixed left-2 top-1/2 -translate-y-1/2 z-[65] items-center gap-1 select-none">
-        <div id="ubuntu-dock-panel" class="ubuntu-dock-glass rounded-[22px] p-1.5 w-[56px] flex flex-col items-center gap-1.5 max-h-[82vh] transition-all duration-200">
-            <!-- Feed Principal (Home) -->
-            <div class="ubuntu-dock-wrap relative flex items-center">
+    <!-- ==================== DOCK UNIFICADA DE NAVEGAÇÃO & APPS (DESKTOP) ==================== -->
+    <aside id="ubuntu-dock-desktop" class="hidden lg:flex fixed left-2.5 top-1/2 -translate-y-1/2 z-[65] items-center gap-1 select-none">
+        <div id="ubuntu-dock-panel" class="ubuntu-dock-glass rounded-[24px] p-1.5 w-[56px] flex flex-col items-center gap-1.5 max-h-[86vh] transition-all duration-200">
+            <!-- Navegação Principal: Feed, Messenger & Central -->
+            <div class="ubuntu-dock-wrap relative flex items-center justify-center w-full">
+                <span id="ubuntu-dock-home-dot" class="hidden absolute left-0.5 w-1 h-5 rounded-full bg-orange-400 shadow-sm"></span>
                 <button id="ubuntu-dock-home-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] accent-bg text-white flex items-center justify-center shadow-md">
                     <i class="fas fa-layer-group text-sm"></i>
                 </button>
-                <span id="ubuntu-dock-home-dot" class="hidden absolute -left-1.5 w-1.5 h-4 rounded-full bg-orange-400 shadow-sm"></span>
                 <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">Feed Principal</span>
+            </div>
+
+            <div class="ubuntu-dock-wrap relative flex items-center justify-center w-full">
+                <span id="ubuntu-dock-chat-dot" class="hidden absolute left-0.5 w-1 h-5 rounded-full bg-orange-400 shadow-sm"></span>
+                <button id="ubuntu-dock-chat-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md relative">
+                    <i class="fas fa-comments text-sm"></i>
+                    <span data-chat-unread-badge class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none flex items-center justify-center border border-slate-900">0</span>
+                </button>
+                <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">Messenger &amp; DMs</span>
+            </div>
+
+            <div class="ubuntu-dock-wrap relative flex items-center justify-center w-full">
+                <span id="ubuntu-dock-cockpit-dot" class="hidden absolute left-0.5 w-1 h-5 rounded-full bg-cyan-400 shadow-sm"></span>
+                <button id="ubuntu-dock-cockpit-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center shadow-md">
+                    <i class="fas fa-car text-sm"></i>
+                </button>
+                <span class="ubuntu-dock-tip absolute left-full ml-2.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold whitespace-nowrap shadow-lg border border-white/15">Central Multimídia (Android Auto)</span>
             </div>
 
             <div class="w-7 h-px bg-white/15 my-0.5 shrink-0"></div>
@@ -6490,7 +6491,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
             <div class="w-7 h-px bg-white/15 my-0.5 shrink-0"></div>
 
             <!-- Botao 9 Pontinhos (Abrir Biblioteca de Apps) -->
-            <div class="ubuntu-dock-wrap relative flex items-center">
+            <div class="ubuntu-dock-wrap relative flex items-center justify-center w-full">
+                <span id="ubuntu-dock-apps-dot" class="hidden absolute left-0.5 w-1 h-5 rounded-full bg-orange-400 shadow-sm"></span>
                 <button id="ubuntu-dock-launcher-btn" type="button" class="ubuntu-dock-item w-10 h-10 rounded-[14px] bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
                     <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
                         <rect x="3" y="3" width="4" height="4" rx="1"></rect><rect x="10" y="3" width="4" height="4" rx="1"></rect><rect x="17" y="3" width="4" height="4" rx="1"></rect>
@@ -6503,7 +6505,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
         </div>
 
         <!-- Alca Recolhivel (< / >) -->
-        <button id="ubuntu-dock-collapse-btn" type="button" title="Recolher/Mostrar Dock" class="w-5 h-10 rounded-full ubuntu-dock-glass text-white/80 hover:text-white flex items-center justify-center text-[10px] transition">
+        <button id="ubuntu-dock-collapse-btn" type="button" title="Recolher/Mostrar Barra Lateral" class="w-5 h-10 rounded-full ubuntu-dock-glass text-white/80 hover:text-white flex items-center justify-center text-[10px] transition">
             <i id="ubuntu-dock-collapse-icon" class="fas fa-chevron-left"></i>
         </button>
     </aside>
@@ -16931,6 +16933,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 requestAnimationFrame(() => this.syncYtPortalRect());
                 setTimeout(() => this.syncYtPortalRect(), 180);
                 setTimeout(() => this.syncYtPortalRect(), 380);
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
             },
 
             exitCockpit() {
@@ -16968,6 +16971,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     document.exitFullscreen?.().catch(() => {});
                 }
                 this.syncSidebarLayout();
+                if (typeof UbuntuDock !== 'undefined') UbuntuDock.render();
                 this.syncSliderFills();
                 this.syncYtPortalRect();
                 requestAnimationFrame(() => this.syncYtPortalRect());
@@ -19371,7 +19375,6 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             // Reprodutor Clássico Lateral (RetroAmp FM & TV ao Vivo) & Modo Central Multimídia
             document.getElementById('deck-fullscreen-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
-            document.getElementById('desktop-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
             document.getElementById('mobile-nav-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
             document.getElementById('deck-close-btn')?.addEventListener('click', () => MediaDeck.close());
             document.getElementById('cockpit-exit-btn')?.addEventListener('click', () => MediaDeck.exitCockpit());
@@ -22197,17 +22200,38 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const panel = document.getElementById('ubuntu-dock-panel');
                 const colIcon = document.getElementById('ubuntu-dock-collapse-icon');
                 const homeDot = document.getElementById('ubuntu-dock-home-dot');
+                const chatDot = document.getElementById('ubuntu-dock-chat-dot');
+                const cockpitDot = document.getElementById('ubuntu-dock-cockpit-dot');
+                const appsDot = document.getElementById('ubuntu-dock-apps-dot');
+                const homeBtn = document.getElementById('ubuntu-dock-home-btn');
+                const chatBtn = document.getElementById('ubuntu-dock-chat-btn');
+                const cockpitBtn = document.getElementById('ubuntu-dock-cockpit-btn');
+                const launcherBtn = document.getElementById('ubuntu-dock-launcher-btn');
                 const listEl = document.getElementById('ubuntu-dock-list');
                 const mobWrap = document.getElementById('ubuntu-dock-mobile');
                 const mobList = document.getElementById('ubuntu-dock-mobile-list');
 
-                const isHome = AppState.activeTab === 'home';
-                const activeApp = AppState.activeTab === 'services' ? ToolsAccordion.activeAppKey : null;
+                const isCockpit = typeof MediaDeck !== 'undefined' && Boolean(MediaDeck.isCockpitOpen);
+                const isHome = !isCockpit && AppState.activeTab === 'home';
+                const isChat = !isCockpit && AppState.activeTab === 'chat';
+                const isAppsLauncher = !isCockpit && AppState.activeTab === 'services' && !ToolsAccordion.activeAppKey;
+                const activeApp = (!isCockpit && AppState.activeTab === 'services') ? ToolsAccordion.activeAppKey : null;
 
                 if (panel) panel.classList.toggle('hidden', this.collapsed);
                 if (colIcon) colIcon.className = this.collapsed ? 'fas fa-chevron-right' : 'fas fa-chevron-left';
                 if (homeDot) homeDot.classList.toggle('hidden', !isHome);
-                const launcherTip = document.getElementById('ubuntu-dock-launcher-btn')?.parentElement?.querySelector('.ubuntu-dock-tip');
+                if (chatDot) chatDot.classList.toggle('hidden', !isChat);
+                if (cockpitDot) cockpitDot.classList.toggle('hidden', !isCockpit);
+                if (appsDot) appsDot.classList.toggle('hidden', !isAppsLauncher);
+                homeBtn?.classList.toggle('ring-2', isHome);
+                homeBtn?.classList.toggle('ring-white', isHome);
+                chatBtn?.classList.toggle('ring-2', isChat);
+                chatBtn?.classList.toggle('ring-white', isChat);
+                cockpitBtn?.classList.toggle('ring-2', isCockpit);
+                cockpitBtn?.classList.toggle('ring-white', isCockpit);
+                launcherBtn?.classList.toggle('ring-2', isAppsLauncher);
+                launcherBtn?.classList.toggle('ring-white', isAppsLauncher);
+                const launcherTip = launcherBtn?.parentElement?.querySelector('.ubuntu-dock-tip');
                 if (launcherTip) launcherTip.textContent = `Todos os Apps (${ToolsAccordion.getAllApps().length})`;
                 const shell = document.getElementById('main-layout-shell');
                 if (shell) {
@@ -22291,6 +22315,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 this.load();
 
                 document.getElementById('ubuntu-dock-home-btn')?.addEventListener('click', () => switchTab('home'));
+                document.getElementById('ubuntu-dock-chat-btn')?.addEventListener('click', () => switchTab('chat'));
+                document.getElementById('ubuntu-dock-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
                 document.getElementById('ubuntu-dock-launcher-btn')?.addEventListener('click', () => this.openLauncher());
                 document.getElementById('ubuntu-dock-collapse-btn')?.addEventListener('click', () => this.toggleCollapse());
 

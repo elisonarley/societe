@@ -78,10 +78,13 @@
                 #media-cockpit-overlay.coolwalk-active .cockpit-player-pane {
                     order: 2 !important;
                     flex: 0 0 auto !important;
-                    max-height: 44dvh !important;
+                    max-height: 46dvh !important;
                     min-height: 0 !important;
+                    width: 100% !important;
                     display: flex !important;
                     flex-direction: column !important;
+                    justify-content: flex-start !important;
+                    align-items: stretch !important;
                     gap: 8px !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #cw-rail {
@@ -122,12 +125,18 @@
                     border-color: rgba(255, 255, 255, 0.12) !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #cw-right-stack {
-                    display: flex;
-                    flex-direction: column;
+                    display: flex !important;
+                    flex-direction: column !important;
                     gap: 8px;
-                    height: 100%;
-                    min-height: 0;
-                    flex: 1 1 0%;
+                    width: 100% !important;
+                    height: 100% !important;
+                    min-height: 0 !important;
+                    flex: 1 1 0% !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cw-media-card {
+                    flex: 1 1 0% !important;
+                    width: 100% !important;
+                    min-height: 0 !important;
                 }
                 #media-cockpit-overlay.coolwalk-active.cw-deck-expanded #cw-right-stack {
                     display: none !important;
@@ -137,9 +146,13 @@
                 }
                 #media-cockpit-overlay.coolwalk-active.cw-deck-expanded #cockpit-player-slot {
                     display: flex !important;
-                    flex-direction: column;
-                    flex: 1 1 0%;
-                    min-height: 0;
+                    flex-direction: column !important;
+                    justify-content: flex-start !important;
+                    align-items: stretch !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                    flex: 1 1 0% !important;
+                    min-height: 0 !important;
                 }
                 .cw-app-btn {
                     width: 44px;
@@ -344,15 +357,22 @@
                 }
 
 
+                #media-cockpit-overlay.coolwalk-active.cw-deck-expanded .cockpit-news-pane {
+                    display: none !important;
+                }
                 #media-cockpit-overlay.coolwalk-active.cw-deck-expanded .cockpit-player-pane {
-                    max-height: 82dvh !important;
-                    flex: 1 1 auto !important;
+                    max-height: none !important;
+                    height: 100% !important;
+                    flex: 1 1 0% !important;
+                    min-height: 0 !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #cw-deck-collapse-bar {
                     min-height: 44px !important;
                     padding: 8px 14px !important;
                     border-radius: 20px !important;
                     margin-bottom: 6px !important;
+                    flex-shrink: 0 !important;
+                    width: 100% !important;
                     background: rgba(15, 21, 34, 0.96) !important;
                     border: 1px solid rgba(255, 255, 255, 0.1) !important;
                     color: #f8fafc !important;
@@ -373,6 +393,8 @@
                     box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.65) !important;
                     max-width: 100% !important;
                     width: 100% !important;
+                    height: auto !important;
+                    max-height: none !important;
                     min-height: 0 !important;
                     flex: 1 1 0% !important;
                     display: flex !important;
@@ -396,9 +418,17 @@
                     overflow-y: auto !important;
                     flex: 1 1 0% !important;
                     min-height: 0 !important;
+                    display: flex !important;
+                    flex-direction: column !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .amp-body > * {
                     flex-shrink: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .amp-body > #deck-playlist-drawer:not(.hidden) {
+                    flex: 1 1 0% !important;
+                    min-height: 140px !important;
+                    display: flex !important;
+                    flex-direction: column !important;
                 }
                 /* Estágio Now-Playing integrado no estilo Material 3 (sem scanlines nem borda retrô) */
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-lcd {
@@ -623,7 +653,9 @@
                     flex-direction: column !important;
                     overflow-x: hidden !important;
                     overflow-y: auto !important;
-                    max-height: 210px !important;
+                    flex: 1 1 0% !important;
+                    min-height: 90px !important;
+                    max-height: none !important;
                     gap: 6px !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-list > button {
@@ -663,23 +695,28 @@
                         padding: 12px 6px !important;
                         border-radius: 26px !important;
                     }
-                    #media-cockpit-overlay.coolwalk-active .cockpit-news-pane {
+                    #media-cockpit-overlay.coolwalk-active .cockpit-news-pane,
+                    #media-cockpit-overlay.coolwalk-active.cw-deck-expanded .cockpit-news-pane {
+                        display: flex !important;
                         order: 2 !important;
                         flex: 1 1 63% !important;
                     }
-                    #media-cockpit-overlay.coolwalk-active .cockpit-player-pane {
+                    #media-cockpit-overlay.coolwalk-active .cockpit-player-pane,
+                    #media-cockpit-overlay.coolwalk-active.cw-deck-expanded .cockpit-player-pane {
                         order: 3 !important;
-                        flex: 0 0 34% !important;
-                        min-width: 280px !important;
-                        max-width: 400px !important;
+                        flex: 0 0 36% !important;
+                        min-width: 300px !important;
+                        max-width: 460px !important;
                         max-height: none !important;
                         height: 100% !important;
+                        justify-content: flex-start !important;
+                        align-items: stretch !important;
                     }
                     #media-cockpit-overlay.coolwalk-active #cw-msg-card {
                         flex: 0 0 auto;
                     }
                     #media-cockpit-overlay.coolwalk-active #cw-media-card {
-                        flex: 1 1 0%;
+                        flex: 1 1 0% !important;
                         min-height: 210px;
                     }
                 }

@@ -313,18 +313,24 @@
     function renderSidebarMediaFavs() {
         const box = document.getElementById('societe-sidebar-media-favs');
         if (!box) return;
-        const tracks = activeList('tracks').slice(0, 4);
-        const radios = activeList('radios').slice(0, 4);
+        const tracks = activeList('tracks');
+        const radios = activeList('radios');
         if (!tracks.length && !radios.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
         box.classList.remove('hidden');
-        const mini = (kind, it) => '<div class="flex items-center gap-2 py-1">' +
-            '<button type="button" data-fav-play-saved="' + kind + '" data-key="' + esc(it.id) + '" class="w-6 h-6 rounded-lg accent-bg text-white flex items-center justify-center shrink-0" title="Reproduzir"><i class="fas fa-play text-[9px]"></i></button>' +
-            '<div class="min-w-0 flex-1"><div class="text-[11px] font-bold truncate">' + esc(it.title || 'Sem título') + '</div><div class="text-[10px] text-slate-400 truncate">' + esc(it.artist || '') + '</div></div>' +
-            '<button type="button" data-fav-remove data-kind="' + kind + '" data-key="' + esc(it.id) + '" class="text-amber-500 hover:text-rose-500 text-[10px] px-1" title="Remover"><i class="fas fa-star"></i></button></div>';
-        box.innerHTML = '<div class="flex items-center justify-between mb-1.5"><span class="text-xs font-extrabold flex items-center gap-1.5"><i class="fas fa-star text-amber-500"></i> Central de Mídia Favorita</span>' +
+        if (!S.sbMediaTab) S.sbMediaTab = tracks.length ? 'tracks' : 'radios';
+        if (S.sbMediaTab === 'tracks' && !tracks.length) S.sbMediaTab = 'radios';
+        if (S.sbMediaTab === 'radios' && !radios.length) S.sbMediaTab = 'tracks';
+        const items = (S.sbMediaTab === 'tracks' ? tracks : radios).slice(0, 5);
+        const mini = (kind, it) => '<div class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition">' +
+            '<button type="button" data-fav-play-saved="' + kind + '" data-key="' + esc(it.id) + '" class="w-8 h-8 rounded-xl accent-bg text-white flex items-center justify-center shrink-0 shadow-sm hover:brightness-110 transition" title="Reproduzir"><i class="fas fa-play text-[10px]"></i></button>' +
+            '<div class="min-w-0 flex-1"><div class="text-xs font-bold truncate">' + esc(it.title || 'Sem título') + '</div><div class="text-[10px] text-slate-400 truncate">' + esc(it.artist || (kind === 'radios' ? 'Rádio ao vivo' : 'Música')) + '</div></div>' +
+            '<button type="button" data-fav-remove data-kind="' + kind + '" data-key="' + esc(it.id) + '" class="w-6 h-6 rounded-lg text-amber-500 hover:text-rose-500 flex items-center justify-center text-[10px] shrink-0" title="Remover"><i class="fas fa-star"></i></button></div>';
+        box.innerHTML = '<div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-extrabold flex items-center gap-1.5"><i class="fas fa-star text-amber-500"></i> Mídia Favorita</span>' +
             '<button type="button" data-fav-open-profile class="text-[10px] font-bold accent-text hover:underline">Ver todos</button></div>' +
-            (tracks.length ? '<div class="text-[10px] font-bold uppercase text-slate-400 mt-1">🎵 Músicas</div>' + tracks.map((t) => mini('tracks', t)).join('') : '') +
-            (radios.length ? '<div class="text-[10px] font-bold uppercase text-slate-400 mt-1.5">📻 Rádios</div>' + radios.map((r) => mini('radios', r)).join('') : '');
+            '<div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-2">' +
+            '<button type="button" data-fav-sb-tab="tracks" class="py-1 rounded-lg text-[11px] font-bold transition ' + (S.sbMediaTab === 'tracks' ? 'bg-white dark:bg-slate-900 shadow-sm' : 'text-slate-500') + '">🎵 Músicas (' + tracks.length + ')</button>' +
+            '<button type="button" data-fav-sb-tab="radios" class="py-1 rounded-lg text-[11px] font-bold transition ' + (S.sbMediaTab === 'radios' ? 'bg-white dark:bg-slate-900 shadow-sm' : 'text-slate-500') + '">📻 Rádios (' + radios.length + ')</button></div>' +
+            '<div class="space-y-0.5">' + items.map((it) => mini(S.sbMediaTab, it)).join('') + '</div>';
     }
     function refreshStar(btn) {
         const on = isFav(btn.dataset.kind, btn.dataset.key);
@@ -413,25 +419,92 @@
     }
 
     /* ---------- Meus Favoritos (perfil) ---------- */
-    function favRowHtml(kind, it) {
-        const rm = '<button type="button" data-fav-remove data-kind="' + kind + '" data-key="' + esc(it.id) + '" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-amber-500 shrink-0" title="Remover dos favoritos"><i class="fas fa-star"></i></button>';
-        const row = (img, title, sub, extra) => '<div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">' +
-            '<img src="' + esc(img || '') + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" class="w-10 h-10 rounded-xl object-cover bg-slate-200 dark:bg-slate-700 shrink-0">' +
-            '<div class="min-w-0 flex-1"><div class="text-sm font-bold truncate">' + esc(title) + '</div><div class="text-[11px] text-slate-400 truncate">' + esc(sub) + '</div></div>' + extra + rm + '</div>';
-        if (kind === 'people') return '<div class="profile-trigger cursor-pointer" data-profile-sub="' + esc(it.id) + '" data-profile-name="' + esc(it.name || 'Usuário') + '" data-profile-picture="' + esc(it.picture || '') + '">' + row(it.picture, it.name || 'Usuário', 'Pessoa favorita', '') + '</div>';
-        if (kind === 'posts') return row(it.cover || '', it.title || 'Publicação', [it.source, it.author].filter(Boolean).join(' · '), it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0" title="Abrir"><i class="fas fa-arrow-up-right-from-square text-[11px]"></i></a>' : '');
-        if (kind === 'tracks') return row(it.cover, it.title, [it.artist, it.album].filter(Boolean).join(' · '), '<button type="button" data-fav-play-saved="tracks" data-key="' + esc(it.id) + '" class="w-8 h-8 rounded-xl accent-bg text-white shrink-0" title="Reproduzir"><i class="fas fa-play text-[10px]"></i></button>');
-        return row(it.cover, it.title, [it.artist, it.tags].filter(Boolean).join(' · '), '<button type="button" data-fav-play-saved="radios" data-key="' + esc(it.id) + '" class="w-8 h-8 rounded-xl accent-bg text-white shrink-0" title="Ouvir"><i class="fas fa-play text-[10px]"></i></button>');
+    function thumbHtml(img, fallbackIcon, grad, round = false) {
+        const shape = round ? 'rounded-full' : 'rounded-xl';
+        if (img) {
+            return '<div class="relative w-11 h-11 ' + shape + ' overflow-hidden shrink-0 flex items-center justify-center text-white shadow-sm" style="background:' + grad + '">' +
+                '<i class="fas ' + fallbackIcon + ' text-sm opacity-90"></i>' +
+                '<img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover">' +
+                '</div>';
+        }
+        return '<div class="w-11 h-11 ' + shape + ' shrink-0 flex items-center justify-center text-white shadow-sm" style="background:' + grad + '"><i class="fas ' + fallbackIcon + ' text-sm"></i></div>';
     }
+
+    function favRowHtml(kind, it) {
+        const rm = '<button type="button" data-fav-remove data-kind="' + kind + '" data-key="' + esc(it.id) + '" class="w-8 h-8 rounded-xl bg-amber-500/12 hover:bg-rose-500/15 text-amber-500 hover:text-rose-500 flex items-center justify-center shrink-0 transition" title="Remover dos favoritos"><i class="fas fa-star text-xs"></i></button>';
+        if (kind === 'people') {
+            return '<div class="profile-trigger cursor-pointer group flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/45 shadow-sm transition" data-profile-sub="' + esc(it.id) + '" data-profile-name="' + esc(it.name || 'Usuário') + '" data-profile-picture="' + esc(it.picture || '') + '">' +
+                thumbHtml(it.picture, 'fa-user', 'linear-gradient(135deg,#10b981,#0ea5e9)', true) +
+                '<div class="min-w-0 flex-1"><div class="text-sm font-extrabold truncate group-hover:accent-text transition">' + esc(it.name || 'Usuário') + '</div><div class="text-[11px] text-slate-400 flex items-center gap-1"><i class="fas fa-sparkles text-[9px] text-emerald-500"></i><span>Priorizado no seu feed</span></div></div>' +
+                '<span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-300 shrink-0">Ver perfil</span>' + rm + '</div>';
+        }
+        if (kind === 'posts') {
+            const excerpt = it.body ? '<p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">' + esc(it.body) + '</p>' : '';
+            const openBtn = it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:accent-bg hover:text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition"><i class="fas fa-arrow-up-right-from-square text-[10px]"></i><span>Abrir</span></a>' : '';
+            return '<div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-amber-500/40 shadow-sm transition flex items-start gap-3">' +
+                thumbHtml(it.cover, 'fa-newspaper', 'linear-gradient(135deg,#f59e0b,#ef4444)', false) +
+                '<div class="min-w-0 flex-1">' +
+                '<div class="flex items-center gap-1.5 flex-wrap mb-0.5"><span class="px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400 text-[10px] font-bold">' + esc(it.source || 'Publicação') + '</span>' + (it.author ? '<span class="text-[10px] text-slate-400 truncate">por ' + esc(it.author) + '</span>' : '') + '</div>' +
+                '<div class="text-sm font-extrabold leading-snug line-clamp-2">' + esc(it.title || 'Publicação favorita') + '</div>' + excerpt + '</div>' +
+                '<div class="flex items-center gap-1.5 shrink-0">' + openBtn + rm + '</div></div>';
+        }
+        if (kind === 'tracks') {
+            return '<div class="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-violet-500/45 shadow-sm transition">' +
+                thumbHtml(it.cover, 'fa-music', 'linear-gradient(135deg,#8b5cf6,#ec4899)', false) +
+                '<div class="min-w-0 flex-1"><div class="text-sm font-extrabold truncate">' + esc(it.title || 'Faixa') + '</div><div class="text-[11px] text-slate-400 truncate">' + esc([it.artist, it.album].filter(Boolean).join(' · ') || 'Música favorita') + '</div></div>' +
+                '<button type="button" data-fav-play-saved="tracks" data-key="' + esc(it.id) + '" class="px-3 h-9 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5 shrink-0 hover:brightness-110 shadow-sm transition" title="Reproduzir"><i class="fas fa-play text-[10px]"></i><span class="hidden sm:inline">Ouvir</span></button>' + rm + '</div>';
+        }
+        return '<div class="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-rose-500/45 shadow-sm transition">' +
+            thumbHtml(it.cover, 'fa-broadcast-tower', 'linear-gradient(135deg,#ec4899,#f97316)', false) +
+            '<div class="min-w-0 flex-1"><div class="text-sm font-extrabold truncate">' + esc(it.title || 'Rádio') + '</div><div class="text-[11px] text-slate-400 truncate">' + esc([it.artist, it.tags].filter(Boolean).join(' · ') || 'Rádio ao vivo') + '</div></div>' +
+            '<button type="button" data-fav-play-saved="radios" data-key="' + esc(it.id) + '" class="px-3 h-9 rounded-xl accent-bg text-white text-xs font-bold flex items-center gap-1.5 shrink-0 hover:brightness-110 shadow-sm transition" title="Sintonizar"><i class="fas fa-play text-[10px]"></i><span class="hidden sm:inline">Ao Vivo</span></button>' + rm + '</div>';
+    }
+
     function renderFavPanel() {
         const panel = document.getElementById('profile-favs-panel');
         if (!panel) return;
-        const labels = { people: ['👤', 'Pessoas'], posts: ['📰', 'Publicações'], tracks: ['🎵', 'Músicas'], radios: ['📻', 'Rádios'] };
-        const tabs = KINDS.map((k) => '<button type="button" data-fav-tab="' + k + '" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ' + (S.favTab === k ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300') + '">' + labels[k][0] + ' ' + labels[k][1] + ' <span class="opacity-70">' + activeList(k).length + '</span></button>').join('');
-        const list = activeList(S.favTab);
-        const empty = '<div class="py-8 text-center text-xs text-slate-400">Nada por aqui ainda. Use a ★ nos perfis, publicações, músicas e rádios.</div>';
-        panel.innerHTML = '<div class="space-y-3"><div class="flex items-center justify-between flex-wrap gap-2"><h3 class="text-sm font-extrabold flex items-center gap-1.5"><i class="fas fa-star text-amber-500"></i> Meus Favoritos</h3><div class="flex flex-wrap gap-1.5">' + tabs + '</div></div>' +
-            '<div class="grid gap-2 ' + (S.favTab === 'posts' ? '' : 'sm:grid-cols-2') + '">' + (list.length ? list.map((it) => favRowHtml(S.favTab, it)).join('') : empty) + '</div></div>';
+        const meta = {
+            people: { ic: 'fa-user-heart', fallback: 'fa-users', label: 'Pessoas', grad: 'from-emerald-500/15 to-teal-500/10 text-emerald-600 dark:text-emerald-400', hint: 'Favorite perfis nos posts da comunidade para priorizá-los no seu feed.' },
+            posts: { ic: 'fa-bookmark', fallback: 'fa-newspaper', label: 'Publicações', grad: 'from-amber-500/15 to-orange-500/10 text-amber-600 dark:text-amber-400', hint: 'Toque em ★ Favoritar em qualquer post do feed para guardar aqui e calibrar suas recomendações.' },
+            tracks: { ic: 'fa-music', fallback: 'fa-music', label: 'Músicas', grad: 'from-violet-500/15 to-pink-500/10 text-violet-600 dark:text-violet-400', hint: 'Pesquise músicas na barra global ou no Player e toque na ★ para ouvir com 1 toque.' },
+            radios: { ic: 'fa-broadcast-tower', fallback: 'fa-broadcast-tower', label: 'Rádios', grad: 'from-rose-500/15 to-amber-500/10 text-rose-600 dark:text-rose-400', hint: 'Favorite suas estações de rádio na busca global ou no player para sintonizar direto daqui.' }
+        };
+        const tabs = KINDS.map((k) => {
+            const m = meta[k];
+            const active = S.favTab === k;
+            const cnt = activeList(k).length;
+            return '<button type="button" data-fav-tab="' + k + '" class="p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 ' +
+                (active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700') + '">' +
+                '<div class="flex items-center gap-2 min-w-0"><i class="fas ' + m.fallback + ' text-xs"></i><span class="text-xs font-extrabold truncate">' + m.label + '</span></div>' +
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-black ' + (active ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300') + '">' + cnt + '</span></button>';
+        }).join('');
+
+        const q = (S.favQuery || '').trim().toLowerCase();
+        const all = activeList(S.favTab);
+        const list = q ? all.filter((it) => (String(it.title || it.name || '') + ' ' + String(it.artist || it.source || it.author || '')).toLowerCase().includes(q)) : all;
+        const mCur = meta[S.favTab];
+        const empty = '<div class="col-span-full py-10 px-4 rounded-3xl bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">' +
+            '<div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/12 text-amber-500 flex items-center justify-center text-lg"><i class="fas ' + mCur.fallback + '"></i></div>' +
+            '<div class="text-sm font-extrabold">Nenhum item em ' + mCur.label + '</div>' +
+            '<p class="text-xs text-slate-400 max-w-sm mx-auto">' + mCur.hint + '</p></div>';
+
+        panel.innerHTML = '<div class="space-y-4">' +
+            '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' + tabs + '</div>' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+            '<div class="relative flex-1 min-w-[200px]"><i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>' +
+            '<input id="fav-panel-search" type="search" value="' + esc(S.favQuery || '') + '" placeholder="Filtrar em ' + mCur.label + '..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-medium focus:outline-none accent-ring"></div>' +
+            '<span class="text-[11px] font-semibold text-slate-400">' + list.length + ' de ' + all.length + '</span></div>' +
+            '<div class="grid gap-2.5 ' + (S.favTab === 'posts' ? '' : 'sm:grid-cols-2') + '">' + (list.length ? list.map((it) => favRowHtml(S.favTab, it)).join('') : empty) + '</div></div>';
+
+        const inp = document.getElementById('fav-panel-search');
+        if (inp) {
+            inp.addEventListener('input', (e) => {
+                S.favQuery = e.target.value;
+                renderFavPanel();
+                const ni = document.getElementById('fav-panel-search');
+                if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+            });
+        }
     }
 
     /* ---------- eventos globais ---------- */
@@ -460,7 +533,9 @@
             return;
         }
         const tab = e.target.closest('[data-fav-tab]');
-        if (tab) { S.favTab = tab.dataset.favTab; renderFavPanel(); return; }
+        if (tab) { S.favTab = tab.dataset.favTab; S.favQuery = ''; renderFavPanel(); return; }
+        const sbTab = e.target.closest('[data-fav-sb-tab]');
+        if (sbTab) { S.sbMediaTab = sbTab.dataset.favSbTab; renderSidebarMediaFavs(); return; }
         const pt = e.target.closest('[data-fav-play-track]');
         if (pt) { e.preventDefault(); e.stopPropagation(); const t = currentMediaResults().tracks[Number(pt.dataset.favPlayTrack)]; if (t) playTrack(t); return; }
         const pr = e.target.closest('[data-fav-play-radio]');

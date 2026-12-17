@@ -220,7 +220,8 @@
                     #media-cockpit-overlay.coolwalk-active #cw-rail .gap-2\.5 {
                         gap: 6px !important;
                     }
-                    #media-cockpit-overlay.coolwalk-active #cw-rail-bat {
+                    #media-cockpit-overlay.coolwalk-active #cw-rail-bat,
+                    #media-cockpit-overlay.coolwalk-active #cw-rail [data-cw-view="search"] {
                         display: none !important;
                     }
                     #media-cockpit-overlay.coolwalk-active #nav-hud-speed-card {
@@ -248,6 +249,72 @@
                     }
                 }
 
+
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box {
+                    position: relative !important;
+                    overflow: hidden !important;
+                    padding: 18px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed > *:not(.cw-news-bg-layer) {
+                    position: relative !important;
+                    z-index: 2 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed .cockpit-hero-media {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed #cockpit-news-hero {
+                    justify-content: flex-end !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed .cockpit-hero-split {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    justify-content: flex-end !important;
+                    grid-template-columns: 1fr !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed h3 {
+                    color: #ffffff !important;
+                    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8) !important;
+                    font-size: clamp(1.1rem, 2.3vw, 1.75rem) !important;
+                    line-height: 1.2 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed p {
+                    color: rgba(241, 245, 249, 0.9) !important;
+                    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed #cockpit-prev-news-btn,
+                #media-cockpit-overlay.coolwalk-active #cockpit-news-card-box.cw-news-fullbleed #cockpit-next-news-btn {
+                    background: rgba(15, 23, 42, 0.72) !important;
+                    color: #ffffff !important;
+                    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                    backdrop-filter: blur(8px);
+                }
+                .cw-news-bg-layer {
+                    position: absolute;
+                    inset: 0;
+                    z-index: 0;
+                    pointer-events: none;
+                    overflow: hidden;
+                    border-radius: inherit;
+                }
+                .cw-news-bg-layer img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transform: scale(1.03);
+                    transition: opacity 0.35s ease;
+                }
+                .cw-news-bg-scrim {
+                    position: absolute;
+                    inset: 0;
+                    background: linear-gradient(
+                        to top,
+                        rgba(6, 9, 17, 0.96) 0%,
+                        rgba(6, 9, 17, 0.80) 38%,
+                        rgba(6, 9, 17, 0.36) 72%,
+                        rgba(6, 9, 17, 0.20) 100%
+                    );
+                }
+
                 .cw-squiggle-anim {
                     animation: cwSquiggleMove 1.4s linear infinite;
                 }
@@ -263,6 +330,7 @@
                     #media-cockpit-overlay.coolwalk-active #cw-rail {
                         order: 1 !important;
                         flex-direction: column !important;
+                        flex: 0 0 68px !important;
                         width: 68px !important;
                         padding: 12px 6px !important;
                         border-radius: 26px !important;
@@ -340,6 +408,9 @@
                         <button type="button" data-cw-action="drawer" title="Menu de Apps & Controles" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
                             <i class="fas fa-th text-sm"></i>
                         </button>
+                        <button type="button" id="cw-rail-exit-btn" data-cw-action="exit" title="Voltar para a Société" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-400/30 flex items-center justify-center transition">
+                            <i class="fas fa-arrow-left text-xs"></i>
+                        </button>
                     </div>
                 `;
                 split.insertBefore(rail, split.firstChild);
@@ -375,10 +446,10 @@
                         <div id="cw-quick-replies" class="hidden flex-wrap gap-1.5 pt-1 border-t border-white/10"></div>
                     </section>
 
-                    <!-- Card Inferior: Media Player Material You com capa borrada e onda M3 -->
+                    <!-- Card Inferior: Media Player Material You equilibrado com capa nítida e glow suave -->
                     <section id="cw-media-card" class="cw-card flex flex-col justify-between p-4 shadow-2xl text-white">
-                        <div id="cw-media-bg" class="absolute inset-0 bg-cover bg-center scale-110 blur-xl opacity-45 pointer-events-none transition-all duration-500" style="background-image:linear-gradient(135deg,#0f766e,#1e3a8a);"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/92 via-slate-950/55 to-slate-950/40 pointer-events-none"></div>
+                        <div id="cw-media-bg" class="absolute inset-0 bg-cover bg-center scale-125 blur-3xl opacity-25 pointer-events-none transition-all duration-500" style="background-image:linear-gradient(135deg,#0f766e,#1e3a8a);"></div>
+                        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/75 via-slate-950/82 to-slate-950/96 pointer-events-none"></div>
 
                         <div class="relative z-10 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -386,18 +457,24 @@
                                 <span id="cw-media-source-lbl" class="text-[11px] font-bold uppercase tracking-wider text-slate-200/85 truncate">Société AMP</span>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button id="cw-media-fav-btn" type="button" title="Favoritar música ou rádio" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-slate-200 flex items-center justify-center transition">
+                                <button id="cw-media-fav-btn" type="button" title="Favoritar música ou rádio" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
                                     <i class="far fa-star text-xs"></i>
                                 </button>
-                                <button id="cw-media-expand-btn" type="button" title="Abrir controles completos (EQ, DTS, Fila, Volume)" class="px-2.5 h-8 rounded-full bg-black/30 hover:bg-black/50 text-slate-100 text-[10px] font-bold flex items-center gap-1 transition">
+                                <button id="cw-media-expand-btn" type="button" title="Abrir controles completos (EQ, DTS, Fila, Volume)" class="px-2.5 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 text-[10px] font-bold flex items-center gap-1 transition">
                                     <i class="fas fa-sliders-h text-[10px]"></i><span>EQ/Fila</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="relative z-10 my-auto py-3">
-                            <div id="cw-media-title" class="text-lg sm:text-xl font-black leading-tight line-clamp-2 drop-shadow">Selecione uma rádio ou música</div>
-                            <div id="cw-media-artist" class="text-xs sm:text-sm text-slate-200/80 truncate mt-1">Toque em Mídia ou Buscar para começar</div>
+                        <div class="relative z-10 my-auto py-3 flex items-center gap-3.5">
+                            <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-500/30 to-cyan-500/30 border border-white/15 shadow-xl shrink-0 flex items-center justify-center">
+                                <i class="fas fa-music text-xl text-cyan-300/80"></i>
+                                <img id="cw-media-cover" src="" alt="" referrerpolicy="no-referrer" class="hidden absolute inset-0 w-full h-full object-cover">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div id="cw-media-title" class="text-base sm:text-lg font-black leading-tight line-clamp-2 drop-shadow">Selecione uma rádio ou música</div>
+                                <div id="cw-media-artist" class="text-xs text-slate-300/85 truncate mt-1">Toque em Mídia ou Buscar para começar</div>
+                            </div>
                         </div>
 
                         <div class="relative z-10 space-y-3">
@@ -409,14 +486,14 @@
                                               stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
                                     </svg>
                                 </div>
-                                <span id="cw-media-time" class="text-[10px] font-mono font-bold text-slate-200/80 tabular-nums shrink-0">LIVE</span>
+                                <span id="cw-media-time" class="text-[10px] font-mono font-bold text-slate-200/80 tabular-nums shrink-0">AO VIVO</span>
                             </div>
 
-                            <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center justify-between gap-2">
                                 <button id="cw-media-play-btn" type="button" title="Reproduzir / Pausar" class="h-12 px-7 rounded-2xl bg-cyan-300 hover:bg-cyan-200 text-slate-950 font-black text-base flex items-center justify-center shadow-lg transition">
                                     <i id="cw-media-play-icon" class="fas fa-play"></i>
                                 </button>
-                                <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1.5">
                                     <button id="cw-media-prev-btn" type="button" title="Anterior" class="w-11 h-11 rounded-full bg-white/12 hover:bg-white/25 text-white flex items-center justify-center transition">
                                         <i class="fas fa-step-backward text-sm"></i>
                                     </button>
@@ -645,13 +722,12 @@
                 if (playLbl) playLbl.textContent = 'Ouvir';
                 if (replyLbl) replyLbl.textContent = 'Responder';
             } else {
-                const heroTitle = document.querySelector('#cockpit-news-hero h3')?.textContent?.trim();
-                if (titleEl) titleEl.textContent = heroTitle ? 'Destaque do Feed' : 'Société Messenger';
-                if (subEl) subEl.textContent = heroTitle || 'Nenhuma nova mensagem agora';
+                if (titleEl) titleEl.textContent = 'Société Messenger';
+                if (subEl) subEl.textContent = 'Sem novas DMs · Toque para ouvir notícias';
                 if (cntEl) cntEl.classList.add('hidden');
                 if (badgeEl) badgeEl.classList.add('hidden');
-                if (playLbl) playLbl.textContent = 'Ouvir';
-                if (replyLbl) replyLbl.textContent = heroTitle ? 'Próxima' : 'Abrir';
+                if (playLbl) playLbl.textContent = 'Ouvir Feed';
+                if (replyLbl) replyLbl.textContent = 'Abrir Chat';
             }
         },
 
@@ -683,8 +759,20 @@
             if (srcLbl) srcLbl.textContent = tr?.sourceLabel || (tr?.isLive === false ? 'Música' : 'Rádio FM · Ao Vivo');
             if (timeEl) timeEl.textContent = tr?.isLive === false ? (deckTime || '00:00') : 'AO VIVO';
 
-            if (bgEl && tr?.cover) {
-                bgEl.style.backgroundImage = `url("${tr.cover.replace(/"/g, '')}")`;
+            const coverEl = document.getElementById('cw-media-cover');
+            const deckCover = document.getElementById('deck-radio-cover')?.getAttribute('src') || '';
+            const coverSrc = tr?.cover || (deckCover && !deckCover.includes('placehold.co') ? deckCover : '');
+            if (coverEl) {
+                if (coverSrc) {
+                    coverEl.src = coverSrc;
+                    coverEl.classList.remove('hidden');
+                    coverEl.onerror = () => coverEl.classList.add('hidden');
+                } else {
+                    coverEl.classList.add('hidden');
+                }
+            }
+            if (bgEl && coverSrc) {
+                bgEl.style.backgroundImage = `url("${coverSrc.replace(/"/g, '')}")`;
             }
 
             const audioEl = document.getElementById('global-audio-player');
@@ -702,11 +790,74 @@
             }
         },
 
+        enhanceNewsHero() {
+            const box = document.getElementById('cockpit-news-card-box');
+            const hero = document.getElementById('cockpit-news-hero');
+            if (!box || !hero) return;
+
+            const iframe = hero.querySelector('iframe');
+            const video = hero.querySelector('video');
+            const heroImg = hero.querySelector('.cockpit-hero-media img');
+            const posterSrc = heroImg?.getAttribute('src') || video?.getAttribute('poster') || '';
+            const embedSrc = iframe?.getAttribute('src') || '';
+
+            // Evita caixa preta gigante de iframe YouTube/Dailymotion no painel de notícias:
+            // promove a miniatura (poster) para fundo 100% full-bleed com esfumaçado escuro
+            let bgLayer = box.querySelector('.cw-news-bg-layer');
+            if (!bgLayer) {
+                bgLayer = document.createElement('div');
+                bgLayer.className = 'cw-news-bg-layer';
+                bgLayer.innerHTML = `<img alt="" referrerpolicy="no-referrer" class="hidden"><div class="cw-news-bg-fallback" style="position:absolute;inset:0;background:radial-gradient(circle at 75% 25%, rgba(16,185,129,0.28), rgba(15,23,42,0.96) 65%);"></div><div class="cw-news-bg-scrim"></div>`;
+                box.insertBefore(bgLayer, box.firstChild);
+            }
+
+            const bgImg = bgLayer.querySelector('img');
+            const fbBg = bgLayer.querySelector('.cw-news-bg-fallback');
+            if (posterSrc && bgImg) {
+                if (bgImg.getAttribute('src') !== posterSrc) {
+                    bgImg.src = posterSrc;
+                    bgImg.classList.remove('hidden');
+                    if (fbBg) fbBg.classList.add('hidden');
+                    bgImg.onerror = () => {
+                        bgImg.classList.add('hidden');
+                        if (fbBg) fbBg.classList.remove('hidden');
+                    };
+                } else {
+                    bgImg.classList.remove('hidden');
+                    if (fbBg) fbBg.classList.add('hidden');
+                }
+            } else if (bgImg) {
+                bgImg.classList.add('hidden');
+                if (fbBg) fbBg.classList.remove('hidden');
+            }
+
+            // Se era vídeo/embed, oculta a caixa preta e mostra botão discreto para assistir se desejar
+            box.classList.add('cw-news-fullbleed');
+            let watchBtn = box.querySelector('#cw-watch-video-btn');
+            const linkBtn = document.getElementById('cockpit-news-link');
+            if (embedSrc && linkBtn && linkBtn.parentElement) {
+                if (!watchBtn) {
+                    watchBtn = document.createElement('a');
+                    watchBtn.id = 'cw-watch-video-btn';
+                    watchBtn.target = '_blank';
+                    watchBtn.rel = 'noopener noreferrer';
+                    watchBtn.className = 'px-3.5 py-2 min-h-[42px] rounded-xl lg:rounded-2xl bg-rose-500/90 hover:bg-rose-500 text-white text-[11px] lg:text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition';
+                    watchBtn.innerHTML = '<i class="fas fa-play text-[10px]"></i><span>Assistir Vídeo</span>';
+                    linkBtn.parentElement.insertBefore(watchBtn, linkBtn);
+                }
+                watchBtn.href = linkBtn.getAttribute('href') || embedSrc;
+                watchBtn.classList.remove('hidden');
+            } else if (watchBtn) {
+                watchBtn.classList.add('hidden');
+            }
+        },
+
         syncAll() {
             this.syncClockAndBattery();
             this.syncRailActive();
             this.syncMessageCard();
             this.syncMediaCard();
+            this.enhanceNewsHero();
         },
 
         startSyncLoop() {
@@ -749,6 +900,7 @@
                     const act = railAct.dataset.cwAction;
                     if (act === 'drawer') this.toggleDrawer();
                     else if (act === 'fullscreen') this.toggleFullscreen();
+                    else if (act === 'exit') window.MediaDeck?.exitCockpit?.();
                     else if (act === 'messenger') {
                         if (this.lastMsg) {
                             this.speakPt(`Mensagem de ${this.lastMsg.author || 'contato'}: ${this.lastMsg.text}`);
@@ -767,6 +919,7 @@
                     if (act === 'close') return;
                     if (act === 'exit') window.MediaDeck?.exitCockpit?.();
                     else if (act === 'fullscreen') this.toggleFullscreen();
+                    else if (act === 'exit') window.MediaDeck?.exitCockpit?.();
                     else if (act === 'expand') this.setExpandedDeck(!this.expandedDeck);
                     else if (act === 'theme') {
                         this.lightMode = !this.lightMode;
@@ -830,9 +983,6 @@
                                 `<button type="button" data-cw-send-reply="${esc(txt)}" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-cyan-400 hover:text-slate-950 text-[11px] font-bold transition">${esc(txt)}</button>`
                             ).join('');
                         }
-                    } else if (document.querySelector('#cockpit-news-hero h3')) {
-                        document.getElementById('cockpit-next-news-btn')?.click();
-                        setTimeout(() => this.syncMessageCard(), 200);
                     } else {
                         window.MediaDeck?.exitCockpit?.();
                         window.switchTab?.('chat');
@@ -880,6 +1030,14 @@
                 md.setCockpitViewMode = (...args) => {
                     const res = origSetView(...args);
                     this.syncRailActive();
+                    return res;
+                };
+            }
+            const origRenderNews = md.renderCockpitNews?.bind(md);
+            if (origRenderNews) {
+                md.renderCockpitNews = (...args) => {
+                    const res = origRenderNews(...args);
+                    this.enhanceNewsHero();
                     return res;
                 };
             }

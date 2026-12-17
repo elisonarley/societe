@@ -196,6 +196,10 @@
 
         getCanonicalMeta(keyOrTab) {
             if (!keyOrTab) return null;
+            if (String(keyOrTab).startsWith('ws_') && window.SocieteWebStore?.getSidebarMeta) {
+                const wsMeta = window.SocieteWebStore.getSidebarMeta(keyOrTab);
+                if (wsMeta) return wsMeta;
+            }
             if (typeof window.ToolsAccordion !== 'undefined') {
                 const found = window.ToolsAccordion.findAppMeta(keyOrTab);
                 if (found) return found;
@@ -415,6 +419,65 @@
             const activeSubTab = (this.sidebarTabMap[key] && tabs.some(t => t.key === this.sidebarTabMap[key]))
                 ? this.sidebarTabMap[key]
                 : defaultTab;
+
+            if (meta.isWebStoreApp) {
+                const holder = document.createElement('div');
+                holder.dataset.pinnedCard = key;
+                holder.className = 'sidebar-secondary-card glass-surface bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-3.5 shadow-sm space-y-2.5 fade-in';
+                const canEmbed = meta.effectiveMode === 'embed';
+                holder.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5">
+                        <button type="button" data-awm-open="${esc(key)}" title="Abrir ${esc(meta.name)}" class="flex items-center gap-2 min-w-0 flex-1 text-left group">
+                            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0 group-hover:scale-105 transition" style="background: ${meta.grad};">
+                                <i class="${esc(meta.iconClass || ('fas ' + meta.icon))} text-xs"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-extrabold leading-tight truncate">${esc(meta.name)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${canEmbed ? 'App Embutido · Web Store' : 'Janela App · Web Store'}</div>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" data-awm-toggle-mode="${esc(key)}" title="Alternar modo compacto (ícone)" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                                <i class="fas fa-th-large text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-up="${esc(key)}" title="Mover acima" ${idx <= 0 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                                <i class="fas fa-chevron-up text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-down="${esc(key)}" title="Mover abaixo" ${idx >= list.length - 1 ? 'disabled' : ''} class="w-5 h-5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 flex items-center justify-center transition">
+                                <i class="fas fa-chevron-down text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-swap="${esc(key)}" title="Mover para barra ${otherSideLabel}" class="w-5 h-5 rounded-md text-slate-400 hover:accent-text hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                                <i class="fas fa-arrows-alt-h text-[9px]"></i>
+                            </button>
+                            <button type="button" data-awm-unpin="${esc(key)}" title="Remover da barra lateral" class="w-5 h-5 rounded-md text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition">
+                                <i class="fas fa-times text-[9px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug">${esc(meta.desc || '')}</p>
+                    <div class="ws-sb-mini-wrap hidden rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-[250px] bg-slate-950"></div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-awm-open="${esc(key)}" class="flex-1 py-1.5 px-2.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110 transition flex items-center justify-center gap-1.5 shadow-xs">
+                            <i class="fas fa-play text-[9px]"></i><span>Abrir App</span>
+                        </button>
+                        ${canEmbed ? `<button type="button" data-ws-sb-mini="${esc(meta.wsId)}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 transition" title="Carregar mini-app direto na barra lateral">Mini</button>` : ''}
+                    </div>
+                `;
+                const miniBtn = holder.querySelector('[data-ws-sb-mini]');
+                if (miniBtn) {
+                    miniBtn.addEventListener('click', () => {
+                        const wrap = holder.querySelector('.ws-sb-mini-wrap');
+                        if (!wrap) return;
+                        const opening = wrap.classList.contains('hidden');
+                        wrap.classList.toggle('hidden', !opening);
+                        if (opening && !wrap.querySelector('iframe')) {
+                            wrap.innerHTML = `<iframe src="${esc(meta.url)}" title="${esc(meta.name)}" class="w-full h-full border-0 bg-white" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+                        }
+                        miniBtn.textContent = opening ? 'Ocultar' : 'Mini';
+                    });
+                }
+                return holder;
+            }
 
             const servicesOpen = window.AppState?.activeTab === 'services';
             const activeMainKey = window.ToolsAccordion?.activeAppKey || null;
@@ -1368,6 +1431,10 @@
                 const openBtn = e.target.closest('[data-awm-open]');
                 if (openBtn) {
                     const key = openBtn.dataset.awmOpen;
+                    if (String(key).startsWith('ws_')) {
+                        window.SocieteWebStore?.launchApp?.(key.slice(3));
+                        return;
+                    }
                     const tab = openBtn.dataset.awmTab || null;
                     if (typeof window.switchTab === 'function' && window.AppState?.activeTab !== 'services') {
                         window.switchTab('services');
@@ -1379,6 +1446,10 @@
                 const openMaxBtn = e.target.closest('[data-awm-open-max]');
                 if (openMaxBtn) {
                     const key = openMaxBtn.dataset.awmOpenMax;
+                    if (String(key).startsWith('ws_')) {
+                        window.SocieteWebStore?.launchApp?.(key.slice(3));
+                        return;
+                    }
                     if (typeof window.switchTab === 'function' && window.AppState?.activeTab !== 'services') {
                         window.switchTab('services');
                     }

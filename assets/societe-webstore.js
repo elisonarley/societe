@@ -29,29 +29,98 @@
 
     // mode: 'embed' (roda dentro do App Shell da Société) | 'standalone' (janela dedicada por X-Frame-Options do site)
     const DEFAULTS = [
-        ['photopea', 'Photopea', 'https://www.photopea.com', 'design', 'Editor avançado de imagens e PSD no navegador', 'fa-wand-magic-sparkles', '#10b981', 'embed'],
+        // --- DESIGN & MÍDIA ---
+        ['photopea', 'Photopea', 'https://www.photopea.com', 'design', 'Editor avançado de imagens, PSD, Sketch e Figma no navegador', 'fa-wand-magic-sparkles', '#10b981', 'embed'],
         ['excalidraw', 'Excalidraw', 'https://excalidraw.com', 'design', 'Quadro branco colaborativo para arquitetura e esboços', 'fa-pen-nib', '#6366f1', 'embed'],
-        ['drawio', 'diagrams.net', 'https://embed.diagrams.net/?embed=1&ui=dark&spin=1&proto=json', 'utilitarios', 'Diagramas de rede, UML e fluxogramas completos', 'fa-diagram-project', '#f97316', 'embed'],
+        ['tldraw', 'tldraw', 'https://www.tldraw.com', 'design', 'Canvas infinito ultra-rápido para diagramas e ideias', 'fa-draw-polygon', '#0ea5e9', 'embed'],
+        ['vectr', 'Vectorpea', 'https://www.vectorpea.com', 'design', 'Editor vetorial SVG / AI gratuito no navegador', 'fa-bezier-curve', '#14b8a6', 'embed'],
+        ['coolors', 'Coolors', 'https://coolors.co/generate', 'design', 'Gerador instantâneo de paletas de cores harmônicas', 'fa-swatchbook', '#ec4899', 'embed'],
+        ['figma', 'Figma', 'https://www.figma.com', 'design', 'Design de interfaces e prototipagem colaborativa', 'fa-figma', '#a855f7', 'standalone'],
+        ['canva', 'Canva', 'https://www.canva.com', 'design', 'Criação visual rápida para redes, vídeos e apresentações', 'fa-palette', '#06b6d4', 'standalone'],
+        ['spline', 'Spline 3D', 'https://app.spline.design', 'design', 'Modelagem e cenas 3D interativas para web', 'fa-cube', '#8b5cf6', 'standalone'],
+
+        // --- PRODUTIVIDADE ---
+        ['drawio', 'diagrams.net', 'https://embed.diagrams.net/?embed=1&ui=dark&spin=1&proto=json', 'produtividade', 'Diagramas de rede, UML, fluxogramas e organogramas', 'fa-diagram-project', '#f97316', 'embed'],
+        ['cryptpad', 'CryptPad', 'https://cryptpad.fr', 'produtividade', 'Suíte Office criptografada ponta a ponta (Docs, Planilhas, Kanban)', 'fa-file-shield', '#0284c7', 'embed'],
+        ['stackedit', 'StackEdit', 'https://stackedit.io/app', 'produtividade', 'Editor Markdown completo com sincronização e PDF', 'fa-file-lines', '#334155', 'embed'],
+        ['pomofocus', 'Pomofocus', 'https://pomofocus.io', 'produtividade', 'Timer Pomodoro e lista de tarefas para foco profundo', 'fa-stopwatch', '#ef4444', 'embed'],
+        ['m365', 'Microsoft 365', 'https://www.microsoft365.com', 'produtividade', 'Word, Excel, PowerPoint e OneDrive online', 'fa-microsoft', '#e11d48', 'standalone'],
+        ['notion', 'Notion', 'https://www.notion.so', 'produtividade', 'Workspace tudo-em-um para notas, wikis e projetos', 'fa-note-sticky', '#1e293b', 'standalone'],
+        ['trello', 'Trello', 'https://trello.com', 'produtividade', 'Quadros Kanban visuais para times e tarefas', 'fa-table-columns', '#2563eb', 'standalone'],
+        ['todoist', 'Todoist', 'https://app.todoist.com', 'produtividade', 'Gerenciador de tarefas e agenda multiplataforma', 'fa-check-double', '#dc2626', 'standalone'],
+
+        // --- DESENVOLVIMENTO ---
+        ['regex101', 'Regex101', 'https://regex101.com', 'desenvolvimento', 'Testador e depurador interativo de expressões regulares', 'fa-terminal', '#2563eb', 'embed'],
+        ['devdocs', 'DevDocs', 'https://devdocs.io', 'desenvolvimento', 'Documentação offline unificada (JS, Python, Linux, SQL, Docker)', 'fa-book', '#10b981', 'embed'],
+        ['jsoncrack', 'JSON Crack', 'https://jsoncrack.com/editor', 'desenvolvimento', 'Visualize e edite JSON/YAML/XML como grafos interativos', 'fa-diagram-next', '#7c3aed', 'embed'],
+        ['transform', 'Transform Tools', 'https://transform.tools', 'desenvolvimento', 'Conversor instantâneo JSON, TypeScript, GraphQL, SVG e CSS', 'fa-arrows-rotate', '#0ea5e9', 'embed'],
+        ['hoppscotch', 'Hoppscotch', 'https://hoppscotch.io', 'desenvolvimento', 'Cliente de API REST, GraphQL e WebSocket estilo Postman', 'fa-bolt', '#22c55e', 'embed'],
+        ['stackblitz', 'StackBlitz', 'https://stackblitz.com', 'desenvolvimento', 'IDE Web instantânea com Node.js rodando no navegador', 'fa-code-branch', '#3b82f6', 'standalone'],
+        ['github', 'GitHub', 'https://github.com', 'desenvolvimento', 'Repositórios, pull requests, issues e GitHub Actions', 'fa-github', '#334155', 'standalone'],
+        ['vscode', 'VS Code Web', 'https://vscode.dev', 'desenvolvimento', 'Visual Studio Code oficial direto no navegador', 'fa-code', '#0284c7', 'standalone'],
+        ['codepen', 'CodePen', 'https://codepen.io/pen/', 'desenvolvimento', 'Sandbox rápido para HTML, CSS e JavaScript', 'fa-laptop-code', '#0f172a', 'standalone'],
+
+        // --- SEGURANÇA & FORENSE ---
         ['cyberchef', 'CyberChef', 'https://gchq.github.io/CyberChef/', 'seguranca', 'Canivete suíço de criptografia, Base64, hashes e forense', 'fa-shield-halved', '#0ea5e9', 'embed'],
+        ['jwtio', 'JWT.io', 'https://jwt.io', 'seguranca', 'Decodificador e verificador de JSON Web Tokens', 'fa-key', '#d946ef', 'embed'],
+        ['crtsh', 'crt.sh', 'https://crt.sh', 'seguranca', 'Busca de certificados SSL/TLS e transparência de domínios', 'fa-certificate', '#059669', 'embed'],
+        ['virustotal', 'VirusTotal', 'https://www.virustotal.com', 'seguranca', 'Análise de arquivos, hashes, URLs e IPs suspeitos', 'fa-bug-slash', '#2563eb', 'standalone'],
+        ['shodan', 'Shodan', 'https://www.shodan.io', 'seguranca', 'Mecanismo de busca para dispositivos e serviços expostos', 'fa-radar', '#dc2626', 'standalone'],
+        ['bitwarden', 'Bitwarden Web', 'https://vault.bitwarden.com', 'seguranca', 'Cofre open-source de senhas e chaves 2FA', 'fa-vault', '#1d4ed8', 'standalone'],
+
+        // --- COMUNICAÇÃO ---
         ['pairdrop', 'PairDrop', 'https://pairdrop.net', 'comunicacao', 'Envio instantâneo P2P de arquivos entre celular e PC', 'fa-paper-plane', '#3b82f6', 'embed'],
-        ['squoosh', 'Squoosh', 'https://squoosh.app', 'utilitarios', 'Compressor profissional de imagens (WebP, AVIF, PNG)', 'fa-compress', '#ec4899', 'embed'],
+        ['jitsi', 'Jitsi Meet', 'https://meet.jit.si', 'comunicacao', 'Videoconferências gratuitas e criptografadas sem cadastro', 'fa-video', '#0284c7', 'embed'],
+        ['tlkio', 'Element Web', 'https://app.element.io', 'comunicacao', 'Mensageiro federado Matrix com criptografia E2EE', 'fa-comments', '#10b981', 'standalone'],
+        ['teams', 'Microsoft Teams', 'https://teams.microsoft.com', 'comunicacao', 'Colaboração, chat corporativo e reuniões', 'fa-users', '#4f46e5', 'standalone'],
+        ['whatsapp', 'WhatsApp Web', 'https://web.whatsapp.com', 'comunicacao', 'Mensagens e chamadas sincronizadas com seu smartphone', 'fa-comment-dots', '#22c55e', 'standalone'],
+        ['telegram', 'Telegram Web', 'https://web.telegram.org', 'comunicacao', 'Mensageiro rápido em nuvem com canais e bots', 'fa-paper-plane', '#0ea5e9', 'standalone'],
+
+        // --- INFRAESTRUTURA & CLOUD ---
+        ['crontab', 'Crontab Guru', 'https://crontab.guru', 'infraestrutura', 'Editor visual e explicador de expressões cron Linux', 'fa-clock', '#f59e0b', 'embed'],
+        ['subnetcalc', 'Visual Subnet', 'https://www.davidc.net/sites/default/subnets/subnets.html', 'infraestrutura', 'Planejador visual de sub-redes IPv4 / CIDR', 'fa-network-wired', '#0d9488', 'embed'],
+        ['azure', 'Microsoft Azure', 'https://portal.azure.com', 'infraestrutura', 'Portal completo de serviços em nuvem Azure', 'fa-cloud', '#0078d4', 'standalone'],
+        ['aws', 'AWS Console', 'https://console.aws.amazon.com', 'infraestrutura', 'Console da Amazon Web Services', 'fa-aws', '#f59e0b', 'standalone'],
+        ['cloudflare', 'Cloudflare', 'https://dash.cloudflare.com', 'infraestrutura', 'DNS, WAF, CDN, Tunnels e Workers', 'fa-shield-virus', '#f97316', 'standalone'],
+        ['vercel', 'Vercel', 'https://vercel.com/dashboard', 'infraestrutura', 'Deploys, funções serverless e domínios', 'fa-triangle-exclamation', '#0f172a', 'standalone'],
+
+        // --- MONITORAMENTO & MAPAS ---
+        ['windy', 'Windy Radar', 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=rain&lat=-23.55&lon=-46.63', 'monitoramento', 'Radar meteorológico, vento, chuva e nuvens ao vivo', 'fa-cloud-sun-rain', '#06b6d4', 'embed'],
+        ['osm', 'OpenStreetMap', 'https://www.openstreetmap.org/export/embed.html?bbox=-46.75,-23.65,-46.55,-23.48&layer=mapnik', 'monitoramento', 'Mapa colaborativo aberto com rotas e pontos de interesse', 'fa-map-location-dot', '#16a34a', 'embed'],
+        ['flightradar', 'ADS-B Exchange', 'https://globe.adsbexchange.com', 'monitoramento', 'Rastreamento aéreo ao vivo em mapa global', 'fa-plane', '#0284c7', 'embed'],
+        ['grafana', 'Grafana', 'https://grafana.com', 'monitoramento', 'Observabilidade, métricas Prometheus e dashboards', 'fa-chart-line', '#ea580c', 'standalone'],
+        ['zabbix', 'Zabbix', 'https://www.zabbix.com', 'monitoramento', 'Monitoramento corporativo de redes e servidores', 'fa-server', '#dc2626', 'standalone'],
+        ['downdetector', 'Downdetector BR', 'https://downdetector.com.br', 'monitoramento', 'Status em tempo real de bancos, operadoras e nuvens', 'fa-signal', '#ef4444', 'standalone'],
+
+        // --- DADOS & BI ---
+        ['sqliteviz', 'SQLite Viewer', 'https://inloop.github.io/sqlite-viewer/', 'dados', 'Abra e consulte bancos SQLite localmente no navegador', 'fa-database', '#0ea5e9', 'embed'],
+        ['rawgraphs', 'RAWGraphs', 'https://app.rawgraphs.io', 'dados', 'Crie gráficos avançados a partir de CSV e planilhas', 'fa-chart-pie', '#10b981', 'embed'],
+        ['archive', 'Internet Archive', 'https://archive.org', 'dados', 'Biblioteca digital com livros, filmes, jogos e Wayback Machine', 'fa-landmark', '#d97706', 'embed'],
+        ['looker', 'Looker Studio', 'https://lookerstudio.google.com', 'dados', 'Dashboards interativos e relatórios de BI do Google', 'fa-chart-column', '#2563eb', 'standalone'],
+
+        // --- INTELIGÊNCIA ARTIFICIAL ---
+        ['huggingface', 'HF Spaces', 'https://huggingface.co/spaces', 'ia', 'Centenas de demos open-source de IA (imagem, áudio, LLM)', 'fa-microchip', '#f59e0b', 'standalone'],
+        ['copilot', 'Microsoft Copilot', 'https://copilot.microsoft.com', 'ia', 'Assistente de inteligência artificial e produtividade', 'fa-robot', '#14b8a6', 'standalone'],
+        ['gemini', 'Google Gemini', 'https://gemini.google.com', 'ia', 'IA multimodal do Google para texto, código e pesquisa', 'fa-wand-magic-sparkles', '#3b82f6', 'standalone'],
+        ['perplexity', 'Perplexity AI', 'https://www.perplexity.ai', 'ia', 'Pesquisa inteligente com fontes verificadas em tempo real', 'fa-magnifying-glass-chart', '#06b6d4', 'standalone'],
+
+        // --- EDUCAÇÃO ---
         ['desmos', 'Desmos', 'https://www.desmos.com/calculator?lang=pt-BR', 'educacao', 'Calculadora gráfica interativa em tempo real', 'fa-wave-square', '#22c55e', 'embed'],
         ['geogebra', 'GeoGebra', 'https://www.geogebra.org/calculator', 'educacao', 'Geometria, álgebra e gráficos 3D interativos', 'fa-shapes', '#8b5cf6', 'embed'],
-        ['windy', 'Windy Radar', 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=5&overlay=rain&lat=-23.55&lon=-46.63', 'monitoramento', 'Radar meteorológico, vento, chuva e nuvens ao vivo', 'fa-cloud-sun-rain', '#06b6d4', 'embed'],
         ['wikipedia', 'Wikipédia', 'https://pt.m.wikipedia.org', 'educacao', 'Enciclopédia livre em modo aplicativo móvel', 'fa-book-open', '#64748b', 'embed'],
-        ['archive', 'Internet Archive', 'https://archive.org', 'dados', 'Biblioteca digital com livros, filmes, jogos e áudios', 'fa-landmark', '#d97706', 'embed'],
-        ['regex101', 'Regex101', 'https://regex101.com', 'desenvolvimento', 'Testador e depurador interativo de expressões regulares', 'fa-terminal', '#2563eb', 'embed'],
-        ['github', 'GitHub', 'https://github.com', 'desenvolvimento', 'Repositórios, pull requests, issues e Actions', 'fa-github', '#334155', 'standalone'],
-        ['vscode', 'VS Code Web', 'https://vscode.dev', 'desenvolvimento', 'Editor Visual Studio Code direto no navegador', 'fa-code', '#0284c7', 'standalone'],
-        ['grafana', 'Grafana', 'https://grafana.com', 'monitoramento', 'Observabilidade, métricas e dashboards', 'fa-chart-line', '#ea580c', 'standalone'],
-        ['zabbix', 'Zabbix', 'https://www.zabbix.com', 'monitoramento', 'Monitoramento de infraestrutura e redes', 'fa-network-wired', '#dc2626', 'standalone'],
-        ['azure', 'Microsoft Azure', 'https://portal.azure.com', 'infraestrutura', 'Portal de serviços em nuvem Azure', 'fa-cloud', '#0078d4', 'standalone'],
-        ['aws', 'AWS Console', 'https://console.aws.amazon.com', 'infraestrutura', 'Console da Amazon Web Services', 'fa-aws', '#f59e0b', 'standalone'],
-        ['m365', 'Microsoft 365', 'https://www.microsoft365.com', 'produtividade', 'Word, Excel, PowerPoint e OneDrive online', 'fa-microsoft', '#e11d48', 'standalone'],
-        ['teams', 'Microsoft Teams', 'https://teams.microsoft.com', 'comunicacao', 'Colaboração, chat corporativo e reuniões', 'fa-comments', '#4f46e5', 'standalone'],
-        ['figma', 'Figma', 'https://www.figma.com', 'design', 'Design de interfaces e prototipagem colaborativa', 'fa-figma', '#a855f7', 'standalone'],
-        ['canva', 'Canva', 'https://www.canva.com', 'design', 'Criação visual rápida para redes e apresentações', 'fa-palette', '#06b6d4', 'standalone'],
-        ['copilot', 'Microsoft Copilot', 'https://copilot.microsoft.com', 'ia', 'Assistente de inteligência artificial', 'fa-robot', '#14b8a6', 'standalone']
+        ['duolingo', 'Duolingo', 'https://www.duolingo.com', 'educacao', 'Aprendizado gamificado de idiomas', 'fa-graduation-cap', '#22c55e', 'standalone'],
+
+        // --- FINANÇAS ---
+        ['tradingview', 'TradingView', 'https://www.tradingview.com/chart/', 'financas', 'Gráficos avançados de ações, cripto, dólar e índices', 'fa-chart-area', '#2563eb', 'standalone'],
+        ['bcb', 'Calculadora BCB', 'https://www3.bcb.gov.br/CALCIDADAO/', 'financas', 'Calculadora do Cidadão (Selic, IPCA, CDI, financiamentos)', 'fa-calculator', '#059669', 'embed'],
+        ['investidor10', 'Investidor10', 'https://investidor10.com.br', 'financas', 'Indicadores de ações, FIIs e carteira de investimentos', 'fa-coins', '#eab308', 'standalone'],
+
+        // --- UTILITÁRIOS ---
+        ['squoosh', 'Squoosh', 'https://squoosh.app', 'utilitarios', 'Compressor profissional de imagens (WebP, AVIF, PNG)', 'fa-compress', '#ec4899', 'embed'],
+        ['cobalt', 'IT-Tools', 'https://it-tools.tech', 'utilitarios', 'Mais de 80 utilitários rápidos (QR, UUID, Hash, PDF, Cores)', 'fa-screwdriver-wrench', '#10b981', 'embed'],
+        ['radiogarden', 'Radio Garden', 'https://radio.garden', 'utilitarios', 'Explore rádios ao vivo do mundo inteiro no globo 3D', 'fa-earth-americas', '#16a34a', 'embed'],
+        ['speedtest', 'OpenSpeedTest', 'https://openspeedtest.com/speedtest', 'utilitarios', 'Teste de velocidade de internet HTML5 sem anúncios', 'fa-gauge-high', '#0ea5e9', 'embed'],
+        ['pdf24', 'PDF24 Tools', 'https://tools.pdf24.org/pt/', 'utilitarios', 'Juntar, dividir, comprimir e converter PDFs gratuitamente', 'fa-file-pdf', '#ef4444', 'embed']
     ].map((a) => ({
         id: a[0], name: a[1], url: a[2], category: a[3], desc: a[4],
         icon: a[5], color: a[6], mode: a[7], custom: false
@@ -136,6 +205,10 @@
         state.modeOverrides = (s.modeOverrides && typeof s.modeOverrides === 'object') ? s.modeOverrides : {};
         state.recent = Array.isArray(s.recent) ? s.recent : [];
         render();
+        setTimeout(() => {
+            try { window.AppWindowManager?.scanUnknownStageCards?.();
+            window.AppWindowManager?.renderSidebars?.(); } catch {}
+        }, 400);
     }
 
     function allApps() {
@@ -147,6 +220,46 @@
 
     function getApp(id) {
         return allApps().find((a) => a.id === id) || null;
+    }
+
+    function getSidebarPinSide(appId) {
+        return window.AppWindowManager?.getPinSide?.('ws_' + appId) || null;
+    }
+
+    function pinAppToSidebar(appId, side = 'right') {
+        const app = getApp(appId);
+        if (!app || !window.AppWindowManager) return;
+        const key = 'ws_' + app.id;
+        const cur = getSidebarPinSide(app.id);
+        if (cur === side) {
+            window.AppWindowManager.unpinApp(key);
+            toast(`${app.name} removido da barra lateral.`, 'info');
+        } else {
+            window.AppWindowManager.pinApp(key, side);
+            toast(`${app.name} fixado na barra ${side === 'left' ? 'esquerda' : 'direita'}!`, 'success');
+        }
+        render();
+        if (state.detailAppId === app.id) openDetailModal(app.id);
+    }
+
+    function getSidebarMeta(wsKey) {
+        const id = String(wsKey || '').replace(/^ws_/, '');
+        const app = getApp(id);
+        if (!app) return null;
+        return {
+            key: 'ws_' + app.id,
+            wsId: app.id,
+            name: app.name,
+            title: app.name,
+            desc: app.desc || 'Web App da Loja Société',
+            icon: app.icon || 'fa-globe',
+            iconClass: iconClass(app.icon),
+            grad: app.color || '#10b981',
+            badge: 'WEB',
+            url: app.url,
+            effectiveMode: app.effectiveMode,
+            isWebStoreApp: true
+        };
     }
 
     function injectStyles() {
@@ -197,6 +310,17 @@
                 0%, 100% { transform: scale(1); }
                 50% { transform: scale(0.95); }
             }
+
+            .awm-sidebar-hosted #ws-catalog-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .awm-sidebar-hosted #ws-installed-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+            .awm-sidebar-hosted #ws-pwa-banner {
+                display: none !important;
+            }
+
             .ws-installing { animation: wsInstallPulse 0.45s ease-in-out infinite; }
         `;
         document.head.appendChild(st);
@@ -478,6 +602,14 @@
                 </div>
             </div>
 
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-xs">
+                <span class="font-bold text-slate-600 dark:text-slate-300"><i class="fas fa-thumbtack text-emerald-500 mr-1"></i>Barra lateral:</span>
+                <div class="flex items-center gap-1">
+                    <button type="button" data-ws-pin-side="left" class="px-2.5 py-1 rounded-xl font-bold text-[11px] transition ${getSidebarPinSide(app.id) === 'left' ? 'accent-bg text-white' : 'bg-white dark:bg-slate-900 text-slate-500'}">Esquerda</button>
+                    <button type="button" data-ws-pin-side="right" class="px-2.5 py-1 rounded-xl font-bold text-[11px] transition ${getSidebarPinSide(app.id) === 'right' ? 'accent-bg text-white' : 'bg-white dark:bg-slate-900 text-slate-500'}">Direita</button>
+                </div>
+            </div>
+
             <div class="flex items-center gap-2">
                 ${isInst
                     ? `<button type="button" data-ws-detail="open" class="flex-1 py-2.5 rounded-2xl accent-bg text-white font-black text-sm hover:brightness-110 transition shadow"><i class="fas fa-play mr-1.5 text-xs"></i>Abrir App</button>
@@ -500,6 +632,11 @@
                 persist();
                 render();
                 openDetailModal(app.id);
+            }
+            const pBtn = e.target.closest('[data-ws-pin-side]');
+            if (pBtn) {
+                pinAppToSidebar(app.id, pBtn.dataset.wsPinSide);
+                return;
             }
             const mBtn = e.target.closest('[data-ws-mode]');
             if (mBtn) {
@@ -660,6 +797,9 @@
                             <button type="button" data-ws-primary="${esc(a.id)}" class="flex-1 px-3 py-2 rounded-xl ${isInst ? 'accent-bg text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white'} text-xs font-extrabold text-center transition">
                                 ${isInst ? '<i class="fas fa-play mr-1 text-[10px]"></i>Abrir' : '<i class="fas fa-download mr-1 text-[10px]"></i>Instalar'}
                             </button>
+                            <button type="button" data-ws-pin="${esc(a.id)}" title="${getSidebarPinSide(a.id) ? 'Fixado na barra (' + (getSidebarPinSide(a.id) === 'left' ? 'Esquerda' : 'Direita') + ') · Clique para desafixar' : 'Fixar na barra lateral'}" class="w-9 rounded-xl ${getSidebarPinSide(a.id) ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-sky-500'} flex items-center justify-center transition">
+                                <i class="fas fa-thumbtack text-xs"></i>
+                            </button>
                             <button type="button" data-ws-fav="${esc(a.id)}" title="Favoritar" class="w-9 rounded-xl ${fav ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'} flex items-center justify-center">
                                 <i class="${fav ? 'fas' : 'far'} fa-star"></i>
                             </button>
@@ -780,6 +920,14 @@
                 installApp(prim.dataset.wsPrimary, prim);
                 return;
             }
+            const pin = e.target.closest('[data-ws-pin]');
+            if (pin) {
+                e.stopPropagation();
+                const id = pin.dataset.wsPin;
+                const cur = getSidebarPinSide(id);
+                pinAppToSidebar(id, cur || 'right');
+                return;
+            }
             const fav = e.target.closest('[data-ws-fav]');
             if (fav) {
                 e.stopPropagation();
@@ -851,6 +999,9 @@
         uninstallApp,
         openDetailModal,
         reloadFromStorage,
+        getSidebarMeta,
+        pinAppToSidebar,
+        getSidebarPinSide,
         getInstalledApps: () => allApps().filter((a) => state.installed.has(a.id))
     };
 

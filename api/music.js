@@ -352,9 +352,9 @@ export default async function handler(req, res) {
       const wantItunes = source === 'all' || source === 'itunes';
 
       const [ytRes, audiusRes, itunesRes] = await Promise.allSettled([
-        wantYt ? searchYoutubeTracks(q, source === 'youtube' ? 16 : 10) : Promise.resolve([]),
-        wantAudius ? searchAudiusTracks(q, source === 'audius' ? 14 : 6) : Promise.resolve([]),
-        wantItunes ? searchItunesTracks(q, source === 'itunes' ? 12 : 6) : Promise.resolve([])
+        wantYt ? searchYoutubeTracks(q, source === 'youtube' ? 28 : 20) : Promise.resolve([]),
+        wantAudius ? searchAudiusTracks(q, source === 'audius' ? 24 : 12) : Promise.resolve([]),
+        wantItunes ? searchItunesTracks(q, source === 'itunes' ? 24 : 12) : Promise.resolve([])
       ]);
 
       const ytTracks = ytRes.status === 'fulfilled' ? ytRes.value : [];

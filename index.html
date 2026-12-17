@@ -1530,7 +1530,7 @@
                     autocomplete="off"
                     spellcheck="false"
                     placeholder="Buscar no Google, Bing, Wikipédia ou filtrar site..."
-                    class="w-full pl-9 pr-14 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
+                    class="w-full pl-9 pr-14 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm placeholder:text-slate-400 focus:outline-none accent-ring transition"
                 >
                 <i id="global-search-spinner" class="hidden fas fa-circle-notch fa-spin absolute right-8 top-1/2 -translate-y-1/2 text-xs accent-text pointer-events-none"></i>
                 <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs" title="Limpar busca">
@@ -1540,26 +1540,29 @@
             </div>
 
             <nav class="hidden xl:flex items-center gap-1" id="desktop-nav">
-                <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button data-tab="home" class="nav-pill active px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-layer-group"></i><span>Feed</span>
                 </button>
-                <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button data-tab="services" class="nav-pill px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-th"></i><span>Apps</span>
                 </button>
-                <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button data-tab="chat" class="nav-pill px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i class="fas fa-comments"></i><span>Messenger</span>
                     <span data-chat-unread-badge class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none">0</span>
+                </button>
+                <button id="desktop-cockpit-btn" type="button" title="Abrir Central Multimídia (Android Auto + GPS 3D)" class="px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500 hover:text-white transition">
+                    <i class="fas fa-car"></i><span>Central</span>
                 </button>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button id="nav-guest-login-btn" type="button" title="Entrar com Google" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
+                <button id="nav-guest-login-btn" type="button" title="Entrar com Google" class="h-9 px-3.5 rounded-full accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
                     <i class="fab fa-google text-xs"></i><span>Entrar</span>
                 </button>
-                <button id="open-composer-btn" type="button" title="Nova Publicação (Requer Login)" class="h-9 px-3.5 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shadow-sm">
+                <button id="open-composer-btn" type="button" title="Nova Publicação (Requer Login)" class="w-9 h-9 md:w-auto md:px-3.5 rounded-full accent-bg text-white text-xs font-semibold flex items-center justify-center gap-1.5 hover:brightness-110 transition shadow-sm">
                     <i class="fas fa-plus"></i><span class="hidden md:inline">Publicar</span>
                 </button>
-                <button id="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                <button id="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i id="theme-icon" class="fas fa-moon text-sm"></i>
                 </button>
                 <div id="nav-user-menu-wrap" class="relative shrink-0">
@@ -1693,13 +1696,13 @@
                 <button data-tab="saved" class="nav-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">Salvos</button>
             </div>
 
-            <div id="mobile-auth-banner" class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+            <div id="mobile-auth-banner" class="lg:hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <i class="fab fa-google text-sm accent-text"></i>
                     <span id="mobile-auth-text" class="text-xs font-semibold truncate">Entre com o Google para interagir</span>
                 </div>
                 <div id="mobile-google-signin-btn" class="shrink-0"></div>
-                <button id="mobile-google-logout-btn" type="button" class="hidden px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-rose-500 shrink-0">Sair</button>
+                <button id="mobile-google-logout-btn" type="button" class="hidden px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-rose-500 shrink-0">Sair</button>
             </div>
 
             <!-- Barra rápida de apps fixados no Mobile -->
@@ -1708,33 +1711,33 @@
             </div>
 
             <!-- ==================== SEÇÃO DE FEED ==================== -->
-            <section id="feed-view" class="space-y-5">
-                <div id="feed-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl px-4 py-3 sm:px-5 sm:py-3.5 shadow-sm transition-all">
-                    <div class="flex items-center justify-between gap-2 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0 flex-wrap">
-                            <h1 id="feed-title" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Feed Principal</h1>
+            <section id="feed-view" class="space-y-4 sm:space-y-5">
+                <div id="feed-header-card" class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl px-4 py-3.5 sm:px-5 sm:py-3.5 shadow-sm transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 min-w-0">
+                        <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0 flex-wrap">
+                            <h1 id="feed-title" class="text-base sm:text-lg font-extrabold tracking-tight">Feed Principal</h1>
                             <button id="live-feed-pill" type="button" title="Clique para ativar/desativar a rolagem automática do feed" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition shrink-0 cursor-pointer">
                                 <span id="live-feed-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse"></span>
                                 <span id="live-feed-countdown">Ao vivo · 10s</span>
                             </button>
                             <button id="feed-header-active-badge" type="button" title="Clique para expandir filtros" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 truncate max-w-[230px] transition">Tudo · Mais relevantes</button>
-                            <span id="feed-family-hidden-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"></span>
+                            <span id="feed-family-hidden-pill" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"></span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button id="feed-family-filter-btn" type="button" role="switch" aria-checked="true" title="Filtro Família: oculta publicações e comentários impróprios (+18/ofensivos)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:brightness-95 text-xs font-bold flex items-center gap-1.5 transition">
+                        <div class="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 flex-wrap">
+                            <button id="feed-family-filter-btn" type="button" role="switch" aria-checked="true" title="Filtro Família: oculta publicações e comentários impróprios (+18/ofensivos)" class="h-8 px-2.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:brightness-95 text-xs font-bold flex items-center gap-1.5 transition">
                                 <i class="fas fa-shield-alt text-[10px]"></i>
                                 <span id="feed-family-filter-label" class="hidden sm:inline">Família: ON</span>
                             </button>
-                            <button id="toggle-feed-header-btn" type="button" aria-expanded="false" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
+                            <button id="toggle-feed-header-btn" type="button" aria-expanded="false" class="h-8 px-3 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
                                 <i class="fas fa-sliders-h text-[10px] accent-text"></i>
                                 <span id="toggle-feed-header-label">Expandir</span>
                                 <i id="feed-header-chevron" class="fas fa-chevron-down text-[10px] transition-transform duration-200"></i>
                             </button>
-                            <button id="compact-composer-btn" type="button" title="Publicar no feed" class="px-2.5 py-1.5 rounded-xl accent-bg text-white hover:brightness-110 text-xs font-semibold flex items-center gap-1 transition">
+                            <button id="compact-composer-btn" type="button" title="Publicar no feed" class="h-8 w-8 sm:w-auto sm:px-3 rounded-full accent-bg text-white hover:brightness-110 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                                 <i class="fas fa-pen text-[10px]"></i>
                                 <span class="hidden sm:inline">Publicar</span>
                             </button>
-                            <button id="refresh-feed-btn" type="button" title="Atualizar feed" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <button id="refresh-feed-btn" type="button" title="Atualizar feed" class="h-8 w-8 sm:w-auto sm:px-3 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                                 <i class="fas fa-sync-alt"></i><span class="hidden sm:inline">Atualizar</span>
                             </button>
                         </div>
@@ -1744,40 +1747,40 @@
                         <p id="feed-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Notícias, Cibersegurança, Tecnologia, Entretenimento, Arte &amp; História, Acervo Digital, Futebol, Moda e Finanças.</p>
 
                         <div id="home-subfilters" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
-                            <button data-home-filter="all" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
+                            <button data-home-filter="all" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold accent-bg text-white transition flex items-center gap-1.5">
                                 <i class="fas fa-stream text-[10px]"></i><span>Tudo</span>
                             </button>
-                            <button data-home-filter="news" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="news" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-newspaper text-[10px]"></i><span>Notícias</span>
                             </button>
-                            <button data-home-filter="security" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="security" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-shield-virus text-[10px] text-rose-500"></i><span>Cibersegurança & CVEs</span>
                             </button>
-                            <button data-home-filter="tech" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="tech" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-microchip text-[10px]"></i><span>Tecnologia</span>
                             </button>
-                            <button data-home-filter="entertainment" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="entertainment" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-film text-[10px]"></i><span>Entretenimento</span>
                             </button>
-                            <button data-home-filter="art" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="art" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-palette text-[10px] text-indigo-500"></i><span>Arte & História</span>
                             </button>
-                            <button data-home-filter="archive" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="archive" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-landmark text-[10px] text-amber-500"></i><span>Acervo Digital</span>
                             </button>
-                            <button data-home-filter="football" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="football" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-futbol text-[10px]"></i><span>Futebol</span>
                             </button>
-                            <button data-home-filter="fashion" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="fashion" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-shirt text-[10px]"></i><span>Moda</span>
                             </button>
-                            <button data-home-filter="finance" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="finance" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-chart-line text-[10px]"></i><span>Finanças</span>
                             </button>
-                            <button data-home-filter="videos" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="videos" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-play-circle text-[10px]"></i><span>Vídeos</span>
                             </button>
-                            <button data-home-filter="community" class="home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                            <button data-home-filter="community" class="home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
                                 <i class="fas fa-users text-[10px]"></i><span>Comunidade</span>
                                 <span id="community-posts-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">0</span>
                             </button>
@@ -1787,13 +1790,13 @@
                             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1">
                                 <i class="fas fa-layer-group text-[10px]"></i><span>Canal Tech:</span>
                             </span>
-                            <button type="button" data-tech-sub="all" class="tech-sub-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition inline-flex items-center gap-1">
+                            <button type="button" data-tech-sub="all" class="tech-sub-btn px-3 py-1 rounded-full text-[11px] font-bold accent-bg text-white transition inline-flex items-center gap-1">
                                 <i class="fas fa-globe text-[10px]"></i><span>Tudo em Tecnologia</span>
                             </button>
-                            <button type="button" data-tech-sub="devto" class="tech-sub-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                            <button type="button" data-tech-sub="devto" class="tech-sub-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                 <i class="fas fa-code text-[10px] text-indigo-500"></i><span>DEV.to, Cloud & PT-BR</span>
                             </button>
-                            <button type="button" data-tech-sub="arxiv" class="tech-sub-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                            <button type="button" data-tech-sub="arxiv" class="tech-sub-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                 <i class="fas fa-atom text-[10px] text-cyan-500"></i><span>Pesquisas em IA & Ciência (arXiv)</span>
                             </button>
                         </div>
@@ -1803,19 +1806,19 @@
                                 <i class="fas fa-sort-amount-down text-[10px]"></i><span>Organizar por</span>
                             </span>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <button type="button" data-home-sort="recent" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <button type="button" data-home-sort="recent" class="home-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                     <i class="fas fa-clock text-[10px]"></i><span>Mais recentes</span>
                                 </button>
-                                <button type="button" data-home-sort="relevant" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold accent-bg text-white transition inline-flex items-center gap-1">
+                                <button type="button" data-home-sort="relevant" class="home-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold accent-bg text-white transition inline-flex items-center gap-1">
                                     <i class="fas fa-fire text-[10px]"></i><span>Mais relevantes</span>
                                 </button>
-                                <button type="button" data-home-sort="liked" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <button type="button" data-home-sort="liked" class="home-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                     <i class="fas fa-fire text-[10px]"></i><span>🔥 Mais quentes</span>
                                 </button>
-                                <button type="button" data-home-sort="commented" class="home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                <button type="button" data-home-sort="commented" class="home-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
                                     <i class="fas fa-comments text-[10px]"></i><span>Mais comentados</span>
                                 </button>
-                                <button id="feed-menu-autorefresh-btn" type="button" role="switch" aria-checked="true" title="Ativar ou desativar a rolagem automática do feed" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition inline-flex items-center gap-1.5">
+                                <button id="feed-menu-autorefresh-btn" type="button" role="switch" aria-checked="true" title="Ativar ou desativar a rolagem automática do feed" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:brightness-95 transition inline-flex items-center gap-1.5">
                                     <i id="feed-menu-autorefresh-icon" class="fas fa-pause-circle text-[10px]"></i>
                                     <span id="feed-menu-autorefresh-label">Rolagem auto: Ativa</span>
                                 </button>
@@ -1824,7 +1827,7 @@
 
                         <div id="quick-composer-box" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
                             <img id="composer-avatar" src="https://placehold.co/64x64/007AFF/FFFFFF?text=V" alt="Você" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover shrink-0">
-                            <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition flex items-center justify-between gap-2">
+                            <button id="quick-composer-trigger" type="button" class="flex-1 text-left px-4 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 text-sm text-slate-500 dark:text-slate-400 transition flex items-center justify-between gap-2">
                                 <span id="quick-composer-label" class="truncate">Entre com o Google para publicar no feed...</span>
                                 <i id="quick-composer-lock" class="fas fa-lock text-xs text-amber-500 shrink-0"></i>
                             </button>
@@ -1961,7 +1964,7 @@
                 </div>
 
                 <!-- Lista de Cards do Feed -->
-                <div id="feed-list" class="flex flex-col -mx-4 sm:mx-0"></div>
+                <div id="feed-list" class="flex flex-col gap-3.5 sm:gap-5"></div>
 
                 <!-- Loading / Carregar Mais -->
                 <div id="feed-loader" class="hidden py-8 text-center">
@@ -1972,7 +1975,7 @@
                 </div>
 
                 <div id="load-more-wrap" class="text-center pt-2 hidden">
-                    <button id="load-more-btn" type="button" class="px-6 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-xs font-bold shadow-sm transition">
+                    <button id="load-more-btn" type="button" class="px-6 py-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-xs font-bold shadow-sm transition">
                         Carregar mais conteúdos
                     </button>
                 </div>
@@ -4972,6 +4975,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                             <div class="flex flex-wrap gap-1.5" id="radio-genre-pills">
                                 <button type="button" data-radio-tag="" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-bold accent-bg text-white transition">Top Estações</button>
+                                <button type="button" data-radio-tag="__favs__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 border border-amber-500/30 transition inline-flex items-center gap-1"><i class="fas fa-star text-[10px]"></i><span>Favoritas</span><span id="radio-favs-pill-count" class="px-1.5 py-0.2 rounded-full text-[9px] bg-amber-500/20 font-bold">0</span></button>
                                 <button type="button" data-radio-tag="__somafm__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-satellite-dish text-[10px]"></i><span>Rádios Tech &amp; Foco (SomaFM)</span></button>
                                 <button type="button" data-radio-tag="__local__" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-map-marker-alt text-[10px]"></i><span>Rádios Locais</span></button>
                                 <button type="button" data-radio-tag="gospel" class="radio-genre-btn px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1"><i class="fas fa-dove text-[10px]"></i><span>Rádios Gospel</span></button>
@@ -5015,6 +5019,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     </button>
                                 </div>
                             </div>
+
+                            <div id="radio-favs-menu" class="hidden p-3 rounded-2xl bg-amber-500/5 border border-amber-500/25 space-y-2"></div>
 
                             <div id="radio-explorer-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
                         </div>
@@ -5887,8 +5893,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             FM
                         </span>
                         <div class="winamp-ridges"></div>
-                        <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-emerald-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
-                            <i id="deck-fullscreen-icon" class="fas fa-expand text-[9px]"></i>
+                        <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="px-3 h-8 rounded-xl accent-bg text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm hover:brightness-110 transition shrink-0">
+                            <i id="deck-fullscreen-icon" class="fas fa-expand text-[11px]"></i><span id="deck-fullscreen-label">Central</span>
                         </button>
                         <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
                             <i class="fas fa-times text-[9px]"></i>
@@ -6333,7 +6339,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         <div class="relative flex-1">
                             <i class="fas fa-search text-xs opacity-55 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             <input id="cockpit-search-input" type="search" placeholder="Buscar músicas (YouTube/Audius/iTunes), rádios FM ou canais de TV..."
-                                   class="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-2xl bg-slate-500/12 border border-slate-500/25 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                   class="w-full pl-9 pr-3 py-2.5 min-h-[44px] rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         </div>
                         <button type="submit" class="px-4 py-2.5 min-h-[44px] rounded-2xl accent-bg text-white text-xs sm:text-sm font-bold shrink-0 hover:brightness-110 transition shadow-sm">
                             Buscar
@@ -6356,7 +6362,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <div class="relative flex-1">
                                 <i class="fas fa-search text-[11px] opacity-55 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                 <input id="nav-dest-input" type="text" placeholder="Para onde vamos? (Endereço, rua, local...)" autocomplete="off"
-                                       class="w-full pl-8 pr-3 py-2 min-h-[40px] rounded-xl bg-slate-500/12 border border-slate-500/25 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                       class="w-full pl-8 pr-3 py-2 min-h-[40px] rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <div id="nav-search-results" class="hidden absolute left-0 right-0 top-full mt-1 rounded-2xl cockpit-panel shadow-2xl overflow-hidden max-h-56 overflow-y-auto z-40"></div>
                             </div>
                             <button type="submit" class="px-3 py-2 min-h-[40px] rounded-xl accent-bg text-white text-xs font-bold shrink-0 hover:brightness-110 transition">Ir</button>
@@ -6371,8 +6377,12 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <button id="nav-voice-btn" type="button" title="Ativar / Silenciar avisos por voz" class="px-2.5 py-2 min-h-[40px] rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1 transition">
                                 <i class="fas fa-volume-up text-emerald-500"></i><span class="hidden sm:inline">Voz</span>
                             </button>
-                            <button id="nav-scan-osm-btn" type="button" title="Buscar radares, semáforos e lombadas na área (OSM Overpass)" class="px-2.5 py-2 min-h-[40px] rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1 transition">
-                                <i class="fas fa-camera text-rose-500"></i><span class="hidden md:inline">Radares OSM</span>
+                            <button id="nav-scan-osm-btn" type="button" title="Buscar radares, semáforos e lombadas automaticamente na área (8 km)" class="px-2.5 py-2 min-h-[40px] rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1 transition">
+                                <i class="fas fa-camera text-rose-500"></i><span class="hidden md:inline">Radares</span>
+                                <span id="nav-osm-count" class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[9px] font-mono">0</span>
+                            </button>
+                            <button id="nav-download-radars-btn" type="button" title="Baixar base offline de radares da sua região (.txt iGO/MapaRadar)" class="px-2.5 py-2 min-h-[40px] rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition">
+                                <i class="fas fa-download text-[11px]"></i><span class="hidden xl:inline">Baixar</span>
                             </button>
                             <label title="Importar base MapaRadar (.txt iGO / .gpx / .csv)" class="cursor-pointer px-2.5 py-2 min-h-[40px] rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-[11px] font-bold flex items-center gap-1 transition">
                                 <i class="fas fa-file-import text-amber-500"></i><span class="hidden xl:inline">MapaRadar</span>
@@ -6532,6 +6542,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
         <button data-tab="chat" class="mobile-nav-btn relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-semibold text-slate-500">
             <i class="fas fa-comments text-base"></i><span>Chat</span>
             <span data-chat-unread-badge class="hidden absolute top-0.5 right-1 px-1 py-0.2 rounded-full bg-rose-500 text-white text-[8px] font-extrabold leading-tight">0</span>
+        </button>
+        <button id="mobile-nav-cockpit-btn" type="button" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+            <i class="fas fa-car text-base"></i><span>Central</span>
         </button>
         <button id="mobile-nav-login-btn" type="button" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold accent-text">
             <i class="fab fa-google text-base"></i><span>Entrar</span>
@@ -11144,7 +11157,81 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 return geo;
             },
 
+            renderFavoriteRadiosMenu() {
+                const favs = (window.SocieteFav && typeof window.SocieteFav.list === 'function')
+                    ? window.SocieteFav.list('radios')
+                    : [];
+                const pillCount = document.getElementById('radio-favs-pill-count');
+                if (pillCount) pillCount.textContent = String(favs.length);
+                const box = document.getElementById('radio-favs-menu');
+                if (!box) return;
+                box.classList.remove('hidden');
+                if (!favs.length) {
+                    box.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0"><i class="fas fa-star text-[11px]"></i></span>
+                                <div class="min-w-0">
+                                    <div class="font-extrabold text-amber-600 dark:text-amber-400">Minhas Rádios Favoritas (0)</div>
+                                    <div class="text-[11px] text-slate-400 truncate">Toque na ⭐ em qualquer estação abaixo para fixá-la neste menu rápido.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                const cards = favs.map((f) => {
+                    const url = String(f.url || f.id || '').trim();
+                    const title = String(f.title || 'Rádio Favorita').trim();
+                    const artist = String(f.artist || 'Favorita');
+                    const cover = String(f.cover || '');
+                    const bitrate = Number(f.bitrate || 128);
+                    const codec = String(f.codec || 'MP3').toUpperCase();
+                    const tags = String(f.tags || 'Rádio Favorita');
+                    const starHtml = (window.SocieteFav && typeof window.SocieteFav.starBtnHtml === 'function')
+                        ? window.SocieteFav.starBtnHtml('radios', url, { url, title, artist, cover, isLive: true, bitrate, codec, tags })
+                        : '';
+                    return `
+                        <div class="p-2.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-amber-500/25 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img src="${escapeHtml(cover || buildAvatarUrl('FM', 'F59E0B'))}" alt="" onerror="this.src='https://placehold.co/64x64/F59E0B/FFFFFF?text=FM'" class="w-9 h-9 rounded-xl object-cover shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold truncate">${escapeHtml(title)}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(artist)} · ${escapeHtml(tags)}${bitrate ? ` · ${bitrate}k` : ''}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${starHtml}
+                                <button type="button" class="play-explorer-radio-btn w-8 h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center shrink-0 transition"
+                                    title="Tocar ${escapeHtml(title)}"
+                                    data-url="${escapeHtml(url)}"
+                                    data-title="${escapeHtml(title)}"
+                                    data-artist="${escapeHtml(artist)}"
+                                    data-cover="${escapeHtml(cover)}"
+                                    data-bitrate="${escapeHtml(String(bitrate))}"
+                                    data-codec="${escapeHtml(codec)}"
+                                    data-tags="${escapeHtml(tags)}"
+                                    data-is-live="true">
+                                    <i class="fas fa-play text-[10px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                            <i class="fas fa-star"></i>
+                            <span>Minhas Rádios Favoritas (${favs.length})</span>
+                        </span>
+                        <button id="radio-favs-filter-btn" type="button" class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-500/25 transition">Filtrar abaixo</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[220px] overflow-y-auto pr-1">${cards}</div>
+                `;
+            },
+
             async searchRadios() {
+                this.renderFavoriteRadiosMenu();
                 const searchSeq = (this._radioSearchSeq = (this._radioSearchSeq || 0) + 1);
                 const grid = document.getElementById('radio-explorer-results');
                 if (!grid) return;
@@ -11168,7 +11255,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         });
                     };
 
-                    if (AppState.radioTag === '__somafm__') {
+                    if (AppState.radioTag === '__favs__') {
+                        const favRadios = (window.SocieteFav && typeof window.SocieteFav.list === 'function')
+                            ? window.SocieteFav.list('radios')
+                            : [];
+                        const qFilter = (AppState.radioQuery || '').trim().toLowerCase();
+                        stations = favRadios
+                            .filter(f => !qFilter || `${f.title || ''} ${f.artist || ''} ${f.tags || ''}`.toLowerCase().includes(qFilter))
+                            .map(f => ({
+                                url_resolved: f.url || f.id,
+                                name: f.title || 'Rádio Favorita',
+                                state: f.artist || 'Favorita',
+                                country: 'Minhas Favoritas',
+                                countrycode: '★',
+                                favicon: f.cover || '',
+                                bitrate: f.bitrate || 128,
+                                codec: f.codec || 'MP3',
+                                tags: f.tags || 'Rádio Favorita'
+                            }));
+                    } else if (AppState.radioTag === '__somafm__') {
                         const statusEl = document.getElementById('radio-local-detected');
                         const somaData = await fetchJsonWithTimeout('https://somafm.com/channels.json', 9000);
                         const priorityOrder = ['defcon', 'groovesalad', 'dronezone', 'synthwave', 'spacestation', 'lush', 'secretagent', 'deepspaceone', 'gsclassic', 'vaporwaves', 'cliqhop', 'indiepop'];
@@ -11322,7 +11427,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                     if (searchSeq !== this._radioSearchSeq) return;
                     if (!stations.length) {
-                        grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Nenhuma estação encontrada com esse filtro.</div>`;
+                        const emptyMsg = AppState.radioTag === '__favs__'
+                            ? 'Nenhuma rádio favorita encontrada. Clique na ⭐ ao lado de qualquer estação para salvá-la no seu menu.'
+                            : 'Nenhuma estação encontrada com esse filtro.';
+                        grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">${emptyMsg}</div>`;
                         return;
                     }
 
@@ -12571,7 +12679,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             let mediaHtml = '';
             if (post.mediaType === 'image' && safeMediaUrl) {
                 mediaHtml = `
-                    <div class="mt-3 sm:rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-y sm:border border-slate-100 dark:border-slate-800">
+                    <div class="mt-3 rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-100 dark:border-slate-800">
                         <img src="${escapeHtml(safeMediaUrl)}" alt="${escapeHtml(displayTitle)}" loading="lazy"
                              onerror="this.parentElement.style.display='none'"
                              class="w-full max-h-[540px] sm:max-h-[440px] object-cover">
@@ -12579,7 +12687,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 `;
             } else if (post.mediaType === 'video' && safeMediaUrl) {
                 mediaHtml = `
-                    <div class="mt-3 sm:rounded-2xl overflow-hidden bg-black aspect-video relative">
+                    <div class="mt-3 rounded-2xl overflow-hidden bg-black aspect-video relative">
                         <video autoplay muted loop playsinline controls preload="metadata" poster="${escapeHtml(safePosterUrl)}" class="feed-autoplay-video w-full h-full object-contain">
                             <source src="${escapeHtml(safeMediaUrl)}" type="video/mp4">
                         </video>
@@ -12591,7 +12699,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             } else if (post.mediaType === 'embed' && safeEmbedUrl) {
                 const mutedUrl = FeedVideoAutoplay.ensureMutedEmbedUrl(safeEmbedUrl);
                 mediaHtml = `
-                    <div class="mt-3 sm:rounded-2xl overflow-hidden bg-slate-900 aspect-video relative group cursor-pointer embed-facade"
+                    <div class="mt-3 rounded-2xl overflow-hidden bg-slate-900 aspect-video relative group cursor-pointer embed-facade"
                          data-autoplay-embed="true"
                          data-embed-url="${escapeHtml(mutedUrl)}">
                         <img src="${escapeHtml(safePosterUrl || 'https://placehold.co/800x450/0f172a/94a3b8?text=Societe+Player')}"
@@ -12615,16 +12723,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const aMeta = post.audioMeta || {};
                 const isLiveAudio = aMeta.isLive !== undefined ? aMeta.isLive : String(post.id || '').startsWith('radio_');
                 mediaHtml = `
-                    <div class="mt-3 mx-3.5 sm:mx-0 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-3.5">
+                    <div class="mt-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center gap-3.5">
                         <img src="${escapeHtml(safePosterUrl || buildAvatarUrl('♪', 'DB2777'))}" alt="Capa"
                              onerror="this.src='https://placehold.co/80x80/DB2777/FFFFFF?text=♪'"
-                             class="w-14 h-14 rounded-xl object-cover shrink-0 shadow-sm">
+                             class="w-14 h-14 rounded-2xl object-cover shrink-0 shadow-sm">
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold truncate">${escapeHtml(displayTitle)}</div>
                             <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(post.author)}</div>
                         </div>
                         <button type="button"
-                                class="play-audio-btn px-4 py-2 rounded-xl accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shrink-0"
+                                class="play-audio-btn px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 transition shrink-0"
                                 data-audio-url="${escapeHtml(safeAudioUrl)}"
                                 data-audio-title="${escapeHtml(displayTitle)}"
                                 data-audio-artist="${escapeHtml(post.author)}"
@@ -12649,9 +12757,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const originBadge = isCloud ? 'Nuvem Société' : (att.uploadedToAppFolder ? 'Pasta Société Uploads' : 'Google Drive');
                 const providerIcon = isCloud ? 'fas fa-cloud text-sky-500' : 'fab fa-google-drive text-emerald-500';
                 attachmentHtml = `
-                    <div class="mt-3 mx-3.5 sm:mx-0 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                    <div class="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0">
+                            <div class="w-10 h-10 rounded-full bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700 flex items-center justify-center shrink-0">
                                 <i class="fas ${escapeHtml(iconCls)} text-base"></i>
                             </div>
                             <div class="min-w-0">
@@ -12663,7 +12771,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             </div>
                         </div>
                         <a href="${escapeHtml(safeAttUrl)}" target="_blank" rel="noopener noreferrer"
-                           class="px-3 py-1.5 rounded-xl accent-bg text-white text-[11px] font-bold hover:brightness-110 transition shrink-0 flex items-center gap-1.5">
+                           class="px-3.5 py-1.5 rounded-full accent-bg text-white text-[11px] font-bold hover:brightness-110 transition shrink-0 flex items-center gap-1.5">
                             <span>Abrir</span><i class="fas fa-external-link-alt text-[9px]"></i>
                         </a>
                     </div>
@@ -12680,25 +12788,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const commentInputArea = canComment
                 ? `
                     <form class="comment-form flex gap-2" data-id="${escapeHtml(post.id)}">
-                        <input type="text" required maxlength="240" placeholder="Escreva um comentário como ${escapeHtml(AppState.username)}..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
-                        <button type="submit" class="px-3 py-1.5 rounded-xl accent-bg text-white text-xs font-semibold">Enviar</button>
+                        <input type="text" required maxlength="240" placeholder="Escreva um comentário como ${escapeHtml(AppState.username)}..." class="flex-1 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none accent-ring">
+                        <button type="submit" class="px-3.5 py-1.5 rounded-full accent-bg text-white text-xs font-semibold">Enviar</button>
                     </form>
                 `
                 : `
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs">
                         <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2">
                             <i class="fas fa-lock text-amber-500"></i>
                             <span>Faça login com sua conta Google para comentar.</span>
                         </span>
-                        <button type="button" class="require-login-btn px-3 py-1 rounded-lg accent-bg text-white text-[11px] font-semibold hover:brightness-110 transition">
+                        <button type="button" class="require-login-btn px-3.5 py-1.5 rounded-full accent-bg text-white text-[11px] font-semibold hover:brightness-110 transition">
                             Entrar com Google
                         </button>
                     </div>
                 `;
 
             return `
-                <article class="mb-2.5 sm:mb-5 bg-white dark:bg-slate-900 border-y sm:border border-slate-200/80 dark:border-slate-800 rounded-none sm:rounded-3xl pt-3.5 pb-2.5 sm:p-5 shadow-sm min-w-0 overflow-hidden ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
-                    <div class="px-3.5 sm:px-0 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+                <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm min-w-0 overflow-hidden ${isFresh ? 'new-post-highlight' : ''} ${animateFade ? 'fade-in' : ''}" data-post-id="${escapeHtml(post.id)}" data-render-sig="${escapeHtml(renderSig)}">
+                    <div class="flex items-center justify-between gap-2 sm:gap-3 min-w-0">
                         ${post.category === 'community' ? `
                         <button type="button" class="profile-trigger flex items-center gap-2.5 sm:gap-3 min-w-0 text-left hover:opacity-85 transition cursor-pointer"
                                 data-profile-sub="${escapeHtml(post.authorSub || '')}"
@@ -12728,22 +12836,22 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             </div>
                         </div>`}
                         <div class="flex items-center gap-1.5 shrink-0 max-w-[52%] sm:max-w-none">
-                            ${isFresh ? '<span class="fresh-badge px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shrink-0">Novo</span>' : ''}
+                            ${isFresh ? '<span class="fresh-badge px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shrink-0">Novo</span>' : ''}
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold truncate max-w-[135px] sm:max-w-[220px] ${post.badgeClass || 'bg-slate-100 text-slate-600'}">
                                 ${escapeHtml(post.source)}
                             </span>
                             ${owner ? `
-                                <button type="button" class="edit-post-btn w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Editar publicação">
+                                <button type="button" class="edit-post-btn w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Editar publicação">
                                     <i class="fas fa-pen text-[10px]"></i>
                                 </button>
-                                <button type="button" class="delete-post-btn w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Excluir publicação">
+                                <button type="button" class="delete-post-btn w-7 h-7 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center transition shrink-0" data-id="${escapeHtml(post.id)}" title="Excluir publicação">
                                     <i class="fas fa-trash text-[10px]"></i>
                                 </button>
                             ` : ''}
                         </div>
                     </div>
 
-                    <div class="mt-3 px-3.5 sm:px-0 space-y-1.5 min-w-0">
+                    <div class="mt-3 space-y-1.5 min-w-0">
                         ${displayTitle ? `<h2 class="font-bold text-base leading-snug break-words [overflow-wrap:anywhere]">${escapeHtml(displayTitle)}</h2>` : ''}
                         ${displayBody ? `<p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words [overflow-wrap:anywhere]">${escapeHtml(displayBody)}</p>` : ''}
                         <div class="pt-1 flex items-center gap-2">
@@ -12757,32 +12865,32 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     ${mediaHtml}
                     ${attachmentHtml}
 
-                    <div class="mt-3 sm:mt-4 px-3.5 sm:px-0 pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        <div class="flex items-center gap-1 sm:gap-2">
+                    <div class="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        <div class="flex items-center gap-0.5 sm:gap-2">
                             ${window.SocieteFav ? window.SocieteFav.tempPillHtml(post) : ''}
-                            <button type="button" class="comment-toggle-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="comment-toggle-btn flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition" data-id="${escapeHtml(post.id)}">
                                 <i class="far fa-comment"></i><span>${comments.length}</span>
                             </button>
-                            <button type="button" class="save-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
+                            <button type="button" class="save-btn w-7 h-7 sm:w-auto sm:h-auto flex items-center justify-center sm:gap-1.5 sm:px-3 sm:py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition ${isSaved ? 'text-amber-500' : ''}" data-id="${escapeHtml(post.id)}">
                                 <i class="${isSaved ? 'fas' : 'far'} fa-star"></i><span class="hidden sm:inline">${isSaved ? 'Favorito' : 'Favoritar'}</span>
                             </button>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" data-ai-summarize-post class="px-2.5 py-1.5 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 transition flex items-center gap-1" title="Resumir com IA Local">
-                                <i class="fas fa-sparkles text-[10px]"></i><span class="hidden sm:inline">Resumir</span>
+                        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                            <button type="button" data-ai-summarize-post class="w-7 h-7 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 transition flex items-center justify-center gap-1.5" title="Resumir com IA Local">
+                                <i class="fas fa-wand-magic-sparkles text-[10px]"></i><span class="hidden sm:inline">Resumir</span>
                             </button>
                             ${safeLink && safeLink !== '#' ? `
-                                <button type="button" class="copy-link-btn px-2.5 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Copiar link" data-link="${escapeHtml(safeLink)}">
+                                <button type="button" class="copy-link-btn w-7 h-7 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center" title="Copiar link" data-link="${escapeHtml(safeLink)}">
                                     <i class="fas fa-share-alt"></i>
                                 </button>
-                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
+                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1">
                                     <span>Abrir</span><i class="fas fa-external-link-alt text-[10px]"></i>
                                 </a>
                             ` : ''}
                         </div>
                     </div>
 
-                    <div class="comments-box hidden mt-3 px-3.5 sm:px-0 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5" id="comments-${escapeHtml(post.id)}">
+                    <div class="comments-box hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5" id="comments-${escapeHtml(post.id)}">
                         <div class="space-y-1.5 comments-list">${commentsHtml}</div>
                         ${commentInputArea}
                     </div>
@@ -13579,6 +13687,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 return (this.useDspAudio && globalAudioDsp) ? globalAudioDsp : globalAudio;
             },
 
+            isMediaPlaying() {
+                if (AppState.mediaDeckMode === 'tv') {
+                    if (this.activeTvEngine === 'youtube-iframe' || this.activeAudioEngine === 'youtube-iframe') {
+                        const st = this.ytPlayer?.getPlayerState?.();
+                        return st === 1 || st === 3;
+                    }
+                    const tvEl = document.getElementById('deck-tv-video');
+                    if (tvEl && !tvEl.paused && !tvEl.ended) return true;
+                }
+                if (this.activeAudioEngine === 'youtube-iframe') {
+                    const st = this.ytPlayer?.getPlayerState?.();
+                    return st === 1 || st === 3;
+                }
+                if ([globalAudio, globalAudioDsp].some(el => el && !el.paused && !el.ended && (el.currentSrc || el.src || el.readyState > 0))) {
+                    return true;
+                }
+                return Boolean(!this._userPausedIntent && document.getElementById('deck-play-btn')?.classList.contains('winamp-btn-active'));
+            },
+
             formatClock(totalSec) {
                 const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
                 const mm = String(Math.floor(sec / 60) % 100).padStart(2, '0');
@@ -13767,6 +13894,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     }
                     led?.classList.remove('status-dot-pulse');
                 }
+                try { window.CockpitCoolwalk?.syncMediaCard?.(); } catch (_) {}
             },
 
             setRdsText(text, isTrackDetected = false) {
@@ -15232,14 +15360,18 @@ Escreva **Markdown** com preview instantâneo e seguro.
             pauseRadio() {
                 if (AppState.mediaDeckMode !== 'radio') return;
                 this._userPausedIntent = true;
+                this._radioPlayToken++;
                 window.PlayerResilience?.clearAudioTimers?.();
+                this.stopClock();
+                this.stopVisualizer();
                 if (this.activeAudioEngine === 'youtube-iframe' && this.ytPlayer && typeof this.ytPlayer.pauseVideo === 'function') {
                     try { this.ytPlayer.pauseVideo(); } catch (_) {}
                     this.updateTransportButtons('paused');
                     return;
                 }
-                const el = this.getActiveAudioEl();
-                el?.pause();
+                [globalAudio, globalAudioDsp].forEach(el => {
+                    try { el?.pause(); } catch (_) {}
+                });
                 this.updateTransportButtons('paused');
             },
 
@@ -16358,10 +16490,9 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 });
 
                 if (!q) {
-                    // Estado inicial rápido: mostra sugestões da fila atual + rádios + TVs
-                    const mus = (AppState.musicQueue || []).slice(0, 6);
-                    const rad = (AppState.radioPlaylist || []).slice(0, 6);
-                    const tvs = ((AppState.tvChannels && AppState.tvChannels.length) ? AppState.tvChannels : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : [])).slice(0, 6);
+                    const mus = (AppState.musicQueue || []).slice(0, 18);
+                    const rad = (AppState.radioPlaylist || []).slice(0, 18);
+                    const tvs = ((AppState.tvChannels && AppState.tvChannels.length) ? AppState.tvChannels : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : [])).slice(0, 18);
                     this._cockpitSearchMusic = mus;
                     this._cockpitSearchRadios = rad;
                     this._cockpitSearchTvs = tvs;
@@ -16374,37 +16505,43 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const ql = q.toLowerCase();
                 const allTvs = (AppState.tvChannels && AppState.tvChannels.length) ? AppState.tvChannels : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : []);
                 const tvsMatch = (scope === 'all' || scope === 'tv')
-                    ? allTvs.filter(ch => `${ch.name || ''} ${ch.category || ''}`.toLowerCase().includes(ql)).slice(0, 12)
+                    ? allTvs.filter(ch => `${ch.name || ''} ${ch.category || ''}`.toLowerCase().includes(ql)).slice(0, 24)
                     : [];
 
                 const musicPromise = (scope === 'all' || scope === 'music')
                     ? (async () => {
                         let list = [];
                         try {
-                            const data = await fetchJsonWithTimeout(`/api/music?action=search&q=${encodeURIComponent(q)}&source=all`, 8500);
+                            const data = await fetchJsonWithTimeout(`/api/music?action=search&q=${encodeURIComponent(q)}&source=all`, 9500);
                             if (data?.ok && Array.isArray(data.tracks)) list = data.tracks;
                         } catch {}
-                        if (!list.length) {
+                        if (list.length < 18) {
                             try {
-                                const it = await fetchJsonWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=8`, 6500);
-                                list = (it?.results || []).filter(t => t.previewUrl).map(t => ({
+                                const it = await fetchJsonWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=20`, 6500);
+                                const extra = (it?.results || []).filter(t => t.previewUrl).map(t => ({
                                     id: `itunes_${t.trackId}`,
                                     title: t.trackName,
                                     artist: t.artistName,
+                                    album: t.collectionName || 'Single',
                                     durationSec: 30,
-                                    durationText: '0:30',
+                                    durationText: '0:30 (Prévia)',
                                     cover: (t.artworkUrl100 || '').replace('100x100', '400x400'),
                                     url: t.previewUrl,
                                     source: 'itunes',
-                                    sourceLabel: 'iTunes',
+                                    sourceLabel: 'iTunes Prévia',
                                     playableType: 'audio',
                                     isLive: false,
                                     bitrate: 256,
                                     codec: 'AAC'
                                 }));
+                                const seen = new Set(list.map(t => `${(t.title || '').toLowerCase()}|${(t.artist || '').toLowerCase()}`));
+                                for (const t of extra) {
+                                    const k = `${(t.title || '').toLowerCase()}|${(t.artist || '').toLowerCase()}`;
+                                    if (!seen.has(k)) { seen.add(k); list.push(t); }
+                                }
                             } catch {}
                         }
-                        return list.slice(0, 12);
+                        return list.slice(0, 36);
                     })()
                     : Promise.resolve([]);
 
@@ -16412,11 +16549,23 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     ? (async () => {
                         let list = [];
                         try {
-                            const ep = `/json/stations/search?name=${encodeURIComponent(q)}&limit=12&hidebroken=true&order=clickcount&reverse=true`;
-                            const res = await fetchJsonWithTimeout(`/api/radio-browser?endpoint=${encodeURIComponent(ep)}`, 7500);
+                            const ep = `/json/stations/search?name=${encodeURIComponent(q)}&limit=28&hidebroken=true&order=clickcount&reverse=true`;
+                            let res = await ContentProviders.fetchRadioBrowserJson(ep, 7500);
+                            if (Array.isArray(res) && res.length < 8) {
+                                try {
+                                    const byTag = await ContentProviders.fetchRadioBrowserJson(`/json/stations/bytag/${encodeURIComponent(ql)}?limit=20&hidebroken=true&order=clickcount&reverse=true`, 6000);
+                                    if (Array.isArray(byTag)) res = [...res, ...byTag];
+                                } catch {}
+                            }
                             if (Array.isArray(res)) {
-                                list = res.filter(s => s.url_resolved || s.url).map(s => ({
-                                    title: s.name,
+                                const seenUrls = new Set();
+                                list = res.filter(s => {
+                                    const u = s?.url_resolved || s?.url;
+                                    if (!u || seenUrls.has(u)) return false;
+                                    seenUrls.add(u);
+                                    return true;
+                                }).map(s => ({
+                                    title: String(s.name || 'Rádio').trim(),
                                     artist: [s.countrycode, s.tags?.split(',')[0]].filter(Boolean).join(' · ') || 'Rádio Ao Vivo',
                                     url: s.url_resolved || s.url,
                                     cover: s.favicon || '',
@@ -16426,10 +16575,14 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                 }));
                             }
                         } catch {}
-                        if (!list.length) {
-                            list = (AppState.radioPlaylist || []).filter(st => `${st.title || ''} ${st.artist || ''} ${st.tags || ''}`.toLowerCase().includes(ql)).slice(0, 8);
+                        if (list.length < 6) {
+                            const local = (AppState.radioPlaylist || []).filter(st => `${st.title || ''} ${st.artist || ''} ${st.tags || ''}`.toLowerCase().includes(ql));
+                            const seenUrls = new Set(list.map(x => x.url));
+                            for (const st of local) {
+                                if (st.url && !seenUrls.has(st.url)) { seenUrls.add(st.url); list.push(st); }
+                            }
                         }
-                        return list.slice(0, 10);
+                        return list.slice(0, 28);
                     })()
                     : Promise.resolve([]);
 
@@ -16444,36 +16597,44 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const cards = [];
                 if (scope === 'all' || scope === 'music') {
                     (this._cockpitSearchMusic || []).forEach((tr, i) => {
+                        const favBtn = window.SocieteFav ? window.SocieteFav.starBtnHtml('tracks', String(tr.id || tr.url), tr) : '';
                         cards.push(`
-                            <button type="button" data-cs-music="${i}" class="p-3 rounded-2xl min-h-[58px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 text-left transition flex items-center gap-2.5">
-                                ${tr.cover ? `<img src="${escapeHtml(tr.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-900">` : `<span class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0"><i class="fas fa-music"></i></span>`}
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-xs font-extrabold truncate">${escapeHtml(tr.title)}</span>
-                                    <span class="block text-[10px] opacity-75 truncate">${escapeHtml(tr.artist || 'Música')} · ${escapeHtml(tr.sourceLabel || tr.durationText || 'Áudio')}</span>
-                                </span>
-                                <i class="fas fa-play text-[10px] accent-text shrink-0"></i>
-                            </button>
+                            <div class="p-2.5 rounded-2xl min-h-[60px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 transition flex items-center gap-2">
+                                <button type="button" data-cs-music="${i}" class="flex-1 min-w-0 text-left flex items-center gap-2.5">
+                                    ${tr.cover ? `<img src="${escapeHtml(tr.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-900">` : `<span class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-500 flex items-center justify-center shrink-0"><i class="fas fa-music"></i></span>`}
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-xs font-extrabold truncate">${escapeHtml(tr.title)}</span>
+                                        <span class="block text-[10px] opacity-75 truncate">${escapeHtml(tr.artist || 'Música')} · ${escapeHtml(tr.sourceLabel || 'Áudio')}${tr.durationText ? ' · ' + escapeHtml(tr.durationText) : ''}</span>
+                                    </span>
+                                    <i class="fas fa-play text-[10px] accent-text shrink-0"></i>
+                                </button>
+                                ${favBtn}
+                            </div>
                         `);
                     });
                 }
                 if (scope === 'all' || scope === 'radio') {
                     (this._cockpitSearchRadios || []).forEach((st, i) => {
+                        const favBtn = window.SocieteFav ? window.SocieteFav.starBtnHtml('radios', String(st.url), st) : '';
                         cards.push(`
-                            <button type="button" data-cs-radio="${i}" class="p-3 rounded-2xl min-h-[58px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 text-left transition flex items-center gap-2.5">
-                                <span class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-500 flex items-center justify-center shrink-0"><i class="fas fa-broadcast-tower"></i></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-xs font-extrabold truncate">${escapeHtml(st.title)}</span>
-                                    <span class="block text-[10px] opacity-75 truncate">Rádio · ${escapeHtml(st.artist || 'Ao vivo')}</span>
-                                </span>
-                                <i class="fas fa-play text-[10px] text-pink-500 shrink-0"></i>
-                            </button>
+                            <div class="p-2.5 rounded-2xl min-h-[60px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 transition flex items-center gap-2">
+                                <button type="button" data-cs-radio="${i}" class="flex-1 min-w-0 text-left flex items-center gap-2.5">
+                                    ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-900">` : `<span class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-500 flex items-center justify-center shrink-0"><i class="fas fa-broadcast-tower"></i></span>`}
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-xs font-extrabold truncate">${escapeHtml(st.title)}</span>
+                                        <span class="block text-[10px] opacity-75 truncate">Rádio · ${escapeHtml(st.artist || 'Ao vivo')}${st.bitrate ? ' · ' + st.bitrate + 'k' : ''}</span>
+                                    </span>
+                                    <i class="fas fa-play text-[10px] text-pink-500 shrink-0"></i>
+                                </button>
+                                ${favBtn}
+                            </div>
                         `);
                     });
                 }
                 if (scope === 'all' || scope === 'tv') {
                     (this._cockpitSearchTvs || []).forEach((ch, i) => {
                         cards.push(`
-                            <button type="button" data-cs-tv="${i}" class="p-3 rounded-2xl min-h-[58px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 text-left transition flex items-center gap-2.5">
+                            <button type="button" data-cs-tv="${i}" class="p-3 rounded-2xl min-h-[60px] border border-slate-500/20 bg-slate-500/10 hover:bg-slate-500/20 text-left transition flex items-center gap-2.5">
                                 <span class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0"><i class="fas fa-tv"></i></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-xs font-extrabold truncate">${escapeHtml(ch.name)}</span>
@@ -16492,11 +16653,42 @@ Escreva **Markdown** com preview instantâneo e seguro.
             renderCockpitQuickChannels() {
                 const grid = document.getElementById('cockpit-quick-channels-grid');
                 if (!grid) return;
+                const favRadios = (window.SocieteFav && typeof window.SocieteFav.list === 'function') ? window.SocieteFav.list('radios').slice(0, 6) : [];
+                const favTracks = (window.SocieteFav && typeof window.SocieteFav.list === 'function') ? window.SocieteFav.list('tracks').slice(0, 6) : [];
                 const radios = (AppState.radioPlaylist || []).slice(0, 6);
                 const tvs = ((AppState.tvChannels && AppState.tvChannels.length) ? AppState.tvChannels : (typeof FEATURED_CHANNELS !== 'undefined' ? FEATURED_CHANNELS : [])).slice(0, 6);
                 const musics = (AppState.musicQueue || []).slice(0, 6);
 
                 const chunks = [];
+                if (favRadios.length || favTracks.length) {
+                    chunks.push(`<div class="col-span-full flex items-center justify-between pt-0.5"><span class="text-[10px] font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5"><i class="fas fa-star"></i><span>Meus Favoritos (${favRadios.length + favTracks.length})</span></span></div>`);
+                    favRadios.forEach((st) => {
+                        const key = String(st.id || st.url || '');
+                        const active = AppState.mediaDeckMode === 'radio' && AppState.currentAudioTrack?.url === st.url;
+                        chunks.push(`
+                            <button type="button" data-fav-play-saved="radios" data-key="${escapeHtml(key)}" class="p-3 rounded-2xl min-h-[58px] border text-left transition flex items-center gap-2.5 ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30'}">
+                                <span class="w-9 h-9 rounded-xl ${active ? 'bg-white/20' : 'bg-amber-500/20 text-amber-400'} flex items-center justify-center shrink-0"><i class="fas fa-star text-sm"></i></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-extrabold truncate">${escapeHtml(st.title || 'Rádio Favorita')}</span>
+                                    <span class="block text-[10px] opacity-75 truncate">★ Rádio · ${escapeHtml(st.artist || 'Ao vivo')}</span>
+                                </span>
+                            </button>
+                        `);
+                    });
+                    favTracks.forEach((tr) => {
+                        const key = String(tr.id || tr.url || '');
+                        const active = AppState.mediaDeckMode === 'radio' && (AppState.currentAudioTrack?.id === tr.id || AppState.currentAudioTrack?.url === tr.url);
+                        chunks.push(`
+                            <button type="button" data-fav-play-saved="tracks" data-key="${escapeHtml(key)}" class="p-3 rounded-2xl min-h-[58px] border text-left transition flex items-center gap-2.5 ${active ? 'accent-bg text-white border-transparent shadow-md' : 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30'}">
+                                <span class="w-9 h-9 rounded-xl ${active ? 'bg-white/20' : 'bg-amber-500/20 text-amber-400'} flex items-center justify-center shrink-0"><i class="fas fa-music text-sm"></i></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-extrabold truncate">${escapeHtml(tr.title || 'Música Favorita')}</span>
+                                    <span class="block text-[10px] opacity-75 truncate">★ Música · ${escapeHtml(tr.artist || 'Favorita')}</span>
+                                </span>
+                            </button>
+                        `);
+                    });
+                }
                 musics.forEach((tr, idx) => {
                     const active = AppState.mediaDeckMode === 'radio' && AppState.currentAudioTrack?.id === tr.id;
                     chunks.push(`
@@ -16639,6 +16831,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             },
 
             enterCockpit() {
+                if (!AppState.mediaDeckMode) this.openStandbyDock?.();
                 if (!AppState.mediaDeckMode) return;
                 const overlay = document.getElementById('media-cockpit-overlay');
                 const slot = document.getElementById('cockpit-player-slot');
@@ -16651,8 +16844,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 deck.classList.remove('hidden');
 
                 const fsIcon = document.getElementById('deck-fullscreen-icon');
+                const fsLbl = document.getElementById('deck-fullscreen-label');
                 const fsBtn = document.getElementById('deck-fullscreen-btn');
-                if (fsIcon) fsIcon.className = 'fas fa-compress text-[9px]';
+                if (fsIcon) fsIcon.className = 'fas fa-compress text-[10px]';
+                if (fsLbl) fsLbl.textContent = 'Sair';
                 if (fsBtn) fsBtn.title = 'Sair do modo tela cheia';
 
                 overlay.classList.remove('hidden');
@@ -16694,8 +16889,10 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     deck.classList.remove('in-cockpit');
                 }
                 const fsIcon = document.getElementById('deck-fullscreen-icon');
+                const fsLbl = document.getElementById('deck-fullscreen-label');
                 const fsBtn = document.getElementById('deck-fullscreen-btn');
-                if (fsIcon) fsIcon.className = 'fas fa-expand text-[9px]';
+                if (fsIcon) fsIcon.className = 'fas fa-expand text-[10px]';
+                if (fsLbl) fsLbl.textContent = 'Central';
                 if (fsBtn) fsBtn.title = 'Abrir Central Multimídia em Tela Cheia';
 
                 overlay?.classList.add('hidden');
@@ -17196,7 +17393,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 AppState.homeSubFilter = 'all';
             }
 
-            const makeCls = (isActive) => `home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+            const makeCls = (isActive) => `home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${
                 isActive ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`;
 
@@ -17287,7 +17484,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             AppState.homeSubFilter = filterKey;
             document.querySelectorAll('.home-filter-btn').forEach(b => {
                 const active = b.dataset.homeFilter === filterKey;
-                b.className = `home-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+                b.className = `home-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
             });
             updateFeedHeaderBadge();
             if (filterKey === 'community') {
@@ -17672,7 +17869,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
             const current = AppState.homeSortMode || 'relevant';
             document.querySelectorAll('.home-sort-btn').forEach(b => {
                 const active = b.dataset.homeSort === current;
-                b.className = `home-sort-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold transition inline-flex items-center gap-1 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+                b.className = `home-sort-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition inline-flex items-center gap-1 ${active ? 'accent-bg text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
             });
         }
 
@@ -18599,7 +18796,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     AppState.techSubFilter = btn.dataset.techSub || 'all';
                     document.querySelectorAll('.tech-sub-btn').forEach(b => {
                         const active = b === btn;
-                        b.className = `tech-sub-btn px-3 py-1 rounded-xl text-[11px] inline-flex items-center gap-1 transition ${active ? 'font-bold accent-bg text-white' : 'font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
+                        b.className = `tech-sub-btn px-3 py-1 rounded-full text-[11px] inline-flex items-center gap-1 transition ${active ? 'font-bold accent-bg text-white' : 'font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`;
                     });
                     renderFeed();
                     AutoTranslator.autoTranslateVisible(getCurrentFeedItems());
@@ -19061,12 +19258,16 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     document.querySelectorAll('.radio-genre-btn').forEach(b => {
                         const active = b === btn;
                         const hasIcon = Boolean(b.querySelector('i'));
-                        b.className = `radio-genre-btn px-3 py-1 rounded-xl text-[11px] ${hasIcon ? 'inline-flex items-center gap-1 ' : ''}${active ? 'font-bold accent-bg text-white' : 'font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'} transition`;
+                        const isFavBtn = b.dataset.radioTag === '__favs__';
+                        const inactiveCls = isFavBtn
+                            ? 'font-semibold bg-amber-500/15 text-amber-500 hover:bg-amber-500/25 border border-amber-500/30'
+                            : 'font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                        b.className = `radio-genre-btn px-3 py-1 rounded-xl text-[11px] ${hasIcon ? 'inline-flex items-center gap-1 ' : ''}${active ? 'font-bold accent-bg text-white' : inactiveCls} transition`;
                     });
                     MediaHub.searchRadios();
                 });
             });
-            document.getElementById('radio-explorer-results')?.addEventListener('click', e => {
+            const handleExplorerRadioPlay = (e) => {
                 const btn = e.target.closest('.play-explorer-radio-btn');
                 if (btn) {
                     playGlobalAudio(btn.dataset.url, btn.dataset.title, btn.dataset.artist, btn.dataset.cover, {
@@ -19075,8 +19276,25 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         tags: btn.dataset.tags || '',
                         isLive: btn.dataset.isLive !== 'false'
                     });
+                    return true;
+                }
+                return false;
+            };
+            document.getElementById('radio-explorer-results')?.addEventListener('click', handleExplorerRadioPlay);
+            document.getElementById('radio-favs-menu')?.addEventListener('click', (e) => {
+                if (handleExplorerRadioPlay(e)) return;
+                if (e.target.closest('#radio-favs-filter-btn')) {
+                    document.querySelector('.radio-genre-btn[data-radio-tag="__favs__"]')?.click();
                 }
             });
+            window.addEventListener('societe:favorites-changed', () => {
+                MediaHub.renderFavoriteRadiosMenu();
+                if (AppState.radioTag === '__favs__') MediaHub.searchRadios();
+                if (typeof MediaDeck !== 'undefined' && typeof MediaDeck.renderCockpitQuickChannels === 'function') {
+                    MediaDeck.renderCockpitQuickChannels();
+                }
+            });
+            setTimeout(() => { try { MediaHub.renderFavoriteRadiosMenu(); } catch (_) {} }, 120);
             document.getElementById('shuffle-onthisday-btn')?.addEventListener('click', () => {
                 AppState.onThisDayIndex++;
                 MediaHub.renderOnThisDayEvent();
@@ -19084,6 +19302,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
             // Reprodutor Clássico Lateral (RetroAmp FM & TV ao Vivo) & Modo Central Multimídia
             document.getElementById('deck-fullscreen-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
+            document.getElementById('desktop-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
+            document.getElementById('mobile-nav-cockpit-btn')?.addEventListener('click', () => MediaDeck.toggleCockpit());
             document.getElementById('deck-close-btn')?.addEventListener('click', () => MediaDeck.close());
             document.getElementById('cockpit-exit-btn')?.addEventListener('click', () => MediaDeck.exitCockpit());
             document.getElementById('cockpit-native-fs-btn')?.addEventListener('click', () => MediaDeck.toggleNativeFullscreen());
@@ -23535,8 +23755,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/apps-pack-kali.js?v=20261209"></script>
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/player-resilience.js?v=20261209"></script>
-    <script src="assets/cockpit-nav.js?v=20261216"></script>
-    <script src="assets/cockpit-coolwalk.js?v=20261217d"></script>
+    <script src="assets/cockpit-nav.js?v=20261217"></script>
+    <script src="assets/cockpit-coolwalk.js?v=20261217g"></script>
     <script src="assets/societe-messenger.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261217"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>

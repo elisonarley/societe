@@ -110,7 +110,7 @@
         p2pAlerts: new Map(), // id -> alert
         p2pSubscribedCells: new Set(),
 
-        lastOverpassFetch: { lat: null, lon: null, ts: 0 },
+        lastOverpassFetch: { lat: null, lon: null, ts: 0, real: false },
         lastAlertKey: '',
         lastAlertTs: 0,
         lastSpeedBeepTs: 0,
@@ -555,6 +555,7 @@
                     }
                     this.updateCarMarker();
                     this.subscribeP2pAround(this.currentPos.lat, this.currentPos.lon);
+                    this.fetchOsmCamerasAndSigns(false, { radius: 8000, silent: true });
                 }
             } catch {}
         },
@@ -700,12 +701,11 @@
             this.evaluateNearbyHazards();
             this.updateSpeedHud();
 
-            // Auto-refresh Overpass apenas se andou > 2.2 km e passou > 60s
-            if (this.lastOverpassFetch.lat === null || (
-                haversineMeters(this.lastOverpassFetch.lat, this.lastOverpassFetch.lon, lat, lon) > 2200 &&
-                now - this.lastOverpassFetch.ts > 60000
-            )) {
-                this.fetchOsmCamerasAndSigns(false);
+            // Busca e baixa radares automaticamente no primeiro fix GPS real ou ao deslocar > 4 km
+            const movedFar = this.lastOverpassFetch.lat === null ||
+                haversineMeters(this.lastOverpassFetch.lat, this.lastOverpassFetch.lon, lat, lon) > 4000;
+            if (!this.lastOverpassFetch.real || (movedFar && now - this.lastOverpassFetch.ts > 45000)) {
+                this.fetchOsmCamerasAndSigns(!this.lastOverpassFetch.real, { radius: 8000, silent: true, realGps: true });
             }
         },
 
@@ -879,7 +879,7 @@
                 this.evaluateActiveRoute();
                 const firstText = steps[0] ? this.formatManeuverPt(steps[0]) : 'Rota iniciada';
                 this.speak(`Rota para ${destName}. ${fmtDist(route.distance)}, aproximadamente ${fmtDuration(route.duration)}. ${firstText}`);
-                this.fetchOsmCamerasAndSigns(true);
+                this.fetchOsmAlongRoute(coords);
             } catch {
                 toast('Não foi possível calcular a rota OSRM agora.', 'error');
                 if (banner) banner.classList.add('hidden');
@@ -1017,26 +1017,27 @@
             }
         },
 
-        async fetchOsmCamerasAndSigns(force = false) {
-            const { lat, lon } = this.currentPos;
-            const now = Date.now();
-            if (!force && this.lastOverpassFetch.ts && now - this.lastOverpassFetch.ts < 60000) return;
+        updateOsmCountBadge() {
+            const el = document.getElementById('nav-osm-count');
+            if (!el) return;
+            const cams = this.osmFeatures.filter((x) => x.kind === 'radar_fixo' || x.kind === 'semaforo_radar' || x.kind === 'alpr').length;
+            el.textContent = String(cams || this.osmFeatures.length);
+        },
 
-            const bucketKey = `${lat.toFixed(2)}_${lon.toFixed(2)}`;
-            try {
-                const rawCache = JSON.parse(localStorage.getItem(OVERPASS_CACHE_KEY) || '{}');
-                const cached = rawCache[bucketKey];
-                if (!force && cached && now - cached.ts < 30 * 60 * 1000 && Array.isArray(cached.items)) {
-                    this.osmFeatures = cached.items;
-                    this.lastOverpassFetch = { lat, lon, ts: now };
-                    this.renderOsmMarkers();
-                    this.updateCurrentRoadLimit();
-                    return;
-                }
-            } catch {}
+        mergeOsmFeatures(newItems = []) {
+            const byId = new Map();
+            for (const item of this.osmFeatures) {
+                if (item?.id) byId.set(item.id, item);
+            }
+            for (const item of newItems) {
+                if (item?.id) byId.set(item.id, item);
+            }
+            this.osmFeatures = [...byId.values()].slice(-900);
+            this.updateOsmCountBadge();
+        },
 
-            const radius = 2500;
-            const query = `[out:json][timeout:14];
+        async queryOverpassAround(lat, lon, radius = 8000) {
+            const query = `[out:json][timeout:16];
 (
   node["highway"="speed_camera"](around:${radius},${lat},${lon});
   node["enforcement"~"maxspeed|red_light"](around:${radius},${lat},${lon});
@@ -1044,9 +1045,9 @@
   node["highway"="traffic_signals"](around:${radius},${lat},${lon});
   node["traffic_calming"~"bump|table|hump"](around:${radius},${lat},${lon});
   node["highway"~"stop|give_way"](around:${radius},${lat},${lon});
-  way["highway"]["maxspeed"](around:120,${lat},${lon});
+  way["highway"]["maxspeed"](around:150,${lat},${lon});
 );
-out center 250;`;
+out center 500;`;
 
             let data = null;
             for (const mirror of OVERPASS_MIRRORS) {
@@ -1063,10 +1064,7 @@ out center 250;`;
                     }
                 } catch {}
             }
-            if (!data || !Array.isArray(data.elements)) {
-                if (force) toast('Overpass temporariamente ocupado; tente novamente em instantes.', 'warning');
-                return;
-            }
+            if (!data || !Array.isArray(data.elements)) return null;
 
             const items = [];
             let roadLimit = null;
@@ -1118,27 +1116,112 @@ out center 250;`;
                     dir: tags.direction ? parseFloat(tags.direction) : null
                 });
             }
+            return { items, roadLimit, roadName };
+        },
 
-            this.osmFeatures = items;
-            if (roadLimit) this.currentRoadLimit = roadLimit;
-            if (roadName) this.currentRoadName = roadName;
-            this.lastOverpassFetch = { lat, lon, ts: now };
+        async fetchOsmCamerasAndSigns(force = false, opts = {}) {
+            const lat = Number.isFinite(opts.lat) ? opts.lat : this.currentPos.lat;
+            const lon = Number.isFinite(opts.lon) ? opts.lon : this.currentPos.lon;
+            const radius = opts.radius || 8000;
+            const silent = !!opts.silent;
+            const now = Date.now();
+            if (!force && this.lastOverpassFetch.ts && now - this.lastOverpassFetch.ts < 45000) return;
+
+            const bucketKey = `${lat.toFixed(1)}_${lon.toFixed(1)}`;
+            try {
+                const rawCache = JSON.parse(localStorage.getItem(OVERPASS_CACHE_KEY) || '{}');
+                const cached = rawCache[bucketKey];
+                // Cache offline regional por 24 horas para funcionar mesmo sem internet na estrada
+                if (!force && cached && now - cached.ts < 24 * 60 * 60 * 1000 && Array.isArray(cached.items)) {
+                    this.mergeOsmFeatures(cached.items);
+                    this.lastOverpassFetch = { lat, lon, ts: now, real: Boolean(opts.realGps || this.lastOverpassFetch.real) };
+                    this.renderOsmMarkers();
+                    this.updateCurrentRoadLimit();
+                    return;
+                }
+            } catch {}
+
+            const parsed = await this.queryOverpassAround(lat, lon, radius);
+            if (!parsed) {
+                if (force && !silent) toast('Overpass temporariamente ocupado; tentando novamente ao mover.', 'warning');
+                return;
+            }
+
+            this.mergeOsmFeatures(parsed.items);
+            if (parsed.roadLimit) this.currentRoadLimit = parsed.roadLimit;
+            if (parsed.roadName) this.currentRoadName = parsed.roadName;
+            this.lastOverpassFetch = { lat, lon, ts: now, real: Boolean(opts.realGps || this.currentPos.real || this.lastOverpassFetch.real) };
 
             try {
                 const rawCache = JSON.parse(localStorage.getItem(OVERPASS_CACHE_KEY) || '{}');
-                rawCache[bucketKey] = { ts: now, items: items.slice(0, 350) };
+                rawCache[bucketKey] = { ts: now, items: parsed.items.slice(0, 450) };
                 const keys = Object.keys(rawCache);
-                if (keys.length > 8) delete rawCache[keys[0]];
+                if (keys.length > 16) delete rawCache[keys[0]];
                 localStorage.setItem(OVERPASS_CACHE_KEY, JSON.stringify(rawCache));
             } catch {}
 
             this.renderOsmMarkers();
             this.updateSpeedHud();
-            if (force) {
-                const cams = items.filter((x) => x.kind === 'radar_fixo' || x.kind === 'semaforo_radar').length;
-                const sigs = items.filter((x) => x.kind === 'semaforo' || x.kind === 'lombada' || x.kind === 'pare').length;
-                toast(`Área mapeada: ${cams} radar(es) e ${sigs} semáforo(s)/sinais via OSM.`, 'success');
+            const cams = parsed.items.filter((x) => x.kind === 'radar_fixo' || x.kind === 'semaforo_radar' || x.kind === 'alpr').length;
+            if (force && !silent) {
+                const sigs = parsed.items.filter((x) => x.kind === 'semaforo' || x.kind === 'lombada' || x.kind === 'pare').length;
+                toast(`Baixados ${cams} radar(es) e ${sigs} semáforo(s) na região (8 km).`, 'success');
+            } else if (cams > 0) {
+                toast(`${cams} radar(es) baixado(s) automaticamente para sua região.`, 'info');
             }
+        },
+
+        async fetchOsmAlongRoute(coords = []) {
+            await this.fetchOsmCamerasAndSigns(true, { radius: 8000, silent: true });
+            if (!Array.isArray(coords) || coords.length < 2) return;
+            const picks = [];
+            let last = coords[0];
+            for (let i = 1; i < coords.length; i++) {
+                const pt = coords[i];
+                if (haversineMeters(last[0], last[1], pt[0], pt[1]) >= 9000 || i === coords.length - 1) {
+                    picks.push(pt);
+                    last = pt;
+                    if (picks.length >= 3) break;
+                }
+            }
+            for (const [pLat, pLon] of picks) {
+                const parsed = await this.queryOverpassAround(pLat, pLon, 6000);
+                if (parsed?.items?.length) this.mergeOsmFeatures(parsed.items);
+            }
+            this.renderOsmMarkers();
+        },
+
+        downloadLocalRadars() {
+            const all = [
+                ...this.osmFeatures,
+                ...this.customRadars,
+                ...[...this.p2pAlerts.values()]
+            ].filter((f) => ['radar_fixo', 'radar_movel', 'semaforo_radar', 'alpr', 'lombada'].includes(f.kind));
+
+            if (!all.length) {
+                toast('Buscando radares da sua localização para baixar...', 'info');
+                this.fetchOsmCamerasAndSigns(true, { radius: 8000 });
+                return;
+            }
+            const typeMap = { radar_fixo: 1, radar_movel: 2, semaforo_radar: 3, alpr: 5, lombada: 8 };
+            const lines = ['X,Y,TYPE,SPEED,DirType,Direction'];
+            const seen = new Set();
+            for (const r of all) {
+                const key = `${Number(r.lat).toFixed(5)}_${Number(r.lon).toFixed(5)}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                lines.push(`${Number(r.lon).toFixed(6)},${Number(r.lat).toFixed(6)},${typeMap[r.kind] || 1},${r.speed || 60},${Number.isFinite(r.dir) ? 1 : 0},${Math.round(r.dir || 0)}`);
+            }
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `societe-radares-${this.currentPos.lat.toFixed(2)}_${this.currentPos.lon.toFixed(2)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast(`Base offline com ${seen.size} ponto(s) baixada (.txt MapaRadar/iGO).`, 'success');
         },
 
         updateCurrentRoadLimit() {
@@ -1520,8 +1603,9 @@ out center 250;`;
             this.syncControlButtons();
             this.updateSpeedHud();
             this.subscribeP2pAround(this.currentPos.lat, this.currentPos.lon);
+            this.updateOsmCountBadge();
             if (!this.osmFeatures.length) {
-                this.fetchOsmCamerasAndSigns(false);
+                this.fetchOsmCamerasAndSigns(false, { radius: 8000 });
             }
         },
 
@@ -1570,7 +1654,8 @@ out center 250;`;
                 this.syncControlButtons();
                 toast(this.coneOnlyEnabled ? 'Alertas filtrados só no sentido da via (±48°)' : 'Alertas em 360° ao redor', 'info');
             });
-            document.getElementById('nav-scan-osm-btn')?.addEventListener('click', () => this.fetchOsmCamerasAndSigns(true));
+            document.getElementById('nav-scan-osm-btn')?.addEventListener('click', () => this.fetchOsmCamerasAndSigns(true, { radius: 8000 }));
+            document.getElementById('nav-download-radars-btn')?.addEventListener('click', () => this.downloadLocalRadars());
             document.getElementById('nav-hud-speed-card')?.addEventListener('click', () => this.cycleManualSpeedLimit());
 
             document.getElementById('nav-maparadar-input')?.addEventListener('change', (e) => {

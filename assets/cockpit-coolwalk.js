@@ -189,13 +189,29 @@
                     left: 56px !important;
                     bottom: 12px !important;
                 }
-                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #nav-dest-input {
-                    background: rgba(255, 255, 255, 0.1) !important;
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) input,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) select,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) textarea {
+                    background: rgba(255, 255, 255, 0.11) !important;
                     color: #f8fafc !important;
-                    border-color: rgba(255, 255, 255, 0.18) !important;
+                    caret-color: #38bdf8 !important;
+                    border-color: rgba(255, 255, 255, 0.22) !important;
+                    color-scheme: dark;
                 }
-                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #nav-dest-input::placeholder {
-                    color: rgba(203, 213, 225, 0.65) !important;
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) input::placeholder {
+                    color: rgba(203, 213, 225, 0.72) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light input,
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light select,
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light textarea {
+                    background: #f1f5f9 !important;
+                    color: #0f172a !important;
+                    caret-color: #0f172a !important;
+                    border-color: rgba(15, 23, 42, 0.18) !important;
+                    color-scheme: light;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light input::placeholder {
+                    color: rgba(71, 85, 105, 0.72) !important;
                 }
 
 
@@ -325,6 +341,304 @@
                         rgba(6, 9, 17, 0.36) 72%,
                         rgba(6, 9, 17, 0.20) 100%
                     );
+                }
+
+
+                #media-cockpit-overlay.coolwalk-active.cw-deck-expanded .cockpit-player-pane {
+                    max-height: 82dvh !important;
+                    flex: 1 1 auto !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #cw-deck-collapse-bar {
+                    min-height: 44px !important;
+                    padding: 8px 14px !important;
+                    border-radius: 20px !important;
+                    margin-bottom: 6px !important;
+                    background: rgba(15, 21, 34, 0.96) !important;
+                    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                    color: #f8fafc !important;
+                    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #cw-deck-collapse-bar {
+                    background: rgba(255, 255, 255, 0.96) !important;
+                    border-color: rgba(15, 23, 42, 0.12) !important;
+                    color: #0f172a !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit[style*="--deck-art-rgb"] {
+                    background: rgba(15, 21, 34, 0.96) !important;
+                    background-image: radial-gradient(circle at 20% 0%, rgba(var(--deck-art-rgb, 6, 182, 212), 0.18), transparent 58%) !important;
+                    color: #f8fafc !important;
+                    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                    border-radius: 24px !important;
+                    box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.65) !important;
+                    max-width: 100% !important;
+                    width: 100% !important;
+                    min-height: 0 !important;
+                    flex: 1 1 0% !important;
+                    display: flex !important;
+                    flex-direction: column !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit,
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit[style*="--deck-art-rgb"] {
+                    background: rgba(255, 255, 255, 0.97) !important;
+                    background-image: radial-gradient(circle at 20% 0%, rgba(var(--deck-art-rgb, 14, 165, 233), 0.12), transparent 58%) !important;
+                    color: #0f172a !important;
+                    border-color: rgba(15, 23, 42, 0.12) !important;
+                    box-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.22) !important;
+                }
+                /* Remove a barra retrô Winamp redundante dentro da Central (header único é #cw-deck-collapse-bar) */
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-titlebar {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .amp-body {
+                    padding: 14px !important;
+                    gap: 10px !important;
+                    overflow-y: auto !important;
+                    flex: 1 1 0% !important;
+                    min-height: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .amp-body > * {
+                    flex-shrink: 0 !important;
+                }
+                /* Estágio Now-Playing integrado no estilo Material 3 (sem scanlines nem borda retrô) */
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-lcd {
+                    background: rgba(255, 255, 255, 0.04) !important;
+                    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                    border-radius: 18px !important;
+                    box-shadow: none !important;
+                    padding: 12px !important;
+                    color: #f8fafc !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit .winamp-lcd {
+                    background: rgba(15, 23, 42, 0.04) !important;
+                    border-color: rgba(15, 23, 42, 0.09) !important;
+                    color: #0f172a !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit #deck-radio-station,
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit #deck-tv-name,
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit #deck-rds-track {
+                    color: #0f172a !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-lcd::after {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-radio-cover {
+                    border-radius: 14px !important;
+                    border-color: rgba(255, 255, 255, 0.14) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-digits {
+                    font-family: inherit !important;
+                    color: #67e8f9 !important;
+                    text-shadow: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit .winamp-digits {
+                    color: #0284c7 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #winamp-eq-canvas {
+                    height: 34px !important;
+                    border-radius: 12px !important;
+                    background: rgba(6, 9, 17, 0.52) !important;
+                    border-color: rgba(255, 255, 255, 0.08) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-rds-badge {
+                    background: rgba(103, 232, 249, 0.2) !important;
+                    color: #67e8f9 !important;
+                    border-radius: 9999px !important;
+                    padding: 2px 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-rds-badge + div,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-stage-radio > div:nth-child(3) {
+                    background: rgba(255, 255, 255, 0.05) !important;
+                    border-color: rgba(255, 255, 255, 0.08) !important;
+                    border-radius: 9999px !important;
+                    padding: 4px 10px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-yt-wrap.yt-audio-only {
+                    display: none !important;
+                }
+                /* Sliders & Volume em estilo pílula Material 3 */
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-slider {
+                    height: 6px !important;
+                    background: rgba(255, 255, 255, 0.16) !important;
+                    box-shadow: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit .winamp-slider {
+                    background: rgba(15, 23, 42, 0.14) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-slider::-webkit-slider-thumb {
+                    width: 16px !important;
+                    height: 16px !important;
+                    border-radius: 9999px !important;
+                    background: #67e8f9 !important;
+                    border: 2px solid #0f1522 !important;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-slider::-moz-range-thumb {
+                    width: 16px !important;
+                    height: 16px !important;
+                    border-radius: 9999px !important;
+                    background: #67e8f9 !important;
+                    border: 2px solid #0f1522 !important;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-volume-row {
+                    background: rgba(255, 255, 255, 0.06) !important;
+                    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+                    border-radius: 9999px !important;
+                    padding: 5px 10px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit #deck-volume-row {
+                    background: rgba(15, 23, 42, 0.05) !important;
+                    border: 1px solid rgba(15, 23, 42, 0.1) !important;
+                    border-radius: 9999px !important;
+                    padding: 5px 10px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-volume-row button {
+                    border-radius: 9999px !important;
+                    width: 30px !important;
+                    height: 30px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-vol-down-btn,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-vol-up-btn,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-mute-btn {
+                    background: rgba(255, 255, 255, 0.1) !important;
+                    color: #f1f5f9 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-vol-pct {
+                    color: #cbd5e1 !important;
+                }
+                /* Controles de Transporte Material You */
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .grid.grid-cols-6 {
+                    gap: 8px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .grid.grid-cols-6 .winamp-btn {
+                    height: 42px !important;
+                    border-radius: 9999px !important;
+                    box-shadow: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit .winamp-btn:not(.winamp-btn-active):not(.accent-bg) {
+                    background: rgba(255, 255, 255, 0.08) !important;
+                    color: #f1f5f9 !important;
+                    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                    box-shadow: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit .winamp-btn:not(.winamp-btn-active):not(.accent-bg):hover {
+                    background: rgba(255, 255, 255, 0.16) !important;
+                    border-color: rgba(103, 232, 249, 0.45) !important;
+                    color: #67e8f9 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active.coolwalk-light #sidebar-media-player.in-cockpit .winamp-btn:not(.winamp-btn-active):not(.accent-bg) {
+                    background: rgba(15, 23, 42, 0.06) !important;
+                    color: #0f172a !important;
+                    border: 1px solid rgba(15, 23, 42, 0.11) !important;
+                    box-shadow: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-btn-active,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .winamp-btn.accent-bg {
+                    background: #67e8f9 !important;
+                    color: #020617 !important;
+                    border-color: transparent !important;
+                    box-shadow: 0 4px 14px rgba(103, 232, 249, 0.35) !important;
+                }
+                /* Chips utilitários alinhados em faixa única horizontal (sem órfãos) */
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row {
+                    display: flex !important;
+                    flex-wrap: nowrap !important;
+                    align-items: center !important;
+                    justify-content: flex-start !important;
+                    min-height: 36px !important;
+                    overflow-x: auto !important;
+                    gap: 6px !important;
+                    padding: 2px 0 !important;
+                    scrollbar-width: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row::-webkit-scrollbar {
+                    display: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row .winamp-btn {
+                    border-radius: 9999px !important;
+                    height: 32px !important;
+                    min-height: 32px !important;
+                    min-width: 34px !important;
+                    padding: 0 11px !important;
+                    font-size: 11px !important;
+                    flex-shrink: 0 !important;
+                    white-space: nowrap !important;
+                }
+                /* Gavetas e Playlist integradas no padrão Material 3 */
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-lyrics-drawer,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-stats-drawer {
+                    background: rgba(255, 255, 255, 0.05) !important;
+                    border-color: rgba(255, 255, 255, 0.1) !important;
+                    color: #e2e8f0 !important;
+                    border-radius: 18px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-drawer {
+                    border-top-color: rgba(255, 255, 255, 0.1) !important;
+                    padding-top: 10px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-drawer > div:first-child {
+                    flex-wrap: nowrap !important;
+                    overflow-x: auto !important;
+                    gap: 6px !important;
+                    scrollbar-width: none !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-drawer > div:first-child > div:first-child {
+                    flex-wrap: nowrap !important;
+                    flex-shrink: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-filter-row {
+                    display: flex !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-pl-tab-btn,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-more-btn,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-fav-only-btn {
+                    border-radius: 9999px !important;
+                    padding: 4px 10px !important;
+                    font-size: 11px !important;
+                    white-space: nowrap !important;
+                    flex-shrink: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-more-btn,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-fav-only-btn,
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit .deck-pl-tab-btn:not(.accent-bg) {
+                    background: rgba(255, 255, 255, 0.09) !important;
+                    color: #e2e8f0 !important;
+                    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-pl-tab-btn.accent-bg {
+                    background: #67e8f9 !important;
+                    color: #020617 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-count {
+                    white-space: nowrap !important;
+                    flex-shrink: 0 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-count {
+                    color: #94a3b8 !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-list {
+                    flex-direction: column !important;
+                    overflow-x: hidden !important;
+                    overflow-y: auto !important;
+                    max-height: 210px !important;
+                    gap: 6px !important;
+                }
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-list > button {
+                    border-radius: 16px !important;
+                    padding: 8px 11px !important;
+                    min-width: 0 !important;
+                    width: 100% !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-list > button {
+                    background: rgba(255, 255, 255, 0.06) !important;
+                    color: #f1f5f9 !important;
+                    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+                }
+                #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-list > button.accent-bg {
+                    background: rgba(103, 232, 249, 0.18) !important;
+                    border-color: rgba(103, 232, 249, 0.55) !important;
+                    color: #ffffff !important;
                 }
 
                 .cw-squiggle-anim {
@@ -522,10 +836,15 @@
                 // Botão para recolher o player completo de volta para o card Coolwalk
                 const collapseBar = document.createElement('div');
                 collapseBar.id = 'cw-deck-collapse-bar';
-                collapseBar.className = 'hidden mb-1.5 flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-white/15 text-xs font-bold text-white shrink-0';
+                collapseBar.className = 'hidden mb-1.5 flex items-center justify-between gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold shrink-0';
                 collapseBar.innerHTML = `
-                    <span><i class="fas fa-sliders-h text-cyan-400 mr-1.5"></i>Controles Avançados (EQ / Fila / TV)</span>
-                    <button id="cw-deck-collapse-btn" type="button" class="px-2.5 py-1 rounded-xl bg-cyan-400 text-slate-950 font-black text-[11px] hover:brightness-110 transition">Voltar ao Card</button>
+                    <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-cyan-400/20 text-cyan-300 flex items-center justify-center shrink-0"><i class="fas fa-sliders-h text-[10px]"></i></span>
+                        <span class="truncate font-extrabold tracking-tight">Controles Avançados · EQ & Fila</span>
+                    </span>
+                    <button id="cw-deck-collapse-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-cyan-300 hover:bg-cyan-200 text-slate-950 font-black text-[11px] flex items-center gap-1.5 shadow transition shrink-0">
+                        <i class="fas fa-chevron-left text-[9px]"></i><span>Voltar ao Card</span>
+                    </button>
                 `;
                 playerSlot.insertBefore(collapseBar, playerSlot.firstChild);
             }
@@ -789,8 +1108,12 @@
             }
 
             const audioEl = document.getElementById('global-audio-player');
-            const playing = !!(audioEl && !audioEl.paused && audioEl.src) ||
-                document.getElementById('deck-radio-state-icon')?.classList.contains('fa-play');
+            const dspEl = document.getElementById('global-audio-dsp');
+            const playing = typeof window.MediaDeck?.isMediaPlaying === 'function'
+                ? window.MediaDeck.isMediaPlaying()
+                : (!!((audioEl && !audioEl.paused && (audioEl.currentSrc || audioEl.src)) ||
+                      (dspEl && !dspEl.paused && (dspEl.currentSrc || dspEl.src))) ||
+                   document.getElementById('deck-radio-state-icon')?.classList.contains('fa-play'));
             if (playIcon) playIcon.className = `fas ${playing ? 'fa-pause' : 'fa-play'}`;
             if (squiggle) squiggle.classList.toggle('cw-squiggle-anim', playing);
 
@@ -987,12 +1310,25 @@
                     return;
                 }
                 if (e.target.closest('#cw-media-play-btn')) {
+                    const md = window.MediaDeck;
                     const audioEl = document.getElementById('global-audio-player');
-                    if (audioEl && !audioEl.paused && audioEl.src) {
-                        document.getElementById('deck-pause-btn')?.click();
+                    const dspEl = document.getElementById('global-audio-dsp');
+                    const playing = typeof md?.isMediaPlaying === 'function'
+                        ? md.isMediaPlaying()
+                        : !!((audioEl && !audioEl.paused && (audioEl.currentSrc || audioEl.src)) ||
+                             (dspEl && !dspEl.paused && (dspEl.currentSrc || dspEl.src)));
+                    if (playing) {
+                        if (md?.unifiedPause) md.unifiedPause();
+                        else document.getElementById('deck-pause-btn')?.click();
                     } else {
-                        document.getElementById('deck-play-btn')?.click();
+                        if (md?.unifiedPlay) {
+                            if (!window.AppState?.mediaDeckMode) md.openStandbyDock?.();
+                            md.unifiedPlay();
+                        } else {
+                            document.getElementById('deck-play-btn')?.click();
+                        }
                     }
+                    this.syncMediaCard();
                     setTimeout(() => this.syncMediaCard(), 150);
                     return;
                 }

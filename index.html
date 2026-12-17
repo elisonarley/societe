@@ -15976,22 +15976,53 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     : sanitizeUrl(rawUrl, '');
             },
 
+            cockpitShownIds: new Set(),
+
             getCockpitNewsList() {
                 this.ensureCockpitVideos();
                 const combined = [...(AppState.userPosts || []), ...(AppState.feeds?.home || [])];
+                const deduped = (typeof FeedDeduplicator !== 'undefined' && FeedDeduplicator.dedupeList)
+                    ? FeedDeduplicator.dedupeList(combined)
+                    : combined;
+
                 const seen = new Set();
                 const items = [];
-                for (const p of combined) {
+                for (const p of deduped) {
                     if (!p || !p.id || seen.has(p.id)) continue;
                     seen.add(p.id);
                     if (this.cockpitCatFilter !== 'all' && p.category !== this.cockpitCatFilter) continue;
                     items.push(p);
                 }
-                items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
-                if (this.cockpitCatFilter === 'all' && items.length > 4) {
-                    const visual = items.filter(p => p.mediaType === 'video' || p.mediaType === 'embed' || (p.mediaUrl && p.mediaType !== 'audio') || p.posterUrl);
+
+                // Prioriza itens ainda não vistos nesta sessão e mais recentes
+                items.sort((a, b) => {
+                    const aSeen = this.cockpitShownIds.has(a.id) ? 1 : 0;
+                    const bSeen = this.cockpitShownIds.has(b.id) ? 1 : 0;
+                    if (aSeen !== bSeen) return aSeen - bSeen;
+                    return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+                });
+
+                // Limita a no máximo 3 conteúdos por fonte para evitar repetição excessiva da mesma emissora/portal
+                const perSourceCount = new Map();
+                const diverse = [];
+                const overflow = [];
+                for (const item of items) {
+                    const srcKey = String(item.source || item.category || 'geral').trim().toLowerCase();
+                    const cnt = perSourceCount.get(srcKey) || 0;
+                    if (cnt < 3) {
+                        perSourceCount.set(srcKey, cnt + 1);
+                        diverse.push(item);
+                    } else {
+                        overflow.push(item);
+                    }
+                }
+                const pool = diverse.length >= 12 ? diverse : [...diverse, ...overflow];
+
+                let ordered = pool;
+                if (this.cockpitCatFilter === 'all' && pool.length > 4) {
+                    const visual = pool.filter(p => p.mediaType === 'video' || p.mediaType === 'embed' || (p.mediaUrl && p.mediaType !== 'audio') || p.posterUrl);
                     const videos = visual.filter(p => p.mediaType === 'video' || p.mediaType === 'embed');
-                    const others = items.filter(p => !visual.includes(p));
+                    const others = pool.filter(p => !visual.includes(p));
                     const mixed = [];
                     const used = new Set();
                     let vi = 0;
@@ -16014,9 +16045,19 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             mixed.push(item);
                         }
                     }
-                    return mixed.slice(0, 24);
+                    ordered = mixed;
                 }
-                return items.slice(0, 24);
+
+                // Espalha fontes consecutivas para nunca repetir o mesmo canal/portal em sequência
+                if (typeof FeedDeduplicator !== 'undefined' && FeedDeduplicator.spreadConsecutiveSources) {
+                    ordered = FeedDeduplicator.spreadConsecutiveSources(ordered, 8);
+                }
+
+                // Se todos os itens já foram exibidos na sessão, reinicia o ciclo limpo
+                if (ordered.length > 0 && ordered.every(i => this.cockpitShownIds.has(i.id))) {
+                    this.cockpitShownIds.clear();
+                }
+                return ordered.slice(0, 60);
             },
 
             restartCockpitProgressBar() {
@@ -16051,6 +16092,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 if (this.cockpitNewsIdx < 0 || this.cockpitNewsIdx >= list.length) this.cockpitNewsIdx = 0;
                 const item = list[this.cockpitNewsIdx];
+                if (item?.id) this.cockpitShownIds.add(item.id);
                 const tr = (AppState.translationsCache || {})[item.id];
                 const rawTitle = (tr?.title && !AppState.showOriginalIds?.has(item.id)) ? tr.title : (item.title || item.source || 'Atualização do Feed');
                 const rawBody = (tr?.body && !AppState.showOriginalIds?.has(item.id)) ? tr.body : (item.body || '');
@@ -23493,7 +23535,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/player-resilience.js?v=20261209"></script>
     <script src="assets/cockpit-nav.js?v=20261216"></script>
-    <script src="assets/cockpit-coolwalk.js?v=20261217b"></script>
+    <script src="assets/cockpit-coolwalk.js?v=20261217c"></script>
     <script src="assets/societe-messenger.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261217"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>

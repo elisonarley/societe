@@ -296,12 +296,24 @@
                     overflow: hidden;
                     border-radius: inherit;
                 }
-                .cw-news-bg-layer img {
+                .cw-news-bg-layer img,
+                .cw-news-bg-layer video {
+                    position: absolute;
+                    inset: 0;
                     width: 100%;
                     height: 100%;
                     object-fit: cover;
                     transform: scale(1.03);
                     transition: opacity 0.35s ease;
+                }
+                .cw-news-bg-layer iframe {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    border: 0;
+                    transform: scale(1.14);
+                    pointer-events: none;
                 }
                 .cw-news-bg-scrim {
                     position: absolute;
@@ -799,22 +811,26 @@
             const video = hero.querySelector('video');
             const heroImg = hero.querySelector('.cockpit-hero-media img');
             const posterSrc = heroImg?.getAttribute('src') || video?.getAttribute('poster') || '';
+            const videoSrc = video?.getAttribute('src') || '';
             const embedSrc = iframe?.getAttribute('src') || '';
+            const mediaKey = `${videoSrc}|${embedSrc}|${posterSrc}`;
 
-            // Evita caixa preta gigante de iframe YouTube/Dailymotion no painel de notícias:
-            // promove a miniatura (poster) para fundo 100% full-bleed com esfumaçado escuro
             let bgLayer = box.querySelector('.cw-news-bg-layer');
             if (!bgLayer) {
                 bgLayer = document.createElement('div');
                 bgLayer.className = 'cw-news-bg-layer';
-                bgLayer.innerHTML = `<img alt="" referrerpolicy="no-referrer" class="hidden"><div class="cw-news-bg-fallback" style="position:absolute;inset:0;background:radial-gradient(circle at 75% 25%, rgba(16,185,129,0.28), rgba(15,23,42,0.96) 65%);"></div><div class="cw-news-bg-scrim"></div>`;
+                bgLayer.innerHTML = `<div class="cw-news-bg-fallback" style="position:absolute;inset:0;background:radial-gradient(circle at 75% 25%, rgba(16,185,129,0.28), rgba(15,23,42,0.96) 65%);"></div><img alt="" referrerpolicy="no-referrer" class="hidden"><div class="cw-news-video-slot" style="position:absolute;inset:0;"></div><div class="cw-news-bg-scrim" style="z-index:2;"></div>`;
                 box.insertBefore(bgLayer, box.firstChild);
             }
 
-            const bgImg = bgLayer.querySelector('img');
-            const fbBg = bgLayer.querySelector('.cw-news-bg-fallback');
-            if (posterSrc && bgImg) {
-                if (bgImg.getAttribute('src') !== posterSrc) {
+            if (bgLayer.dataset.mediaKey !== mediaKey) {
+                bgLayer.dataset.mediaKey = mediaKey;
+                const bgImg = bgLayer.querySelector('img');
+                const fbBg = bgLayer.querySelector('.cw-news-bg-fallback');
+                const vSlot = bgLayer.querySelector('.cw-news-video-slot');
+
+                // 1) Miniatura/poster sempre por baixo para nunca mostrar tela preta enquanto o vídeo carrega
+                if (posterSrc && bgImg) {
                     bgImg.src = posterSrc;
                     bgImg.classList.remove('hidden');
                     if (fbBg) fbBg.classList.add('hidden');
@@ -822,30 +838,58 @@
                         bgImg.classList.add('hidden');
                         if (fbBg) fbBg.classList.remove('hidden');
                     };
-                } else {
-                    bgImg.classList.remove('hidden');
-                    if (fbBg) fbBg.classList.add('hidden');
+                } else if (bgImg) {
+                    bgImg.classList.add('hidden');
+                    if (fbBg) fbBg.classList.remove('hidden');
                 }
-            } else if (bgImg) {
-                bgImg.classList.add('hidden');
-                if (fbBg) fbBg.classList.remove('hidden');
+
+                // 2) Autoplay Full-Bleed real para <video> nativo e <iframe> (YouTube / Dailymotion)
+                if (vSlot) {
+                    vSlot.innerHTML = '';
+                    if (videoSrc) {
+                        const v = document.createElement('video');
+                        v.src = videoSrc;
+                        if (posterSrc) v.poster = posterSrc;
+                        v.autoplay = true;
+                        v.muted = true;
+                        v.loop = true;
+                        v.playsInline = true;
+                        v.setAttribute('muted', '');
+                        v.setAttribute('playsinline', '');
+                        vSlot.appendChild(v);
+                        v.play?.().catch(() => {});
+                    } else if (embedSrc) {
+                        const fr = document.createElement('iframe');
+                        fr.src = embedSrc;
+                        fr.title = 'Vídeo em destaque';
+                        fr.allow = 'autoplay; encrypted-media; picture-in-picture';
+                        fr.referrerPolicy = 'no-referrer-when-downgrade';
+                        fr.style.opacity = '0';
+                        fr.style.transition = 'opacity 0.45s ease';
+                        fr.onload = () => { fr.style.opacity = '1'; };
+                        vSlot.appendChild(fr);
+                    }
+                }
             }
 
-            // Se era vídeo/embed, oculta a caixa preta e mostra botão discreto para assistir se desejar
+            // Remove o iframe/video duplicado oculto de dentro de .cockpit-hero-media para economizar banda e CPU
+            if (iframe) iframe.src = 'about:blank';
+            if (video) { try { video.pause(); } catch {} }
+
             box.classList.add('cw-news-fullbleed');
             let watchBtn = box.querySelector('#cw-watch-video-btn');
             const linkBtn = document.getElementById('cockpit-news-link');
-            if (embedSrc && linkBtn && linkBtn.parentElement) {
+            if ((embedSrc || videoSrc) && linkBtn && linkBtn.parentElement) {
                 if (!watchBtn) {
                     watchBtn = document.createElement('a');
                     watchBtn.id = 'cw-watch-video-btn';
                     watchBtn.target = '_blank';
                     watchBtn.rel = 'noopener noreferrer';
                     watchBtn.className = 'px-3.5 py-2 min-h-[42px] rounded-xl lg:rounded-2xl bg-rose-500/90 hover:bg-rose-500 text-white text-[11px] lg:text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition';
-                    watchBtn.innerHTML = '<i class="fas fa-play text-[10px]"></i><span>Assistir Vídeo</span>';
+                    watchBtn.innerHTML = '<i class="fas fa-volume-up text-[10px]"></i><span>Abrir com Som</span>';
                     linkBtn.parentElement.insertBefore(watchBtn, linkBtn);
                 }
-                watchBtn.href = linkBtn.getAttribute('href') || embedSrc;
+                watchBtn.href = linkBtn.getAttribute('href') || embedSrc || videoSrc;
                 watchBtn.classList.remove('hidden');
             } else if (watchBtn) {
                 watchBtn.classList.add('hidden');

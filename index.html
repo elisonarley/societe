@@ -194,26 +194,26 @@
             animation: statusPulse 2.2s infinite ease-in-out;
         }
 
-        /* ==================== REPRODUTOR CLÁSSICO ESTILO WINAMP (COM TEMA DA PÁGINA) ==================== */
+        /* ==================== REPRODUTOR UNIFICADO MATERIAL 3 (SIDEBAR & CENTRAL) ==================== */
         .winamp-deck {
-            background: linear-gradient(180deg, var(--theme-surface, #ffffff) 0%, var(--theme-surface-muted, #f1f5f9) 100%);
-            border: 1px solid var(--theme-border, rgba(148, 163, 184, 0.45));
+            background: var(--theme-surface, #ffffff);
+            border: 1px solid var(--theme-border, rgba(148, 163, 184, 0.35));
             color: var(--theme-text, #0f172a);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 10px 26px -12px rgba(15, 23, 42, 0.18);
+            box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.16);
         }
         .dark .winamp-deck {
-            background: linear-gradient(180deg, color-mix(in srgb, var(--theme-surface, #162033) 96%, #0f172a) 0%, var(--theme-bg, #0b1120) 100%);
-            border-color: var(--theme-border, rgba(71, 85, 105, 0.6));
+            background: color-mix(in srgb, var(--theme-surface, #0f172a) 96%, #060911);
+            border-color: rgba(255, 255, 255, 0.1);
             color: var(--theme-text, #f8fafc);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px -12px rgba(2, 6, 23, 0.75);
+            box-shadow: 0 18px 36px -14px rgba(2, 6, 23, 0.72);
         }
         .winamp-deck[style*="--deck-art-rgb"] {
-            background: radial-gradient(circle at 18% 0%, rgba(var(--deck-art-rgb), 0.16), transparent 64%),
-                        linear-gradient(180deg, var(--theme-surface, #ffffff) 0%, var(--theme-surface-muted, #f1f5f9) 100%);
+            background: radial-gradient(circle at 20% 0%, rgba(var(--deck-art-rgb), 0.14), transparent 60%),
+                        var(--theme-surface, #ffffff);
         }
         .dark .winamp-deck[style*="--deck-art-rgb"] {
-            background: radial-gradient(circle at 18% 0%, rgba(var(--deck-art-rgb), 0.24), transparent 66%),
-                        linear-gradient(180deg, color-mix(in srgb, var(--theme-surface, #162033) 96%, #0f172a) 0%, var(--theme-bg, #0b1120) 100%);
+            background: radial-gradient(circle at 20% 0%, rgba(var(--deck-art-rgb), 0.22), transparent 62%),
+                        color-mix(in srgb, var(--theme-surface, #0f172a) 96%, #060911);
         }
 
         .mp-hero-card {
@@ -237,67 +237,42 @@
             aspect-ratio: 16 / 9;
         }
         #deck-yt-wrap.yt-audio-only {
-            aspect-ratio: auto;
-            height: 68px;
-        }
-        #sidebar-media-player.in-cockpit #deck-yt-wrap.yt-audio-only {
-            height: 52px;
+            display: none !important;
         }
 
         .winamp-titlebar {
-            background: linear-gradient(90deg, rgba(15, 23, 42, 0.04), var(--accent-soft), rgba(15, 23, 42, 0.04));
-            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.03);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.22);
         }
         .dark .winamp-titlebar {
-            background: linear-gradient(90deg, rgba(15, 23, 42, 0.65), var(--accent-soft), rgba(15, 23, 42, 0.65));
-            border-bottom-color: rgba(71, 85, 105, 0.55);
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom-color: rgba(255, 255, 255, 0.08);
         }
 
         .winamp-ridges {
-            height: 8px;
-            flex: 1;
-            background-image: repeating-linear-gradient(
-                180deg,
-                var(--accent) 0px,
-                var(--accent) 1.5px,
-                transparent 1.5px,
-                transparent 3.5px
-            );
-            opacity: 0.48;
-            border-radius: 2px;
+            display: none;
         }
 
         .winamp-lcd {
-            background: linear-gradient(180deg, #0b1322 0%, #0f172a 100%);
-            border: 1.5px solid rgba(100, 116, 139, 0.45);
-            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.7);
+            background: linear-gradient(180deg, #0f172a 0%, #111b2e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: none;
             position: relative;
         }
         .dark .winamp-lcd {
-            background: linear-gradient(180deg, #020617 0%, #090f1d 100%);
-            border-color: rgba(71, 85, 105, 0.65);
-            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: none;
         }
         .winamp-lcd::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-image: repeating-linear-gradient(
-                0deg,
-                rgba(255, 255, 255, 0.025) 0px,
-                rgba(255, 255, 255, 0.025) 1px,
-                transparent 1px,
-                transparent 3px
-            );
-            border-radius: inherit;
+            display: none;
         }
 
         .winamp-digits {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-family: inherit;
             font-variant-numeric: tabular-nums;
-            color: var(--accent);
-            text-shadow: 0 0 10px var(--accent-glow);
+            color: #67e8f9;
+            text-shadow: none;
         }
 
         .winamp-rds-viewport {
@@ -825,68 +800,73 @@
         }
 
         .winamp-btn {
-            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-            border: 1px solid #cbd5e1;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.08);
+            background: rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: none;
             color: #334155;
-            transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
         .dark .winamp-btn {
-            background: linear-gradient(180deg, #243249 0%, #162033 100%);
-            border-color: #334155;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(2, 6, 23, 0.45);
-            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+            color: #e2e8f0;
         }
         .winamp-btn:hover {
+            background: rgba(15, 23, 42, 0.11);
             border-color: var(--accent);
             color: var(--accent);
         }
+        .dark .winamp-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
         .winamp-btn:active {
-            transform: translateY(1px) scale(0.97);
+            transform: scale(0.96);
         }
         .winamp-btn-active,
         .winamp-btn.accent-bg {
             background: var(--accent) !important;
-            border-color: var(--accent) !important;
+            border-color: transparent !important;
             color: #ffffff !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px var(--accent-glow) !important;
+            box-shadow: 0 4px 12px var(--accent-glow) !important;
         }
 
         .winamp-slider {
             -webkit-appearance: none;
             appearance: none;
-            height: 7px;
+            height: 6px;
             border-radius: 9999px;
             outline: none;
             cursor: pointer;
-            background: #cbd5e1;
-            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.25);
+            background: rgba(15, 23, 42, 0.14);
+            box-shadow: none;
         }
         .dark .winamp-slider {
-            background: #1e293b;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: none;
         }
         .winamp-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 15px;
-            height: 12px;
-            border-radius: 3px;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            border: 1.5px solid var(--accent);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: var(--accent);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
             cursor: pointer;
         }
         .dark .winamp-slider::-webkit-slider-thumb {
-            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            background: var(--accent);
+            border-color: #0f172a;
         }
         .winamp-slider::-moz-range-thumb {
-            width: 15px;
-            height: 12px;
-            border-radius: 3px;
-            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-            border: 1.5px solid var(--accent);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: var(--accent);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
             cursor: pointer;
         }
 
@@ -5882,59 +5862,61 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     <!-- Fundo reativo suave com arte da estação no modo Rádio/Áudio -->
                     <div id="deck-art-backdrop" class="hidden absolute inset-0 bg-cover bg-center opacity-15 blur-2xl scale-125 pointer-events-none transition-all duration-500"></div>
 
-                    <!-- Barra de Título Única: Société AMP -->
-                    <div class="winamp-titlebar relative z-10 px-3.5 py-2 flex items-center gap-2 select-none">
-                        <span id="deck-status-led" class="w-2 h-2 rounded-full accent-bg status-dot-pulse shrink-0"></span>
-                        <div class="winamp-ridges"></div>
-                        <span id="deck-titlebar-label" class="text-[10px] font-black tracking-[0.08em] text-slate-700 dark:text-slate-200 shrink-0">
-                            Société AMP
-                        </span>
-                        <span id="deck-mode-badge" class="px-1.5 py-0.5 rounded-md bg-slate-900/10 dark:bg-white/10 text-[9px] font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
-                            FM
-                        </span>
-                        <div class="winamp-ridges"></div>
-                        <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="px-3 h-8 rounded-xl accent-bg text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm hover:brightness-110 transition shrink-0">
-                            <i id="deck-fullscreen-icon" class="fas fa-expand text-[11px]"></i><span id="deck-fullscreen-label">Central</span>
-                        </button>
-                        <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-5 h-5 rounded-md bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
-                            <i class="fas fa-times text-[9px]"></i>
-                        </button>
+                    <!-- Barra de Título Única: Société AMP (Material 3) -->
+                    <div class="winamp-titlebar relative z-10 px-4 py-2.5 flex items-center justify-between gap-2 select-none">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="deck-status-led" class="w-2.5 h-2.5 rounded-full accent-bg status-dot-pulse shrink-0"></span>
+                            <span id="deck-titlebar-label" class="text-xs font-extrabold tracking-tight text-slate-800 dark:text-slate-100 truncate">
+                                Société AMP
+                            </span>
+                            <span id="deck-mode-badge" class="px-2 py-0.5 rounded-full bg-slate-900/10 dark:bg-white/10 text-[9px] font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200 shrink-0">
+                                FM
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="deck-fullscreen-btn" type="button" title="Abrir Central Multimídia em Tela Cheia" class="px-3 h-8 rounded-full accent-bg text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm hover:brightness-110 transition shrink-0">
+                                <i id="deck-fullscreen-icon" class="fas fa-expand text-[10px]"></i><span id="deck-fullscreen-label">Central</span>
+                            </button>
+                            <button id="deck-close-btn" type="button" title="Fechar reprodutor" class="w-7 h-7 rounded-full bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-500 hover:text-white text-slate-500 dark:text-slate-300 flex items-center justify-center transition shrink-0">
+                                <i class="fas fa-times text-[10px]"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="amp-body relative z-10 p-3.5 flex flex-col gap-2.5">
-                        <!-- VISOR UNIFICADO (Rádio / Áudio OU TV ao Vivo dentro do mesmo LCD) -->
-                        <div class="winamp-lcd rounded-2xl p-2.5 sm:p-3 space-y-2 text-slate-100">
+                        <!-- VISOR UNIFICADO (Rádio / Áudio OU TV ao Vivo) -->
+                        <div class="winamp-lcd rounded-2xl p-3 space-y-2.5 text-slate-100">
                             <!-- Sub-estágio A: Rádio / Áudio -->
                             <div id="deck-stage-radio" class="space-y-2">
                                 <div class="flex items-center gap-2.5">
-                                    <img id="deck-radio-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=FM" alt="Estação" onerror="this.src='https://placehold.co/80x80/007AFF/FFFFFF?text=FM'" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shrink-0 border border-white/15 bg-slate-800 shadow">
+                                    <img id="deck-radio-cover" src="https://placehold.co/80x80/007AFF/FFFFFF?text=FM" alt="Estação" onerror="this.src='https://placehold.co/80x80/007AFF/FFFFFF?text=FM'" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-cover shrink-0 border border-white/15 bg-slate-800 shadow">
                                     <div class="min-w-0 flex-1">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <div class="flex items-center gap-1.5 min-w-0">
+                                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                                            <div class="flex items-center gap-1.5 min-w-0 shrink-0">
                                                 <i id="deck-radio-state-icon" class="fas fa-play text-[9px] accent-text shrink-0"></i>
-                                                <span id="deck-radio-time" class="winamp-digits text-base sm:text-lg font-extrabold leading-none tracking-wider shrink-0">00:00</span>
-                                                <span id="deck-radio-state-label" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 truncate">AO VIVO · FM</span>
+                                                <span id="deck-radio-time" class="winamp-digits text-base sm:text-lg font-black leading-none tracking-tight shrink-0">00:00</span>
+                                                <span id="deck-radio-state-label" class="hidden 2xl:inline text-[9px] font-bold uppercase tracking-widest text-slate-400 truncate max-w-[68px]">AO VIVO</span>
                                             </div>
-                                            <div class="flex items-center gap-1 text-[9px] font-mono uppercase shrink-0">
-                                                <span id="deck-net-pill" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-emerald-400 font-bold truncate max-w-[110px]" title="Perfil de conexão e buffer em movimento">Auto·25s</span>
-                                                <span id="deck-radio-bitrate" class="px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-200 font-bold">128k</span>
-                                                <span id="deck-radio-codec" class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-800/90 border border-white/10 text-slate-300">MP3</span>
+                                            <div class="flex items-center gap-1 text-[9px] font-mono uppercase min-w-0 overflow-hidden justify-end">
+                                                <span id="deck-net-pill" class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-emerald-400 font-bold truncate max-w-[88px]" title="Perfil de conexão e buffer em movimento">Auto·25s</span>
+                                                <span id="deck-radio-bitrate" class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-200 font-bold shrink-0">128k</span>
+                                                <span id="deck-radio-codec" class="hidden 2xl:inline px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-300 shrink-0">MP3</span>
                                             </div>
                                         </div>
                                         <div class="flex items-center justify-between gap-1.5 mt-1">
                                             <div id="deck-radio-station" class="text-xs sm:text-sm font-extrabold text-white truncate">Selecione uma rádio</div>
-                                            <button id="deck-now-fav-btn" type="button" title="Favoritar faixa ou rádio atual" class="w-6 h-6 rounded-lg text-slate-400 hover:text-amber-400 flex items-center justify-center shrink-0 transition"><i class="far fa-star text-[11px]"></i></button>
+                                            <button id="deck-now-fav-btn" type="button" title="Favoritar faixa ou rádio atual" class="w-7 h-7 rounded-full text-slate-400 hover:text-amber-400 flex items-center justify-center shrink-0 transition"><i class="far fa-star text-[11px]"></i></button>
                                         </div>
                                         <div id="deck-radio-subtitle" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Rádio ao vivo</div>
                                     </div>
                                 </div>
 
                                 <!-- Espectro / Equalizador Único Clicável -->
-                                <canvas id="winamp-eq-canvas" width="380" height="52" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Ondas · Espelho)" class="w-full h-[38px] rounded-xl bg-slate-950/75 border border-white/10 hover:border-white/30 cursor-pointer transition"></canvas>
+                                <canvas id="winamp-eq-canvas" width="380" height="52" role="button" tabindex="0" title="Clique para alternar o gráfico (Barras · Ondas · Espelho)" class="w-full h-[36px] rounded-xl bg-slate-950/70 border border-white/10 hover:border-white/30 cursor-pointer transition"></canvas>
 
                                 <!-- Faixa RDS + Indicadores -->
-                                <div class="flex items-center gap-1.5 bg-slate-950/75 border border-white/10 rounded-xl px-2 py-1">
-                                    <span id="deck-rds-badge" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider accent-bg text-white shrink-0 flex items-center gap-1">
+                                <div class="flex items-center gap-1.5 bg-slate-950/65 border border-white/10 rounded-full px-2.5 py-1">
+                                    <span id="deck-rds-badge" class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider accent-bg text-white shrink-0 flex items-center gap-1">
                                         <i class="fas fa-broadcast-tower text-[8px]"></i><span>RDS</span>
                                     </span>
                                     <div class="winamp-rds-viewport flex-1 min-w-0">
@@ -5944,42 +5926,42 @@ Escreva **Markdown** com preview instantâneo e seguro.
                                     </div>
                                     <span id="deck-radio-stereo" class="hidden sm:inline text-[9px] font-mono font-extrabold accent-text shrink-0">STEREO</span>
                                     <span id="deck-radio-mode-tag" class="hidden sm:inline text-[9px] font-mono text-emerald-400 font-bold shrink-0">LIVE</span>
-                                    <button id="deck-rds-refresh-btn" type="button" title="Atualizar faixa RDS" class="w-5 h-5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0">
+                                    <button id="deck-rds-refresh-btn" type="button" title="Atualizar faixa RDS" class="w-6 h-6 rounded-full text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0">
                                         <i id="deck-rds-refresh-icon" class="fas fa-sync-alt text-[9px]"></i>
                                     </button>
                                 </div>
 
                                 <!-- Motor YouTube IFrame (Espaço reservado; iframe vivo permanece no #yt-portal-root) -->
-                                <div id="deck-yt-wrap" class="hidden yt-audio-only relative rounded-xl overflow-hidden border border-white/15 bg-black"></div>
+                                <div id="deck-yt-wrap" class="hidden yt-audio-only relative rounded-2xl overflow-hidden border border-white/15 bg-black"></div>
                             </div>
 
                             <!-- Sub-estágio B: TV ao Vivo (dentro do mesmo Société AMP) -->
                             <div id="deck-stage-tv" class="hidden space-y-2">
-                                <div id="deck-tv-stage" class="relative bg-black aspect-video w-full rounded-xl overflow-hidden border border-slate-700/60 shadow-inner">
+                                <div id="deck-tv-stage" class="relative bg-black aspect-video w-full rounded-2xl overflow-hidden border border-slate-700/60 shadow-inner">
                                     <video id="hls-video" playsinline class="w-full h-full object-contain"></video>
                                     <iframe id="tv-iframe-player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
                                     <div id="tv-status-overlay" class="hidden absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center text-white p-3 text-center">
                                         <i class="fas fa-satellite-dish text-lg mb-1.5 text-amber-400"></i>
                                         <p id="tv-status-text" class="text-[11px] font-semibold leading-snug">Conectando ao sinal...</p>
                                         <div class="mt-2 flex items-center gap-1.5">
-                                            <button id="tv-retry-btn" type="button" class="px-2.5 py-1 rounded-lg accent-bg text-[10px] font-bold hover:brightness-110 transition">Tentar</button>
-                                            <button id="tv-next-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold transition">Próximo</button>
+                                            <button id="tv-retry-btn" type="button" class="px-3 py-1 rounded-full accent-bg text-[10px] font-bold hover:brightness-110 transition">Tentar</button>
+                                            <button id="tv-next-btn" type="button" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-bold transition">Próximo</button>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="flex items-center justify-between gap-2 bg-slate-950/75 border border-white/10 rounded-xl px-2.5 py-1.5">
+                                <div class="flex items-center justify-between gap-2 bg-slate-950/75 border border-white/10 rounded-2xl px-2.5 py-1.5">
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">TV</span>
+                                            <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[9px] font-black uppercase tracking-wider shrink-0">TV</span>
                                             <span id="deck-tv-name" class="text-xs font-bold truncate text-white">Canal ao Vivo</span>
                                         </div>
                                         <div id="deck-tv-cat" class="text-[10px] text-slate-400 truncate mt-0.5">Transmissão ao vivo</div>
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0">
-                                        <button id="deck-tv-guide-btn" type="button" title="Abrir Guia de Canais" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+                                        <button id="deck-tv-guide-btn" type="button" title="Abrir Guia de Canais" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
                                             <i class="fas fa-tv text-[10px]"></i>
                                         </button>
-                                        <button id="deck-tv-fullscreen-btn" type="button" title="Tela cheia do vídeo" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
+                                        <button id="deck-tv-fullscreen-btn" type="button" title="Tela cheia do vídeo" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition">
                                             <i class="fas fa-expand text-[10px]"></i>
                                         </button>
                                     </div>
@@ -5992,76 +5974,76 @@ Escreva **Markdown** com preview instantâneo e seguro.
                             <input id="deck-radio-seek" type="range" min="0" max="100" value="0" class="winamp-slider w-full">
                         </div>
 
-                        <!-- Controle de Volume Unificado (Rádio, Áudio & TV HLS) -->
-                        <div id="deck-volume-row" class="flex items-center gap-1.5 sm:gap-2 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-2xl px-2.5 py-1.5">
-                            <button id="deck-mute-btn" type="button" title="Silenciar / Ativar som" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
+                        <!-- Controle de Volume Unificado (Pílula Material 3) -->
+                        <div id="deck-volume-row" class="flex items-center gap-1.5 sm:gap-2 bg-slate-200/60 dark:bg-slate-800/70 border border-slate-300/60 dark:border-slate-700/60 rounded-full px-2.5 py-1.5">
+                            <button id="deck-mute-btn" type="button" title="Silenciar / Ativar som" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:accent-text transition shrink-0">
                                 <i id="deck-vol-icon" class="fas fa-volume-up text-xs"></i>
                             </button>
-                            <button id="deck-vol-down-btn" type="button" title="Diminuir volume (-10%)" class="w-7 h-7 rounded-lg bg-slate-300/60 dark:bg-slate-700/60 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center text-[10px] font-black transition shrink-0">
+                            <button id="deck-vol-down-btn" type="button" title="Diminuir volume (-10%)" class="w-7 h-7 rounded-full bg-slate-300/60 dark:bg-slate-700/60 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center text-[10px] font-black transition shrink-0">
                                 <i class="fas fa-minus"></i>
                             </button>
                             <input id="deck-volume" type="range" min="0" max="100" value="80" aria-label="Volume do reprodutor" class="winamp-slider flex-1 min-w-[60px]">
-                            <button id="deck-vol-up-btn" type="button" title="Aumentar volume (+10%)" class="w-7 h-7 rounded-lg bg-slate-300/60 dark:bg-slate-700/60 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center text-[10px] font-black transition shrink-0">
+                            <button id="deck-vol-up-btn" type="button" title="Aumentar volume (+10%)" class="w-7 h-7 rounded-full bg-slate-300/60 dark:bg-slate-700/60 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center text-[10px] font-black transition shrink-0">
                                 <i class="fas fa-plus"></i>
                             </button>
                             <span id="deck-vol-pct" class="text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300 w-8 text-right shrink-0">80%</span>
                         </div>
 
-                        <!-- Controles Unificados de Transporte (Prev / Play / Pause / Stop / Next / Playlist) -->
+                        <!-- Controles Unificados de Transporte Material 3 -->
                         <div class="grid grid-cols-6 gap-1.5">
-                            <button id="deck-prev-btn" type="button" title="Anterior (Estação / Faixa / Canal)" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-prev-btn" type="button" title="Anterior (Estação / Faixa / Canal)" class="winamp-btn h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-step-backward text-[11px]"></i>
                             </button>
-                            <button id="deck-play-btn" type="button" title="Reproduzir" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-play-btn" type="button" title="Reproduzir" class="winamp-btn h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-play text-[11px] ml-0.5"></i>
                             </button>
-                            <button id="deck-pause-btn" type="button" title="Pausar" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-pause-btn" type="button" title="Pausar" class="winamp-btn h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-pause text-[11px]"></i>
                             </button>
-                            <button id="deck-stop-btn" type="button" title="Parar" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-stop-btn" type="button" title="Parar" class="winamp-btn h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-stop text-[11px]"></i>
                             </button>
-                            <button id="deck-next-btn" type="button" title="Próximo (Estação / Faixa / Canal)" class="winamp-btn h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-next-btn" type="button" title="Próximo (Estação / Faixa / Canal)" class="winamp-btn h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-step-forward text-[11px]"></i>
                             </button>
-                            <button id="deck-playlist-toggle" type="button" title="Mostrar / Ocultar Playlist Rápida" class="winamp-btn winamp-btn-active h-8 sm:h-9 rounded-xl flex items-center justify-center">
+                            <button id="deck-playlist-toggle" type="button" title="Mostrar / Ocultar Playlist Rápida" class="winamp-btn winamp-btn-active h-10 rounded-full flex items-center justify-center">
                                 <i class="fas fa-list-ul text-[11px]"></i>
                             </button>
                         </div>
 
-                        <!-- Barra Utilitária BitChord (Velocidade / Sleep / Letras / Aleatório / Repetir / Clipe / Info) -->
-                        <div class="deck-util-row flex flex-wrap items-center justify-between gap-1">
-                            <button id="deck-speed-btn" type="button" title="Alterar velocidade (0.75x - 2x)" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-mono font-bold inline-flex items-center gap-1">
+                        <!-- Barra Utilitária Simétrica 4 colunas (Sem cortes nem botões órfãos) -->
+                        <div class="deck-util-row grid grid-cols-4 gap-1.5">
+                            <button id="deck-speed-btn" type="button" title="Alterar velocidade (0.75x - 2x)" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-mono font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-tachometer-alt text-[9px] opacity-75"></i><span>1x</span>
                             </button>
-                            <button id="deck-sleep-btn" type="button" title="Temporizador para desligar" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
+                            <button id="deck-sleep-btn" type="button" title="Temporizador para desligar" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-moon text-[9px]"></i><span>Sleep</span>
                             </button>
-                            <button id="deck-lyrics-btn" type="button" title="Mostrar / Ocultar Letras sincronizadas" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
+                            <button id="deck-lyrics-btn" type="button" title="Mostrar / Ocultar Letras sincronizadas" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-align-left text-[9px]"></i><span>Letras</span>
                             </button>
-                            <button id="deck-shuffle-btn" type="button" title="Modo aleatório" class="winamp-btn w-7 h-7 rounded-lg inline-flex items-center justify-center">
+                            <button id="deck-shuffle-btn" type="button" title="Modo aleatório" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-random text-[10px]"></i>
                             </button>
-                            <button id="deck-repeat-btn" type="button" title="Modo repetir (Desligado / Fila / Faixa)" class="winamp-btn px-1.5 h-7 rounded-lg inline-flex items-center justify-center text-[10px]">
+                            <button id="deck-repeat-btn" type="button" title="Modo repetir (Desligado / Fila / Faixa)" class="winamp-btn h-8 px-2 rounded-full inline-flex items-center justify-center text-[10px] whitespace-nowrap">
                                 <i class="fas fa-redo text-[10px]"></i><span class="font-black text-[8px] ml-0.5"></span>
                             </button>
-                            <button id="deck-yt-toggle-btn" type="button" title="Mostrar / Ocultar videoclipe YouTube" class="hidden winamp-btn w-7 h-7 rounded-lg inline-flex items-center justify-center">
+                            <button id="deck-yt-toggle-btn" type="button" title="Mostrar / Ocultar videoclipe YouTube" class="hidden winamp-btn h-8 px-2 rounded-full inline-flex items-center justify-center whitespace-nowrap">
                                 <i class="fas fa-video text-[10px]"></i>
                             </button>
-                            <button id="deck-dsp-btn" type="button" title="Áudio Surround DSP (Dolby Car / DTS 5.1 / 3D / Bass)" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
+                            <button id="deck-dsp-btn" type="button" title="Áudio Surround DSP (Dolby Car / DTS 5.1 / 3D / Bass)" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-wave-square text-[9px]"></i><span>Off</span>
                             </button>
-                            <button id="deck-road-btn" type="button" title="Modo Estrada / Rede Instável (Auto / Estrada / Alta)" class="winamp-btn px-2 h-7 rounded-lg text-[10px] font-bold inline-flex items-center gap-1">
+                            <button id="deck-road-btn" type="button" title="Modo Estrada / Rede Instável (Auto / Estrada / Alta)" class="winamp-btn h-8 px-2 rounded-full text-[10px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap">
                                 <i class="fas fa-route text-[9px]"></i><span>Auto</span>
                             </button>
-                            <button id="deck-stats-btn" type="button" title="Informações técnicas (Stats for Nerds)" class="winamp-btn w-7 h-7 rounded-lg inline-flex items-center justify-center">
+                            <button id="deck-stats-btn" type="button" title="Informações técnicas (Stats for Nerds)" class="winamp-btn h-8 px-2 rounded-full inline-flex items-center justify-center whitespace-nowrap">
                                 <i class="fas fa-microchip text-[10px]"></i>
                             </button>
                         </div>
 
                         <!-- Gaveta de Letras Sincronizadas (LRCLIB) -->
-                        <div id="deck-lyrics-drawer" class="hidden rounded-xl bg-slate-200/65 dark:bg-slate-900/80 border border-slate-300/60 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 p-2 space-y-1">
+                        <div id="deck-lyrics-drawer" class="hidden rounded-2xl bg-slate-200/65 dark:bg-slate-900/80 border border-slate-300/60 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 p-2.5 space-y-1">
                             <div class="flex items-center justify-between text-[9px] font-extrabold uppercase tracking-wider opacity-70">
                                 <span><i class="fas fa-music mr-1"></i>Letras</span>
                                 <span>LRCLIB</span>
@@ -6070,42 +6052,42 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         </div>
 
                         <!-- Gaveta Técnica (Stats for Nerds) -->
-                        <div id="deck-stats-drawer" class="hidden rounded-xl bg-slate-200/65 dark:bg-slate-900/80 border border-slate-300/60 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 p-2">
+                        <div id="deck-stats-drawer" class="hidden rounded-2xl bg-slate-200/65 dark:bg-slate-900/80 border border-slate-300/60 dark:border-slate-700/70 text-slate-700 dark:text-slate-200 p-2.5">
                             <div id="deck-stats-content"></div>
                         </div>
 
                         <!-- Acesso Rápido · Playlist Integrada (Rádios, Música & TV dentro do Société AMP) -->
-                        <div id="deck-playlist-drawer" class="pt-2 border-t border-slate-300/60 dark:border-slate-700/70 space-y-1.5">
-                            <div class="flex items-center justify-between gap-2 px-0.5">
-                                <div class="flex items-center gap-1 flex-wrap">
-                                    <button type="button" data-deck-pl-tab="radio" class="deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] font-bold accent-bg text-white transition inline-flex items-center gap-1">
+                        <div id="deck-playlist-drawer" class="pt-2.5 border-t border-slate-300/60 dark:border-slate-700/70 space-y-2">
+                            <div class="flex items-center justify-between gap-1 flex-nowrap overflow-x-auto no-scrollbar">
+                                <div class="flex items-center gap-1 flex-nowrap shrink-0">
+                                    <button type="button" data-deck-pl-tab="radio" class="deck-pl-tab-btn px-2 py-1 rounded-full text-[10px] font-bold accent-bg text-white transition inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                         <i class="fas fa-broadcast-tower text-[9px]"></i><span>Rádios</span>
                                     </button>
-                                    <button type="button" data-deck-pl-tab="music" class="deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                    <button type="button" data-deck-pl-tab="music" class="deck-pl-tab-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                         <i class="fas fa-music text-[9px]"></i><span>Música</span>
                                     </button>
-                                    <button type="button" data-deck-pl-tab="tv" class="deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition inline-flex items-center gap-1">
+                                    <button type="button" data-deck-pl-tab="tv" class="deck-pl-tab-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                         <i class="fas fa-tv text-[9px]"></i><span>TV</span>
                                     </button>
                                 </div>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="deck-playlist-count" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">0</span>
-                                    <button id="deck-playlist-more-btn" type="button" title="Carregar mais estações ou abrir guia" class="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[9px] font-bold text-slate-600 dark:text-slate-300 transition">
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span id="deck-playlist-count" class="hidden 2xl:inline-block px-1.5 py-0.5 rounded-full bg-slate-200/60 dark:bg-slate-800 text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">0</span>
+                                    <button id="deck-playlist-more-btn" type="button" title="Carregar mais estações ou abrir guia" class="px-2 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap shrink-0">
                                         + Mais
                                     </button>
                                 </div>
                             </div>
                             <div id="deck-playlist-filter-row" class="flex items-center gap-1.5 px-0.5">
-                                <div class="relative flex-1">
-                                    <i class="fas fa-search text-[9px] text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <div class="relative flex-1 min-w-0">
+                                    <i class="fas fa-search text-[9px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                                     <input id="deck-playlist-filter" type="search" placeholder="Filtrar estações, faixas ou canais..."
-                                           class="w-full pl-6 pr-2 py-1 rounded-lg bg-slate-200/60 dark:bg-slate-800/80 border border-slate-300/60 dark:border-slate-700/60 text-[11px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                                           class="w-full pl-7 pr-2.5 py-1.5 rounded-full bg-slate-200/60 dark:bg-slate-800/80 border border-slate-300/60 dark:border-slate-700/60 text-[11px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
                                 </div>
-                                <button id="deck-playlist-fav-only-btn" type="button" title="Mostrar apenas favoritos" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition shrink-0 inline-flex items-center gap-1">
+                                <button id="deck-playlist-fav-only-btn" type="button" title="Mostrar apenas favoritos" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition shrink-0 inline-flex items-center gap-1 whitespace-nowrap">
                                     <i class="fas fa-star text-[9px]"></i><span>Favs</span>
                                 </button>
                             </div>
-                            <div id="deck-playlist-list" class="flex flex-col gap-1 max-h-[145px] overflow-y-auto pr-0.5"></div>
+                            <div id="deck-playlist-list" class="flex flex-col gap-1.5 max-h-[180px] overflow-y-auto pr-0.5"></div>
                         </div>
                     </div>
 
@@ -15913,7 +15895,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                 const q = (this.deckPlaylistQuery || '').trim().toLowerCase();
                 const favs = this.getDeckFavs();
                 if (favOnlyBtn) {
-                    favOnlyBtn.className = `px-2 py-1 rounded-lg text-[10px] font-bold transition shrink-0 inline-flex items-center gap-1 ${
+                    favOnlyBtn.className = `px-2.5 py-1 rounded-full text-[10px] font-bold transition shrink-0 inline-flex items-center gap-1 whitespace-nowrap ${
                         this.deckPlaylistFavOnly
                             ? 'bg-amber-500 text-slate-950 shadow-sm'
                             : 'bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'
@@ -15922,13 +15904,13 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 document.querySelectorAll('.deck-pl-tab-btn').forEach(btn => {
                     const active = btn.dataset.deckPlTab === this.deckPlaylistTab;
-                    btn.className = `deck-pl-tab-btn px-2 py-0.5 rounded-lg text-[10px] transition inline-flex items-center gap-1 ${active ? 'font-bold accent-bg text-white shadow-sm' : 'font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'}`;
+                    btn.className = `deck-pl-tab-btn px-2 py-1 rounded-full text-[10px] transition inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${active ? 'font-bold accent-bg text-white shadow-sm' : 'font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300/70 dark:hover:bg-slate-700'}`;
                 });
 
                 const renderFavStar = (favKey, active) => {
                     const isFav = favs.has(favKey);
                     return `<span role="button" tabindex="0" data-deck-fav-key="${escapeHtml(favKey)}" title="${isFav ? 'Remover dos favoritos' : 'Favoritar'}"
-                                class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${isFav ? 'text-amber-400' : (active ? 'text-white/55 hover:text-white' : 'text-slate-400 hover:text-amber-500')}">
+                                class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition ${isFav ? 'text-amber-400' : (active ? 'text-white/60 hover:text-white' : 'text-slate-400 hover:text-amber-500')}">
                                 <i class="${isFav ? 'fas' : 'far'} fa-star text-[10px]"></i>
                             </span>`;
                 };
@@ -15941,7 +15923,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         if (q && !`${tr.title || ''} ${tr.artist || ''} ${tr.sourceLabel || ''}`.toLowerCase().includes(q)) return false;
                         return true;
                     });
-                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${queue.length}` : `${queue.length} músicas`;
+                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${queue.length}` : `${queue.length}`;
                     if (moreBtn) moreBtn.textContent = 'Catálogo';
                     if (!filtered.length) {
                         listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${queue.length ? 'Nenhuma música para esse filtro.' : 'Busque faixas no app Player & Música para preencher a fila.'}</div>`;
@@ -15954,8 +15936,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         const active = curId && key === curId;
                         return `
                             <button type="button" data-deck-pick-music="${idx}"
-                                    class="shrink-0 min-w-[168px] max-w-[215px] lg:min-w-0 lg:max-w-none lg:w-full px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-200/60 dark:bg-slate-800/70 hover:bg-slate-300/60 dark:hover:bg-slate-700/70 border-slate-300/50 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
-                                ${tr.cover ? `<img src="${escapeHtml(tr.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-900">` : `<span class="w-7 h-7 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-violet-500/15 text-violet-500'} flex items-center justify-center shrink-0 text-[10px]"><i class="fas fa-music"></i></span>`}
+                                    class="w-full px-3 py-2 rounded-2xl border text-left transition flex items-center gap-2.5 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 border-slate-200/70 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
+                                ${tr.cover ? `<img src="${escapeHtml(tr.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-8 h-8 rounded-xl object-cover shrink-0 bg-slate-900">` : `<span class="w-8 h-8 rounded-xl ${active ? 'bg-white/20 text-white' : 'bg-violet-500/15 text-violet-500'} flex items-center justify-center shrink-0 text-[11px]"><i class="fas fa-music"></i></span>`}
                                 <div class="min-w-0 flex-1">
                                     <div class="text-[11px] font-bold truncate">${escapeHtml(tr.title || 'Faixa')}</div>
                                     <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● TOCANDO' : escapeHtml(`${tr.artist || 'Artista'} · ${tr.sourceLabel || tr.durationText || 'Música'}`)}</div>
@@ -15977,7 +15959,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         if (q && !`${ch.name || ''} ${ch.category || ''}`.toLowerCase().includes(q)) return false;
                         return true;
                     });
-                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${channels.length}` : `${channels.length} TVs`;
+                    if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${channels.length}` : `${channels.length}`;
                     if (moreBtn) moreBtn.textContent = 'Guia TV';
                     if (!filtered.length) {
                         listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${channels.length ? 'Nenhum canal para esse filtro.' : 'Nenhum canal disponível.'}</div>`;
@@ -15989,8 +15971,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                         const active = curUrl && ch.url === curUrl;
                         return `
                             <button type="button" data-deck-pick-tv="${idx}"
-                                    class="shrink-0 min-w-[156px] max-w-[195px] lg:min-w-0 lg:max-w-none lg:w-full px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-200/60 dark:bg-slate-800/70 hover:bg-slate-300/60 dark:hover:bg-slate-700/70 border-slate-300/50 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
-                                <span class="w-7 h-7 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-500'} flex items-center justify-center shrink-0 text-[10px]">
+                                    class="w-full px-3 py-2 rounded-2xl border text-left transition flex items-center gap-2.5 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 border-slate-200/70 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
+                                <span class="w-8 h-8 rounded-xl ${active ? 'bg-white/20 text-white' : 'bg-rose-500/15 text-rose-500'} flex items-center justify-center shrink-0 text-[11px]">
                                     <i class="fas ${active ? 'fa-broadcast-tower' : 'fa-tv'}"></i>
                                 </span>
                                 <div class="min-w-0 flex-1">
@@ -16012,7 +15994,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     if (q && !`${st.title || ''} ${st.artist || ''} ${st.tags || ''}`.toLowerCase().includes(q)) return false;
                     return true;
                 });
-                if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${stations.length}` : `${stations.length} rádios`;
+                if (countEl) countEl.textContent = q || this.deckPlaylistFavOnly ? `${filtered.length}/${stations.length}` : `${stations.length}`;
                 if (moreBtn && !this._playlistLoading) moreBtn.textContent = '+ Mais';
                 if (!filtered.length) {
                     listEl.innerHTML = `<div class="text-[11px] opacity-60 px-2 py-2">${stations.length ? 'Nenhuma rádio para esse filtro.' : (this._playlistLoading ? 'Carregando estações...' : 'Clique em + Mais para carregar estações.')}</div>`;
@@ -16024,8 +16006,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     const active = curTrackUrl && st.url === curTrackUrl;
                     return `
                         <button type="button" data-deck-pick-radio="${idx}"
-                                class="shrink-0 min-w-[162px] max-w-[205px] lg:min-w-0 lg:max-w-none lg:w-full px-2.5 py-2 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-200/60 dark:bg-slate-800/70 hover:bg-slate-300/60 dark:hover:bg-slate-700/70 border-slate-300/50 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
-                            ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-7 h-7 rounded-lg object-cover shrink-0 bg-slate-900">` : `<span class="w-7 h-7 rounded-lg ${active ? 'bg-white/20 text-white' : 'bg-pink-500/15 text-pink-500'} flex items-center justify-center shrink-0 text-[10px]"><i class="fas fa-broadcast-tower"></i></span>`}
+                                class="w-full px-3 py-2 rounded-2xl border text-left transition flex items-center gap-2.5 ${active ? 'accent-bg text-white border-transparent shadow-sm' : 'bg-slate-100/80 dark:bg-slate-800/70 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 border-slate-200/70 dark:border-slate-700/60 text-slate-800 dark:text-slate-100'}">
+                            ${st.cover ? `<img src="${escapeHtml(st.cover)}" alt="" onerror="this.classList.add('hidden')" class="w-8 h-8 rounded-xl object-cover shrink-0 bg-slate-900">` : `<span class="w-8 h-8 rounded-xl ${active ? 'bg-white/20 text-white' : 'bg-pink-500/15 text-pink-500'} flex items-center justify-center shrink-0 text-[11px]"><i class="fas fa-broadcast-tower"></i></span>`}
                             <div class="min-w-0 flex-1">
                                 <div class="text-[11px] font-bold truncate">${escapeHtml(st.title || 'Rádio')}</div>
                                 <div class="text-[9px] truncate ${active ? 'text-white/85 font-bold' : 'text-slate-500 dark:text-slate-400'}">${active ? '● TOCANDO' : escapeHtml(st.artist || st.tags || `${st.bitrate || 128} kbps`)}</div>

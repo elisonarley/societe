@@ -540,30 +540,24 @@
                     border-color: transparent !important;
                     box-shadow: 0 4px 14px rgba(103, 232, 249, 0.35) !important;
                 }
-                /* Chips utilitários alinhados em faixa única horizontal (sem órfãos) */
+                /* Chips utilitários em grade simétrica 4x2 (sem botão cortado na borda) */
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row {
-                    display: flex !important;
-                    flex-wrap: nowrap !important;
-                    align-items: center !important;
-                    justify-content: flex-start !important;
-                    min-height: 36px !important;
-                    overflow-x: auto !important;
+                    display: grid !important;
+                    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
                     gap: 6px !important;
                     padding: 2px 0 !important;
-                    scrollbar-width: none !important;
-                }
-                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row::-webkit-scrollbar {
-                    display: none !important;
+                    overflow: visible !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit .deck-util-row .winamp-btn {
                     border-radius: 9999px !important;
                     height: 32px !important;
                     min-height: 32px !important;
-                    min-width: 34px !important;
-                    padding: 0 11px !important;
+                    min-width: 0 !important;
+                    width: 100% !important;
+                    padding: 0 6px !important;
                     font-size: 11px !important;
-                    flex-shrink: 0 !important;
                     white-space: nowrap !important;
+                    justify-content: center !important;
                 }
                 /* Gavetas e Playlist integradas no padrão Material 3 */
                 #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-lyrics-drawer,
@@ -610,12 +604,15 @@
                     background: #67e8f9 !important;
                     color: #020617 !important;
                 }
-                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-count {
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-count,
+                #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-radio-state-label {
+                    display: inline-block !important;
                     white-space: nowrap !important;
                     flex-shrink: 0 !important;
                 }
                 #media-cockpit-overlay.coolwalk-active:not(.coolwalk-light) #sidebar-media-player.in-cockpit #deck-playlist-count {
-                    color: #94a3b8 !important;
+                    background: rgba(255, 255, 255, 0.09) !important;
+                    color: #cbd5e1 !important;
                 }
                 #media-cockpit-overlay.coolwalk-active #sidebar-media-player.in-cockpit #deck-playlist-list {
                     flex-direction: column !important;

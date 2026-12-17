@@ -592,6 +592,7 @@
                 this.initBattery();
             }
             this.syncAll();
+            this.enhanceNewsHero();
         },
 
         initBattery() {
@@ -811,8 +812,12 @@
             const video = hero.querySelector('video');
             const heroImg = hero.querySelector('.cockpit-hero-media img');
             const posterSrc = heroImg?.getAttribute('src') || video?.getAttribute('poster') || '';
-            const videoSrc = video?.getAttribute('src') || '';
-            const embedSrc = iframe?.getAttribute('src') || '';
+            const rawVid = video?.dataset?.cwOrigSrc || video?.getAttribute('src') || '';
+            const rawEmb = iframe?.dataset?.cwOrigSrc || iframe?.getAttribute('src') || '';
+            const videoSrc = rawVid && rawVid !== 'about:blank' ? rawVid : '';
+            const embedSrc = rawEmb && rawEmb !== 'about:blank' ? rawEmb : '';
+            if (iframe && embedSrc) iframe.dataset.cwOrigSrc = embedSrc;
+            if (video && videoSrc) video.dataset.cwOrigSrc = videoSrc;
             const mediaKey = `${videoSrc}|${embedSrc}|${posterSrc}`;
 
             let bgLayer = box.querySelector('.cw-news-bg-layer');
@@ -864,9 +869,8 @@
                         fr.title = 'Vídeo em destaque';
                         fr.allow = 'autoplay; encrypted-media; picture-in-picture';
                         fr.referrerPolicy = 'no-referrer-when-downgrade';
-                        fr.style.opacity = '0';
-                        fr.style.transition = 'opacity 0.45s ease';
-                        fr.onload = () => { fr.style.opacity = '1'; };
+                        fr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+                        fr.style.opacity = '1';
                         vSlot.appendChild(fr);
                     }
                 }
@@ -901,7 +905,6 @@
             this.syncRailActive();
             this.syncMessageCard();
             this.syncMediaCard();
-            this.enhanceNewsHero();
         },
 
         startSyncLoop() {

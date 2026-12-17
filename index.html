@@ -15994,11 +15994,11 @@ Escreva **Markdown** com preview instantâneo e seguro.
                     items.push(p);
                 }
 
-                // Prioriza itens ainda não vistos nesta sessão e mais recentes
+                // Prioriza itens ainda não vistos nesta sessão (mantendo o item atual estável) e mais recentes
                 items.sort((a, b) => {
-                    const aSeen = this.cockpitShownIds.has(a.id) ? 1 : 0;
-                    const bSeen = this.cockpitShownIds.has(b.id) ? 1 : 0;
-                    if (aSeen !== bSeen) return aSeen - bSeen;
+                    const aCur = a.id === this.cockpitCurrentId ? -1 : (this.cockpitShownIds.has(a.id) ? 1 : 0);
+                    const bCur = b.id === this.cockpitCurrentId ? -1 : (this.cockpitShownIds.has(b.id) ? 1 : 0);
+                    if (aCur !== bCur) return aCur - bCur;
                     return Number(b.createdAt || 0) - Number(a.createdAt || 0);
                 });
 
@@ -16092,7 +16092,8 @@ Escreva **Markdown** com preview instantâneo e seguro.
 
                 if (this.cockpitNewsIdx < 0 || this.cockpitNewsIdx >= list.length) this.cockpitNewsIdx = 0;
                 const item = list[this.cockpitNewsIdx];
-                if (item?.id) this.cockpitShownIds.add(item.id);
+                if (this.cockpitCurrentId && this.cockpitCurrentId !== item?.id) this.cockpitShownIds.add(this.cockpitCurrentId);
+                if (item?.id) this.cockpitCurrentId = item.id;
                 const tr = (AppState.translationsCache || {})[item.id];
                 const rawTitle = (tr?.title && !AppState.showOriginalIds?.has(item.id)) ? tr.title : (item.title || item.source || 'Atualização do Feed');
                 const rawBody = (tr?.body && !AppState.showOriginalIds?.has(item.id)) ? tr.body : (item.body || '');
@@ -23535,7 +23536,7 @@ Escreva **Markdown** com preview instantâneo e seguro.
     <script src="assets/audio-dsp.js?v=20261209"></script>
     <script src="assets/player-resilience.js?v=20261209"></script>
     <script src="assets/cockpit-nav.js?v=20261216"></script>
-    <script src="assets/cockpit-coolwalk.js?v=20261217c"></script>
+    <script src="assets/cockpit-coolwalk.js?v=20261217d"></script>
     <script src="assets/societe-messenger.js?v=20261209"></script>
     <script src="assets/app-window-manager.js?v=20261217"></script>
     <script src="assets/webllm-app.js?v=20261209"></script>

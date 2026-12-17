@@ -186,6 +186,15 @@
             storageKeys: ['societe_favorites_v1', 'societe_temp_votes_v1'],
             btnSelector: null,
             refresh: () => { try { window.SocieteFav?.reloadFromStorage?.(); } catch (_) {} }
+        },
+        {
+            id: 'webstore',
+            name: 'Loja de Apps & Instalados',
+            cat: 'Aplicativos',
+            icon: 'fa-store',
+            storageKeys: ['societe_webstore_v1'],
+            btnSelector: null,
+            refresh: () => { try { window.SocieteWebStore?.reloadFromStorage?.(); } catch (_) {} }
         }
     ];
 

@@ -1,0 +1,26 @@
+{
+  "name": "Société — Hub Social, Apps & Central Multimídia",
+  "short_name": "Société",
+  "description": "Feed inteligente, Messenger E2EE, Central Multimídia Android Auto Coolwalk, GPS 3D e Loja de Web Apps.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#00A86B",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/assets/societe-logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/societe-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
